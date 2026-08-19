@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController; // <--- 1. Agregado
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,16 @@ Route::middleware('auth')->group(function () {
 // <--- 2. Agregado: Rutas del CRUD para el Administrador
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::resource('users', UserController::class);
+
+    // <--- 3. Agregado: Rutas del CRUD de Autores para el Administrador
+    Route::resource('authors', AuthorController::class)->only([
+        'index',
+        'create',
+        'store',
+        'edit',
+        'update',
+        'destroy',
+    ]);
 });
 
 require __DIR__.'/auth.php';

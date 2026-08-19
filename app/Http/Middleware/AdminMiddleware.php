@@ -13,7 +13,7 @@ class AdminMiddleware
         $user = auth()->user();
 
         // Permite el acceso si el usuario es SuperAdmin o Admin
-        if ($user && ($user->role_id === 1 || in_array($user->role?->key, ['super_admin', 'admin']))) {
+        if ($user && $user->hasRole(['super_admin', 'admin'])) {
             return $next($request);
         }
 

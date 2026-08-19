@@ -24,6 +24,10 @@
                         <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                             {{ __('Gestión de Usuarios') }}
                         </x-nav-link>
+
+                        <x-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
+                            {{ __('Autores') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -84,6 +88,10 @@
             @if(!Auth::user()->hasRole('lector'))
                 <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                     {{ __('Gestión de Usuarios') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
+                    {{ __('Autores') }}
                 </x-responsive-nav-link>
             @endif
         </div>

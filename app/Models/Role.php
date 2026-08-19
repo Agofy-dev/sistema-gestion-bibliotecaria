@@ -5,18 +5,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
 use App\Models\Permission;
 use App\Models\RolePermission;
 
 class Role extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'key',
         'name',
         'description',
         'status',
-        'disabled',
     ];
 
     public function users(): HasMany

@@ -199,5 +199,7 @@ return [
         'email' => 'correo electrónico',
         'password' => 'contraseña',
         'current_password' => 'contraseña actual',
+        'code' => 'código',
+        'status' => 'estado',
     ], // <--- Mira que tenga esta coma y el cierre del corchete
 ]; // <--- Y este cierre final del archivo
