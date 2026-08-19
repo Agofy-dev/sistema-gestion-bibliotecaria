@@ -25,11 +25,20 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Eliminar usuario', module: 'users', action: 'delete');
     }
 
+    private function createAuthorsPermissions(): void
+    {
+        $this->createPermission(name: 'Crear autor', module: 'authors', action: 'create');
+        $this->createPermission(name: 'Leer autores', module: 'authors', action: 'read');
+        $this->createPermission(name: 'Actualizar autor', module: 'authors', action: 'update');
+        $this->createPermission(name: 'Eliminar autor', module: 'authors', action: 'delete');
+    }
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
         $this->createUsersPermissions();
+        $this->createAuthorsPermissions();
     }
 }
