@@ -21,12 +21,12 @@ class BookCollectionController extends Controller implements HasMiddleware
             function ($request, $next) {
                 $user = auth()->user();
 
-                if (!$user || $user->hasRole('lector')) {
+                if (! $user || $user->hasRole('lector')) {
                     abort(403, 'No tiene permisos para acceder al Módulo de Colecciones.');
                 }
 
                 return $next($request);
-            }
+            },
         ];
     }
 
