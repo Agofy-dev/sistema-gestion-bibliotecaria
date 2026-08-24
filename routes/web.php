@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookCollectionController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController; // <--- 1. Agregado
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     // <--- 4. Agregado: Rutas del CRUD de Colecciones Bibliográficas para el Administrador
     Route::resource('book-collections', BookCollectionController::class)->only([
+        'index',
+        'create',
+        'store',
+        'edit',
+        'update',
+        'destroy',
+    ]);
+
+    // <--- 5. Agregado: Rutas del CRUD de Ubicaciones para el Administrador
+    Route::resource('locations', LocationController::class)->only([
         'index',
         'create',
         'store',
