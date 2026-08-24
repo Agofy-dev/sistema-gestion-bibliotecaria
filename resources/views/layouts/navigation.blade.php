@@ -36,6 +36,10 @@
                         <x-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">
                             {{ __('Ubicaciones') }}
                         </x-nav-link>
+
+                        <x-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
+                            {{ __('Categorías') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -108,6 +112,10 @@
 
                 <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">
                     {{ __('Ubicaciones') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
+                    {{ __('Categorías') }}
                 </x-responsive-nav-link>
             @endif
         </div>

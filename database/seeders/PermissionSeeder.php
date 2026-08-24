@@ -48,6 +48,14 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Eliminar ubicación', module: 'locations', action: 'delete');
     }
 
+    private function createBookCategoriesPermissions(): void
+    {
+        $this->createPermission(name: 'Crear categoría bibliográfica', module: 'book_categories', action: 'create');
+        $this->createPermission(name: 'Leer categorías bibliográficas', module: 'book_categories', action: 'read');
+        $this->createPermission(name: 'Actualizar categoría bibliográfica', module: 'book_categories', action: 'update');
+        $this->createPermission(name: 'Eliminar categoría bibliográfica', module: 'book_categories', action: 'delete');
+    }
+
     /**
      * Run the database seeds.
      */
@@ -57,5 +65,6 @@ class PermissionSeeder extends Seeder
         $this->createAuthorsPermissions();
         $this->createBookCollectionsPermissions();
         $this->createLocationsPermissions();
+        $this->createBookCategoriesPermissions();
     }
 }
