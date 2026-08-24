@@ -1,0 +1,91 @@
+# Project Context: Library Management System — Casa Ramos Sucre
+
+## Overview
+A **Library Management, Inventory Control and Loans System** for the
+**Casa Ramos Sucre Literary Library** (Calle Sucre Nº 29, Cumaná — birthplace of
+Venezuelan writer José Antonio Ramos Sucre, institutionally linked to the
+Universidad de Oriente, UDO).
+UI is 100% in Spanish (`lang/es/`, `App::setLocale('es')`). Venezuelan context:
+ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
+
+## Tech Stack
+- **Backend:** PHP ^8.3, Laravel Framework ^13.7 (server-rendered Blade MVC monolith; NO REST API, NO SPA).
+- **Database:** PostgreSQL (development); SQLite in-memory for tests (`phpunit.xml`).
+- **Frontend:** Blade Templates + components, Tailwind CSS **v3** (^3.1) with `@tailwindcss/forms`, Vite 8, Alpine.js 3.
+  - ⚠️ `@tailwindcss/vite` v4 appears installed but is **NOT used**: the project compiles via PostCSS using `@tailwind base/components/utilities` directives. Do not migrate to v4 or change the build pipeline without asking first.
+- **Authentication:** Laravel Breeze (Blade stack), database sessions, bcrypt 12 rounds.
+- **QA:** Playwright (`playwright-browser` skill) for DOM audits and headless browser e2e tests.
+- **Environment:** Linux Fedora / local server `http://127.0.0.1:8000`.
+
+## Commands
+- `composer dev` — full dev environment: artisan serve + queue:listen + pail + vite dev (via concurrently).
+- `composer setup` — complete initial installation.
+- `composer test` — config clear + `artisan test`.
+- `npm run build` — production asset build.
+
+## Current System State
+**Implemented:**
+- Public landing page (`welcome.blade.php`) with institutional history and branding.
+- Full Breeze auth: registration (compound name, ID number, phone, email), login/logout, password reset & email verification, password confirmation.
+- Profile management (edit info, change password, delete account).
+- Users CRUD (`UserController`, admin/super_admin only, soft-deletes).
+- Authors CRUD (`AuthorController`, soft-deletes) — first module of the bibliographic catalog.
+- Seeded RBAC: `roles`, `permissions`, pivot `role_permissions` tables + middleware alias `'admin'`.
+
+**NOT implemented yet (roadmap):** books, catalog, loans, returns, fines,
+reports. Dashboard texts describe them as plans, not as existing code.
+`RoleController` and `PermissionController` are empty scaffolds.
+
+## Development Rules
+
+### 1. Backend Conventions (PHP / Laravel)
+- Strict typing: explicit return types and typed arguments in Controllers, Models and Services.
+- Clear, explicit Eloquent relationships (`hasMany`, `belongsTo`, etc.). Follow existing PHPDoc generic docblocks style on models.
+- Validate input with custom *Form Requests* before processing in controllers.
+- Modern controllers: use `HasMiddleware` as `UserController` and `AuthorController` already do.
+- Soft deletes on business entities (established pattern in users, roles, permissions, authors).
+
+### 2. Business Rules (RBAC)
+- Three roles: `super_admin` (Director), `admin` (Librarian), `lector` (Regular User).
+- The `'admin'` middleware allows super_admin/admin only; otherwise redirect to dashboard with an error message.
+- Public registration ALWAYS assigns the `lector` role.
+- Only the SuperAdmin can assign/change user roles.
+- `User::hasRole()` normalizes keys (strips spaces/hyphens/underscores): `hasRole('superadmin')` matches DB key `super_admin`. Keep that flexibility.
+
+### 3. Frontend Conventions (Blade & Tailwind)
+- Respect existing layouts: `layouts/app.blade.php` (authenticated) and `layouts/guest.blade.php` (login/register).
+- Horizontal navbar in `navigation.blade.php` (no sidebar); role-conditional links; dropdowns with Alpine.js.
+- Iconography: inline Heroicons SVGs (24×24 stroke style).
+- The palette lives as arbitrary hex utility classes inline in templates (tailwind.config.js defines no custom colors). Use exactly the tones defined below.
+
+### 4. Visual Identity ("aged paper" sepia palette — do NOT break it)
+| Usage | Hex |
+|---|---|
+| Main page background | `#f7f5f0` |
+| Cards/navbar | `#faf6ee`, `#f3edd9` (guest parchment) |
+| Coffee-brown accent (links, focus) | `#5c3e21` |
+| Primary button | `#4a432e` → hover `#373222` → active `#2c281d` |
+| Primary/secondary text | `#373222` / `#7c735a` |
+| Card borders / table-input borders | `#e2dcce` / `#d1c9b8` |
+| Success | emerald-50/700/900 or badge `#e7f0e3`/`#2d5227` |
+| Danger | red-50…900, red Tailwind buttons |
+| SuperAdmin badge | gold `#fef3c7` / `#78350f` / border `#f59e0b` ⭐ |
+
+Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Display**
+(600/700, serif headings via `font-serif` class). No dark mode.
+
+### 5. Database & Migrations
+- Every structural change goes in a declarative migration (`database/migrations/`).
+- Table/column names follow Laravel's pluralized conventions.
+- PostgreSQL in development; verify SQLite compatibility (tests).
+
+### 6. Workflow & Testing
+- Before committing changes to views or controllers, use the `playwright-browser` skill to verify routes locally.
+- Report any HTTP 500, PHP syntax error, or JS console error immediately.
+
+## Known Technical Debt (do not add more)
+1. `nav-link.blade.php` still uses Breeze's indigo/gray colors (only visual inconsistency).
+2. Duplicated brown palette: `welcome.blade.php` uses `#4a422d` vs `#4a432e` everywhere else.
+3. Magic fallback `?? 3` for role_id in `UserController::store`.
+4. `.env` contains real PostgreSQL credentials (gitignored; never expose or log them).
+5. `package-lock.json` mixes unused Tailwind v4 Vite plugin with Tailwind v3.
