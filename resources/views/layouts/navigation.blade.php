@@ -32,6 +32,10 @@
                         <x-nav-link :href="route('book-collections.index')" :active="request()->routeIs('book-collections.*')">
                             {{ __('Colecciones') }}
                         </x-nav-link>
+
+                        <x-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">
+                            {{ __('Ubicaciones') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -100,6 +104,10 @@
 
                 <x-responsive-nav-link :href="route('book-collections.index')" :active="request()->routeIs('book-collections.*')">
                     {{ __('Colecciones') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">
+                    {{ __('Ubicaciones') }}
                 </x-responsive-nav-link>
             @endif
         </div>
