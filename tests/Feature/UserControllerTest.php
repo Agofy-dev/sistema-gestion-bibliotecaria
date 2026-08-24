@@ -1,0 +1,143 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class UserControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected Role $superAdminRole;
+
+    protected Role $adminRole;
+
+    protected Role $lectorRole;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
+        $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
+        $this->lectorRole = Role::create(['key' => 'lector', 'name' => 'Lector (Usuario Normal)', 'description' => 'Consulta', 'status' => true]);
+    }
+
+    private function userWithRole(Role $role): User
+    {
+        return User::factory()->create(['role_id' => $role->id]);
+    }
+
+    public function test_users_index_requires_authentication(): void
+    {
+        $this->get('/users')->assertRedirect('/login');
+    }
+
+    public function test_lector_cannot_access_users_module(): void
+    {
+        $this->actingAs($this->userWithRole($this->lectorRole))
+            ->get('/users')
+            ->assertRedirect('/dashboard');
+    }
+
+    public function test_super_admin_can_view_users_index(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/users')
+            ->assertOk();
+    }
+
+    public function test_super_admin_can_store_a_user(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/users', [
+                'name' => 'Nuevo',
+                'second_name' => 'Usuario',
+                'last_name' => 'Ejemplo',
+                'second_last_name' => 'Prueba',
+                'cedula' => '99999999',
+                'telefono' => '0414-5555555',
+                'email' => 'nuevo@example.com',
+                'password' => 'secret123',
+                'role_id' => $this->lectorRole->id,
+            ])
+            ->assertRedirect('/users')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'nuevo@example.com',
+            'cedula' => '99999999',
+            'role_id' => $this->lectorRole->id,
+        ]);
+    }
+
+    public function test_non_super_admin_store_forces_lector_role(): void
+    {
+        $this->actingAs($this->userWithRole($this->adminRole))
+            ->post('/users', [
+                'name' => 'Nuevo',
+                'last_name' => 'Ejemplo',
+                'cedula' => '88888888',
+                'email' => 'nuevo2@example.com',
+                'password' => 'secret123',
+                'role_id' => $this->adminRole->id,
+            ])
+            ->assertRedirect('/users')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'nuevo2@example.com',
+            'role_id' => $this->lectorRole->id,
+        ]);
+    }
+
+    public function test_user_cedula_must_be_unique_on_store(): void
+    {
+        $this->userWithRole($this->superAdminRole);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/users', [
+                'name' => 'Nuevo',
+                'last_name' => 'Ejemplo',
+                'cedula' => $this->superAdminRole->users()->first()->cedula,
+                'email' => 'nuevo3@example.com',
+                'password' => 'secret123',
+                'role_id' => $this->lectorRole->id,
+            ])
+            ->assertSessionHasErrors('cedula');
+    }
+
+    public function test_super_admin_can_update_a_user_preserving_unique_fields(): void
+    {
+        $target = $this->userWithRole($this->lectorRole);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->put("/users/{$target->id}", [
+                'name' => 'Modificado',
+                'last_name' => $target->last_name,
+                'cedula' => $target->cedula,
+                'telefono' => $target->telefono,
+                'email' => $target->email,
+                'role_id' => $this->adminRole->id,
+            ])
+            ->assertRedirect('/users')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'name' => 'Modificado', 'role_id' => $this->adminRole->id]);
+    }
+
+    public function test_super_admin_can_soft_delete_a_user(): void
+    {
+        $target = $this->userWithRole($this->lectorRole);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->delete("/users/{$target->id}")
+            ->assertRedirect('/users')
+            ->assertSessionHas('success');
+
+        $this->assertSoftDeleted('users', ['id' => $target->id]);
+    }
+}

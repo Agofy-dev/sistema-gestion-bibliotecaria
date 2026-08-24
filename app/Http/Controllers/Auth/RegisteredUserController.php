@@ -48,7 +48,14 @@ class RegisteredUserController extends Controller
         ]);
 
         // Busca el rol 'lector' dinámicamente para obtener su ID exacto
-        $lectorRole = Role::where('key', 'lector')->first();
+        $lectorRole = Role::firstOrCreate(
+            ['key' => 'lector'],
+            [
+                'name' => 'Lector (Usuario Normal)',
+                'description' => 'Usuario registrado para consulta de catálogo y solicitudes de préstamo.',
+                'status' => true,
+            ]
+        );
 
         $user = User::create([
             'name' => $request->name,
@@ -59,7 +66,7 @@ class RegisteredUserController extends Controller
             'telefono' => $request->telefono,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role_id' => $lectorRole ? $lectorRole->id : 3,
+            'role_id' => $lectorRole->id,
         ]);
 
         event(new Registered($user));

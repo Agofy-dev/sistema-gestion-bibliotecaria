@@ -29,6 +29,17 @@
                             {{ __('Autores') }}
                         </x-nav-link>
                     @endif
+
+                    <!-- Visible solo para SuperAdmin -->
+                    @if(Auth::user()->hasRole('super_admin'))
+                        <x-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
+                            {{ __('Roles') }}
+                        </x-nav-link>
+
+                        <x-nav-link :href="route('permissions.index')" :active="request()->routeIs('permissions.*')">
+                            {{ __('Permisos') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -92,6 +103,16 @@
 
                 <x-responsive-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
                     {{ __('Autores') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->hasRole('super_admin'))
+                <x-responsive-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
+                    {{ __('Roles') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('permissions.index')" :active="request()->routeIs('permissions.*')">
+                    {{ __('Permisos') }}
                 </x-responsive-nav-link>
             @endif
         </div>

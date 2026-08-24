@@ -1,12 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController; // <--- 1. Agregado
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\App;
-
-App::setLocale('es');
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,7 +23,7 @@ Route::middleware('auth')->group(function () {
 
 // <--- 2. Agregado: Rutas del CRUD para el Administrador
 Route::middleware(['auth', 'admin'])->group(function () {
-    Route::resource('users', UserController::class);
+    Route::resource('users', UserController::class)->except(['show']);
 
     // <--- 3. Agregado: Rutas del CRUD de Autores para el Administrador
     Route::resource('authors', AuthorController::class)->only([
@@ -35,6 +34,12 @@ Route::middleware(['auth', 'admin'])->group(function () {
         'update',
         'destroy',
     ]);
+
+    // Módulo de Roles y Permisos: restringido a SuperAdmin
+    Route::middleware('super_admin')->group(function () {
+        Route::resource('roles', RoleController::class)->except(['show']);
+        Route::resource('permissions', PermissionController::class)->except(['show']);
+    });
 });
 
 require __DIR__.'/auth.php';

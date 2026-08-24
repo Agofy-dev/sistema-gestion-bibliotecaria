@@ -2,33 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAuthorRequest;
+use App\Http\Requests\UpdateAuthorRequest;
 use App\Models\Author;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
-class AuthorController extends Controller implements HasMiddleware
+class AuthorController extends Controller
 {
-    /**
-     * Middleware de protección usando el estándar moderno de Laravel (HasMiddleware).
-     * Restringe el acceso completo al módulo si el usuario tiene rol de 'lector'.
-     */
-    public static function middleware(): array
-    {
-        return [
-            function ($request, $next) {
-                $user = auth()->user();
-
-                if (!$user || $user->hasRole('lector')) {
-                    abort(403, 'No tiene permisos para acceder al Módulo de Autores.');
-                }
-
-                return $next($request);
-            }
-        ];
-    }
-
     // Read: getAll() -> Lista de autores
     public function index(): View
     {
@@ -44,13 +25,9 @@ class AuthorController extends Controller implements HasMiddleware
     }
 
     // Create: create($datos) -> Guardar nuevo autor
-    public function store(Request $request): RedirectResponse
+    public function store(StoreAuthorRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255',
-            'status' => 'sometimes|boolean',
-        ]);
+        $validated = $request->validated();
 
         Author::create($validated);
 
@@ -64,13 +41,9 @@ class AuthorController extends Controller implements HasMiddleware
     }
 
     // Update: update($id, $datos) -> Actualizar autor
-    public function update(Request $request, Author $author): RedirectResponse
+    public function update(UpdateAuthorRequest $request, Author $author): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255',
-            'status' => 'sometimes|boolean',
-        ]);
+        $validated = $request->validated();
 
         $author->update($validated);
 

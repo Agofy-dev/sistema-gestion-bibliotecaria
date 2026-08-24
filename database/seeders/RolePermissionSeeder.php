@@ -2,22 +2,22 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use App\Models\Role;
 use App\Models\Permission;
-use App\Models\RolePermission;
+use App\Models\Role;
+use Illuminate\Database\Seeder;
 
 class RolePermissionSeeder extends Seeder
 {
     private function populateSuperAdminPermissions(): void
     {
-        $superAdminRole = Role::where('key', 'super_admin')->first();
-        $permissions = Permission::all();
+        $superAdminRole = Role::byKey('super_admin');
 
-        foreach ($permissions as $permission) {
-            $superAdminRole->addPermission($permission);
+        if (! $superAdminRole) {
+            return;
         }
+
+        // Sincroniza de forma idempotente todos los permisos existentes al rol SuperAdmin
+        $superAdminRole->permissions()->sync(Permission::all()->pluck('id'));
     }
 
     /**
