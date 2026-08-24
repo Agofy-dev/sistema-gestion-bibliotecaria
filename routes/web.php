@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\BookCategoryController;
 use App\Http\Controllers\BookCollectionController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ProfileController;
@@ -50,6 +51,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     // <--- 5. Agregado: Rutas del CRUD de Ubicaciones para el Administrador
     Route::resource('locations', LocationController::class)->only([
+        'index',
+        'create',
+        'store',
+        'edit',
+        'update',
+        'destroy',
+    ]);
+
+    // <--- 6. Agregado: Rutas del CRUD de Categorías Bibliográficas para el Administrador
+    Route::resource('book-categories', BookCategoryController::class)->only([
         'index',
         'create',
         'store',
