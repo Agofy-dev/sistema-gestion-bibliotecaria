@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use App\Models\Role;
 use App\Models\Permission;
-use App\Models\RolePermission;
+use App\Models\Role;
+use Illuminate\Database\Seeder;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -15,9 +13,9 @@ class RolePermissionSeeder extends Seeder
         $superAdminRole = Role::where('key', 'super_admin')->first();
         $permissions = Permission::all();
 
-        foreach ($permissions as $permission) {
-            $superAdminRole->addPermission($permission);
-        }
+        // syncWithoutDetaching hace el seeder idempotente: adjunta los
+        // permisos faltantes sin duplicar filas en la tabla pivote.
+        $superAdminRole->permissions()->syncWithoutDetaching($permissions->pluck('id'));
     }
 
     /**

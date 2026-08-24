@@ -2,19 +2,18 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Permission;
+use Illuminate\Database\Seeder;
 
 class PermissionSeeder extends Seeder
 {
     private function createPermission(string $name, string $module, string $action): void
     {
-        Permission::create([
-            'name' => $name,
-            'module' => $module,
-            'action' => $action,
-        ]);
+        // firstOrCreate hace el seeder idempotente (re-ejecutable sin duplicar).
+        Permission::firstOrCreate(
+            ['module' => $module, 'action' => $action],
+            ['name' => $name]
+        );
     }
 
     private function createUsersPermissions(): void
