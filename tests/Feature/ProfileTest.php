@@ -29,6 +29,9 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->patch('/profile', [
                 'name' => 'Test User',
+                'last_name' => 'Tester',
+                'cedula' => 'V-12345678',
+                'telefono' => '04141234567',
                 'email' => 'test@example.com',
             ]);
 
@@ -51,6 +54,9 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->patch('/profile', [
                 'name' => 'Test User',
+                'last_name' => 'Tester',
+                'cedula' => 'V-12345678',
+                'telefono' => '04141234567',
                 'email' => $user->email,
             ]);
 
@@ -76,7 +82,7 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted($user->fresh());
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
