@@ -29,9 +29,11 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->patch('/profile', [
                 'name' => 'Test User',
-                'last_name' => 'Tester',
-                'cedula' => 'V-12345678',
-                'telefono' => '04141234567',
+                'second_name' => 'Middle',
+                'last_name' => 'Doe',
+                'second_last_name' => 'Smith',
+                'cedula' => '12345678',
+                'telefono' => '0412-5555555',
                 'email' => 'test@example.com',
             ]);
 
@@ -42,6 +44,8 @@ class ProfileTest extends TestCase
         $user->refresh();
 
         $this->assertSame('Test User', $user->name);
+        $this->assertSame('Doe', $user->last_name);
+        $this->assertSame('12345678', $user->cedula);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
     }
@@ -54,9 +58,9 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->patch('/profile', [
                 'name' => 'Test User',
-                'last_name' => 'Tester',
-                'cedula' => 'V-12345678',
-                'telefono' => '04141234567',
+                'last_name' => $user->last_name,
+                'cedula' => $user->cedula,
+                'telefono' => $user->telefono,
                 'email' => $user->email,
             ]);
 
@@ -82,7 +86,7 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertSoftDeleted($user->fresh());
+        $this->assertSoftDeleted('users', ['id' => $user->id]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

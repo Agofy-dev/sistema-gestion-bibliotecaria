@@ -19,12 +19,13 @@
                         {{ __('Inicio') }}
                     </x-nav-link>
 
-                    <!-- Visible para SuperAdmin, Admin o cualquier rol excepto Lector -->
-                    @if(!Auth::user()->hasRole('lector'))
+                    @if(Auth::user()->hasPermission('users', 'read'))
                         <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                             {{ __('Gestión de Usuarios') }}
                         </x-nav-link>
+                    @endif
 
+                    @if(Auth::user()->hasPermission('authors', 'read'))
                         <x-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
                             {{ __('Autores') }}
                         </x-nav-link>
@@ -39,6 +40,18 @@
 
                         <x-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
                             {{ __('Categorías') }}
+                        </x-nav-link>
+                    @endif
+
+                    @if(Auth::user()->hasPermission('roles', 'read'))
+                        <x-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
+                            {{ __('Roles') }}
+                        </x-nav-link>
+                    @endif
+
+                    @if(Auth::user()->hasPermission('permissions', 'read'))
+                        <x-nav-link :href="route('permissions.index')" :active="request()->routeIs('permissions.*')">
+                            {{ __('Permisos') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -97,11 +110,13 @@
                 {{ __('Inicio') }}
             </x-responsive-nav-link>
 
-            @if(!Auth::user()->hasRole('lector'))
+            @if(Auth::user()->hasPermission('users', 'read'))
                 <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                     {{ __('Gestión de Usuarios') }}
                 </x-responsive-nav-link>
+            @endif
 
+            @if(Auth::user()->hasPermission('authors', 'read'))
                 <x-responsive-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
                     {{ __('Autores') }}
                 </x-responsive-nav-link>
@@ -116,6 +131,18 @@
 
                 <x-responsive-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
                     {{ __('Categorías') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->hasPermission('roles', 'read'))
+                <x-responsive-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
+                    {{ __('Roles') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->hasPermission('permissions', 'read'))
+                <x-responsive-nav-link :href="route('permissions.index')" :active="request()->routeIs('permissions.*')">
+                    {{ __('Permisos') }}
                 </x-responsive-nav-link>
             @endif
         </div>

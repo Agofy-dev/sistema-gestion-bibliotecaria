@@ -23,6 +23,8 @@ class RegistrationTest extends TestCase
 
         $response = $this->post('/register', [
             'name' => 'Test User',
+            'last_name' => 'Example',
+            'cedula' => '12345678',
             'email' => 'test@example.com',
             'cedula' => 'V-12345678',
             'password' => 'password',

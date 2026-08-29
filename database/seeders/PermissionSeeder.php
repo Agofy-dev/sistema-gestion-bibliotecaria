@@ -9,8 +9,7 @@ class PermissionSeeder extends Seeder
 {
     private function createPermission(string $name, string $module, string $action): void
     {
-        // firstOrCreate hace el seeder idempotente (re-ejecutable sin duplicar).
-        Permission::firstOrCreate(
+        Permission::updateOrCreate(
             ['module' => $module, 'action' => $action],
             ['name' => $name]
         );
@@ -30,6 +29,22 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Leer autores', module: 'authors', action: 'read');
         $this->createPermission(name: 'Actualizar autor', module: 'authors', action: 'update');
         $this->createPermission(name: 'Eliminar autor', module: 'authors', action: 'delete');
+    }
+
+    private function createRolesPermissions(): void
+    {
+        $this->createPermission(name: 'Crear rol', module: 'roles', action: 'create');
+        $this->createPermission(name: 'Leer roles', module: 'roles', action: 'read');
+        $this->createPermission(name: 'Actualizar rol', module: 'roles', action: 'update');
+        $this->createPermission(name: 'Eliminar rol', module: 'roles', action: 'delete');
+    }
+
+    private function createPermissionsPermissions(): void
+    {
+        $this->createPermission(name: 'Crear permiso', module: 'permissions', action: 'create');
+        $this->createPermission(name: 'Leer permisos', module: 'permissions', action: 'read');
+        $this->createPermission(name: 'Actualizar permiso', module: 'permissions', action: 'update');
+        $this->createPermission(name: 'Eliminar permiso', module: 'permissions', action: 'delete');
     }
 
     private function createBookCollectionsPermissions(): void
@@ -63,6 +78,8 @@ class PermissionSeeder extends Seeder
     {
         $this->createUsersPermissions();
         $this->createAuthorsPermissions();
+        $this->createRolesPermissions();
+        $this->createPermissionsPermissions();
         $this->createBookCollectionsPermissions();
         $this->createLocationsPermissions();
         $this->createBookCategoriesPermissions();

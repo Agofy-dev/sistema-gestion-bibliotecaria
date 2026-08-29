@@ -4,12 +4,11 @@ use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookCategoryController;
 use App\Http\Controllers\BookCollectionController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\UserController; // <--- 1. Agregado
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\App;
-
-App::setLocale('es');
 
 Route::get('/', function () {
     return view('welcome');
@@ -25,21 +24,88 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// <--- 2. Agregado: Rutas del CRUD para el Administrador
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::resource('users', UserController::class);
+Route::middleware(['auth'])->group(function () {
+    // Users
+    Route::get('users', [UserController::class, 'index'])
+        ->middleware('check_permission:users,read')
+        ->name('users.index');
+    Route::get('users/create', [UserController::class, 'create'])
+        ->middleware('check_permission:users,create')
+        ->name('users.create');
+    Route::post('users', [UserController::class, 'store'])
+        ->middleware('check_permission:users,create')
+        ->name('users.store');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])
+        ->middleware('check_permission:users,update')
+        ->name('users.edit');
+    Route::put('users/{user}', [UserController::class, 'update'])
+        ->middleware('check_permission:users,update')
+        ->name('users.update');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])
+        ->middleware('check_permission:users,delete')
+        ->name('users.destroy');
 
-    // <--- 3. Agregado: Rutas del CRUD de Autores para el Administrador
-    Route::resource('authors', AuthorController::class)->only([
-        'index',
-        'create',
-        'store',
-        'edit',
-        'update',
-        'destroy',
-    ]);
+    // Authors
+    Route::get('authors', [AuthorController::class, 'index'])
+        ->middleware('check_permission:authors,read')
+        ->name('authors.index');
+    Route::get('authors/create', [AuthorController::class, 'create'])
+        ->middleware('check_permission:authors,create')
+        ->name('authors.create');
+    Route::post('authors', [AuthorController::class, 'store'])
+        ->middleware('check_permission:authors,create')
+        ->name('authors.store');
+    Route::get('authors/{author}/edit', [AuthorController::class, 'edit'])
+        ->middleware('check_permission:authors,update')
+        ->name('authors.edit');
+    Route::put('authors/{author}', [AuthorController::class, 'update'])
+        ->middleware('check_permission:authors,update')
+        ->name('authors.update');
+    Route::delete('authors/{author}', [AuthorController::class, 'destroy'])
+        ->middleware('check_permission:authors,delete')
+        ->name('authors.destroy');
 
-    // <--- 4. Agregado: Rutas del CRUD de Colecciones Bibliográficas para el Administrador
+    // Roles
+    Route::get('roles', [RoleController::class, 'index'])
+        ->middleware('check_permission:roles,read')
+        ->name('roles.index');
+    Route::get('roles/create', [RoleController::class, 'create'])
+        ->middleware('check_permission:roles,create')
+        ->name('roles.create');
+    Route::post('roles', [RoleController::class, 'store'])
+        ->middleware('check_permission:roles,create')
+        ->name('roles.store');
+    Route::get('roles/{role}/edit', [RoleController::class, 'edit'])
+        ->middleware('check_permission:roles,update')
+        ->name('roles.edit');
+    Route::put('roles/{role}', [RoleController::class, 'update'])
+        ->middleware('check_permission:roles,update')
+        ->name('roles.update');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+        ->middleware('check_permission:roles,delete')
+        ->name('roles.destroy');
+
+    // Permissions
+    Route::get('permissions', [PermissionController::class, 'index'])
+        ->middleware('check_permission:permissions,read')
+        ->name('permissions.index');
+    Route::get('permissions/create', [PermissionController::class, 'create'])
+        ->middleware('check_permission:permissions,create')
+        ->name('permissions.create');
+    Route::post('permissions', [PermissionController::class, 'store'])
+        ->middleware('check_permission:permissions,create')
+        ->name('permissions.store');
+    Route::get('permissions/{permission}/edit', [PermissionController::class, 'edit'])
+        ->middleware('check_permission:permissions,update')
+        ->name('permissions.edit');
+    Route::put('permissions/{permission}', [PermissionController::class, 'update'])
+        ->middleware('check_permission:permissions,update')
+        ->name('permissions.update');
+    Route::delete('permissions/{permission}', [PermissionController::class, 'destroy'])
+        ->middleware('check_permission:permissions,delete')
+        ->name('permissions.destroy');
+
+    // Book Collections (from develop)
     Route::resource('book-collections', BookCollectionController::class)->only([
         'index',
         'create',
@@ -49,7 +115,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         'destroy',
     ]);
 
-    // <--- 5. Agregado: Rutas del CRUD de Ubicaciones para el Administrador
+    // Locations (from develop)
     Route::resource('locations', LocationController::class)->only([
         'index',
         'create',
@@ -59,7 +125,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         'destroy',
     ]);
 
-    // <--- 6. Agregado: Rutas del CRUD de Categorías Bibliográficas para el Administrador
+    // Book Categories (from develop)
     Route::resource('book-categories', BookCategoryController::class)->only([
         'index',
         'create',

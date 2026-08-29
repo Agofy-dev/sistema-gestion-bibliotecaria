@@ -30,20 +30,28 @@ class UserFactory extends Factory
             'second_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'second_last_name' => fake()->lastName(),
-            'email' => fake()->unique()->safeEmail(),
             'cedula' => fake()->unique()->numerify('V-########'),
             'telefono' => fake()->unique()->numerify('0412#######'),
+            'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role_id' => Role::firstOrCreate(
-                ['key' => 'lector'],
-                [
-                    'name' => 'Lector (Usuario Normal)',
-                    'description' => 'Usuario registrado para consulta de catálogo y solicitudes de préstamo.',
-                ]
-            )->id,
+            'role_id' => $this->lectorRoleId(),
         ];
+    }
+
+    private function lectorRoleId(): int
+    {
+        $role = Role::firstOrCreate(
+            ['key' => 'lector'],
+            [
+                'name' => 'Lector (Usuario Normal)',
+                'description' => 'Usuario registrado para consulta de catálogo y solicitudes de préstamo.',
+                'status' => true,
+            ]
+        );
+
+        return $role->id;
     }
 
     /**
