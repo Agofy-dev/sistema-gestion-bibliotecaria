@@ -11,11 +11,19 @@ use Illuminate\View\View;
 
 class RoleController extends Controller
 {
+    private function authorize(string $module, string $action): void
+    {
+        if (! auth()->user()->hasPermission($module, $action)) {
+            abort(403, 'No tiene permisos para realizar esta acción.');
+        }
+    }
+
     /**
      * Muestra la lista general de roles con el conteo de usuarios y permisos.
      */
     public function index(): View
     {
+        $this->authorize('roles', 'read');
         $roles = Role::withCount(['users', 'permissions'])->orderBy('id')->get();
 
         return view('roles.index', compact('roles'));
@@ -26,6 +34,7 @@ class RoleController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('roles', 'create');
         $permissions = Permission::orderBy('module')->orderBy('action')->get()->groupBy('module');
 
         return view('roles.create', compact('permissions'));
@@ -36,6 +45,7 @@ class RoleController extends Controller
      */
     public function store(StoreRoleRequest $request): RedirectResponse
     {
+        $this->authorize('roles', 'create');
         $validated = $request->validated();
 
         $role = Role::create([
@@ -55,6 +65,7 @@ class RoleController extends Controller
      */
     public function edit(Role $role): View
     {
+        $this->authorize('roles', 'update');
         $role->load('permissions');
         $permissions = Permission::orderBy('module')->orderBy('action')->get()->groupBy('module');
 
@@ -66,6 +77,7 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
+        $this->authorize('roles', 'update');
         $validated = $request->validated();
 
         $role->update([
@@ -85,6 +97,7 @@ class RoleController extends Controller
      */
     public function destroy(Role $role): RedirectResponse
     {
+        $this->authorize('roles', 'delete');
         if ($role->key === 'super_admin') {
             abort(403, 'No se puede eliminar el rol SuperAdmin.');
         }

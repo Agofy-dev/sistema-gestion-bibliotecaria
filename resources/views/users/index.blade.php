@@ -14,13 +14,15 @@
                 </div>
                 
                 <div class="mt-4 sm:mt-0">
-                    <a href="{{ route('users.create') }}" 
-                        class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
-                        <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                        Nuevo Usuario
-                    </a>
+                    @if(Auth::user()->hasPermission('users', 'create'))
+                        <a href="{{ route('users.create') }}" 
+                            class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
+                            <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Nuevo Usuario
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -87,22 +89,26 @@
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         <div class="flex justify-center items-center space-x-3">
-                                            <!-- Botón Editar -->
-                                            <a href="{{ route('users.edit', $user->id) }}" 
-                                                class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
-                                                Editar
-                                            </a>
+                                            @if(Auth::user()->hasPermission('users', 'update'))
+                                                <a href="{{ route('users.edit', $user->id) }}" 
+                                                    class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
+                                                    Editar
+                                                </a>
+                                            @endif
 
-                                            <span class="text-[#d1c9b8]">|</span>
+                                            @if(Auth::user()->hasPermission('users', 'update') && Auth::user()->hasPermission('users', 'delete'))
+                                                <span class="text-[#d1c9b8]">|</span>
+                                            @endif
 
-                                            <!-- Botón Eliminar -->
-                                            <form action="{{ route('users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('¿Está seguro de eliminar este usuario?');" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-red-700 hover:text-red-900 font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
-                                                    Eliminar
-                                                </button>
-                                            </form>
+                                            @if(Auth::user()->hasPermission('users', 'delete'))
+                                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('¿Está seguro de eliminar este usuario?');" class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-red-700 hover:text-red-900 font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
+                                                        Eliminar
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

@@ -25,6 +25,40 @@ class RoleControllerTest extends TestCase
         $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
         $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
         $this->lectorRole = Role::create(['key' => 'lector', 'name' => 'Lector (Usuario Normal)', 'description' => 'Consulta', 'status' => true]);
+
+        $this->seedPermissions();
+    }
+
+    private function seedPermissions(): void
+    {
+        $modules = ['users', 'authors', 'roles', 'permissions'];
+        $actions = ['create', 'read', 'update', 'delete'];
+        $allPermissions = [];
+
+        foreach ($modules as $module) {
+            foreach ($actions as $action) {
+                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
+                $allPermissions[] = $perm->id;
+            }
+        }
+
+        $this->superAdminRole->permissions()->sync($allPermissions);
+
+        $adminPerms = Permission::where('module', 'users')->whereIn('action', ['read', 'update'])
+            ->orWhere('module', 'authors')
+            ->orWhere(function ($q) {
+                $q->where('module', 'roles')->where('action', 'read');
+            })
+            ->orWhere(function ($q) {
+                $q->where('module', 'permissions')->where('action', 'read');
+            })->pluck('id');
+        $this->adminRole->permissions()->sync($adminPerms);
+
+        $lectorPerms = Permission::where('module', 'users')->where('action', 'read')
+            ->orWhere(function ($q) {
+                $q->where('module', 'authors')->where('action', 'read');
+            })->pluck('id');
+        $this->lectorRole->permissions()->sync($lectorPerms);
     }
 
     private function userWithRole(Role $role): User
@@ -41,13 +75,17 @@ class RoleControllerTest extends TestCase
     {
         $this->actingAs($this->userWithRole($this->lectorRole))
             ->get('/roles')
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
     }
 
-    public function test_admin_cannot_access_roles_module(): void
+    public function test_admin_can_view_roles_index_but_cannot_create(): void
     {
         $this->actingAs($this->userWithRole($this->adminRole))
             ->get('/roles')
+            ->assertOk();
+
+        $this->actingAs($this->userWithRole($this->adminRole))
+            ->get('/roles/create')
             ->assertForbidden();
     }
 

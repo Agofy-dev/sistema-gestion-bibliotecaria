@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Author;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,6 +26,40 @@ class AuthorControllerTest extends TestCase
         $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
         $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
         $this->lectorRole = Role::create(['key' => 'lector', 'name' => 'Lector (Usuario Normal)', 'description' => 'Consulta', 'status' => true]);
+
+        $this->seedPermissions();
+    }
+
+    private function seedPermissions(): void
+    {
+        $modules = ['users', 'authors', 'roles', 'permissions'];
+        $actions = ['create', 'read', 'update', 'delete'];
+        $allPermissions = [];
+
+        foreach ($modules as $module) {
+            foreach ($actions as $action) {
+                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
+                $allPermissions[] = $perm->id;
+            }
+        }
+
+        $this->superAdminRole->permissions()->sync($allPermissions);
+
+        $adminPerms = Permission::where('module', 'users')->whereIn('action', ['read', 'update'])
+            ->orWhere('module', 'authors')
+            ->orWhere(function ($q) {
+                $q->where('module', 'roles')->where('action', 'read');
+            })
+            ->orWhere(function ($q) {
+                $q->where('module', 'permissions')->where('action', 'read');
+            })->pluck('id');
+        $this->adminRole->permissions()->sync($adminPerms);
+
+        $lectorPerms = Permission::where('module', 'users')->where('action', 'read')
+            ->orWhere(function ($q) {
+                $q->where('module', 'authors')->where('action', 'read');
+            })->pluck('id');
+        $this->lectorRole->permissions()->sync($lectorPerms);
     }
 
     private function userWithRole(Role $role): User
@@ -37,11 +72,15 @@ class AuthorControllerTest extends TestCase
         $this->get('/authors')->assertRedirect('/login');
     }
 
-    public function test_lector_cannot_access_authors_module(): void
+    public function test_lector_can_view_authors_index_but_cannot_create(): void
     {
         $this->actingAs($this->userWithRole($this->lectorRole))
             ->get('/authors')
-            ->assertRedirect('/dashboard');
+            ->assertOk();
+
+        $this->actingAs($this->userWithRole($this->lectorRole))
+            ->get('/authors/create')
+            ->assertForbidden();
     }
 
     public function test_super_admin_can_view_authors_index(): void

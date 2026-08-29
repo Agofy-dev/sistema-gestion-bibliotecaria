@@ -16,8 +16,41 @@ class RolePermissionSeeder extends Seeder
             return;
         }
 
-        // Sincroniza de forma idempotente todos los permisos existentes al rol SuperAdmin
         $superAdminRole->permissions()->sync(Permission::all()->pluck('id'));
+    }
+
+    private function populateAdminPermissions(): void
+    {
+        $adminRole = Role::byKey('admin');
+
+        if (! $adminRole) {
+            return;
+        }
+
+        $adminPermissions = Permission::where(function ($query) {
+            $query->where('module', 'users')->whereIn('action', ['read', 'update'])
+                ->orWhere('module', 'authors')
+                ->orWhere('module', 'roles')->where('action', 'read')
+                ->orWhere('module', 'permissions')->where('action', 'read');
+        })->pluck('id');
+
+        $adminRole->permissions()->sync($adminPermissions);
+    }
+
+    private function populateLectorPermissions(): void
+    {
+        $lectorRole = Role::byKey('lector');
+
+        if (! $lectorRole) {
+            return;
+        }
+
+        $lectorPermissions = Permission::where(function ($query) {
+            $query->where('module', 'users')->where('action', 'read')
+                ->orWhere('module', 'authors')->where('action', 'read');
+        })->pluck('id');
+
+        $lectorRole->permissions()->sync($lectorPermissions);
     }
 
     /**
@@ -26,5 +59,7 @@ class RolePermissionSeeder extends Seeder
     public function run(): void
     {
         $this->populateSuperAdminPermissions();
+        $this->populateAdminPermissions();
+        $this->populateLectorPermissions();
     }
 }

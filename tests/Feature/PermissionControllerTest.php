@@ -22,6 +22,34 @@ class PermissionControllerTest extends TestCase
 
         $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
         $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
+
+        $this->seedPermissions();
+    }
+
+    private function seedPermissions(): void
+    {
+        $modules = ['users', 'authors', 'roles', 'permissions'];
+        $actions = ['create', 'read', 'update', 'delete'];
+        $allPermissions = [];
+
+        foreach ($modules as $module) {
+            foreach ($actions as $action) {
+                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
+                $allPermissions[] = $perm->id;
+            }
+        }
+
+        $this->superAdminRole->permissions()->sync($allPermissions);
+
+        $adminPerms = Permission::where('module', 'users')->whereIn('action', ['read', 'update'])
+            ->orWhere('module', 'authors')
+            ->orWhere(function ($q) {
+                $q->where('module', 'roles')->where('action', 'read');
+            })
+            ->orWhere(function ($q) {
+                $q->where('module', 'permissions')->where('action', 'read');
+            })->pluck('id');
+        $this->adminRole->permissions()->sync($adminPerms);
     }
 
     private function userWithRole(Role $role): User
@@ -34,10 +62,14 @@ class PermissionControllerTest extends TestCase
         $this->get('/permissions')->assertRedirect('/login');
     }
 
-    public function test_admin_cannot_access_permissions_module(): void
+    public function test_admin_can_view_permissions_index_but_cannot_create(): void
     {
         $this->actingAs($this->userWithRole($this->adminRole))
             ->get('/permissions')
+            ->assertOk();
+
+        $this->actingAs($this->userWithRole($this->adminRole))
+            ->get('/permissions/create')
             ->assertForbidden();
     }
 

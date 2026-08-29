@@ -10,11 +10,19 @@ use Illuminate\View\View;
 
 class PermissionController extends Controller
 {
+    private function authorize(string $module, string $action): void
+    {
+        if (! auth()->user()->hasPermission($module, $action)) {
+            abort(403, 'No tiene permisos para realizar esta acción.');
+        }
+    }
+
     /**
      * Muestra la lista general de permisos con el conteo de roles asociados.
      */
     public function index(): View
     {
+        $this->authorize('permissions', 'read');
         $permissions = Permission::withCount('roles')
             ->orderBy('module')
             ->orderBy('action')
@@ -28,6 +36,8 @@ class PermissionController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('permissions', 'create');
+
         return view('permissions.create');
     }
 
@@ -36,6 +46,7 @@ class PermissionController extends Controller
      */
     public function store(StorePermissionRequest $request): RedirectResponse
     {
+        $this->authorize('permissions', 'create');
         $validated = $request->validated();
 
         Permission::create([
@@ -52,6 +63,8 @@ class PermissionController extends Controller
      */
     public function edit(Permission $permission): View
     {
+        $this->authorize('permissions', 'update');
+
         return view('permissions.edit', compact('permission'));
     }
 
@@ -60,6 +73,7 @@ class PermissionController extends Controller
      */
     public function update(UpdatePermissionRequest $request, Permission $permission): RedirectResponse
     {
+        $this->authorize('permissions', 'update');
         $validated = $request->validated();
 
         $permission->update([
@@ -76,6 +90,7 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission): RedirectResponse
     {
+        $this->authorize('permissions', 'delete');
         $permission->delete();
 
         return redirect()->route('permissions.index')->with('success', 'Permiso eliminado correctamente.');

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Casts\Attribute; 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -68,7 +68,7 @@ class User extends Authenticatable
      */
     public function hasRole(string|array $roles): bool
     {
-        if (!$this->role) {
+        if (! $this->role) {
             return false;
         }
 
@@ -86,6 +86,21 @@ class User extends Authenticatable
         }
 
         return false;
+    }
+
+    /**
+     * Verifica si el usuario posee un permiso específico por módulo y acción.
+     */
+    public function hasPermission(string $module, string $action): bool
+    {
+        if (! $this->role) {
+            return false;
+        }
+
+        return $this->role->permissions()
+            ->where('module', $module)
+            ->where('action', $action)
+            ->exists();
     }
 
     /**
