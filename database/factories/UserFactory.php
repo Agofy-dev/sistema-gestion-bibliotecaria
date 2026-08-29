@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -27,14 +26,14 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->firstName(),
-            'second_name' => fake()->firstName(),
+            'second_name' => fake()->optional()->firstName() ?? '',
             'last_name' => fake()->lastName(),
-            'second_last_name' => fake()->lastName(),
+            'second_last_name' => fake()->optional()->lastName() ?? '',
             'cedula' => fake()->unique()->numerify('V-########'),
             'telefono' => fake()->unique()->numerify('0412#######'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= 'password',
             'remember_token' => Str::random(10),
             'role_id' => $this->lectorRoleId(),
         ];
