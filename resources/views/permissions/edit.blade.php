@@ -26,6 +26,7 @@
                         <div>
                             <label for="module" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Módulo *</label>
                             <x-text-input id="module" name="module" type="text" value="{{ old('module', $permission->module) }}" class="mt-1 block w-full" required />
+                            <p class="text-xs text-[#7c735a] mt-1">Nombre del módulo al que corresponde este permiso. Ejemplo: <code>books</code>, <code>authors</code>.</p>
                             <x-input-error :messages="$errors->get('module')" class="mt-2" />
                         </div>
 
@@ -39,6 +40,19 @@
                                 <option value="delete" {{ old('action', $permission->action) == 'delete' ? 'selected' : '' }}>Eliminar (delete)</option>
                             </select>
                             <x-input-error :messages="$errors->get('action')" class="mt-2" />
+                        </div>
+                    </div>
+
+                    <!-- Info Banner -->
+                    <div class="p-4 bg-[#f0ebe1] rounded-md border border-[#e2dcce]">
+                        <div class="flex items-start space-x-3">
+                            <svg class="w-5 h-5 text-[#5c3e21] mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div class="text-xs text-[#6b634b]">
+                                <p class="font-semibold text-[#4a432e]">Nota importante</p>
+                                <p class="mt-1">Modificar este permiso actualizará su definición. Los roles que ya lo tengan asignado seguirán teniéndolo.</p>
+                            </div>
                         </div>
                     </div>
 

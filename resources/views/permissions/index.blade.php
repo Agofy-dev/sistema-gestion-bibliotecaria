@@ -62,7 +62,7 @@
                                 <th scope="col" class="px-6 py-4">Permiso</th>
                                 <th scope="col" class="px-6 py-4">Módulo</th>
                                 <th scope="col" class="px-6 py-4">Acción</th>
-                                <th scope="col" class="px-6 py-4 text-center">Roles</th>
+                                <th scope="col" class="px-6 py-4">Roles Asignados</th>
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
@@ -80,13 +80,46 @@
                                             {{ $permission->module }}
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-[#5c3e21]">
-                                        {{ $permission->action }}
-                                    </td>
-                                    <td class="px-6 py-4 text-center">
-                                        <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
-                                            {{ $permission->roles_count }}
+                                    <td class="px-6 py-4">
+                                        @php
+                                            $actionIcons = [
+                                                'create' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>',
+                                                'read' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>',
+                                                'update' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>',
+                                                'delete' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>',
+                                            ];
+                                            $actionColors = [
+                                                'create' => 'text-emerald-700 bg-emerald-50 border-emerald-300',
+                                                'read' => 'text-blue-700 bg-blue-50 border-blue-300',
+                                                'update' => 'text-amber-700 bg-amber-50 border-amber-300',
+                                                'delete' => 'text-red-700 bg-red-50 border-red-300',
+                                            ];
+                                            $actionLabels = [
+                                                'create' => 'Crear',
+                                                'read' => 'Leer',
+                                                'update' => 'Actualizar',
+                                                'delete' => 'Eliminar',
+                                            ];
+                                        @endphp
+                                        <span class="inline-flex items-center space-x-1.5 px-3 py-1 text-xs font-bold {{ $actionColors[$permission->action] ?? 'text-gray-700 bg-gray-50 border-gray-300' }} border rounded-full shadow-sm">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                {!! $actionIcons[$permission->action] ?? '' !!}
+                                            </svg>
+                                            <span>{{ $actionLabels[$permission->action] ?? $permission->action }}</span>
                                         </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        @if($permission->roles->isEmpty())
+                                            <span class="text-xs text-[#7c735a] italic">Sin roles asignados</span>
+                                        @else
+                                            <div class="flex flex-wrap gap-1">
+                                                @foreach($permission->roles as $role)
+                                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold text-[#4a432e] bg-[#f3edd9] border border-[#e2dcce] rounded-full">
+                                                        {{ $role->name }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         <div class="flex justify-center items-center space-x-3">

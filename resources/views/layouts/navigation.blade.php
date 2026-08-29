@@ -29,15 +29,21 @@
                         <x-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
                             {{ __('Autores') }}
                         </x-nav-link>
+                    @endif
 
+                    @if(Auth::user()->hasPermission('book_collections', 'read'))
                         <x-nav-link :href="route('book-collections.index')" :active="request()->routeIs('book-collections.*')">
                             {{ __('Colecciones') }}
                         </x-nav-link>
+                    @endif
 
+                    @if(Auth::user()->hasPermission('locations', 'read'))
                         <x-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">
                             {{ __('Ubicaciones') }}
                         </x-nav-link>
+                    @endif
 
+                    @if(Auth::user()->hasPermission('book_categories', 'read'))
                         <x-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
                             {{ __('Categorías') }}
                         </x-nav-link>
@@ -120,15 +126,21 @@
                 <x-responsive-nav-link :href="route('authors.index')" :active="request()->routeIs('authors.*')">
                     {{ __('Autores') }}
                 </x-responsive-nav-link>
+            @endif
 
+            @if(Auth::user()->hasPermission('book_collections', 'read'))
                 <x-responsive-nav-link :href="route('book-collections.index')" :active="request()->routeIs('book-collections.*')">
                     {{ __('Colecciones') }}
                 </x-responsive-nav-link>
+            @endif
 
+            @if(Auth::user()->hasPermission('locations', 'read'))
                 <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">
                     {{ __('Ubicaciones') }}
                 </x-responsive-nav-link>
+            @endif
 
+            @if(Auth::user()->hasPermission('book_categories', 'read'))
                 <x-responsive-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
                     {{ __('Categorías') }}
                 </x-responsive-nav-link>

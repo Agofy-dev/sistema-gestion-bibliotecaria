@@ -22,11 +22,12 @@ class RegistrationTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         $response = $this->post('/register', [
-            'name' => 'Test User',
+            'name' => 'Test',
+            'second_name' => 'User',
             'last_name' => 'Example',
-            'cedula' => '12345678',
-            'email' => 'test@example.com',
+            'second_last_name' => 'Name',
             'cedula' => 'V-12345678',
+            'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);

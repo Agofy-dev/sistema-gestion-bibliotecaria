@@ -19,6 +19,7 @@
                         <div>
                             <label for="key" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Clave (Key) *</label>
                             <x-text-input id="key" name="key" type="text" value="{{ old('key') }}" class="mt-1 block w-full" required autofocus placeholder="ej: encargado_catalogo" />
+                            <p class="text-xs text-[#7c735a] mt-1">Identificador interno del sistema. Ejemplo: <code>encargado_catalogo</code>. Sin espacios ni caracteres especiales.</p>
                             <x-input-error :messages="$errors->get('key')" class="mt-2" />
                         </div>
 
@@ -46,19 +47,36 @@
                     </div>
 
                     <!-- Permisos -->
-                    <div class="border-t border-[#e2dcce] pt-6">
-                        <h3 class="text-base font-bold text-[#373222]">Permisos del Rol</h3>
-                        <p class="text-xs text-[#6b634b] mt-1 mb-4">Seleccione los permisos que tendrá este rol.</p>
+                    <div class="border-t border-[#e2dcce] pt-6" x-data="{ selectedCount: 0, updateCount() { this.selectedCount = document.querySelectorAll('input[name=\"permissions\"]:checked').length; } }">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-base font-bold text-[#373222]">Permisos del Rol</h3>
+                            <span class="text-xs font-semibold text-[#5c3e21] bg-[#f3edd9] px-3 py-1 rounded-full border border-[#e2dcce]" x-text="selectedCount + ' permiso(s) seleccionado(s)'"></span>
+                        </div>
+                        <p class="text-xs text-[#6b634b] mt-1 mb-4">Marque o desmarque los permisos de este rol. Use los toggles de módulo para seleccionar todos de una vez.</p>
 
                         @forelse ($permissions as $module => $modulePermissions)
                             <div class="mb-4">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-[#5c3e21] mb-2">{{ $module }}</h4>
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#5c3e21]">{{ $module }}</h4>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" 
+                                            class="rounded border-[#d1c9b8] text-[#5c3e21] focus:ring-[#5c3e21]"
+                                            onchange="
+                                                const moduleCheckboxes = document.querySelectorAll('input[data-module=\'{{ $module }}\']');
+                                                moduleCheckboxes.forEach(cb => { cb.checked = this.checked; });
+                                                $el.closest('[x-data]').__x.$data.updateCount();
+                                            ">
+                                        <span class="text-xs text-[#7c735a] font-medium">Seleccionar todos</span>
+                                    </label>
+                                </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     @foreach ($modulePermissions as $permission)
                                         <label class="flex items-center space-x-3 p-3 rounded-md border border-[#d1c9b8] bg-white hover:bg-[#f7f5f0] transition cursor-pointer">
                                             <input type="checkbox" name="permissions[]" value="{{ $permission->id }}"
+                                                data-module="{{ $module }}"
                                                 class="rounded border-[#d1c9b8] text-[#5c3e21] focus:ring-[#5c3e21]"
-                                                {{ in_array($permission->id, old('permissions', [])) ? 'checked' : '' }}>
+                                                {{ in_array($permission->id, old('permissions', [])) ? 'checked' : '' }}
+                                                onchange="$el.closest('[x-data]').__x.$data.updateCount()">
                                             <span class="text-sm text-[#373222]">{{ $permission->name }}</span>
                                         </label>
                                     @endforeach

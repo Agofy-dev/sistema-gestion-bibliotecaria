@@ -2,21 +2,71 @@
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <!-- Nombre Completo -->
-        <div>
-            <x-input-label for="name" :value="__('Nombre y Apellido')" />
-            <x-text-input 
-                id="name" 
-                class="block mt-1 w-full" 
-                type="text" 
-                name="name" 
-                :value="old('name')" 
-                placeholder="Ej: Ángel Ocque"
-                required 
-                autofocus 
-                autocomplete="name" 
-            />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        <!-- Nombres -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <x-input-label for="name" :value="__('Primer Nombre')" />
+                <x-text-input 
+                    id="name" 
+                    class="block mt-1 w-full" 
+                    type="text" 
+                    name="name" 
+                    :value="old('name')" 
+                    placeholder="Ej: Ángel"
+                    required 
+                    autofocus 
+                    autocomplete="given-name" 
+                />
+                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            </div>
+
+            <div>
+                <x-input-label for="second_name" :value="__('Segundo Nombre')" />
+                <x-text-input 
+                    id="second_name" 
+                    class="block mt-1 w-full" 
+                    type="text" 
+                    name="second_name" 
+                    :value="old('second_name')" 
+                    placeholder="Ej: José"
+                    required 
+                    autocomplete="additional-name" 
+                />
+                <x-input-error :messages="$errors->get('second_name')" class="mt-2" />
+            </div>
+        </div>
+
+        <!-- Apellidos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <x-input-label for="last_name" :value="__('Primer Apellido')" />
+                <x-text-input 
+                    id="last_name" 
+                    class="block mt-1 w-full" 
+                    type="text" 
+                    name="last_name" 
+                    :value="old('last_name')" 
+                    placeholder="Ej: Ocque"
+                    required 
+                    autocomplete="family-name" 
+                />
+                <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
+            </div>
+
+            <div>
+                <x-input-label for="second_last_name" :value="__('Segundo Apellido')" />
+                <x-text-input 
+                    id="second_last_name" 
+                    class="block mt-1 w-full" 
+                    type="text" 
+                    name="second_last_name" 
+                    :value="old('second_last_name')" 
+                    placeholder="Ej: Pérez"
+                    required 
+                    autocomplete="family-name" 
+                />
+                <x-input-error :messages="$errors->get('second_last_name')" class="mt-2" />
+            </div>
         </div>
 
         <!-- Cédula de Identidad -->
