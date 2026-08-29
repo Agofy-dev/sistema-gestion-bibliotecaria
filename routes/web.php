@@ -105,35 +105,37 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('check_permission:permissions,delete')
         ->name('permissions.destroy');
 
-    // Book Collections (from develop)
-    Route::resource('book-collections', BookCollectionController::class)->only([
-        'index',
-        'create',
-        'store',
-        'edit',
-        'update',
-        'destroy',
-    ]);
+    // Book Collections (from develop) - requiere middleware admin
+    Route::middleware('admin')->group(function () {
+        Route::resource('book-collections', BookCollectionController::class)->only([
+            'index',
+            'create',
+            'store',
+            'edit',
+            'update',
+            'destroy',
+        ]);
 
-    // Locations (from develop)
-    Route::resource('locations', LocationController::class)->only([
-        'index',
-        'create',
-        'store',
-        'edit',
-        'update',
-        'destroy',
-    ]);
+        // Locations (from develop)
+        Route::resource('locations', LocationController::class)->only([
+            'index',
+            'create',
+            'store',
+            'edit',
+            'update',
+            'destroy',
+        ]);
 
-    // Book Categories (from develop)
-    Route::resource('book-categories', BookCategoryController::class)->only([
-        'index',
-        'create',
-        'store',
-        'edit',
-        'update',
-        'destroy',
-    ]);
+        // Book Categories (from develop)
+        Route::resource('book-categories', BookCategoryController::class)->only([
+            'index',
+            'create',
+            'store',
+            'edit',
+            'update',
+            'destroy',
+        ]);
+    });
 });
 
 require __DIR__.'/auth.php';
