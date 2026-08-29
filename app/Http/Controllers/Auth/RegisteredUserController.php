@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -46,7 +46,7 @@ class RegisteredUserController extends Controller
             'cedula' => $validated['cedula'],
             'telefono' => $validated['telefono'] ?? null,
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'password' => $validated['password'],
             'role_id' => $lectorRole->id,
         ]);
 
