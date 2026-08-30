@@ -9,7 +9,10 @@ use Illuminate\Validation\Rule;
 class UpdatePermissionRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Determina si el usuario esta autorizado para realizar esta solicitud.
+     *
+     * La autorizacion real la aplican el middleware 'admin' de la ruta y
+     * el middleware del controlador; aqui se permite el paso para validar.
      */
     public function authorize(): bool
     {
@@ -17,7 +20,7 @@ class UpdatePermissionRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Obtiene las reglas de validacion que aplican a la solicitud.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -32,6 +35,24 @@ class UpdatePermissionRequest extends FormRequest
                     ->where(fn ($query) => $query->where('action', $this->input('action'))),
             ],
             'action' => ['required', 'string', 'in:create,read,update,delete'],
+        ];
+    }
+
+    /**
+     * Obtiene los mensajes de validacion personalizados.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'El nombre del permiso es obligatorio.',
+            'name.max' => 'El nombre no puede exceder los :max caracteres.',
+            'module.required' => 'El modulo es obligatorio.',
+            'module.max' => 'El modulo no puede exceder los :max caracteres.',
+            'module.unique' => 'Ya existe un permiso registrado para este modulo y accion.',
+            'action.required' => 'La accion es obligatoria.',
+            'action.in' => 'La accion seleccionada no es valida.',
         ];
     }
 }
