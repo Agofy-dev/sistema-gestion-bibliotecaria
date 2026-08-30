@@ -101,6 +101,7 @@ class UserControllerTest extends TestCase
                 'telefono' => '0414-5555555',
                 'email' => 'nuevo@example.com',
                 'password' => 'secret123',
+                'password_confirmation' => 'secret123',
                 'role_id' => $this->lectorRole->id,
             ])
             ->assertRedirect('/users')
@@ -122,6 +123,7 @@ class UserControllerTest extends TestCase
                 'cedula' => '88888888',
                 'email' => 'nuevo2@example.com',
                 'password' => 'secret123',
+                'password_confirmation' => 'secret123',
                 'role_id' => $this->lectorRole->id,
             ])
             ->assertForbidden();
@@ -138,6 +140,7 @@ class UserControllerTest extends TestCase
                 'cedula' => $this->superAdminRole->users()->first()->cedula,
                 'email' => 'nuevo3@example.com',
                 'password' => 'secret123',
+                'password_confirmation' => 'secret123',
                 'role_id' => $this->lectorRole->id,
             ])
             ->assertSessionHasErrors('cedula');
