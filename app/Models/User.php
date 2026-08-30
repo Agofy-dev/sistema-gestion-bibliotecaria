@@ -104,6 +104,17 @@ class User extends Authenticatable
     }
 
     /**
+     * Verifica si el usuario posee al menos uno de los permisos especificados.
+     * Cada permiso es un array ['module', 'action'].
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        return collect($permissions)->contains(
+            fn ($permission) => $this->hasPermission($permission[0], $permission[1])
+        );
+    }
+
+    /**
      * Atributos que deben ser casteados.
      *
      * @return array<string, string>
