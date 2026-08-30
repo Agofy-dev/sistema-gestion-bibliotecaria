@@ -33,14 +33,4 @@ class Role extends Model
     {
         return $this->belongsToMany(Permission::class, 'role_permissions');
     }
-
-    public function addPermission(Permission $permission): RolePermission
-    {
-        $relation = new RolePermission;
-        $relation->role_id = $this->id;
-        $relation->permission_id = $permission->id;
-        $relation->save();
-
-        return $relation;
-    }
 }
