@@ -77,6 +77,10 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission): RedirectResponse
     {
+        if ($permission->roles()->exists()) {
+            return back()->with('error', 'No se puede eliminar un permiso que está asignado a uno o más roles.');
+        }
+
         $permission->delete();
 
         return redirect()->route('permissions.index')->with('success', 'Permiso eliminado correctamente.');
