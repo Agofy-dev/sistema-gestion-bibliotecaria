@@ -151,4 +151,76 @@ class AuthorControllerTest extends TestCase
 
         $this->assertSoftDeleted('authors', ['id' => $author->id]);
     }
+
+    public function test_author_name_must_be_unique_on_store(): void
+    {
+        Author::create(['name' => 'Autor Existente', 'code' => 'AUT-001', 'status' => true]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/authors', [
+                'name' => 'Autor Existente',
+                'code' => 'AUT-002',
+                'status' => true,
+            ])
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_update_ignores_own_name_and_code(): void
+    {
+        $author = Author::create(['name' => 'Autor', 'code' => 'AUT-001', 'status' => true]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->put("/authors/{$author->id}", [
+                'name' => 'Autor',
+                'code' => 'AUT-001',
+                'status' => true,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/authors');
+    }
+
+    public function test_super_admin_can_view_an_author(): void
+    {
+        $author = Author::create(['name' => 'Autor Visible', 'code' => 'AUT-009', 'status' => true]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get("/authors/{$author->id}")
+            ->assertOk()
+            ->assertSee('Autor Visible')
+            ->assertSee('AUT-009');
+    }
+
+    public function test_show_returns_404_for_soft_deleted_author(): void
+    {
+        $author = Author::create(['name' => 'Autor Borrado', 'code' => 'AUT-010', 'status' => true]);
+        $author->delete();
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get("/authors/{$author->id}")
+            ->assertNotFound();
+    }
+
+    public function test_index_supports_search_filter(): void
+    {
+        Author::create(['name' => 'Gabriel García Márquez', 'code' => 'AUT-GGM', 'status' => true]);
+        Author::create(['name' => 'Otro Autor', 'code' => 'AUT-OTR', 'status' => true]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/authors?search=garcía')
+            ->assertOk()
+            ->assertSee('Gabriel García Márquez')
+            ->assertDontSee('Otro Autor');
+    }
+
+    public function test_index_paginates_fifteen_records_per_page(): void
+    {
+        Author::factory()->count(16)->create();
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/authors')
+            ->assertOk()
+            ->assertViewHas('authors', function ($paginator) {
+                return $paginator->perPage() === 15 && $paginator->total() === 16;
+            });
+    }
 }

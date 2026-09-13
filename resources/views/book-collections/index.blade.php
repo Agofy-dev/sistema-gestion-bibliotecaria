@@ -50,6 +50,26 @@
                 </div>
             </div>
 
+            <!-- Buscador de Colecciones -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-[#e2dcce]">
+                <form action="{{ route('book-collections.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Buscar por nombre o código..."
+                        class="flex-1 rounded-md border-[#d1c9b8] shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-sm text-[#373222] placeholder-[#7c735a]" />
+                    <div class="flex gap-2">
+                        <button type="submit"
+                            class="inline-flex items-center px-4 py-2 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
+                            Buscar
+                        </button>
+                        @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
+                            <a href="{{ route('book-collections.index') }}"
+                                class="inline-flex items-center px-4 py-2 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
+                                Limpiar
+                            </a>
+                        @endif
+                    </div>
+                </form>
+            </div>
+
             <!-- Tabla de Colecciones -->
             <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
                 <div class="overflow-x-auto">
@@ -88,6 +108,14 @@
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         <div class="flex justify-center items-center space-x-3">
+                                            <!-- Botón Ver -->
+                                            <a href="{{ route('book-collections.show', $collection) }}"
+                                                class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
+                                                Ver
+                                            </a>
+
+                                            <span class="text-[#d1c9b8]">|</span>
+
                                             <!-- Botón Editar -->
                                             <a href="{{ route('book-collections.edit', $collection) }}"
                                                 class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
@@ -110,13 +138,22 @@
                             @empty
                                 <tr>
                                     <td colspan="5" class="px-6 py-8 text-center text-[#7c735a]">
-                                        No se encontraron colecciones registradas en la base de datos.
+                                        @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
+                                            No se encontraron colecciones para "{{ $search ?? request('search') }}".
+                                        @else
+                                            No se encontraron colecciones registradas en la base de datos.
+                                        @endif
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
+            </div>
+
+            <!-- Paginación -->
+            <div class="bg-white px-6 py-4 rounded-lg shadow-sm border border-[#e2dcce]">
+                {{ $collections->links() }}
             </div>
 
         </div>

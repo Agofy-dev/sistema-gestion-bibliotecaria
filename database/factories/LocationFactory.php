@@ -21,6 +21,7 @@ class LocationFactory extends Factory
             'name' => fake()->unique()->company(),
             'code' => fake()->unique()->bothify('LOC-####'),
             'status' => true,
+            'disable' => false,
         ];
     }
 

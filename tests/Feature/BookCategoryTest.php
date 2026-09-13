@@ -176,4 +176,81 @@ class BookCategoryTest extends TestCase
 
         $this->assertSoftDeleted($category);
     }
+
+    public function test_name_must_be_unique_on_creation(): void
+    {
+        BookCategory::factory()->create(['name' => 'Novela Única', 'code' => 'CAT-0001']);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->post('/book-categories', [
+                'name' => 'Novela Única',
+                'code' => 'CAT-0002',
+                'status' => 1,
+            ])
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_update_ignores_own_name(): void
+    {
+        $category = BookCategory::factory()->create(['name' => 'Nombre Propio']);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->put("/book-categories/{$category->id}", [
+                'name' => 'Nombre Propio',
+                'code' => $category->code,
+                'status' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_admin_can_view_a_category(): void
+    {
+        $category = BookCategory::factory()->create(['name' => 'Categoría Visible']);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get("/book-categories/{$category->id}")
+            ->assertOk()
+            ->assertSee('Categoría Visible')
+            ->assertSee($category->code);
+    }
+
+    public function test_show_returns_404_for_soft_deleted_category(): void
+    {
+        $category = BookCategory::factory()->create();
+        $category->delete();
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get("/book-categories/{$category->id}")
+            ->assertNotFound();
+    }
+
+    public function test_index_supports_search_filter(): void
+    {
+        BookCategory::factory()->create(['name' => 'Novela Histórica', 'code' => 'CAT-HIS']);
+        BookCategory::factory()->create(['name' => 'Poesía Moderna', 'code' => 'CAT-POE']);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/book-categories?search=novela')
+            ->assertOk()
+            ->assertSee('Novela Histórica')
+            ->assertDontSee('Poesía Moderna');
+    }
+
+    public function test_index_paginates_fifteen_records_per_page(): void
+    {
+        BookCategory::factory()->count(16)->create();
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/book-categories')
+            ->assertOk()
+            ->assertViewHas('categories', function ($paginator) {
+                return $paginator->perPage() === 15 && $paginator->total() === 16;
+            });
+    }
 }

@@ -21,6 +21,7 @@ class BookCollectionFactory extends Factory
             'name' => fake()->unique()->company(),
             'code' => fake()->unique()->bothify('COL-####'),
             'status' => true,
+            'disable' => false,
         ];
     }
 

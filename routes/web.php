@@ -1,9 +1,12 @@
 <?php
 
-use App\Http\Controllers\AuthorController;
-use App\Http\Controllers\BookCategoryController;
-use App\Http\Controllers\BookCollectionController;
-use App\Http\Controllers\LocationController;
+use App\Http\Controllers\Catalog\AuthorController;
+use App\Http\Controllers\Catalog\BookCategoryController;
+use App\Http\Controllers\Catalog\BookCollectionController;
+use App\Http\Controllers\Catalog\BookController;
+use App\Http\Controllers\PhysicalInventory\BookCaseController;
+use App\Http\Controllers\PhysicalInventory\DonorController;
+use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -55,6 +58,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('authors', [AuthorController::class, 'store'])
         ->middleware('check_permission:authors,create')
         ->name('authors.store');
+    Route::get('authors/{author}', [AuthorController::class, 'show'])
+        ->middleware('check_permission:authors,read')
+        ->name('authors.show');
     Route::get('authors/{author}/edit', [AuthorController::class, 'edit'])
         ->middleware('check_permission:authors,update')
         ->name('authors.edit');
@@ -64,6 +70,29 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('authors/{author}', [AuthorController::class, 'destroy'])
         ->middleware('check_permission:authors,delete')
         ->name('authors.destroy');
+
+    // Books
+    Route::get('books', [BookController::class, 'index'])
+        ->middleware('check_permission:books,read')
+        ->name('books.index');
+    Route::get('books/create', [BookController::class, 'create'])
+        ->middleware('check_permission:books,create')
+        ->name('books.create');
+    Route::post('books', [BookController::class, 'store'])
+        ->middleware('check_permission:books,create')
+        ->name('books.store');
+    Route::get('books/{book}', [BookController::class, 'show'])
+        ->middleware('check_permission:books,read')
+        ->name('books.show');
+    Route::get('books/{book}/edit', [BookController::class, 'edit'])
+        ->middleware('check_permission:books,update')
+        ->name('books.edit');
+    Route::put('books/{book}', [BookController::class, 'update'])
+        ->middleware('check_permission:books,update')
+        ->name('books.update');
+    Route::delete('books/{book}', [BookController::class, 'destroy'])
+        ->middleware('check_permission:books,delete')
+        ->name('books.destroy');
 
     // Roles
     Route::get('roles', [RoleController::class, 'index'])
@@ -111,6 +140,7 @@ Route::middleware(['auth'])->group(function () {
             'index',
             'create',
             'store',
+            'show',
             'edit',
             'update',
             'destroy',
@@ -121,6 +151,29 @@ Route::middleware(['auth'])->group(function () {
             'index',
             'create',
             'store',
+            'show',
+            'edit',
+            'update',
+            'destroy',
+        ]);
+
+        // Book Cases (physical inventory)
+        Route::resource('book-cases', BookCaseController::class)->only([
+            'index',
+            'create',
+            'store',
+            'show',
+            'edit',
+            'update',
+            'destroy',
+        ]);
+
+        // Donors (physical inventory)
+        Route::resource('donors', DonorController::class)->only([
+            'index',
+            'create',
+            'store',
+            'show',
             'edit',
             'update',
             'destroy',
@@ -131,6 +184,7 @@ Route::middleware(['auth'])->group(function () {
             'index',
             'create',
             'store',
+            'show',
             'edit',
             'update',
             'destroy',

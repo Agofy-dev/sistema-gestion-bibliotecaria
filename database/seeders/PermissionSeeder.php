@@ -71,6 +71,30 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Eliminar categoría bibliográfica', module: 'book_categories', action: 'delete');
     }
 
+    private function createBooksPermissions(): void
+    {
+        $this->createPermission(name: 'Crear libro', module: 'books', action: 'create');
+        $this->createPermission(name: 'Leer libros', module: 'books', action: 'read');
+        $this->createPermission(name: 'Actualizar libro', module: 'books', action: 'update');
+        $this->createPermission(name: 'Eliminar libro', module: 'books', action: 'delete');
+    }
+
+    private function createBookCasesPermissions(): void
+    {
+        $this->createPermission(name: 'Crear estante', module: 'book_cases', action: 'create');
+        $this->createPermission(name: 'Leer estantes', module: 'book_cases', action: 'read');
+        $this->createPermission(name: 'Actualizar estante', module: 'book_cases', action: 'update');
+        $this->createPermission(name: 'Eliminar estante', module: 'book_cases', action: 'delete');
+    }
+
+    private function createDonorsPermissions(): void
+    {
+        $this->createPermission(name: 'Crear donante', module: 'donors', action: 'create');
+        $this->createPermission(name: 'Leer donantes', module: 'donors', action: 'read');
+        $this->createPermission(name: 'Actualizar donante', module: 'donors', action: 'update');
+        $this->createPermission(name: 'Eliminar donante', module: 'donors', action: 'delete');
+    }
+
     /**
      * Run the database seeds.
      */
@@ -83,5 +107,8 @@ class PermissionSeeder extends Seeder
         $this->createBookCollectionsPermissions();
         $this->createLocationsPermissions();
         $this->createBookCategoriesPermissions();
+        $this->createBooksPermissions();
+        $this->createBookCasesPermissions();
+        $this->createDonorsPermissions();
     }
 }
