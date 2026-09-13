@@ -83,6 +83,29 @@ Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Displ
 - Before committing changes to views or controllers, use the `playwright-browser` skill to verify routes locally.
 - Report any HTTP 500, PHP syntax error, or JS console error immediately.
 
+### 7. Zenbu Workflow (Live Preview con Carbonyl + Playwright)
+Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para preview visual y Playwright para control programático.
+
+**Activar skill**: `zenbu-workflow` (disponible en `~/.config/opencode/skills/zenbu-workflow/`)
+
+**Flujo rápido**:
+```bash
+# 1. Verificar ruta
+./scripts/verify-route.sh /users
+
+# 2. Probar interacción
+./scripts/test-interaction.sh /users/create "input[name='name']" "fill" "Juan Pérez"
+
+# 3. Verificar estilos
+./scripts/verify-styles.sh
+
+# 4. Recargar carbonyl (presionar r en terminal carbonyl)
+```
+
+**Rama experimental**: Los cambios experimentales se hacen en `feature-experimental`, no en `develop`.
+
+**Documentación completa**: Ver `scripts/README.md` o invocar el skill `zenbu-workflow`.
+
 ## Known Technical Debt (do not add more)
 1. `nav-link.blade.php` still uses Breeze's indigo/gray colors (only visual inconsistency).
 2. Duplicated brown palette: `welcome.blade.php` uses `#4a422d` vs `#4a432e` everywhere else.
