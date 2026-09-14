@@ -99,6 +99,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('transactions', [TransactionController::class, 'index'])
         ->middleware('check_permission:transactions,read')
         ->name('transactions.index');
+    Route::get('transactions/create', [TransactionController::class, 'create'])
+        ->middleware('check_permission:transactions,create')
+        ->name('transactions.create');
+    Route::post('transactions', [TransactionController::class, 'store'])
+        ->middleware('check_permission:transactions,create')
+        ->name('transactions.store');
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
         ->middleware('check_permission:transactions,read')
         ->name('transactions.show');
