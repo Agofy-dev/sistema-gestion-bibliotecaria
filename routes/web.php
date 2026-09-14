@@ -4,6 +4,7 @@ use App\Http\Controllers\Catalog\AuthorController;
 use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
+use App\Http\Controllers\Circulation\FineController;
 use App\Http\Controllers\Circulation\TransactionController;
 use App\Http\Controllers\PhysicalInventory\BookCaseController;
 use App\Http\Controllers\PhysicalInventory\BookCopyController;
@@ -118,6 +119,35 @@ Route::middleware(['auth'])->group(function () {
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
         ->middleware('check_permission:transactions,read')
         ->name('transactions.show');
+
+    // Fines (sanciones) - permisos granulares
+    Route::get('fines', [FineController::class, 'index'])
+        ->middleware('check_permission:fines,index')
+        ->name('fines.index');
+    Route::get('fines/create', [FineController::class, 'create'])
+        ->middleware('check_permission:fines,create')
+        ->name('fines.create');
+    Route::post('fines', [FineController::class, 'store'])
+        ->middleware('check_permission:fines,store')
+        ->name('fines.store');
+    Route::get('fines/{fine}', [FineController::class, 'show'])
+        ->middleware('check_permission:fines,show')
+        ->name('fines.show');
+    Route::get('fines/{fine}/edit', [FineController::class, 'edit'])
+        ->middleware('check_permission:fines,edit')
+        ->name('fines.edit');
+    Route::put('fines/{fine}', [FineController::class, 'update'])
+        ->middleware('check_permission:fines,update')
+        ->name('fines.update');
+    Route::delete('fines/{fine}', [FineController::class, 'destroy'])
+        ->middleware('check_permission:fines,destroy')
+        ->name('fines.destroy');
+    Route::post('fines/{fine}/pay', [FineController::class, 'pay'])
+        ->middleware('check_permission:fines,pay')
+        ->name('fines.pay');
+    Route::post('fines/{fine}/waive', [FineController::class, 'waive'])
+        ->middleware('check_permission:fines,waive')
+        ->name('fines.waive');
 
     // Roles
     Route::get('roles', [RoleController::class, 'index'])

@@ -79,6 +79,12 @@
                         </x-nav-link>
                     @endif
 
+                    @if(Auth::user()->hasPermission('fines', 'index'))
+                        <x-nav-link :href="route('fines.index')" :active="request()->routeIs('fines.*')">
+                            {{ __('Sanciones') }}
+                        </x-nav-link>
+                    @endif
+
                     @if(Auth::user()->hasPermission('roles', 'read'))
                         <x-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
                             {{ __('Roles') }}
@@ -203,6 +209,12 @@
             @if(Auth::user()->hasPermission('transactions', 'read'))
                 <x-responsive-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
                     {{ __('Transacciones') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->hasPermission('fines', 'index'))
+                <x-responsive-nav-link :href="route('fines.index')" :active="request()->routeIs('fines.*')">
+                    {{ __('Sanciones') }}
                 </x-responsive-nav-link>
             @endif
 
