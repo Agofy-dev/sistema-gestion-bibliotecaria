@@ -168,4 +168,40 @@ class TransactionController extends Controller implements HasMiddleware
 
         return redirect()->route('transactions.show', $transaction)->with('success', 'Devolución procesada exitosamente.');
     }
+
+    // Cancelación atómica de transacción (Micro-paso 4)
+    public function cancel(Transaction $transaction): RedirectResponse
+    {
+        if (in_array($transaction->status, [Transaction::STATUS_COMPLETADA, Transaction::STATUS_CANCELADA], true)) {
+            abort(422, 'La transacción ya está completada o cancelada y no puede cancelarse.');
+        }
+
+        if ($transaction->status !== Transaction::STATUS_ACTIVA) {
+            abort(422, 'Solo transacciones activas pueden cancelarse.');
+        }
+
+        DB::transaction(function () use ($transaction) {
+            $transaction->update(['status' => Transaction::STATUS_CANCELADA]);
+
+            $details = $transaction->details()->where('status', TransactionDetail::STATUS_PRESTADO)->get();
+
+            foreach ($details as $detail) {
+                $copy = $detail->bookCopy ?? BookCopy::find($detail->book_copy_id);
+
+                if ($copy !== null) {
+                    $copy->update(['status' => true, 'disable' => false]);
+                }
+            }
+        });
+
+        return redirect()->route('transactions.show', $transaction)->with('success', 'Transacción cancelada exitosamente.');
+    }
+
+    // Borrado lógico de transacción (soft delete)
+    public function destroy(Transaction $transaction): RedirectResponse
+    {
+        $transaction->delete();
+
+        return redirect()->route('transactions.index')->with('success', 'Transacción eliminada correctamente.');
+    }
 }

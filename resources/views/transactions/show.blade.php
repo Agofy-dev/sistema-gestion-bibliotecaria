@@ -13,11 +13,53 @@
                     </p>
                 </div>
 
-                <div class="mt-4 sm:mt-0 flex gap-2">
+                <div class="mt-4 sm:mt-0 flex gap-2" x-data="{ showCancel: false, showDelete: false }">
                     <a href="{{ route('transactions.index') }}"
                         class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
                         Volver
                     </a>
+
+                    @if($transaction->status === \App\Models\Transaction::STATUS_ACTIVA && auth()->user()->hasPermission('transactions','update'))
+                        <button @click="showCancel = true" type="button" class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
+                            Cancelar
+                        </button>
+                    @endif
+
+                    @if(auth()->user()->hasPermission('transactions','delete'))
+                        <button @click="showDelete = true" type="button" class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-[#fef2f2] text-[#7f1d1d] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#f5b5b5] transition ease-in-out duration-150">
+                            Eliminar
+                        </button>
+                    @endif
+
+                    <!-- Modal Cancelar -->
+                    <div x-show="showCancel" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" @click.self="showCancel=false">
+                        <div class="bg-white rounded-lg shadow-lg border border-[#e2dcce] w-full max-w-md p-6">
+                            <h3 class="text-lg font-bold text-[#373222] font-serif">Cancelar transacción</h3>
+                            <p class="text-sm text-[#7c735a] mt-2">¿Confirma cancelar {{ $transaction->code }}? Se liberarán los ejemplares prestados.</p>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button @click="showCancel=false" type="button" class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">Cerrar</button>
+                                <form method="POST" action="{{ route('transactions.cancel', $transaction) }}">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">Confirmar Cancelación</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Eliminar -->
+                    <div x-show="showDelete" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" @click.self="showDelete=false">
+                        <div class="bg-white rounded-lg shadow-lg border border-[#e2dcce] w-full max-w-md p-6">
+                            <h3 class="text-lg font-bold text-[#373222] font-serif">Eliminar transacción</h3>
+                            <p class="text-sm text-[#7f1d1d] mt-2">Esta acción archivará la transacción (borrado lógico). ¿Continuar?</p>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button @click="showDelete=false" type="button" class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">Cerrar</button>
+                                <form method="POST" action="{{ route('transactions.destroy', $transaction) }}">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="px-5 py-2.5 bg-[#7f1d1d] hover:bg-[#991b1b] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">Eliminar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

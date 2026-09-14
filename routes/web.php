@@ -108,6 +108,12 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('transactions/{transaction}/return', [TransactionController::class, 'processReturn'])
         ->middleware('check_permission:transactions,update')
         ->name('transactions.return');
+    Route::patch('transactions/{transaction}/cancel', [TransactionController::class, 'cancel'])
+        ->middleware('check_permission:transactions,update')
+        ->name('transactions.cancel');
+    Route::delete('transactions/{transaction}', [TransactionController::class, 'destroy'])
+        ->middleware('check_permission:transactions,delete')
+        ->name('transactions.destroy');
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
         ->middleware('check_permission:transactions,read')
         ->name('transactions.show');

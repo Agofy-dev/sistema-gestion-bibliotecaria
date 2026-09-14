@@ -404,4 +404,80 @@ class TransactionControllerTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_cancel_activa_verifica_cancelada_y_libera_copias(): void
+    {
+        $copyA = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copyB = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $user = User::factory()->create();
+        $transaction = Transaction::factory()->create(['user_id' => $user->id, 'status' => Transaction::STATUS_ACTIVA]);
+        $detailA = TransactionDetail::factory()->create(['transaction_id' => $transaction->id, 'book_copy_id' => $copyA->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
+        TransactionDetail::factory()->create(['transaction_id' => $transaction->id, 'book_copy_id' => $copyB->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.cancel', $transaction))
+            ->assertRedirect(route('transactions.show', $transaction))
+            ->assertSessionHas('success');
+
+        $this->assertSame(Transaction::STATUS_CANCELADA, $transaction->refresh()->status);
+        $this->assertTrue($copyA->refresh()->status);
+        $this->assertTrue($copyB->refresh()->status);
+        $this->assertFalse($copyA->refresh()->disable);
+        $this->assertDatabaseHas('transaction_details', ['id' => $detailA->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
+    }
+
+    public function test_cancel_rechaza_si_ya_completada_o_cancelada(): void
+    {
+        $completed = Transaction::factory()->create(['status' => Transaction::STATUS_COMPLETADA]);
+        TransactionDetail::factory()->create(['transaction_id' => $completed->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.cancel', $completed))
+            ->assertStatus(422);
+
+        $cancelled = Transaction::factory()->create(['status' => Transaction::STATUS_CANCELADA]);
+        TransactionDetail::factory()->create(['transaction_id' => $cancelled->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.cancel', $cancelled))
+            ->assertStatus(422);
+    }
+
+    public function test_destroy_soft_delete(): void
+    {
+        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->delete(route('transactions.destroy', $transaction))
+            ->assertRedirect(route('transactions.index'))
+            ->assertSessionHas('success');
+
+        $this->assertSoftDeleted('transactions', ['id' => $transaction->id]);
+        $this->assertNull(Transaction::find($transaction->id));
+        $this->assertNotNull(Transaction::withTrashed()->find($transaction->id));
+    }
+
+    public function test_proteccion_403_sin_permiso_delete(): void
+    {
+        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA]);
+
+        $this->actingAs($this->userWithRole($this->lectorRole))
+            ->delete(route('transactions.destroy', $transaction))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('transactions', ['id' => $transaction->id, 'deleted_at' => null]);
+
+        $roleNoDelete = Role::create(['key' => 'no_delete', 'name' => 'NoDelete', 'description' => 'test', 'status' => true]);
+        $perms = Permission::where('module', 'transactions')->where('action', '!=', 'delete')->pluck('id');
+        $roleNoDelete->permissions()->sync($perms);
+        $userNoDelete = User::factory()->create(['role_id' => $roleNoDelete->id]);
+
+        $this->actingAs($userNoDelete)
+            ->delete(route('transactions.destroy', $transaction))
+            ->assertForbidden();
+
+        $this->actingAs($this->userWithRole($this->lectorRole))
+            ->patch(route('transactions.cancel', $transaction))
+            ->assertForbidden();
+    }
 }
