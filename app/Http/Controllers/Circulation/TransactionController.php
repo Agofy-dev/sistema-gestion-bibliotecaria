@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Circulation;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Circulation\IndexTransactionRequest;
 use App\Http\Requests\Circulation\ReturnTransactionRequest;
 use App\Http\Requests\Circulation\StoreTransactionRequest;
 use App\Models\BookCopy;
@@ -49,16 +50,28 @@ class TransactionController extends Controller implements HasMiddleware
         return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 
-    // Read: getAll() -> Lista paginada de transacciones (solo lectura, Micro-paso 1)
-    public function index(Request $request): View
+    // Read: getAll() -> Lista paginada de transacciones con filtros y métricas (Micro-paso 5)
+    public function index(IndexTransactionRequest $request): View
     {
-        $transactions = Transaction::query()
-            ->with(['user', 'details.bookCopy'])
-            ->orderBy('id', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+        $filters = $request->validated();
 
-        return view('transactions.index', compact('transactions'));
+        $query = Transaction::query()
+            ->with(['user', 'details.bookCopy.book'])
+            ->search($filters['search'] ?? null)
+            ->byType($filters['type'] ?? null)
+            ->byStatus($filters['status'] ?? null)
+            ->dateRange($filters['date_from'] ?? null, $filters['date_to'] ?? null);
+
+        $transactions = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
+
+        $metrics = [
+            'active_count' => Transaction::where('status', Transaction::STATUS_ACTIVA)->count(),
+            'overdue_count' => Transaction::where('status', Transaction::STATUS_ACTIVA)->whereNotNull('due_date')->where('due_date', '<', now())->count(),
+            'completed_count' => Transaction::where('status', Transaction::STATUS_COMPLETADA)->count(),
+            'pending_copies_count' => TransactionDetail::where('status', TransactionDetail::STATUS_PRESTADO)->count(),
+        ];
+
+        return view('transactions.index', compact('transactions', 'metrics', 'filters'));
     }
 
     // Formulario de creación de transacción

@@ -480,4 +480,54 @@ class TransactionControllerTest extends TestCase
             ->patch(route('transactions.cancel', $transaction))
             ->assertForbidden();
     }
+
+    public function test_index_filters_by_type(): void
+    {
+        Transaction::factory()->create(['type' => Transaction::TYPE_PRESTAMO, 'code' => 'TRX-Filter-Prestamo']);
+        Transaction::factory()->create(['type' => Transaction::TYPE_DONACION, 'code' => 'TRX-Filter-Donacion']);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/transactions?type=prestamo')
+            ->assertOk()
+            ->assertSee('TRX-Filter-Prestamo')
+            ->assertDontSee('TRX-Filter-Donacion');
+    }
+
+    public function test_index_filters_by_status(): void
+    {
+        Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA, 'code' => 'TRX-Status-Activa']);
+        Transaction::factory()->create(['status' => Transaction::STATUS_COMPLETADA, 'code' => 'TRX-Status-Completada']);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/transactions?status=activa')
+            ->assertOk()
+            ->assertSee('TRX-Status-Activa')
+            ->assertDontSee('TRX-Status-Completada');
+    }
+
+    public function test_index_filters_by_search_and_date_range(): void
+    {
+        $user = User::factory()->create(['name' => 'Usuario Buscable']);
+        Transaction::factory()->create(['code' => 'TRX-Search-Unique', 'user_id' => $user->id, 'transaction_date' => '2026-09-10 10:00:00']);
+        Transaction::factory()->create(['code' => 'TRX-Otra-Fecha', 'transaction_date' => '2026-01-01 10:00:00']);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/transactions?search=TRX-Search-Unique&date_from=2026-09-01&date_to=2026-09-30')
+            ->assertOk()
+            ->assertSee('TRX-Search-Unique')
+            ->assertDontSee('TRX-Otra-Fecha')
+            ->assertViewHas('metrics')
+            ->assertViewHas('filters');
+    }
+
+    public function test_index_validates_filters(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/transactions?date_to=2026-09-10&date_from=2026-09-30')
+            ->assertSessionHasErrors('date_to');
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/transactions?type=invalido')
+            ->assertSessionHasErrors('type');
+    }
 }

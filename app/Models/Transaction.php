@@ -56,4 +56,56 @@ class Transaction extends Model
     {
         return $this->hasMany(TransactionDetail::class);
     }
+
+    /**
+     * Scope para búsqueda en código y usuario (nombre/email) con ilike de PostgreSQL.
+     * Portable a SQLite en tests usando LOWER() + LIKE con ESCAPE.
+     */
+    public function scopeSearch($query, ?string $search)
+    {
+        if ($search === null || trim($search) === '') {
+            return $query;
+        }
+
+        $pattern = '%'.mb_strtolower(addcslashes(trim($search), '%_\\'), 'UTF-8').'%';
+
+        return $query->where(function ($inner) use ($pattern) {
+            $inner->whereRaw("LOWER(code) LIKE ? ESCAPE '\\'", [$pattern])
+                ->orWhereHas('user', function ($userQuery) use ($pattern) {
+                    $userQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern])
+                        ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$pattern]);
+                });
+        });
+    }
+
+    public function scopeByType($query, ?string $type)
+    {
+        if ($type === null || $type === '') {
+            return $query;
+        }
+
+        return $query->where('type', $type);
+    }
+
+    public function scopeByStatus($query, ?string $status)
+    {
+        if ($status === null || $status === '') {
+            return $query;
+        }
+
+        return $query->where('status', $status);
+    }
+
+    public function scopeDateRange($query, ?string $from, ?string $to)
+    {
+        if ($from !== null && $from !== '') {
+            $query->whereDate('transaction_date', '>=', $from);
+        }
+
+        if ($to !== null && $to !== '') {
+            $query->whereDate('transaction_date', '<=', $to);
+        }
+
+        return $query;
+    }
 }
