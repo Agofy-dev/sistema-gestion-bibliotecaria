@@ -61,6 +61,12 @@
                         </x-nav-link>
                     @endif
 
+                    @if(Auth::user()->hasPermission('book_copies', 'read'))
+                        <x-nav-link :href="route('book-copies.index')" :active="request()->routeIs('book-copies.*')">
+                            {{ __('Ejemplares') }}
+                        </x-nav-link>
+                    @endif
+
                     @if(Auth::user()->hasPermission('books', 'read'))
                         <x-nav-link :href="route('books.index')" :active="request()->routeIs('books.*')">
                             {{ __('Libros') }}
@@ -179,6 +185,12 @@
             @if(Auth::user()->hasPermission('book_categories', 'read'))
                 <x-responsive-nav-link :href="route('book-categories.index')" :active="request()->routeIs('book-categories.*')">
                     {{ __('Categorías') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->hasPermission('book_copies', 'read'))
+                <x-responsive-nav-link :href="route('book-copies.index')" :active="request()->routeIs('book-copies.*')">
+                    {{ __('Ejemplares') }}
                 </x-responsive-nav-link>
             @endif
 

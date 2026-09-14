@@ -103,6 +103,14 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Eliminar transacción', module: 'transactions', action: 'delete');
     }
 
+    private function createBookCopiesPermissions(): void
+    {
+        $this->createPermission(name: 'Crear ejemplar', module: 'book_copies', action: 'create');
+        $this->createPermission(name: 'Leer ejemplares', module: 'book_copies', action: 'read');
+        $this->createPermission(name: 'Actualizar ejemplar', module: 'book_copies', action: 'update');
+        $this->createPermission(name: 'Eliminar ejemplar', module: 'book_copies', action: 'delete');
+    }
+
     /**
      * Run the database seeds.
      */
@@ -119,5 +127,6 @@ class PermissionSeeder extends Seeder
         $this->createBookCasesPermissions();
         $this->createDonorsPermissions();
         $this->createTransactionsPermissions();
+        $this->createBookCopiesPermissions();
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
 use App\Http\Controllers\Circulation\TransactionController;
 use App\Http\Controllers\PhysicalInventory\BookCaseController;
+use App\Http\Controllers\PhysicalInventory\BookCopyController;
 use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
@@ -272,6 +273,29 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('book-categories/{book_category}', [BookCategoryController::class, 'destroy'])
         ->middleware('check_permission:book_categories,delete')
         ->name('book-categories.destroy');
+
+    // Book Copies - permisos granulares
+    Route::get('book-copies', [BookCopyController::class, 'index'])
+        ->middleware('check_permission:book_copies,read')
+        ->name('book-copies.index');
+    Route::get('book-copies/create', [BookCopyController::class, 'create'])
+        ->middleware('check_permission:book_copies,create')
+        ->name('book-copies.create');
+    Route::post('book-copies', [BookCopyController::class, 'store'])
+        ->middleware('check_permission:book_copies,create')
+        ->name('book-copies.store');
+    Route::get('book-copies/{book_copy}', [BookCopyController::class, 'show'])
+        ->middleware('check_permission:book_copies,read')
+        ->name('book-copies.show');
+    Route::get('book-copies/{book_copy}/edit', [BookCopyController::class, 'edit'])
+        ->middleware('check_permission:book_copies,update')
+        ->name('book-copies.edit');
+    Route::put('book-copies/{book_copy}', [BookCopyController::class, 'update'])
+        ->middleware('check_permission:book_copies,update')
+        ->name('book-copies.update');
+    Route::delete('book-copies/{book_copy}', [BookCopyController::class, 'destroy'])
+        ->middleware('check_permission:book_copies,delete')
+        ->name('book-copies.destroy');
 });
 
 require __DIR__.'/auth.php';
