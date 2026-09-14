@@ -105,6 +105,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('transactions', [TransactionController::class, 'store'])
         ->middleware('check_permission:transactions,create')
         ->name('transactions.store');
+    Route::patch('transactions/{transaction}/return', [TransactionController::class, 'processReturn'])
+        ->middleware('check_permission:transactions,update')
+        ->name('transactions.return');
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
         ->middleware('check_permission:transactions,read')
         ->name('transactions.show');

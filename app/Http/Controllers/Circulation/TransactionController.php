@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Circulation;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Circulation\ReturnTransactionRequest;
 use App\Http\Requests\Circulation\StoreTransactionRequest;
 use App\Models\BookCopy;
 use App\Models\Donor;
@@ -116,5 +117,55 @@ class TransactionController extends Controller implements HasMiddleware
         $transaction->load(['user', 'donor', 'details.bookCopy.book', 'details.bookCopy.bookCase']);
 
         return view('transactions.show', compact('transaction'));
+    }
+
+    // Devolución atómica de ejemplares (Micro-paso 3)
+    public function processReturn(ReturnTransactionRequest $request, Transaction $transaction): RedirectResponse
+    {
+        if (in_array($transaction->status, [Transaction::STATUS_COMPLETADA, Transaction::STATUS_CANCELADA], true)) {
+            abort(422, 'La transacción ya está completada o cancelada y no admite devoluciones.');
+        }
+
+        if (! in_array($transaction->status, [Transaction::STATUS_ACTIVA, Transaction::STATUS_VENCIDA], true)) {
+            abort(422, 'Solo transacciones activas o vencidas pueden procesar devoluciones.');
+        }
+
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($transaction, $validated) {
+            foreach ($validated['items'] as $item) {
+                $detail = TransactionDetail::where('id', $item['detail_id'])
+                    ->where('transaction_id', $transaction->id)
+                    ->firstOrFail();
+
+                if ($detail->status !== TransactionDetail::STATUS_PRESTADO) {
+                    abort(422, "El ejemplar #{$detail->id} ya fue procesado.");
+                }
+
+                $detail->update(['status' => $item['status']]);
+
+                $copy = $detail->bookCopy;
+
+                if ($copy === null) {
+                    $copy = BookCopy::findOrFail($detail->book_copy_id);
+                }
+
+                if ($item['status'] === TransactionDetail::STATUS_DEVUELTO) {
+                    $copy->update(['status' => true, 'disable' => false]);
+                } elseif (in_array($item['status'], [TransactionDetail::STATUS_DANADO, TransactionDetail::STATUS_PERDIDO], true)) {
+                    $copy->update(['status' => false, 'disable' => true]);
+                }
+            }
+
+            $transaction->update(['return_date' => now()]);
+
+            $hasPending = $transaction->details()->where('status', TransactionDetail::STATUS_PRESTADO)->exists();
+
+            if (! $hasPending) {
+                $transaction->update(['status' => Transaction::STATUS_COMPLETADA]);
+            }
+        });
+
+        return redirect()->route('transactions.show', $transaction)->with('success', 'Devolución procesada exitosamente.');
     }
 }

@@ -229,4 +229,179 @@ class TransactionControllerTest extends TestCase
 
         $this->assertDatabaseCount('transactions', 0);
     }
+
+    public function test_process_return_devuelto_marca_completada_y_libera_copy(): void
+    {
+        $user = User::factory()->create();
+        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $transaction = Transaction::factory()->create([
+            'user_id' => $user->id,
+            'status' => Transaction::STATUS_ACTIVA,
+            'return_date' => null,
+        ]);
+        $detail = TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $copy->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $response = $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.return', $transaction), [
+                'items' => [
+                    ['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DEVUELTO],
+                ],
+            ]);
+
+        $response->assertRedirect(route('transactions.show', $transaction))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('transaction_details', [
+            'id' => $detail->id,
+            'status' => TransactionDetail::STATUS_DEVUELTO,
+        ]);
+
+        $this->assertNotNull($transaction->refresh()->return_date);
+        $this->assertSame(Transaction::STATUS_COMPLETADA, $transaction->refresh()->status);
+        $this->assertTrue($copy->refresh()->status);
+        $this->assertFalse($copy->refresh()->disable);
+    }
+
+    public function test_process_return_parcial_mantiene_activa(): void
+    {
+        $user = User::factory()->create();
+        $copyA = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copyB = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $transaction = Transaction::factory()->create([
+            'user_id' => $user->id,
+            'status' => Transaction::STATUS_ACTIVA,
+            'return_date' => null,
+        ]);
+        $detailA = TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $copyA->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+        TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $copyB->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.return', $transaction), [
+                'items' => [
+                    ['detail_id' => $detailA->id, 'status' => TransactionDetail::STATUS_DEVUELTO],
+                ],
+            ])
+            ->assertRedirect(route('transactions.show', $transaction));
+
+        $this->assertNotNull($transaction->refresh()->return_date);
+        $this->assertSame(Transaction::STATUS_ACTIVA, $transaction->refresh()->status);
+        $this->assertTrue($copyA->refresh()->status);
+        $this->assertFalse($copyB->refresh()->status);
+    }
+
+    public function test_process_return_perdido_inhabilita_copy(): void
+    {
+        $user = User::factory()->create();
+        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $transaction = Transaction::factory()->create([
+            'user_id' => $user->id,
+            'status' => Transaction::STATUS_VENCIDA,
+        ]);
+        $detail = TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $copy->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.return', $transaction), [
+                'items' => [
+                    ['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_PERDIDO],
+                ],
+            ])
+            ->assertRedirect(route('transactions.show', $transaction));
+
+        $this->assertDatabaseHas('transaction_details', [
+            'id' => $detail->id,
+            'status' => TransactionDetail::STATUS_PERDIDO,
+        ]);
+        $this->assertFalse($copy->refresh()->status);
+        $this->assertTrue($copy->refresh()->disable);
+    }
+
+    public function test_process_return_danado_inhabilita_copy(): void
+    {
+        $user = User::factory()->create();
+        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $transaction = Transaction::factory()->create([
+            'user_id' => $user->id,
+            'status' => Transaction::STATUS_ACTIVA,
+        ]);
+        $detail = TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $copy->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.return', $transaction), [
+                'items' => [
+                    ['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DANADO],
+                ],
+            ])
+            ->assertRedirect(route('transactions.show', $transaction));
+
+        $this->assertFalse($copy->refresh()->status);
+        $this->assertTrue($copy->refresh()->disable);
+    }
+
+    public function test_process_return_rechaza_si_completada_o_cancelada(): void
+    {
+        $completed = Transaction::factory()->create(['status' => Transaction::STATUS_COMPLETADA]);
+        $detail = TransactionDetail::factory()->create([
+            'transaction_id' => $completed->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.return', $completed), [
+                'items' => [
+                    ['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DEVUELTO],
+                ],
+            ])
+            ->assertStatus(422);
+
+        $cancelled = Transaction::factory()->create(['status' => Transaction::STATUS_CANCELADA]);
+        $detail2 = TransactionDetail::factory()->create([
+            'transaction_id' => $cancelled->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.return', $cancelled), [
+                'items' => [
+                    ['detail_id' => $detail2->id, 'status' => TransactionDetail::STATUS_DEVUELTO],
+                ],
+            ])
+            ->assertStatus(422);
+    }
+
+    public function test_lector_no_puede_procesar_return(): void
+    {
+        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA]);
+        $detail = TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
+
+        $this->actingAs($this->userWithRole($this->lectorRole))
+            ->patch(route('transactions.return', $transaction), [
+                'items' => [
+                    ['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DEVUELTO],
+                ],
+            ])
+            ->assertForbidden();
+    }
 }

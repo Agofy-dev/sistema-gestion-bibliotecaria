@@ -89,6 +89,78 @@
                 </dl>
             </div>
 
+            @if (session('success'))
+                <div class="bg-emerald-50 border-l-4 border-emerald-700 p-4 rounded-r-lg shadow-sm border border-emerald-200/60 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-5 h-5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span class="text-sm font-semibold text-emerald-900 font-sans">
+                            {{ session('success') }}
+                        </span>
+                    </div>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="bg-red-50 border-l-4 border-red-700 p-4 rounded-r-lg shadow-sm border border-red-200/60 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-5 h-5 text-red-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <span class="text-sm font-semibold text-red-900 font-sans">
+                            {{ session('error') }}
+                        </span>
+                    </div>
+                </div>
+            @endif
+
+            @if (in_array($transaction->status, [\App\Models\Transaction::STATUS_ACTIVA, \App\Models\Transaction::STATUS_VENCIDA]))
+                @php $prestados = $transaction->details->where('status', \App\Models\TransactionDetail::STATUS_PRESTADO); @endphp
+                @if ($prestados->isNotEmpty())
+                    <div x-data="{ open: false }" class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
+                        <div class="px-6 py-4 border-b border-[#e2dcce] bg-[#faf6ee] flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-[#373222] font-serif">Procesar Devolución</h3>
+                            <button @click="open = !open" type="button" class="px-4 py-2 bg-[#4a432e] hover:bg-[#373222] text-white text-xs uppercase tracking-widest rounded-md shadow transition">
+                                <span x-text="open ? 'Cancelar' : 'Devolver ejemplares'"></span>
+                            </button>
+                        </div>
+                        <div x-show="open" x-cloak class="p-6">
+                            <form method="POST" action="{{ route('transactions.return', $transaction) }}">
+                                @csrf
+                                @method('PATCH')
+                                <div class="space-y-3">
+                                    @foreach ($prestados as $detail)
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 border border-[#d1c9b8] rounded-md bg-[#fcfbfa]">
+                                            <span class="text-sm font-semibold text-[#373222]">
+                                                #{{ $detail->bookCopy?->id ?? $detail->book_copy_id }} — {{ $detail->bookCopy?->book?->titulo ?? 'Sin título' }}
+                                                <span class="text-xs text-[#7c735a]">({{ $detail->bookCopy?->cota ?? '—' }} / {{ $detail->bookCopy?->barcode ?? '—' }})</span>
+                                                <input type="hidden" name="items[{{ $loop->index }}][detail_id]" value="{{ $detail->id }}">
+                                            </span>
+                                            <select name="items[{{ $loop->index }}][status]" required
+                                                class="block w-full sm:w-48 bg-white border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                                                <option value="">Seleccione estado</option>
+                                                <option value="devuelto">Devuelto</option>
+                                                <option value="dañado">Dañado</option>
+                                                <option value="perdido">Perdido</option>
+                                            </select>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <x-input-error :messages="$errors->get('items')" class="mt-3" />
+                                <x-input-error :messages="$errors->get('items.*.detail_id')" class="mt-2" />
+                                <x-input-error :messages="$errors->get('items.*.status')" class="mt-2" />
+                                <div class="mt-6 flex justify-end">
+                                    <button type="submit" class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">
+                                        Confirmar Devolución
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+            @endif
+
             <!-- Detalles de la transacción -->
             <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#e2dcce] bg-[#faf6ee]">
