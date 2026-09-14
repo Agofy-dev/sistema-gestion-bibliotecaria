@@ -109,7 +109,7 @@
                                         {{ $copy->cota }} / {{ $copy->shelf_level }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        @if ($case->status)
+                                        @if ($copy->status)
                                             <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
                                                 Activo
                                             </span>
