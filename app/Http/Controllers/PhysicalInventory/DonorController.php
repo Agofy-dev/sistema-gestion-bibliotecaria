@@ -8,30 +8,10 @@ use App\Http\Requests\PhysicalInventory\UpdateDonorRequest;
 use App\Models\Donor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
-class DonorController extends Controller implements HasMiddleware
+class DonorController extends Controller
 {
-    /**
-     * Middleware de protección usando el estándar moderno de Laravel (HasMiddleware).
-     * Restringe el acceso completo al módulo si el usuario tiene rol de 'lector'.
-     */
-    public static function middleware(): array
-    {
-        return [
-            function ($request, $next) {
-                $user = auth()->user();
-
-                if (! $user || $user->hasRole('lector')) {
-                    abort(403, 'No tiene permisos para acceder al Módulo de Donantes.');
-                }
-
-                return $next($request);
-            },
-        ];
-    }
-
     // Read: getAll() -> Lista paginada de donantes con búsqueda opcional (?search=...)
     public function index(Request $request): View
     {

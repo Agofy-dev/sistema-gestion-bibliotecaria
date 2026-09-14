@@ -8,30 +8,10 @@ use App\Http\Requests\Catalog\UpdateBookCollectionRequest;
 use App\Models\BookCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
-class BookCollectionController extends Controller implements HasMiddleware
+class BookCollectionController extends Controller
 {
-    /**
-     * Middleware de protección usando el estándar moderno de Laravel (HasMiddleware).
-     * Restringe el acceso completo al módulo si el usuario tiene rol de 'lector'.
-     */
-    public static function middleware(): array
-    {
-        return [
-            function ($request, $next) {
-                $user = auth()->user();
-
-                if (! $user || $user->hasRole('lector')) {
-                    abort(403, 'No tiene permisos para acceder al Módulo de Colecciones.');
-                }
-
-                return $next($request);
-            },
-        ];
-    }
-
     // Read: getAll() -> Lista paginada de colecciones con búsqueda opcional (?search=...)
     public function index(Request $request): View
     {

@@ -9,30 +9,10 @@ use App\Models\BookCase;
 use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
-class BookCaseController extends Controller implements HasMiddleware
+class BookCaseController extends Controller
 {
-    /**
-     * Middleware de protección usando el estándar moderno de Laravel (HasMiddleware).
-     * Restringe el acceso completo al módulo si el usuario tiene rol de 'lector'.
-     */
-    public static function middleware(): array
-    {
-        return [
-            function ($request, $next) {
-                $user = auth()->user();
-
-                if (! $user || $user->hasRole('lector')) {
-                    abort(403, 'No tiene permisos para acceder al Módulo de Estantes.');
-                }
-
-                return $next($request);
-            },
-        ];
-    }
-
     // Read: getAll() -> Lista paginada de estantes con búsqueda opcional (?search=...)
     public function index(Request $request): View
     {

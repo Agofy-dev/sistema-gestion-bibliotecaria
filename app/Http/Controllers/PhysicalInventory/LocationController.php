@@ -8,30 +8,10 @@ use App\Http\Requests\PhysicalInventory\UpdateLocationRequest;
 use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
-class LocationController extends Controller implements HasMiddleware
+class LocationController extends Controller
 {
-    /**
-     * Middleware de protección usando el estándar moderno de Laravel (HasMiddleware).
-     * Restringe el acceso completo al módulo si el usuario tiene rol de 'lector'.
-     */
-    public static function middleware(): array
-    {
-        return [
-            function ($request, $next) {
-                $user = auth()->user();
-
-                if (! $user || $user->hasRole('lector')) {
-                    abort(403, 'No tiene permisos para acceder al Módulo de Ubicaciones.');
-                }
-
-                return $next($request);
-            },
-        ];
-    }
-
     // Read: getAll() -> Lista paginada de ubicaciones con búsqueda opcional (?search=...)
     public function index(Request $request): View
     {

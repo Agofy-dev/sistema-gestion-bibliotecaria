@@ -158,62 +158,120 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('check_permission:permissions,delete')
         ->name('permissions.destroy');
 
-    // Book Collections (from develop) - requiere middleware admin
-    Route::middleware('admin')->group(function () {
-        Route::resource('book-collections', BookCollectionController::class)->only([
-            'index',
-            'create',
-            'store',
-            'show',
-            'edit',
-            'update',
-            'destroy',
-        ]);
+    // Book Collections - permisos granulares
+    Route::get('book-collections', [BookCollectionController::class, 'index'])
+        ->middleware('check_permission:book_collections,read')
+        ->name('book-collections.index');
+    Route::get('book-collections/create', [BookCollectionController::class, 'create'])
+        ->middleware('check_permission:book_collections,create')
+        ->name('book-collections.create');
+    Route::post('book-collections', [BookCollectionController::class, 'store'])
+        ->middleware('check_permission:book_collections,create')
+        ->name('book-collections.store');
+    Route::get('book-collections/{book_collection}', [BookCollectionController::class, 'show'])
+        ->middleware('check_permission:book_collections,read')
+        ->name('book-collections.show');
+    Route::get('book-collections/{book_collection}/edit', [BookCollectionController::class, 'edit'])
+        ->middleware('check_permission:book_collections,update')
+        ->name('book-collections.edit');
+    Route::put('book-collections/{book_collection}', [BookCollectionController::class, 'update'])
+        ->middleware('check_permission:book_collections,update')
+        ->name('book-collections.update');
+    Route::delete('book-collections/{book_collection}', [BookCollectionController::class, 'destroy'])
+        ->middleware('check_permission:book_collections,delete')
+        ->name('book-collections.destroy');
 
-        // Locations (from develop)
-        Route::resource('locations', LocationController::class)->only([
-            'index',
-            'create',
-            'store',
-            'show',
-            'edit',
-            'update',
-            'destroy',
-        ]);
+    // Locations - permisos granulares
+    Route::get('locations', [LocationController::class, 'index'])
+        ->middleware('check_permission:locations,read')
+        ->name('locations.index');
+    Route::get('locations/create', [LocationController::class, 'create'])
+        ->middleware('check_permission:locations,create')
+        ->name('locations.create');
+    Route::post('locations', [LocationController::class, 'store'])
+        ->middleware('check_permission:locations,create')
+        ->name('locations.store');
+    Route::get('locations/{location}', [LocationController::class, 'show'])
+        ->middleware('check_permission:locations,read')
+        ->name('locations.show');
+    Route::get('locations/{location}/edit', [LocationController::class, 'edit'])
+        ->middleware('check_permission:locations,update')
+        ->name('locations.edit');
+    Route::put('locations/{location}', [LocationController::class, 'update'])
+        ->middleware('check_permission:locations,update')
+        ->name('locations.update');
+    Route::delete('locations/{location}', [LocationController::class, 'destroy'])
+        ->middleware('check_permission:locations,delete')
+        ->name('locations.destroy');
 
-        // Book Cases (physical inventory)
-        Route::resource('book-cases', BookCaseController::class)->only([
-            'index',
-            'create',
-            'store',
-            'show',
-            'edit',
-            'update',
-            'destroy',
-        ]);
+    // Book Cases (inventario físico) - permisos granulares
+    Route::get('book-cases', [BookCaseController::class, 'index'])
+        ->middleware('check_permission:book_cases,read')
+        ->name('book-cases.index');
+    Route::get('book-cases/create', [BookCaseController::class, 'create'])
+        ->middleware('check_permission:book_cases,create')
+        ->name('book-cases.create');
+    Route::post('book-cases', [BookCaseController::class, 'store'])
+        ->middleware('check_permission:book_cases,create')
+        ->name('book-cases.store');
+    Route::get('book-cases/{book_case}', [BookCaseController::class, 'show'])
+        ->middleware('check_permission:book_cases,read')
+        ->name('book-cases.show');
+    Route::get('book-cases/{book_case}/edit', [BookCaseController::class, 'edit'])
+        ->middleware('check_permission:book_cases,update')
+        ->name('book-cases.edit');
+    Route::put('book-cases/{book_case}', [BookCaseController::class, 'update'])
+        ->middleware('check_permission:book_cases,update')
+        ->name('book-cases.update');
+    Route::delete('book-cases/{book_case}', [BookCaseController::class, 'destroy'])
+        ->middleware('check_permission:book_cases,delete')
+        ->name('book-cases.destroy');
 
-        // Donors (physical inventory)
-        Route::resource('donors', DonorController::class)->only([
-            'index',
-            'create',
-            'store',
-            'show',
-            'edit',
-            'update',
-            'destroy',
-        ]);
+    // Donors (inventario físico) - permisos granulares
+    Route::get('donors', [DonorController::class, 'index'])
+        ->middleware('check_permission:donors,read')
+        ->name('donors.index');
+    Route::get('donors/create', [DonorController::class, 'create'])
+        ->middleware('check_permission:donors,create')
+        ->name('donors.create');
+    Route::post('donors', [DonorController::class, 'store'])
+        ->middleware('check_permission:donors,create')
+        ->name('donors.store');
+    Route::get('donors/{donor}', [DonorController::class, 'show'])
+        ->middleware('check_permission:donors,read')
+        ->name('donors.show');
+    Route::get('donors/{donor}/edit', [DonorController::class, 'edit'])
+        ->middleware('check_permission:donors,update')
+        ->name('donors.edit');
+    Route::put('donors/{donor}', [DonorController::class, 'update'])
+        ->middleware('check_permission:donors,update')
+        ->name('donors.update');
+    Route::delete('donors/{donor}', [DonorController::class, 'destroy'])
+        ->middleware('check_permission:donors,delete')
+        ->name('donors.destroy');
 
-        // Book Categories (from develop)
-        Route::resource('book-categories', BookCategoryController::class)->only([
-            'index',
-            'create',
-            'store',
-            'show',
-            'edit',
-            'update',
-            'destroy',
-        ]);
-    });
+    // Book Categories - permisos granulares
+    Route::get('book-categories', [BookCategoryController::class, 'index'])
+        ->middleware('check_permission:book_categories,read')
+        ->name('book-categories.index');
+    Route::get('book-categories/create', [BookCategoryController::class, 'create'])
+        ->middleware('check_permission:book_categories,create')
+        ->name('book-categories.create');
+    Route::post('book-categories', [BookCategoryController::class, 'store'])
+        ->middleware('check_permission:book_categories,create')
+        ->name('book-categories.store');
+    Route::get('book-categories/{book_category}', [BookCategoryController::class, 'show'])
+        ->middleware('check_permission:book_categories,read')
+        ->name('book-categories.show');
+    Route::get('book-categories/{book_category}/edit', [BookCategoryController::class, 'edit'])
+        ->middleware('check_permission:book_categories,update')
+        ->name('book-categories.edit');
+    Route::put('book-categories/{book_category}', [BookCategoryController::class, 'update'])
+        ->middleware('check_permission:book_categories,update')
+        ->name('book-categories.update');
+    Route::delete('book-categories/{book_category}', [BookCategoryController::class, 'destroy'])
+        ->middleware('check_permission:book_categories,delete')
+        ->name('book-categories.destroy');
 });
 
 require __DIR__.'/auth.php';

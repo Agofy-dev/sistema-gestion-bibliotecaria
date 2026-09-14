@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\BookCategory;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,6 +18,8 @@ class BookCategoryTest extends TestCase
     private function createUserWithRole(string $roleKey): User
     {
         $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
             'role_id' => Role::where('key', $roleKey)->first()->id,
@@ -33,14 +37,14 @@ class BookCategoryTest extends TestCase
 
         $this->actingAs($lector)
             ->get('/book-categories')
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
 
         $this->actingAs($lector)
             ->post('/book-categories', [
                 'name' => 'Categoría Inválida',
                 'code' => 'CAT-9999',
             ])
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
 
         $this->assertDatabaseCount('book_categories', 0);
     }

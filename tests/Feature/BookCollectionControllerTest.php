@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\BookCollection;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,6 +18,8 @@ class BookCollectionControllerTest extends TestCase
     private function createUserWithRole(string $roleKey): User
     {
         $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
             'role_id' => Role::where('key', $roleKey)->first()->id,
@@ -33,14 +37,14 @@ class BookCollectionControllerTest extends TestCase
 
         $this->actingAs($lector)
             ->get('/book-collections')
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
 
         $this->actingAs($lector)
             ->post('/book-collections', [
                 'name' => 'Colección Inválida',
                 'code' => 'COL-9999',
             ])
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
 
         $this->assertDatabaseCount('book_collections', 0);
     }

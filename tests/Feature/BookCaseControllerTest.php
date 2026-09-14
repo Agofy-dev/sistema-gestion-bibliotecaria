@@ -6,6 +6,8 @@ use App\Models\BookCase;
 use App\Models\Location;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,6 +19,8 @@ class BookCaseControllerTest extends TestCase
     private function createUserWithRole(string $roleKey): User
     {
         $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
             'role_id' => Role::where('key', $roleKey)->first()->id,
@@ -34,7 +38,7 @@ class BookCaseControllerTest extends TestCase
 
         $this->actingAs($lector)
             ->get('/book-cases')
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
 
         $location = Location::factory()->create();
 
@@ -45,7 +49,7 @@ class BookCaseControllerTest extends TestCase
                 'code' => 'BC-9999',
                 'type' => 'abierto',
             ])
-            ->assertRedirect('/dashboard');
+            ->assertForbidden();
 
         $this->assertDatabaseCount('book_cases', 0);
     }

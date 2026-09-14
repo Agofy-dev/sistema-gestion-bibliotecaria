@@ -8,30 +8,10 @@ use App\Http\Requests\Catalog\UpdateBookCategoryRequest;
 use App\Models\BookCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 
-class BookCategoryController extends Controller implements HasMiddleware
+class BookCategoryController extends Controller
 {
-    /**
-     * Middleware de protección usando el estándar moderno de Laravel (HasMiddleware).
-     * Restringe el acceso completo al módulo si el usuario tiene rol de 'lector'.
-     */
-    public static function middleware(): array
-    {
-        return [
-            function ($request, $next) {
-                $user = auth()->user();
-
-                if (! $user || $user->hasRole('lector')) {
-                    abort(403, 'No tiene permisos para acceder al Módulo de Categorías.');
-                }
-
-                return $next($request);
-            },
-        ];
-    }
-
     // Read: getAll() -> Lista paginada de categorías con búsqueda opcional (?search=...)
     public function index(Request $request): View
     {
