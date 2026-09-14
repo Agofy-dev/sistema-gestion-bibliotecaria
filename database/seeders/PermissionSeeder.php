@@ -111,6 +111,19 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Eliminar ejemplar', module: 'book_copies', action: 'delete');
     }
 
+    private function createFinesPermissions(): void
+    {
+        $this->createPermission(name: 'Listar sanciones', module: 'fines', action: 'index');
+        $this->createPermission(name: 'Crear sanción (form)', module: 'fines', action: 'create');
+        $this->createPermission(name: 'Guardar sanción', module: 'fines', action: 'store');
+        $this->createPermission(name: 'Ver sanción', module: 'fines', action: 'show');
+        $this->createPermission(name: 'Editar sanción (form)', module: 'fines', action: 'edit');
+        $this->createPermission(name: 'Actualizar sanción', module: 'fines', action: 'update');
+        $this->createPermission(name: 'Eliminar sanción', module: 'fines', action: 'destroy');
+        $this->createPermission(name: 'Pagar sanción', module: 'fines', action: 'pay');
+        $this->createPermission(name: 'Condonar sanción', module: 'fines', action: 'waive');
+    }
+
     /**
      * Run the database seeds.
      */
@@ -128,5 +141,6 @@ class PermissionSeeder extends Seeder
         $this->createDonorsPermissions();
         $this->createTransactionsPermissions();
         $this->createBookCopiesPermissions();
+        $this->createFinesPermissions();
     }
 }
