@@ -95,6 +95,14 @@ class PermissionSeeder extends Seeder
         $this->createPermission(name: 'Eliminar donante', module: 'donors', action: 'delete');
     }
 
+    private function createTransactionsPermissions(): void
+    {
+        $this->createPermission(name: 'Crear transacción', module: 'transactions', action: 'create');
+        $this->createPermission(name: 'Leer transacciones', module: 'transactions', action: 'read');
+        $this->createPermission(name: 'Actualizar transacción', module: 'transactions', action: 'update');
+        $this->createPermission(name: 'Eliminar transacción', module: 'transactions', action: 'delete');
+    }
+
     /**
      * Run the database seeds.
      */
@@ -110,5 +118,6 @@ class PermissionSeeder extends Seeder
         $this->createBooksPermissions();
         $this->createBookCasesPermissions();
         $this->createDonorsPermissions();
+        $this->createTransactionsPermissions();
     }
 }

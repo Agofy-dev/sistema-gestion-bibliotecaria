@@ -4,6 +4,7 @@ use App\Http\Controllers\Catalog\AuthorController;
 use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
+use App\Http\Controllers\Circulation\TransactionController;
 use App\Http\Controllers\PhysicalInventory\BookCaseController;
 use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\PhysicalInventory\LocationController;
@@ -93,6 +94,14 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('books/{book}', [BookController::class, 'destroy'])
         ->middleware('check_permission:books,delete')
         ->name('books.destroy');
+
+    // Transactions (circulación) - permisos granulares
+    Route::get('transactions', [TransactionController::class, 'index'])
+        ->middleware('check_permission:transactions,read')
+        ->name('transactions.index');
+    Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
+        ->middleware('check_permission:transactions,read')
+        ->name('transactions.show');
 
     // Roles
     Route::get('roles', [RoleController::class, 'index'])

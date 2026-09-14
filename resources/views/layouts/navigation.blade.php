@@ -67,6 +67,12 @@
                         </x-nav-link>
                     @endif
 
+                    @if(Auth::user()->hasPermission('transactions', 'read'))
+                        <x-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
+                            {{ __('Transacciones') }}
+                        </x-nav-link>
+                    @endif
+
                     @if(Auth::user()->hasPermission('roles', 'read'))
                         <x-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
                             {{ __('Roles') }}
@@ -179,6 +185,12 @@
             @if(Auth::user()->hasPermission('books', 'read'))
                 <x-responsive-nav-link :href="route('books.index')" :active="request()->routeIs('books.*')">
                     {{ __('Libros') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->hasPermission('transactions', 'read'))
+                <x-responsive-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
+                    {{ __('Transacciones') }}
                 </x-responsive-nav-link>
             @endif
 

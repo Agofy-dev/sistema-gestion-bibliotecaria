@@ -37,7 +37,8 @@ class RolePermissionSeeder extends Seeder
                 ->orWhere('module', 'book_categories')
                 ->orWhere('module', 'book_cases')
                 ->orWhere('module', 'donors')
-                ->orWhere('module', 'books');
+                ->orWhere('module', 'books')
+                ->orWhere('module', 'transactions');
         })->pluck('id');
 
         $adminRole->permissions()->sync($adminPermissions);
