@@ -83,7 +83,12 @@ Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Displ
 - Before committing changes to views or controllers, use the `playwright-browser` skill to verify routes locally.
 - Report any HTTP 500, PHP syntax error, or JS console error immediately.
 
-### 7. Zenbu Workflow (Live Preview con Carbonyl + Playwright)
+### 7. Norma de Trazabilidad (informes + commits atómicos)
+- Tras **cada acción Build** (micro-paso, módulo o fix), el agente **debe** redactar un informe técnico `.md` y arrojarlo a `/home/angel-ocque/Downloads/` (fuera del repo) con nombre `informe-<modulo>-<paso>.md`: alcance, decisiones, archivos creados/actualizados/eliminados (rutas absolutas), verificación (`php -l`, `route:list`, `migrate`, `php artisan test` con conteos, Playwright si aplica), seeders y deudas residuales.
+- Tras el informe, crear **commits atómicos** dentro del repo: `git status` + `git diff` + `git log --oneline -5`, staging solo de lo intencional, mensaje convencional en español (`feat(circulation): ...` / `docs(agents): ...`), nunca `--amend` de commit fallido, nunca `force-push`, nunca secretos. Un commit por micro-paso/lógica.
+- Objetivo: que una futura sesión/modelo reconstruya el contexto leyendo `Downloads/*.md` + `git log`.
+
+### 8. Zenbu Workflow (Live Preview con Carbonyl + Playwright)
 Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para preview visual y Playwright para control programático.
 
 **Activar skill**: `zenbu-workflow` (disponible en `~/.config/opencode/skills/zenbu-workflow/`)
