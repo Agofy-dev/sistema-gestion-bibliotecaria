@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\UserFactory;
@@ -126,7 +128,7 @@ class User extends Authenticatable
      */
     public function hasAnyPermission(array $permissions): bool
     {
-        return collect($permissions)->contains(function ($permission) {
+        return collect($permissions)->contains(function (string|array $permission): bool {
             if (is_string($permission)) {
                 [$module, $action] = explode('.', $permission, 2);
                 return $this->hasPermission($module, $action);

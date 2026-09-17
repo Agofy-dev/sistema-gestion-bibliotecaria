@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Circulation;
 
 use App\Http\Controllers\Controller;
@@ -11,6 +13,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 class FineController extends Controller
 {
@@ -43,7 +46,7 @@ class FineController extends Controller
             $validated['suspension_hasta'] = now()->addDays((int) $validated['dias_suspension']);
         }
 
-        $fine = DB::transaction(function () use ($validated) {
+        $fine = DB::transaction(function () use ($validated): mixed {
             $fine = Fine::create($validated);
 
             $this->syncSuspension($fine->user, $fine);
@@ -70,7 +73,7 @@ class FineController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($fine, $validated) {
+        DB::transaction(function () use ($fine, $validated): void {
             $oldUserId = $fine->user_id;
 
             $fine->update($validated);
@@ -97,7 +100,7 @@ class FineController extends Controller
     {
         $user = $fine->user;
 
-        DB::transaction(function () use ($fine, $user) {
+        DB::transaction(function () use ($fine, $user): void {
             $fine->delete();
 
             if ($user !== null) {
@@ -114,7 +117,7 @@ class FineController extends Controller
             abort(422, 'La sanción ya fue procesada.');
         }
 
-        DB::transaction(function () use ($fine) {
+        DB::transaction(function () use ($fine): void {
             $fine->update([
                 'status' => Fine::STATUS_PAID,
                 'fecha_pago' => now(),
@@ -136,7 +139,7 @@ class FineController extends Controller
             abort(422, 'La sanción ya fue procesada.');
         }
 
-        DB::transaction(function () use ($fine) {
+        DB::transaction(function () use ($fine): void {
             $fine->update(['status' => Fine::STATUS_WAIVED]);
 
             $user = $fine->user;
@@ -176,13 +179,13 @@ class FineController extends Controller
     {
         $maxSuspension = Fine::where('user_id', $user->id)
             ->where('status', Fine::STATUS_ACTIVE)
-            ->where(function ($query) {
+            ->where(function (Builder $query): void {
                 $query->where('tipo', Fine::TYPE_TEMPORARY_SUSPENSION)
                     ->orWhere('tipo', Fine::TYPE_PERMANENT_SUSPENSION);
             })
             ->whereNull('deleted_at')
             ->get()
-            ->max(function ($fine) {
+            ->max(function (Fine $fine): mixed {
                 if ($fine->tipo === Fine::TYPE_PERMANENT_SUSPENSION) {
                     return \Illuminate\Support\Carbon::create(2099, 12, 31, 23, 59, 59);
                 }

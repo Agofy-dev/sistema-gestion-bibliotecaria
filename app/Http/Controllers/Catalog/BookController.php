@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
@@ -15,6 +17,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 class BookController extends Controller
 {
@@ -61,7 +64,7 @@ class BookController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated): void {
             $book = Book::create(Arr::except($validated, ['authors', 'categories']));
             $book->authors()->sync($validated['authors'] ?? []);
             $book->categories()->sync($validated['categories'] ?? []);
@@ -97,7 +100,7 @@ class BookController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($book, $validated) {
+        DB::transaction(function () use ($book, $validated): void {
             $book->update(Arr::except($validated, ['authors', 'categories']));
             $book->authors()->sync($validated['authors'] ?? []);
             $book->categories()->sync($validated['categories'] ?? []);
@@ -131,18 +134,18 @@ class BookController extends Controller
         if ($search !== '') {
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
-            $query->where(function ($inner) use ($pattern) {
+            $query->where(function (Builder $inner) use ($pattern): void {
                 $inner->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
                     ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
             });
         }
 
         if ($authorId !== null) {
-            $query->whereHas('authors', fn ($authors) => $authors->whereKey($authorId));
+            $query->whereHas('authors', fn (Builder $authors) => $authors->whereKey($authorId));
         }
 
         if ($categoryId !== null) {
-            $query->whereHas('categories', fn ($categories) => $categories->whereKey($categoryId));
+            $query->whereHas('categories', fn (Builder $categories) => $categories->whereKey($categoryId));
         }
 
         if ($estado !== null && $estado !== '') {

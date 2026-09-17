@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -7,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
 
 class Transaction extends Model
 {
@@ -61,7 +64,7 @@ class Transaction extends Model
      * Scope para búsqueda en código y usuario (nombre/email) con ilike de PostgreSQL.
      * Portable a SQLite en tests usando LOWER() + LIKE con ESCAPE.
      */
-    public function scopeSearch($query, ?string $search)
+    public function scopeSearch(Builder $query, ?string $search): Builder
     {
         if ($search === null || trim($search) === '') {
             return $query;
@@ -69,16 +72,16 @@ class Transaction extends Model
 
         $pattern = '%'.mb_strtolower(addcslashes(trim($search), '%_\\'), 'UTF-8').'%';
 
-        return $query->where(function ($inner) use ($pattern) {
+        return $query->where(function (Builder $inner) use ($pattern): void {
             $inner->whereRaw("LOWER(code) LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereHas('user', function ($userQuery) use ($pattern) {
+                ->orWhereHas('user', function (Builder $userQuery) use ($pattern): void {
                     $userQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern])
                         ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
         });
     }
 
-    public function scopeByType($query, ?string $type)
+    public function scopeByType(Builder $query, ?string $type): Builder
     {
         if ($type === null || $type === '') {
             return $query;
@@ -87,7 +90,7 @@ class Transaction extends Model
         return $query->where('type', $type);
     }
 
-    public function scopeByStatus($query, ?string $status)
+    public function scopeByStatus(Builder $query, ?string $status): Builder
     {
         if ($status === null || $status === '') {
             return $query;
@@ -96,7 +99,7 @@ class Transaction extends Model
         return $query->where('status', $status);
     }
 
-    public function scopeDateRange($query, ?string $from, ?string $to)
+    public function scopeDateRange(Builder $query, ?string $from, ?string $to): Builder
     {
         if ($from !== null && $from !== '') {
             $query->whereDate('transaction_date', '>=', $from);

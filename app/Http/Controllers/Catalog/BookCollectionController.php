@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
@@ -9,6 +11,7 @@ use App\Models\BookCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 class BookCollectionController extends Controller
 {
@@ -91,7 +94,7 @@ class BookCollectionController extends Controller
 
         $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
-        return $query->where(function ($inner) use ($pattern) {
+        return $query->where(function (Builder $inner) use ($pattern): void {
             $inner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereRaw("LOWER(code) LIKE ? ESCAPE '\\'", [$pattern]);
         });

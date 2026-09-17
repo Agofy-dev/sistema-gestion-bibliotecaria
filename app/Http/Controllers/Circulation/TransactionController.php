@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Circulation;
 
 use App\Http\Controllers\Controller;
@@ -16,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Closure;
 
 class TransactionController extends Controller implements HasMiddleware
 {
@@ -26,7 +29,7 @@ class TransactionController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            function ($request, $next) {
+            function (Request $request, Closure $next): mixed {
                 $user = auth()->user();
 
                 if (! $user || $user->hasRole('lector')) {
@@ -94,7 +97,7 @@ class TransactionController extends Controller implements HasMiddleware
     {
         $validated = $request->validated();
 
-        $transaction = DB::transaction(function () use ($validated) {
+        $transaction = DB::transaction(function () use ($validated): mixed {
             $code = self::generateCode();
 
             $transaction = Transaction::create([
@@ -145,7 +148,7 @@ class TransactionController extends Controller implements HasMiddleware
 
         $validated = $request->validated();
 
-        DB::transaction(function () use ($transaction, $validated) {
+        DB::transaction(function () use ($transaction, $validated): void {
             foreach ($validated['items'] as $item) {
                 $detail = TransactionDetail::where('id', $item['detail_id'])
                     ->where('transaction_id', $transaction->id)
@@ -193,7 +196,7 @@ class TransactionController extends Controller implements HasMiddleware
             abort(422, 'Solo transacciones activas pueden cancelarse.');
         }
 
-        DB::transaction(function () use ($transaction) {
+        DB::transaction(function () use ($transaction): void {
             $transaction->update(['status' => Transaction::STATUS_CANCELADA]);
 
             $details = $transaction->details()->where('status', TransactionDetail::STATUS_PRESTADO)->get();

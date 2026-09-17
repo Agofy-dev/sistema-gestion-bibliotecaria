@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\PhysicalInventory;
 
 use App\Http\Controllers\Controller;
@@ -12,6 +14,7 @@ use App\Models\TransactionDetail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 class BookCopyController extends Controller
 {
@@ -86,10 +89,10 @@ class BookCopyController extends Controller
 
         $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
-        return $query->where(function ($inner) use ($pattern) {
+        return $query->where(function (Builder $inner) use ($pattern): void {
             $inner->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereHas('book', function ($bookQuery) use ($pattern) {
+                ->orWhereHas('book', function (Builder $bookQuery) use ($pattern): void {
                     $bookQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
         });
@@ -99,7 +102,7 @@ class BookCopyController extends Controller
     {
         $hasActiveLoan = $copy->transactionDetails()
             ->where('status', TransactionDetail::STATUS_PRESTADO)
-            ->whereHas('transaction', function ($q) {
+            ->whereHas('transaction', function (Builder $q): void {
                 $q->whereIn('status', ['activa', 'vencida']);
             })
             ->exists();
