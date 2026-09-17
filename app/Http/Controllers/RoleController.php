@@ -8,11 +8,15 @@ use App\Http\Requests\StoreRoleRequest;
 use App\Http\Requests\UpdateRoleRequest;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class RoleController extends Controller
 {
+    public function __construct(private UserService $users)
+    {
+    }
     /**
      * Muestra la lista general de roles con el conteo de usuarios y permisos.
      */
@@ -47,7 +51,7 @@ class RoleController extends Controller
             'status' => $validated['status'] ?? true,
         ]);
 
-        $role->permissions()->sync($request->input('permissions', []));
+        $this->users->syncRolePermissions($role, $request->input('permissions', []));
 
         return redirect()->route('roles.index')->with('success', 'Rol creado correctamente.');
     }
@@ -77,7 +81,7 @@ class RoleController extends Controller
             'status' => $validated['status'] ?? $role->status,
         ]);
 
-        $role->permissions()->sync($request->input('permissions', []));
+        $this->users->syncRolePermissions($role, $request->input('permissions', []));
 
         return redirect()->route('roles.index')->with('success', 'Rol actualizado correctamente.');
     }

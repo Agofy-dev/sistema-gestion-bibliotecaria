@@ -11,16 +11,17 @@ use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookCollection;
+use App\Services\BookService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Illuminate\Database\Eloquent\Builder;
 
 class BookController extends Controller
 {
+    public function __construct(private BookService $books)
+    {
+    }
     // Read: getAll() -> Lista paginada de libros con búsqueda y filtros opcionales
     public function index(Request $request): View
     {
@@ -36,7 +37,7 @@ class BookController extends Controller
         $categoryId = isset($filters['category_id']) ? (int) $filters['category_id'] : null;
         $estado = $filters['estado'] ?? null;
 
-        $books = $this->filteredQuery($search, $authorId, $categoryId, $estado)
+        $books = $this->books->filteredQuery($search, $authorId, $categoryId, $estado)
             ->with(['authors', 'categories', 'collection'])
             ->withCount('copies')
             ->orderBy('id', 'desc')
@@ -62,13 +63,7 @@ class BookController extends Controller
     // Create: create($datos) -> Guardar nuevo libro con sus pivotes
     public function store(StoreBookRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-
-        DB::transaction(function () use ($validated): void {
-            $book = Book::create(Arr::except($validated, ['authors', 'categories']));
-            $book->authors()->sync($validated['authors'] ?? []);
-            $book->categories()->sync($validated['categories'] ?? []);
-        });
+        $this->books->createBook($request->validated());
 
         return redirect()->route('books.index')->with('success', 'Libro creado exitosamente.');
     }
@@ -98,13 +93,7 @@ class BookController extends Controller
     // Update: update($id, $datos) -> Actualizar libro con sus pivotes
     public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
-        $validated = $request->validated();
-
-        DB::transaction(function () use ($book, $validated): void {
-            $book->update(Arr::except($validated, ['authors', 'categories']));
-            $book->authors()->sync($validated['authors'] ?? []);
-            $book->categories()->sync($validated['categories'] ?? []);
-        });
+        $this->books->updateBook($book, $request->validated());
 
         return redirect()->route('books.index')->with('success', 'Libro actualizado correctamente.');
     }
@@ -118,40 +107,12 @@ class BookController extends Controller
     }
 
     /**
-     * Construye la consulta base con búsqueda y filtros opcionales.
-     *
-     * La búsqueda usa LOWER() + LIKE escapando comodines para un comportamiento
-     * insensible a mayúsculas idéntico en PostgreSQL y SQLite
-     * (LIKE es sensible a mayúsculas en PostgreSQL).
-     * Los filtros se combinan con AND: búsqueda Y autor Y categoría Y estado.
+     * Compatibilidad: delega al servicio (lógica en BookService).
      *
      * @return \Illuminate\Database\Eloquent\Builder<Book>
      */
     protected function filteredQuery(string $search, ?int $authorId = null, ?int $categoryId = null, ?string $estado = null): \Illuminate\Database\Eloquent\Builder
     {
-        $query = Book::query();
-
-        if ($search !== '') {
-            $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
-
-            $query->where(function (Builder $inner) use ($pattern): void {
-                $inner->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
-                    ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
-            });
-        }
-
-        if ($authorId !== null) {
-            $query->whereHas('authors', fn (Builder $authors) => $authors->whereKey($authorId));
-        }
-
-        if ($categoryId !== null) {
-            $query->whereHas('categories', fn (Builder $categories) => $categories->whereKey($categoryId));
-        }
-
-        if ($estado !== null && $estado !== '') {
-            $query->where('estado', $estado);
-        }
-
-        return $query;
+        return $this->books->filteredQuery($search, $authorId, $categoryId, $estado);
     }
 }

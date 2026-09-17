@@ -8,11 +8,15 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    public function __construct(private UserService $users)
+    {
+    }
     /**
      * Muestra la lista general de usuarios.
      */
@@ -38,32 +42,13 @@ class UserController extends Controller
      */
     public function store(StoreUserRequest $request): RedirectResponse
     {
-        // Si no es SuperAdmin, el rol asignado por defecto siempre será Lector
-        if (! auth()->user()->hasRole('super_admin')) {
-            $lectorRole = Role::firstOrCreate(
-                ['key' => 'lector'],
-                [
-                    'name' => 'Lector (Usuario Normal)',
-                    'description' => 'Usuario registrado para consulta de catálogo y solicitudes de préstamo.',
-                    'status' => true,
-                ]
-            );
-            $request->merge(['role_id' => $lectorRole->id]);
-        }
+        $isSuperAdmin = auth()->user()->hasRole('super_admin');
+        $roleId = $this->users->resolveRoleId(
+            $request->input('role_id') !== null ? (int) $request->input('role_id') : null,
+            $isSuperAdmin
+        );
 
-        $validated = $request->validated();
-
-        User::create([
-            'name' => $validated['name'],
-            'second_name' => $validated['second_name'] ?? '',
-            'last_name' => $validated['last_name'],
-            'second_last_name' => $validated['second_last_name'] ?? '',
-            'cedula' => $validated['cedula'],
-            'telefono' => $validated['telefono'] ?? null,
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'role_id' => $request->role_id,
-        ]);
+        $this->users->createUser($request->validated(), $roleId);
 
         return redirect()->route('users.index')->with('success', 'Usuario registrado correctamente.');
     }
@@ -83,29 +68,19 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        // Si no es SuperAdmin, se preserva el rol que ya tenía el usuario
-        if (! auth()->user()->hasRole('super_admin')) {
-            $request->merge(['role_id' => $user->role_id]);
-        }
+        $isSuperAdmin = auth()->user()->hasRole('super_admin');
+        $roleId = $this->users->resolveRoleId(
+            $request->input('role_id') !== null ? (int) $request->input('role_id') : null,
+            $isSuperAdmin,
+            $user->role_id
+        );
 
-        $validated = $request->validated();
-
-        $data = [
-            'name' => $validated['name'],
-            'second_name' => $validated['second_name'] ?? '',
-            'last_name' => $validated['last_name'],
-            'second_last_name' => $validated['second_last_name'] ?? '',
-            'cedula' => $validated['cedula'],
-            'telefono' => $validated['telefono'] ?? null,
-            'email' => $validated['email'],
-            'role_id' => $request->role_id,
-        ];
-
-        if ($request->filled('password')) {
-            $data['password'] = $request->password;
-        }
-
-        $user->update($data);
+        $this->users->updateUser(
+            $user,
+            $request->validated(),
+            $roleId,
+            $request->input('password')
+        );
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }

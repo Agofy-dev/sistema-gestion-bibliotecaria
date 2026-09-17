@@ -10,7 +10,7 @@ use App\Http\Requests\PhysicalInventory\UpdateBookCopyRequest;
 use App\Models\Book;
 use App\Models\BookCase;
 use App\Models\BookCopy;
-use App\Models\TransactionDetail;
+use App\Services\BookService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,11 +18,15 @@ use Illuminate\Database\Eloquent\Builder;
 
 class BookCopyController extends Controller
 {
+    public function __construct(private BookService $books)
+    {
+    }
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
 
-        $copies = $this->filteredQuery($search)
+        $copies = $this->books->filteredCopies($search)
             ->with(['book', 'bookCase'])
             ->orderBy('id', 'desc')
             ->paginate(15)
@@ -63,7 +67,7 @@ class BookCopyController extends Controller
 
     public function update(UpdateBookCopyRequest $request, BookCopy $book_copy): RedirectResponse
     {
-        $this->assertNotOnLoan($book_copy);
+        $this->books->assertCopyAvailable($book_copy);
 
         $book_copy->update($request->validated());
 
@@ -72,7 +76,7 @@ class BookCopyController extends Controller
 
     public function destroy(BookCopy $book_copy): RedirectResponse
     {
-        $this->assertNotOnLoan($book_copy);
+        $this->books->assertCopyAvailable($book_copy);
 
         $book_copy->delete();
 
@@ -81,34 +85,11 @@ class BookCopyController extends Controller
 
     protected function filteredQuery(string $search): \Illuminate\Database\Eloquent\Builder
     {
-        $query = BookCopy::query();
-
-        if ($search === '') {
-            return $query;
-        }
-
-        $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
-
-        return $query->where(function (Builder $inner) use ($pattern): void {
-            $inner->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereHas('book', function (Builder $bookQuery) use ($pattern): void {
-                    $bookQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
-                });
-        });
+        return $this->books->filteredCopies($search);
     }
 
     protected function assertNotOnLoan(BookCopy $copy): void
     {
-        $hasActiveLoan = $copy->transactionDetails()
-            ->where('status', TransactionDetail::STATUS_PRESTADO)
-            ->whereHas('transaction', function (Builder $q): void {
-                $q->whereIn('status', ['activa', 'vencida']);
-            })
-            ->exists();
-
-        if ($hasActiveLoan) {
-            abort(422, 'No se puede modificar un ejemplar con préstamo activo.');
-        }
+        $this->books->assertCopyAvailable($copy);
     }
 }
