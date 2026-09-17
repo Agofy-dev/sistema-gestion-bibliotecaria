@@ -3,25 +3,30 @@
 namespace App\Http\Controllers\Circulation;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Circulation\IndexFineRequest;
 use App\Http\Requests\Fines\StoreFineRequest;
 use App\Http\Requests\Fines\UpdateFineRequest;
 use App\Models\Fine;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class FineController extends Controller
 {
-    public function index(Request $request): View
+    public function index(IndexFineRequest $request): View
     {
+        $filters = $request->validated();
+
         $fines = Fine::with(['user', 'transaction', 'bookCopy', 'creator'])
+            ->search($filters['search'] ?? null)
+            ->byTipo($filters['tipo'] ?? null)
+            ->byStatus($filters['status'] ?? null)
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('fines.index', compact('fines'));
+        return view('fines.index', compact('fines', 'filters'));
     }
 
     public function create(): View

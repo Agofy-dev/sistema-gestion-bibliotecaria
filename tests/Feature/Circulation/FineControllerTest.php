@@ -561,4 +561,144 @@ class FineControllerTest extends TestCase
 
         $this->assertNull($user->refresh()->suspended_until);
     }
+
+    // ─────────────────────────────────────────────
+    // F. Filtros y búsqueda en index (7 tests)
+    // ─────────────────────────────────────────────
+
+    public function test_index_filters_by_search_motivo(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $match = $this->createFineForUser($admin, ['motivo' => 'Motivo Unicornio XYZ123']);
+        $other = $this->createFineForUser($admin, ['motivo' => 'Motivo Comun Sin Coincidencia']);
+
+        $this->actingAs($admin)
+            ->get('/fines?search=Unicornio XYZ123')
+            ->assertOk()
+            ->assertViewHas('fines', function ($paginator) use ($match, $other): bool {
+                $ids = $paginator->pluck('id');
+
+                return $ids->contains($match->id) && ! $ids->contains($other->id);
+            });
+    }
+
+    public function test_index_filters_by_search_user_name(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $buscable = User::factory()->create(['name' => 'Usuario Buscable Filtros']);
+        $match = $this->createFineForUser($buscable, ['motivo' => 'Multa buscable', 'created_by' => $admin->id]);
+        $other = $this->createFineForUser($admin, ['motivo' => 'Multa no relacionada']);
+
+        $this->actingAs($admin)
+            ->get('/fines?search=Buscable Filtros')
+            ->assertOk()
+            ->assertSee('Usuario Buscable Filtros')
+            ->assertViewHas('fines', function ($paginator) use ($match, $other): bool {
+                $ids = $paginator->pluck('id');
+
+                return $ids->contains($match->id) && ! $ids->contains($other->id);
+            });
+    }
+
+    public function test_index_filters_by_search_user_email(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $buscable = User::factory()->create(['email' => 'buscable.filtros@example.com']);
+        $match = $this->createFineForUser($buscable, ['motivo' => 'Multa por email', 'created_by' => $admin->id]);
+        $other = $this->createFineForUser($admin, ['motivo' => 'Otra multa']);
+
+        $this->actingAs($admin)
+            ->get('/fines?search=buscable.filtros@example.com')
+            ->assertOk()
+            ->assertViewHas('fines', function ($paginator) use ($match, $other): bool {
+                $ids = $paginator->pluck('id');
+
+                return $ids->contains($match->id) && ! $ids->contains($other->id);
+            });
+    }
+
+    public function test_index_filters_by_tipo(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $monetaria = $this->createFineForUser($admin, ['tipo' => Fine::TYPE_MONETARY]);
+        $temporal = Fine::factory()->suspensionTemporal(10)->forUser($admin)->create(['created_by' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->get('/fines?tipo='.Fine::TYPE_MONETARY)
+            ->assertOk()
+            ->assertViewHas('fines', function ($paginator) use ($monetaria, $temporal): bool {
+                $ids = $paginator->pluck('id');
+
+                return $ids->contains($monetaria->id) && ! $ids->contains($temporal->id);
+            });
+    }
+
+    public function test_index_filters_by_status(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $pendiente = $this->createFineForUser($admin, ['status' => Fine::STATUS_PENDING]);
+        $pagada = Fine::factory()->pagada()->monetaria()->forUser($admin)->create(['created_by' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->get('/fines?status='.Fine::STATUS_PAID)
+            ->assertOk()
+            ->assertViewHas('fines', function ($paginator) use ($pendiente, $pagada): bool {
+                $ids = $paginator->pluck('id');
+
+                return $ids->contains($pagada->id) && ! $ids->contains($pendiente->id);
+            });
+    }
+
+    public function test_index_combines_search_tipo_and_status(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $match = $this->createFineForUser($admin, [
+            'motivo' => 'Combinada Dragonfly 789',
+            'tipo' => Fine::TYPE_MONETARY,
+            'status' => Fine::STATUS_PENDING,
+        ]);
+        $wrongStatus = Fine::factory()->pagada()->monetaria()->forUser($admin)->create([
+            'motivo' => 'Combinada Dragonfly 789',
+            'created_by' => $admin->id,
+        ]);
+        $wrongTipo = Fine::factory()->suspensionTemporal(10)->forUser($admin)->create([
+            'motivo' => 'Combinada Dragonfly 789',
+            'created_by' => $admin->id,
+        ]);
+
+        $query = http_build_query([
+            'search' => 'Dragonfly 789',
+            'tipo' => Fine::TYPE_MONETARY,
+            'status' => Fine::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/fines?{$query}")
+            ->assertOk()
+            ->assertViewHas('filters')
+            ->assertViewHas('fines', function ($paginator) use ($match, $wrongStatus, $wrongTipo): bool {
+                $ids = $paginator->pluck('id');
+
+                return $ids->contains($match->id)
+                    && ! $ids->contains($wrongStatus->id)
+                    && ! $ids->contains($wrongTipo->id);
+            });
+    }
+
+    public function test_index_validates_filters(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/fines?tipo=INVALIDO')
+            ->assertSessionHasErrors('tipo');
+
+        $this->actingAs($admin)
+            ->get('/fines?status=INVALIDO')
+            ->assertSessionHasErrors('status');
+
+        $this->actingAs($admin)
+            ->get('/fines?search='.str_repeat('a', 101))
+            ->assertSessionHasErrors('search');
+    }
 }

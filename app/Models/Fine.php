@@ -106,4 +106,47 @@ class Fine extends Model
     {
         return $query->where('tipo', self::TYPE_MONETARY);
     }
+
+    /**
+     * Búsqueda por usuario (nombre/email), motivo y ejemplar (cota/barcode).
+     * Portable a SQLite en tests usando LOWER() + LIKE con ESCAPE.
+     */
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if ($search === null || trim($search) === '') {
+            return $query;
+        }
+
+        $pattern = '%'.mb_strtolower(addcslashes(trim($search), '%_\\'), 'UTF-8').'%';
+
+        return $query->where(function (Builder $inner) use ($pattern): void {
+            $inner->whereRaw("LOWER(motivo) LIKE ? ESCAPE '\\'", [$pattern])
+                ->orWhereHas('user', function (Builder $userQuery) use ($pattern): void {
+                    $userQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern])
+                        ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$pattern]);
+                })
+                ->orWhereHas('bookCopy', function (Builder $copyQuery) use ($pattern): void {
+                    $copyQuery->whereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
+                        ->orWhereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern]);
+                });
+        });
+    }
+
+    public function scopeByTipo(Builder $query, ?string $tipo): Builder
+    {
+        if ($tipo === null || $tipo === '') {
+            return $query;
+        }
+
+        return $query->where('tipo', $tipo);
+    }
+
+    public function scopeByStatus(Builder $query, ?string $status): Builder
+    {
+        if ($status === null || $status === '') {
+            return $query;
+        }
+
+        return $query->where('status', $status);
+    }
 }
