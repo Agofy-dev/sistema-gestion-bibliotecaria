@@ -54,7 +54,7 @@ reports. Dashboard texts describe them as plans, not as existing code.
 
 ### 3. Frontend Conventions (Blade & Tailwind)
 - Respect existing layouts: `layouts/app.blade.php` (authenticated) and `layouts/guest.blade.php` (login/register).
-- Horizontal navbar in `navigation.blade.php` (no sidebar); role-conditional links; dropdowns with Alpine.js.
+- Sidebar fijo en `layouts/sidebar.blade.php` (`w-64`, 5 acordeones Alpine con `x-show`+`x-transition`: Principal, Circulación, Acervo y Catálogo, Infraestructura, Administración); topbar delgada en `navigation.blade.php` (hamburger móvil + dropdown usuario); role-conditional links con los mismos gates `hasPermission` del navbar anterior; activo tipo 'pill' vía `request()->routeIs()`.
 - Iconography: inline Heroicons SVGs (24×24 stroke style).
 - The palette lives as arbitrary hex utility classes inline in templates (tailwind.config.js defines no custom colors). Use exactly the tones defined below.
 

@@ -15,8 +15,11 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#f7f5f0] text-[#373222]">
-        <div class="min-h-screen bg-[#f7f5f0]">
-            @include('layouts.navigation')
+        <div x-data="{ sidebarOpen: false }" class="min-h-screen bg-[#f7f5f0]">
+            @include('layouts.sidebar')
+
+            <div class="lg:pl-64 min-h-screen flex flex-col">
+                @include('layouts.navigation')
 
             <!-- Encabezado de Página (Sepia Cálido) -->
             @if (isset($header))
@@ -28,9 +31,10 @@
             @endif
 
             <!-- Contenido Principal -->
-            <main>
+            <main class="flex-1">
                 {{ $slot }}
             </main>
+            </div>
         </div>
     </body>
 </html>
