@@ -158,6 +158,12 @@
                 </div>
             </div>
 
+            @if(method_exists($permissions, 'links'))
+                <div class="bg-white px-6 py-4 rounded-lg shadow-sm border border-[#e2dcce]">
+                    {{ $permissions->links() }}
+                </div>
+            @endif
+
         </div>
     </div>
 </x-app-layout>

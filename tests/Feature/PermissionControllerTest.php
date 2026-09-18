@@ -134,4 +134,18 @@ class PermissionControllerTest extends TestCase
 
         $this->assertSoftDeleted('permissions', ['id' => $permission->id]);
     }
+
+    public function test_index_paginates_fifteen_records_per_page(): void
+    {
+        for ($i = 1; $i <= 8; $i++) {
+            Permission::create(['name' => "extra.pag{$i}", 'module' => 'extra', 'action' => "pag{$i}"]);
+        }
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/permissions')
+            ->assertOk()
+            ->assertViewHas('permissions', function ($paginator) {
+                return $paginator->perPage() === 15 && $paginator->total() === 24;
+            });
+    }
 }

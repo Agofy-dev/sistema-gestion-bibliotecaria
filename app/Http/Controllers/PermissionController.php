@@ -21,7 +21,8 @@ class PermissionController extends Controller
             ->withCount('roles')
             ->orderBy('module')
             ->orderBy('action')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return view('permissions.index', compact('permissions'));
     }

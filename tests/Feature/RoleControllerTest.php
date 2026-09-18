@@ -171,4 +171,18 @@ class RoleControllerTest extends TestCase
 
         $this->assertSoftDeleted('roles', ['id' => $orphanRole->id]);
     }
+
+    public function test_index_paginates_fifteen_records_per_page(): void
+    {
+        for ($i = 1; $i <= 13; $i++) {
+            Role::create(['key' => "extra_{$i}", 'name' => "Extra {$i}", 'description' => 'Paginación', 'status' => true]);
+        }
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/roles')
+            ->assertOk()
+            ->assertViewHas('roles', function ($paginator) {
+                return $paginator->perPage() === 15 && $paginator->total() === 16;
+            });
+    }
 }

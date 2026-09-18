@@ -22,7 +22,7 @@ class RoleController extends Controller
      */
     public function index(): View
     {
-        $roles = Role::withCount(['users', 'permissions'])->orderBy('id')->get();
+        $roles = Role::withCount(['users', 'permissions'])->orderBy('id')->paginate(15)->withQueryString();
 
         return view('roles.index', compact('roles'));
     }

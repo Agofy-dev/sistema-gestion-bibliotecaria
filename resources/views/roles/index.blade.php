@@ -138,6 +138,12 @@
                 </div>
             </div>
 
+            @if(method_exists($roles, 'links'))
+                <div class="bg-white px-6 py-4 rounded-lg shadow-sm border border-[#e2dcce]">
+                    {{ $roles->links() }}
+                </div>
+            @endif
+
         </div>
     </div>
 </x-app-layout>
