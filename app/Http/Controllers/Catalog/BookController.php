@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Catalog\IndexBookRequest;
 use App\Http\Requests\Catalog\StoreBookRequest;
 use App\Http\Requests\Catalog\UpdateBookRequest;
 use App\Models\Author;
@@ -13,8 +14,6 @@ use App\Models\BookCategory;
 use App\Models\BookCollection;
 use App\Services\BookService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BookController extends Controller
@@ -23,14 +22,9 @@ class BookController extends Controller
     {
     }
     // Read: getAll() -> Lista paginada de libros con búsqueda y filtros opcionales
-    public function index(Request $request): View
+    public function index(IndexBookRequest $request): View
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
-            'author_id' => ['nullable', 'integer', Rule::exists('authors', 'id')->whereNull('deleted_at')],
-            'category_id' => ['nullable', 'integer', Rule::exists('book_categories', 'id')->whereNull('deleted_at')],
-            'estado' => ['nullable', 'string', Rule::in([Book::STATUS_DISPONIBLE, Book::STATUS_PRESTADO, Book::STATUS_RESERVADO, Book::STATUS_INACTIVO])],
-        ]);
+        $filters = $request->validated();
 
         $search = trim((string) ($filters['search'] ?? ''));
         $authorId = isset($filters['author_id']) ? (int) $filters['author_id'] : null;
