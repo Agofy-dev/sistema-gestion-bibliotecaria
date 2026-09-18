@@ -1,0 +1,19 @@
+[Unit]
+Description=Laravel Queue Worker - Casa Ramos Sucre (database driver, nativo sin Docker)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/home/angel-ocque/repo/sistema-gestion-bibliotecaria
+ExecStart=/usr/bin/php /home/angel-ocque/repo/sistema-gestion-bibliotecaria/artisan queue:work database --tries=3 --timeout=90 --max-time=3600 --sleep=1 --backoff=3
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=laravel-queue
+
+[Install]
+WantedBy=multi-user.target
