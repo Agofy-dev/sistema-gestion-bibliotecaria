@@ -229,4 +229,13 @@ class LocationControllerTest extends TestCase
                 return $paginator->perPage() === 15 && $paginator->total() === 16;
             });
     }
+
+    public function test_index_validates_search(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/locations?search='.str_repeat('a', 256))
+            ->assertSessionHasErrors('search');
+    }
 }

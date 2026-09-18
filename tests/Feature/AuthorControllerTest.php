@@ -223,4 +223,11 @@ class AuthorControllerTest extends TestCase
                 return $paginator->perPage() === 15 && $paginator->total() === 16;
             });
     }
+
+    public function test_index_validates_search(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/authors?search='.str_repeat('a', 256))
+            ->assertSessionHasErrors('search');
+    }
 }

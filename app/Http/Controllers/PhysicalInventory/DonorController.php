@@ -9,16 +9,16 @@ use App\Http\Requests\PhysicalInventory\StoreDonorRequest;
 use App\Http\Requests\PhysicalInventory\UpdateDonorRequest;
 use App\Models\Donor;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\PhysicalInventory\IndexDonorRequest;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
 class DonorController extends Controller
 {
     // Read: getAll() -> Lista paginada de donantes con búsqueda opcional (?search=...)
-    public function index(Request $request): View
+    public function index(IndexDonorRequest $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = trim((string) $request->validated('search') ?? '');
 
         $donors = $this->filteredQuery($search)
             ->orderBy('id', 'desc')

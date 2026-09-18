@@ -303,4 +303,13 @@ class BookCopyControllerTest extends TestCase
 
         $this->assertSoftDeleted($copy);
     }
+
+    public function test_index_validates_search(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/book-copies?search='.str_repeat('a', 256))
+            ->assertSessionHasErrors('search');
+    }
 }

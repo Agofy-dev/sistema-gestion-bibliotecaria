@@ -9,16 +9,16 @@ use App\Http\Requests\Catalog\StoreAuthorRequest;
 use App\Http\Requests\Catalog\UpdateAuthorRequest;
 use App\Models\Author;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\Catalog\IndexAuthorRequest;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
 class AuthorController extends Controller
 {
     // Read: getAll() -> Lista paginada de autores con búsqueda opcional (?search=...)
-    public function index(Request $request): View
+    public function index(IndexAuthorRequest $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = trim((string) $request->validated('search') ?? '');
 
         $authors = $this->filteredQuery($search)
             ->orderBy('id', 'desc')

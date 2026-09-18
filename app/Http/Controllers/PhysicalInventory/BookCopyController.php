@@ -12,7 +12,7 @@ use App\Models\BookCase;
 use App\Models\BookCopy;
 use App\Services\BookService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\PhysicalInventory\IndexBookCopyRequest;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -22,9 +22,9 @@ class BookCopyController extends Controller
     {
     }
 
-    public function index(Request $request): View
+    public function index(IndexBookCopyRequest $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = trim((string) $request->validated('search') ?? '');
 
         $copies = $this->books->filteredCopies($search)
             ->with(['book', 'bookCase'])

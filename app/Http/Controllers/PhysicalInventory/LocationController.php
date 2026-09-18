@@ -9,16 +9,16 @@ use App\Http\Requests\PhysicalInventory\StoreLocationRequest;
 use App\Http\Requests\PhysicalInventory\UpdateLocationRequest;
 use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\PhysicalInventory\IndexLocationRequest;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
 class LocationController extends Controller
 {
     // Read: getAll() -> Lista paginada de ubicaciones con búsqueda opcional (?search=...)
-    public function index(Request $request): View
+    public function index(IndexLocationRequest $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = trim((string) $request->validated('search') ?? '');
 
         $locations = $this->filteredQuery($search)
             ->orderBy('id', 'desc')

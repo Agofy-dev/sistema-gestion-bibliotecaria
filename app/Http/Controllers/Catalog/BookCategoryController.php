@@ -9,16 +9,16 @@ use App\Http\Requests\Catalog\StoreBookCategoryRequest;
 use App\Http\Requests\Catalog\UpdateBookCategoryRequest;
 use App\Models\BookCategory;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\Catalog\IndexBookCategoryRequest;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
 class BookCategoryController extends Controller
 {
     // Read: getAll() -> Lista paginada de categorías con búsqueda opcional (?search=...)
-    public function index(Request $request): View
+    public function index(IndexBookCategoryRequest $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = trim((string) $request->validated('search') ?? '');
 
         $categories = $this->filteredQuery($search)
             ->orderBy('id', 'desc')
