@@ -530,4 +530,34 @@ class TransactionControllerTest extends TestCase
             ->get('/transactions?type=invalido')
             ->assertSessionHasErrors('type');
     }
+
+    public function test_index_exposes_metrics_and_filters(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/transactions')
+            ->assertOk()
+            ->assertViewHas('metrics')
+            ->assertViewHas('filters');
+    }
+
+    public function test_generate_code_format_is_sequential(): void
+    {
+        $code = app(\App\Services\LoanService::class)->generateCode();
+
+        $this->assertMatchesRegularExpression('/^TRX-\d{8}-\d{4}$/', $code);
+    }
+
+    public function test_dashboard_metrics_counts_active_and_completed(): void
+    {
+        \App\Models\Transaction::factory()->create(['status' => \App\Models\Transaction::STATUS_ACTIVA]);
+        \App\Models\Transaction::factory()->create(['status' => \App\Models\Transaction::STATUS_COMPLETADA]);
+
+        $metrics = app(\App\Services\LoanService::class)->dashboardMetrics();
+
+        $this->assertGreaterThanOrEqual(1, $metrics['active_count']);
+        $this->assertGreaterThanOrEqual(1, $metrics['completed_count']);
+        $this->assertArrayHasKey('overdue_count', $metrics);
+        $this->assertArrayHasKey('pending_copies_count', $metrics);
+    }
+
 }

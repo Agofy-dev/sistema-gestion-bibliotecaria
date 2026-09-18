@@ -176,4 +176,91 @@ class UserControllerTest extends TestCase
 
         $this->assertSoftDeleted('users', ['id' => $target->id]);
     }
+
+    public function test_non_super_admin_update_preserves_role(): void
+    {
+        $target = $this->userWithRole($this->lectorRole);
+
+        $this->actingAs($this->userWithRole($this->adminRole))
+            ->put("/users/{$target->id}", [
+                'name' => 'Intento',
+                'last_name' => $target->last_name,
+                'cedula' => $target->cedula,
+                'email' => $target->email,
+                'role_id' => $this->superAdminRole->id,
+            ])
+            ->assertRedirect('/users')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'role_id' => $this->lectorRole->id]);
+    }
+
+    public function test_users_index_paginates_fifteen_records_per_page(): void
+    {
+        \App\Models\User::factory()->count(16)->create(['role_id' => $this->lectorRole->id]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/users')
+            ->assertOk()
+            ->assertViewHas('users', function ($paginator) {
+                return $paginator->perPage() === 15;
+            });
+    }
+
+    public function test_store_hashes_password(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/users', [
+                'name' => 'Hash',
+                'last_name' => 'Prueba',
+                'cedula' => 'V-77777777',
+                'email' => 'hash@example.com',
+                'password' => 'secret123',
+                'password_confirmation' => 'secret123',
+                'role_id' => $this->lectorRole->id,
+            ])
+            ->assertRedirect('/users');
+
+        $user = \App\Models\User::where('email', 'hash@example.com')->first();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('secret123', $user->password));
+    }
+
+    public function test_update_without_password_keeps_current_password(): void
+    {
+        $target = $this->userWithRole($this->lectorRole);
+        $originalHash = $target->password;
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->put("/users/{$target->id}", [
+                'name' => 'SinClave',
+                'last_name' => $target->last_name,
+                'cedula' => $target->cedula,
+                'email' => $target->email,
+                'role_id' => $this->lectorRole->id,
+            ])
+            ->assertRedirect('/users');
+
+        $this->assertEquals($originalHash, $target->refresh()->password);
+    }
+
+    public function test_soft_deleted_user_excluded_from_index(): void
+    {
+        $target = $this->userWithRole($this->lectorRole);
+        $target->delete();
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/users')
+            ->assertOk()
+            ->assertDontSee($target->email);
+    }
+
+    public function test_admin_can_view_edit_form(): void
+    {
+        $target = $this->userWithRole($this->lectorRole);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get("/users/{$target->id}/edit")
+            ->assertOk();
+    }
+
 }

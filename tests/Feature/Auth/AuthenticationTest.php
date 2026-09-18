@@ -51,4 +51,33 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_login_requires_email_and_password(): void
+    {
+        $this->post('/login', [])
+            ->assertSessionHasErrors(['email', 'password']);
+
+        $this->assertGuest();
+    }
+
+    public function test_login_rejects_malformed_email(): void
+    {
+        $this->post('/login', [
+            'email' => 'no-es-un-email',
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_fails_for_unregistered_email(): void
+    {
+        $this->post('/login', [
+            'email' => 'nadie@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+    }
+
 }

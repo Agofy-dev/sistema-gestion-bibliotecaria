@@ -35,4 +35,100 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_registration_assigns_lector_role(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $this->post('/register', [
+            'name' => 'Lector',
+            'second_name' => 'Nuevo',
+            'last_name' => 'Registro',
+            'second_last_name' => 'Prueba',
+            'cedula' => 'V-87654321',
+            'email' => 'lector.nuevo@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'lector.nuevo@example.com']);
+        $user = \App\Models\User::where('email', 'lector.nuevo@example.com')->first();
+        $this->assertEquals('lector', $user->role->key);
+    }
+
+    public function test_registration_rejects_duplicate_cedula(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        \App\Models\User::factory()->create(['cedula' => 'V-11111111']);
+
+        $this->post('/register', [
+            'name' => 'Otro',
+            'second_name' => 'Nombre',
+            'last_name' => 'Apellido',
+            'second_last_name' => 'Segundo',
+            'cedula' => 'V-11111111',
+            'email' => 'otro@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('cedula');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_duplicate_email(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        \App\Models\User::factory()->create(['email' => 'duplicado@example.com']);
+
+        $this->post('/register', [
+            'name' => 'Otro',
+            'second_name' => 'Nombre',
+            'last_name' => 'Apellido',
+            'second_last_name' => 'Segundo',
+            'cedula' => 'V-22222222',
+            'email' => 'duplicado@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_short_password(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $this->post('/register', [
+            'name' => 'Corto',
+            'second_name' => 'Nombre',
+            'last_name' => 'Apellido',
+            'second_last_name' => 'Segundo',
+            'cedula' => 'V-33333333',
+            'email' => 'corto@example.com',
+            'password' => 'short',
+            'password_confirmation' => 'short',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_password_mismatch(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+
+        $this->post('/register', [
+            'name' => 'Distinto',
+            'second_name' => 'Nombre',
+            'last_name' => 'Apellido',
+            'second_last_name' => 'Segundo',
+            'cedula' => 'V-44444444',
+            'email' => 'distinto@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password456',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertGuest();
+    }
+
 }

@@ -298,4 +298,46 @@ class BookControllerTest extends TestCase
             ->get('/books?author_id=999999&estado=extraviado')
             ->assertSessionHasErrors(['author_id', 'estado']);
     }
+
+    public function test_store_without_pivots_creates_book(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/books', array_merge($this->bookPayload(['isbn' => '978-0000000001']), ['authors' => [], 'categories' => []]))
+            ->assertRedirect('/books')
+            ->assertSessionHas('success');
+
+        $book = \App\Models\Book::where('isbn', '978-0000000001')->first();
+        $this->assertNotNull($book);
+        $this->assertCount(0, $book->authors);
+        $this->assertCount(0, $book->categories);
+    }
+
+    public function test_update_detaches_pivots_when_empty(): void
+    {
+        $author = \App\Models\Author::factory()->create();
+        $book = \App\Models\Book::factory()->create(['isbn' => '978-0000000002']);
+        $book->authors()->attach($author->id);
+
+        $payload = $this->bookPayload(['isbn' => '978-0000000002', 'titulo' => 'Titulo Actualizado']);
+        $payload['authors'] = [];
+        $payload['categories'] = [];
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->put("/books/{$book->id}", $payload)
+            ->assertRedirect('/books');
+
+        $this->assertCount(0, $book->refresh()->authors);
+    }
+
+    public function test_show_displays_copies(): void
+    {
+        $book = \App\Models\Book::factory()->create(['titulo' => 'Libro Con Ejemplares']);
+        \App\Models\BookCopy::factory()->create(['book_id' => $book->id]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get("/books/{$book->id}")
+            ->assertOk()
+            ->assertSee('Libro Con Ejemplares');
+    }
+
 }

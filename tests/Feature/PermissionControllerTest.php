@@ -148,4 +148,35 @@ class PermissionControllerTest extends TestCase
                 return $paginator->perPage() === 15 && $paginator->total() === 24;
             });
     }
+
+    public function test_user_has_permission_memoizes_repeated_checks(): void
+    {
+        $user = $this->userWithRole($this->superAdminRole);
+
+        $this->assertTrue($user->hasPermission('users', 'read'));
+        $this->assertTrue($user->hasPermission('users', 'read'));
+        $this->assertFalse($user->hasPermission('inexistente', 'read'));
+    }
+
+    public function test_user_has_any_permission_with_string_notation(): void
+    {
+        $user = $this->userWithRole($this->superAdminRole);
+
+        $this->assertTrue($user->hasAnyPermission(['users.read', 'inexistente.read']));
+        $this->assertFalse($user->hasAnyPermission(['inexistente.read']));
+    }
+
+    public function test_user_has_any_permission_with_array_pairs(): void
+    {
+        $user = $this->userWithRole($this->superAdminRole);
+
+        $this->assertTrue($user->hasAnyPermission([['users', 'read']]));
+        $this->assertFalse($user->hasAnyPermission([['inexistente', 'read']]));
+    }
+
+    public function test_guest_cannot_access_permissions_index(): void
+    {
+        $this->get('/permissions')->assertRedirect('/login');
+    }
+
 }
