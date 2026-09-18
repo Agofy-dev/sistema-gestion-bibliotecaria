@@ -31,7 +31,7 @@ class LoanService
     public function filteredQuery(array $filters): Builder
     {
         return Transaction::query()
-            ->with(['user', 'details.bookCopy.book'])
+            ->with(['user'])
             ->search($filters['search'] ?? null)
             ->byType($filters['type'] ?? null)
             ->byStatus($filters['status'] ?? null)
@@ -43,10 +43,21 @@ class LoanService
      */
     public function dashboardMetrics(): array
     {
+        $row = Transaction::selectRaw("
+            SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS active_count,
+            SUM(CASE WHEN status = ? AND due_date IS NOT NULL AND due_date < ? THEN 1 ELSE 0 END) AS overdue_count,
+            SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed_count
+        ", [
+            Transaction::STATUS_ACTIVA,
+            Transaction::STATUS_ACTIVA,
+            now()->toDateTimeString(),
+            Transaction::STATUS_COMPLETADA,
+        ])->first();
+
         return [
-            'active_count' => Transaction::where('status', Transaction::STATUS_ACTIVA)->count(),
-            'overdue_count' => Transaction::where('status', Transaction::STATUS_ACTIVA)->whereNotNull('due_date')->where('due_date', '<', now())->count(),
-            'completed_count' => Transaction::where('status', Transaction::STATUS_COMPLETADA)->count(),
+            'active_count' => (int) ($row->active_count ?? 0),
+            'overdue_count' => (int) ($row->overdue_count ?? 0),
+            'completed_count' => (int) ($row->completed_count ?? 0),
             'pending_copies_count' => TransactionDetail::where('status', TransactionDetail::STATUS_PRESTADO)->count(),
         ];
     }
@@ -61,6 +72,7 @@ class LoanService
             ->whereNull('deleted_at')
             ->with(['book', 'bookCase'])
             ->orderBy('id')
+            ->limit(200)
             ->get();
     }
 

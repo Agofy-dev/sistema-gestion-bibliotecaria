@@ -9,6 +9,7 @@ use App\Http\Requests\Circulation\IndexFineRequest;
 use App\Http\Requests\Fines\StoreFineRequest;
 use App\Http\Requests\Fines\UpdateFineRequest;
 use App\Models\Fine;
+use App\Models\User;
 use App\Services\LoanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -22,7 +23,7 @@ class FineController extends Controller
     {
         $filters = $request->validated();
 
-        $fines = Fine::with(['user', 'transaction', 'bookCopy', 'creator'])
+        $fines = Fine::with(['user', 'bookCopy'])
             ->search($filters['search'] ?? null)
             ->byTipo($filters['tipo'] ?? null)
             ->byStatus($filters['status'] ?? null)
@@ -35,7 +36,9 @@ class FineController extends Controller
 
     public function create(): View
     {
-        return view('fines.create');
+        $users = User::select(['id', 'name', 'cedula'])->orderBy('name')->get();
+
+        return view('fines.create', compact('users'));
     }
 
     public function store(StoreFineRequest $request): RedirectResponse
@@ -50,14 +53,16 @@ class FineController extends Controller
 
     public function show(Fine $fine): View
     {
-        $fine->load(['user', 'transaction', 'transactionDetail', 'bookCopy', 'creator', 'loan']);
+        $fine->load(['user', 'transaction', 'bookCopy', 'creator']);
 
         return view('fines.show', compact('fine'));
     }
 
     public function edit(Fine $fine): View
     {
-        return view('fines.edit', compact('fine'));
+        $users = User::select(['id', 'name', 'cedula'])->orderBy('name')->get();
+
+        return view('fines.edit', compact('fine', 'users'));
     }
 
     public function update(UpdateFineRequest $request, Fine $fine): RedirectResponse

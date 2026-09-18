@@ -13,7 +13,7 @@
                         <div>
                             <label for="user_id" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Usuario *</label>
                             <select id="user_id" name="user_id" required class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                                @foreach (\App\Models\User::orderBy('name')->get() as $user)
+                                @foreach ($users as $user)
                                     <option value="{{ $user->id }}" {{ old('user_id', $fine->user_id) == $user->id ? 'selected' : '' }}>{{ $user->name }} ({{ $user->cedula }})</option>
                                 @endforeach
                             </select>

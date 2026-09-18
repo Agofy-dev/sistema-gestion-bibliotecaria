@@ -44,14 +44,11 @@ class TransactionController extends Controller implements HasMiddleware
 
     /**
      * Genera el código autogenerado de transacción bajo el formato TRX-YYYYMMDD-XXXX.
+     * Compatibilidad: delega a LoanService (fuente única).
      */
     public static function generateCode(): string
     {
-        $prefix = 'TRX-'.now()->format('Ymd').'-';
-
-        $sequence = Transaction::where('code', 'like', $prefix.'%')->count() + 1;
-
-        return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+        return app(\App\Services\LoanService::class)->generateCode();
     }
 
     // Read: getAll() -> Lista paginada de transacciones con filtros y métricas (Micro-paso 5)

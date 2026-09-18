@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Models\Fine;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 class UserService
@@ -118,21 +117,23 @@ class UserService
 
     public function recalculateSuspension(User $user): void
     {
+        $hasPermanent = Fine::where('user_id', $user->id)
+            ->where('status', Fine::STATUS_ACTIVE)
+            ->where('tipo', Fine::TYPE_PERMANENT_SUSPENSION)
+            ->whereNull('deleted_at')
+            ->exists();
+
+        if ($hasPermanent) {
+            $user->forceFill(['suspended_until' => $this->farFuture()])->save();
+
+            return;
+        }
+
         $maxSuspension = Fine::where('user_id', $user->id)
             ->where('status', Fine::STATUS_ACTIVE)
-            ->where(function (Builder $query): void {
-                $query->where('tipo', Fine::TYPE_TEMPORARY_SUSPENSION)
-                    ->orWhere('tipo', Fine::TYPE_PERMANENT_SUSPENSION);
-            })
+            ->where('tipo', Fine::TYPE_TEMPORARY_SUSPENSION)
             ->whereNull('deleted_at')
-            ->get()
-            ->max(function (Fine $fine): mixed {
-                if ($fine->tipo === Fine::TYPE_PERMANENT_SUSPENSION) {
-                    return $this->farFuture();
-                }
-
-                return $fine->suspension_hasta ? Carbon::parse($fine->suspension_hasta) : null;
-            });
+            ->max('suspension_hasta');
 
         $user->forceFill(['suspended_until' => $maxSuspension])->save();
     }

@@ -22,7 +22,7 @@ class UserController extends Controller
      */
     public function index(): View
     {
-        $users = User::with('role')->orderBy('id', 'desc')->get();
+        $users = User::with('role')->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         return view('users.index', compact('users'));
     }

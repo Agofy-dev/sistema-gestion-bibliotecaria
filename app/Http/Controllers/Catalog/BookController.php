@@ -38,8 +38,6 @@ class BookController extends Controller
         $estado = $filters['estado'] ?? null;
 
         $books = $this->books->filteredQuery($search, $authorId, $categoryId, $estado)
-            ->with(['authors', 'categories', 'collection'])
-            ->withCount('copies')
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();

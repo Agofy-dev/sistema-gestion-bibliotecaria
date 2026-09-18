@@ -52,7 +52,7 @@ class BookCopyController extends Controller
 
     public function show(BookCopy $book_copy): View
     {
-        $book_copy->load(['book', 'bookCase', 'transactionDetails.transaction']);
+        $book_copy->load(['book', 'bookCase']);
 
         return view('book-copies.show', ['copy' => $book_copy]);
     }

@@ -22,6 +22,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, LogsActivity, Notifiable, SoftDeletes;
 
+    /** @var array<string, bool> */
+    private array $permissionMemo = [];
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -119,17 +122,43 @@ class User extends Authenticatable
 
     /**
      * Verifica si el usuario posee un permiso específico por módulo y acción.
+     * Memoiza por request para evitar N+1 en tablas y menús.
      */
     public function hasPermission(string $module, string $action): bool
     {
+        $key = $module.'.'.$action;
+
+        /** @var array<string, bool> $memo */
+        $memo = $this->permissionMemo ?? [];
+
+        if (array_key_exists($key, $memo)) {
+            return $memo[$key];
+        }
+
         if (! $this->role) {
+            $memo[$key] = false;
+            $this->permissionMemo = $memo;
+
             return false;
         }
 
-        return $this->role->permissions()
-            ->where('module', $module)
-            ->where('action', $action)
-            ->exists();
+        $this->loadMissing('role.permissions');
+
+        $result = $this->role->permissions->contains(
+            fn ($permission): bool => $permission->module === $module && $permission->action === $action
+        );
+
+        if ($result === false) {
+            $result = $this->role->permissions()
+                ->where('module', $module)
+                ->where('action', $action)
+                ->exists();
+        }
+
+        $memo[$key] = $result;
+        $this->permissionMemo = $memo;
+
+        return $result;
     }
 
     /**
