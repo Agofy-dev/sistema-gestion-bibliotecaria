@@ -13,16 +13,11 @@
 >
     {{-- Encabezado --}}
     <div class="px-5 pt-6 pb-4 border-b border-[#e2dcce]">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-            <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#4a432e] shrink-0">
-                <svg class="w-5 h-5 text-[#faf6ee]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-            </span>
-            <span>
-                <span class="block font-serif font-bold text-[#373222] leading-tight">Casa Ramos Sucre</span>
-                <span class="block text-xs text-[#7c735a]">Gestión Bibliotecaria</span>
-            </span>
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-serif font-bold text-[#373222]">
+            <svg class="w-6 h-6 text-[#5c3e21]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <span>Casa Ramos Sucre</span>
         </a>
     </div>
 
