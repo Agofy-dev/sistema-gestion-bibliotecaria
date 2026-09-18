@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 
 class UserController extends Controller
 {
@@ -32,7 +33,7 @@ class UserController extends Controller
      */
     public function create(): View
     {
-        $roles = Role::all();
+        $roles = Role::hydrate(Cache::remember('roles.all', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
 
         return view('users.create', compact('roles'));
     }
@@ -58,7 +59,7 @@ class UserController extends Controller
      */
     public function edit(User $user): View
     {
-        $roles = Role::all();
+        $roles = Role::hydrate(Cache::remember('roles.all', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
 
         return view('users.edit', compact('user', 'roles'));
     }

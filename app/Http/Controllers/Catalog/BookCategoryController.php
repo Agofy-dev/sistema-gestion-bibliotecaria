@@ -11,6 +11,7 @@ use App\Models\BookCategory;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\Catalog\IndexBookCategoryRequest;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Builder;
 
 class BookCategoryController extends Controller
@@ -39,6 +40,8 @@ class BookCategoryController extends Controller
     {
         BookCategory::create($request->validated());
 
+        Cache::forget('catalog.categories');
+
         return redirect()->route('book-categories.index')->with('success', 'Categoría creada exitosamente.');
     }
 
@@ -59,6 +62,8 @@ class BookCategoryController extends Controller
     {
         $book_category->update($request->validated());
 
+        Cache::forget('catalog.categories');
+
         return redirect()->route('book-categories.index')->with('success', 'Categoría actualizada correctamente.');
     }
 
@@ -66,6 +71,8 @@ class BookCategoryController extends Controller
     public function destroy(BookCategory $book_category): RedirectResponse
     {
         $book_category->delete();
+
+        Cache::forget('catalog.categories');
 
         return redirect()->route('book-categories.index')->with('success', 'Categoría eliminada correctamente.');
     }

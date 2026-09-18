@@ -9,6 +9,7 @@ use App\Http\Requests\UpdatePermissionRequest;
 use App\Models\Permission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 
 class PermissionController extends Controller
 {
@@ -48,6 +49,8 @@ class PermissionController extends Controller
             'action' => $validated['action'],
         ]);
 
+        Cache::forget('permissions.grouped');
+
         return redirect()->route('permissions.index')->with('success', 'Permiso creado correctamente.');
     }
 
@@ -72,6 +75,8 @@ class PermissionController extends Controller
             'action' => $validated['action'],
         ]);
 
+        Cache::forget('permissions.grouped');
+
         return redirect()->route('permissions.index')->with('success', 'Permiso actualizado correctamente.');
     }
 
@@ -85,6 +90,8 @@ class PermissionController extends Controller
         }
 
         $permission->delete();
+
+        Cache::forget('permissions.grouped');
 
         return redirect()->route('permissions.index')->with('success', 'Permiso eliminado correctamente.');
     }

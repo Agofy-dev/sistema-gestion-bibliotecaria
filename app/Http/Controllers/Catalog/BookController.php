@@ -15,6 +15,7 @@ use App\Models\BookCollection;
 use App\Services\BookService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 
 class BookController extends Controller
 {
@@ -36,8 +37,8 @@ class BookController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $authors = Author::orderBy('name')->get();
-        $categories = BookCategory::orderBy('name')->get();
+        $authors = Author::hydrate(Cache::remember('catalog.authors', 1800, fn (): array => Author::orderBy('name')->get()->toArray()));
+        $categories = BookCategory::hydrate(Cache::remember('catalog.categories', 1800, fn (): array => BookCategory::orderBy('name')->get()->toArray()));
 
         return view('books.index', compact('books', 'search', 'authors', 'categories', 'authorId', 'categoryId', 'estado'));
     }
@@ -45,9 +46,9 @@ class BookController extends Controller
     // Formulario de creación
     public function create(): View
     {
-        $authors = Author::orderBy('name')->get();
-        $categories = BookCategory::orderBy('name')->get();
-        $collections = BookCollection::orderBy('name')->get();
+        $authors = Author::hydrate(Cache::remember('catalog.authors', 1800, fn (): array => Author::orderBy('name')->get()->toArray()));
+        $categories = BookCategory::hydrate(Cache::remember('catalog.categories', 1800, fn (): array => BookCategory::orderBy('name')->get()->toArray()));
+        $collections = BookCollection::hydrate(Cache::remember('catalog.collections', 1800, fn (): array => BookCollection::orderBy('name')->get()->toArray()));
 
         return view('books.create', compact('authors', 'categories', 'collections'));
     }
@@ -75,9 +76,9 @@ class BookController extends Controller
     {
         $book->load(['authors', 'categories']);
 
-        $authors = Author::orderBy('name')->get();
-        $categories = BookCategory::orderBy('name')->get();
-        $collections = BookCollection::orderBy('name')->get();
+        $authors = Author::hydrate(Cache::remember('catalog.authors', 1800, fn (): array => Author::orderBy('name')->get()->toArray()));
+        $categories = BookCategory::hydrate(Cache::remember('catalog.categories', 1800, fn (): array => BookCategory::orderBy('name')->get()->toArray()));
+        $collections = BookCollection::hydrate(Cache::remember('catalog.collections', 1800, fn (): array => BookCollection::orderBy('name')->get()->toArray()));
 
         return view('books.edit', compact('book', 'authors', 'categories', 'collections'));
     }

@@ -11,6 +11,7 @@ use App\Models\BookCollection;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\Catalog\IndexBookCollectionRequest;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Builder;
 
 class BookCollectionController extends Controller
@@ -40,6 +41,8 @@ class BookCollectionController extends Controller
     {
         BookCollection::create($request->validated());
 
+        Cache::forget('catalog.collections');
+
         return redirect()->route('book-collections.index')->with('success', 'Colección creada exitosamente.');
     }
 
@@ -64,6 +67,8 @@ class BookCollectionController extends Controller
     {
         $book_collection->update($request->validated());
 
+        Cache::forget('catalog.collections');
+
         return redirect()->route('book-collections.index')->with('success', 'Colección actualizada correctamente.');
     }
 
@@ -71,6 +76,8 @@ class BookCollectionController extends Controller
     public function destroy(BookCollection $book_collection): RedirectResponse
     {
         $book_collection->delete();
+
+        Cache::forget('catalog.collections');
 
         return redirect()->route('book-collections.index')->with('success', 'Colección eliminada correctamente.');
     }

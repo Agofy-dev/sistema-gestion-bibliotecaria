@@ -11,6 +11,7 @@ use App\Models\Author;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\Catalog\IndexAuthorRequest;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Builder;
 
 class AuthorController extends Controller
@@ -39,6 +40,8 @@ class AuthorController extends Controller
     {
         Author::create($request->validated());
 
+        Cache::forget('catalog.authors');
+
         return redirect()->route('authors.index')->with('success', 'Autor creado exitosamente.');
     }
 
@@ -59,6 +62,8 @@ class AuthorController extends Controller
     {
         $author->update($request->validated());
 
+        Cache::forget('catalog.authors');
+
         return redirect()->route('authors.index')->with('success', 'Autor actualizado correctamente.');
     }
 
@@ -66,6 +71,8 @@ class AuthorController extends Controller
     public function destroy(Author $author): RedirectResponse
     {
         $author->delete();
+
+        Cache::forget('catalog.authors');
 
         return redirect()->route('authors.index')->with('success', 'Autor eliminado correctamente.');
     }

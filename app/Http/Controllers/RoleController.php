@@ -11,6 +11,7 @@ use App\Models\Role;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Cache;
 
 class RoleController extends Controller
 {
@@ -32,7 +33,7 @@ class RoleController extends Controller
      */
     public function create(): View
     {
-        $permissions = Permission::orderBy('module')->orderBy('action')->get()->groupBy('module');
+        $permissions = Permission::hydrate(Cache::remember('permissions.grouped', 3600, fn (): array => Permission::orderBy('module')->orderBy('action')->get()->toArray()))->groupBy('module');
 
         return view('roles.create', compact('permissions'));
     }
@@ -53,6 +54,9 @@ class RoleController extends Controller
 
         $this->users->syncRolePermissions($role, $request->input('permissions', []));
 
+        Cache::forget('roles.all');
+        Cache::forget('permissions.grouped');
+
         return redirect()->route('roles.index')->with('success', 'Rol creado correctamente.');
     }
 
@@ -62,7 +66,7 @@ class RoleController extends Controller
     public function edit(Role $role): View
     {
         $role->load('permissions');
-        $permissions = Permission::orderBy('module')->orderBy('action')->get()->groupBy('module');
+        $permissions = Permission::hydrate(Cache::remember('permissions.grouped', 3600, fn (): array => Permission::orderBy('module')->orderBy('action')->get()->toArray()))->groupBy('module');
 
         return view('roles.edit', compact('role', 'permissions'));
     }
@@ -83,6 +87,9 @@ class RoleController extends Controller
 
         $this->users->syncRolePermissions($role, $request->input('permissions', []));
 
+        Cache::forget('roles.all');
+        Cache::forget('permissions.grouped');
+
         return redirect()->route('roles.index')->with('success', 'Rol actualizado correctamente.');
     }
 
@@ -100,6 +107,9 @@ class RoleController extends Controller
         }
 
         $role->delete();
+
+        Cache::forget('roles.all');
+        Cache::forget('permissions.grouped');
 
         return redirect()->route('roles.index')->with('success', 'Rol eliminado correctamente.');
     }
