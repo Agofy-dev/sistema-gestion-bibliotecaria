@@ -141,24 +141,24 @@
                                     <td class="px-6 py-4 text-sm text-[#7c735a]">{{ $fine->created_at?->format('d/m/Y') ?? '—' }}</td>
                                     <td class="px-6 py-4 text-center">
                                         <div class="flex justify-center items-center space-x-2">
-                                            @if(Auth::user()->hasPermission('fines', 'show'))
+                                            @if(Auth::user()->hasPermission('fines', 'read'))
                                                 <a href="{{ route('fines.show', $fine) }}" class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">Ver</a>
                                             @endif
-                                            @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'pay'))
+                                            @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'update'))
                                                 <span class="text-[#d1c9b8]">|</span>
                                                 <form action="{{ route('fines.pay', $fine) }}" method="POST" onsubmit="return confirm('¿Confirmar pago de la sanción?');" class="inline">
                                                     @csrf
                                                     <button type="submit" class="text-emerald-700 hover:text-emerald-900 font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">Pagar</button>
                                                 </form>
                                             @endif
-                                            @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'waive'))
+                                            @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'update'))
                                                 <span class="text-[#d1c9b8]">|</span>
                                                 <form action="{{ route('fines.waive', $fine) }}" method="POST" onsubmit="return confirm('¿Confirmar condonación?');" class="inline">
                                                     @csrf
                                                     <button type="submit" class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">Condonar</button>
                                                 </form>
                                             @endif
-                                            @if(Auth::user()->hasPermission('fines', 'destroy'))
+                                            @if(Auth::user()->hasPermission('fines', 'delete'))
                                                 <span class="text-[#d1c9b8]">|</span>
                                                 <form action="{{ route('fines.destroy', $fine) }}" method="POST" onsubmit="return confirm('¿Eliminar sanción?');" class="inline">
                                                     @csrf @method('DELETE')

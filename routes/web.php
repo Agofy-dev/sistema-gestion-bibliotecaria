@@ -120,33 +120,33 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('check_permission:transactions,read')
         ->name('transactions.show');
 
-    // Fines (sanciones) - permisos granulares
+    // Fines (sanciones) - convención CRUD estándar
     Route::get('fines', [FineController::class, 'index'])
-        ->middleware('check_permission:fines,index')
+        ->middleware('check_permission:fines,read')
         ->name('fines.index');
     Route::get('fines/create', [FineController::class, 'create'])
         ->middleware('check_permission:fines,create')
         ->name('fines.create');
     Route::post('fines', [FineController::class, 'store'])
-        ->middleware('check_permission:fines,store')
+        ->middleware('check_permission:fines,create')
         ->name('fines.store');
     Route::get('fines/{fine}', [FineController::class, 'show'])
-        ->middleware('check_permission:fines,show')
+        ->middleware('check_permission:fines,read')
         ->name('fines.show');
     Route::get('fines/{fine}/edit', [FineController::class, 'edit'])
-        ->middleware('check_permission:fines,edit')
+        ->middleware('check_permission:fines,update')
         ->name('fines.edit');
     Route::put('fines/{fine}', [FineController::class, 'update'])
         ->middleware('check_permission:fines,update')
         ->name('fines.update');
     Route::delete('fines/{fine}', [FineController::class, 'destroy'])
-        ->middleware('check_permission:fines,destroy')
+        ->middleware('check_permission:fines,delete')
         ->name('fines.destroy');
     Route::post('fines/{fine}/pay', [FineController::class, 'pay'])
-        ->middleware('check_permission:fines,pay')
+        ->middleware('check_permission:fines,update')
         ->name('fines.pay');
     Route::post('fines/{fine}/waive', [FineController::class, 'waive'])
-        ->middleware('check_permission:fines,waive')
+        ->middleware('check_permission:fines,update')
         ->name('fines.waive');
 
     // Roles

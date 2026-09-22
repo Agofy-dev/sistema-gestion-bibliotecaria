@@ -34,7 +34,7 @@
         </a>
 
         {{-- Circulación --}}
-        @if(Auth::user()->hasPermission('transactions', 'read') || Auth::user()->hasPermission('fines', 'index'))
+        @if(Auth::user()->hasPermission('transactions', 'read') || Auth::user()->hasPermission('fines', 'read'))
             <div>
                 <button type="button" @click="openCirculation = ! openCirculation"
                     class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ request()->routeIs('transactions.*', 'fines.*') ? 'text-[#373222] font-bold' : 'text-[#7c735a] hover:bg-[#faf6ee] hover:text-[#373222]' }}">
@@ -58,7 +58,7 @@
                             <span>Transacciones</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('fines', 'index'))
+                    @if(Auth::user()->hasPermission('fines', 'read'))
                         <a href="{{ route('fines.index') }}"
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ request()->routeIs('fines.*') ? 'bg-[#e3ded1] text-[#373222] font-bold border border-[#d1c9b8]' : 'text-[#7c735a] hover:bg-[#faf6ee] hover:text-[#373222]' }}">
                             <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('fines.*') ? 'text-[#5c3e21]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
