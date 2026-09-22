@@ -11,11 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('second_name')->default('')->change();
-            $table->string('last_name')->default('')->change();
-            $table->string('second_last_name')->default('')->change();
-        });
+        // Neutralizada: las columnas second_name/second_last_name ya nacen
+        // nullable() en 2026_06_07_234816 y last_name se mantiene NOT NULL
+        // por decisión de negocio. Se conserva el archivo como no-op para
+        // mantener limpio el historial con migrate:fresh --seed.
     }
 
     /**
@@ -23,10 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('second_name')->nullable(false)->default(null)->change();
-            $table->string('last_name')->nullable(false)->default(null)->change();
-            $table->string('second_last_name')->nullable(false)->default(null)->change();
-        });
+        // No-op: acompaña al up() neutralizado.
     }
 };
