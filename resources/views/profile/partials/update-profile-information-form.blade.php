@@ -1,7 +1,7 @@
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Información del Perfil') }}
+            {{ __('Actualizar Información del Perfil') }}
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
@@ -20,44 +20,44 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <x-input-label for="name" :value="__('Primer Nombre')" />
-                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="off" />
+                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="off" placeholder="Escribe tu Primer Nombre" />
                 <x-input-error class="mt-2" :messages="$errors->get('name')" />
             </div>
 
             <div>
                 <x-input-label for="second_name" :value="__('Segundo Nombre')" />
-                <x-text-input id="second_name" name="second_name" type="text" class="mt-1 block w-full" :value="old('second_name', $user->second_name)" autocomplete="off" />
+                <x-text-input id="second_name" name="second_name" type="text" class="mt-1 block w-full" :value="old('second_name', $user->second_name)" autocomplete="off" placeholder="Escribe tu Segundo Nombre" />
                 <x-input-error class="mt-2" :messages="$errors->get('second_name')" />
             </div>
 
             <div>
                 <x-input-label for="last_name" :value="__('Primer Apellido')" />
-                <x-text-input id="last_name" name="last_name" type="text" class="mt-1 block w-full" :value="old('last_name', $user->last_name)" required autocomplete="off" />
+                <x-text-input id="last_name" name="last_name" type="text" class="mt-1 block w-full" :value="old('last_name', $user->last_name)" required autocomplete="off" placeholder="Escribe tu Primer Apellido" />
                 <x-input-error class="mt-2" :messages="$errors->get('last_name')" />
             </div>
 
             <div>
                 <x-input-label for="second_last_name" :value="__('Segundo Apellido')" />
-                <x-text-input id="second_last_name" name="second_last_name" type="text" class="mt-1 block w-full" :value="old('second_last_name', $user->second_last_name)" autocomplete="off" />
+                <x-text-input id="second_last_name" name="second_last_name" type="text" class="mt-1 block w-full" :value="old('second_last_name', $user->second_last_name)" autocomplete="off" placeholder="Escribe tu Segundo Apellido" />
                 <x-input-error class="mt-2" :messages="$errors->get('second_last_name')" />
             </div>
 
             <div>
                 <x-input-label for="cedula" :value="__('Cédula')" />
-                <x-text-input id="cedula" name="cedula" type="text" class="mt-1 block w-full" :value="old('cedula', $user->cedula)" required autocomplete="off" />
+                <x-text-input id="cedula" name="cedula" type="text" class="mt-1 block w-full" :value="old('cedula', $user->cedula)" required autocomplete="off" placeholder="Cédula" />
                 <x-input-error class="mt-2" :messages="$errors->get('cedula')" />
             </div>
 
             <div>
                 <x-input-label for="telefono" :value="__('Teléfono')" />
-                <x-text-input id="telefono" name="telefono" type="text" class="mt-1 block w-full" :value="old('telefono', $user->telefono)" required autocomplete="off" />
+                <x-text-input id="telefono" name="telefono" type="text" class="mt-1 block w-full" :value="old('telefono', $user->telefono)" required autocomplete="off" placeholder="Teléfono" />
                 <x-input-error class="mt-2" :messages="$errors->get('telefono')" />
             </div>
         </div>
 
         <div>
             <x-input-label for="email" :value="__('Correo')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="off" />
+            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="off" placeholder="Escribe tu Correo Electrónico" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
@@ -81,16 +81,6 @@
 
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Guardar') }}</x-primary-button>
-
-            @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Guardar.') }}</p>
-            @endif
         </div>
     </form>
 </section>

@@ -108,6 +108,10 @@
                         <input type="password" name="password" id="password"
                             class="block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
                         <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                        <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e] mt-3">Confirmar Nueva Contraseña</label>
+                        <input type="password" name="password_confirmation" id="password_confirmation"
+                            class="block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                     </div>
 
                     <!-- Botones -->

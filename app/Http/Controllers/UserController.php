@@ -34,8 +34,9 @@ class UserController extends Controller
     public function create(): View
     {
         $roles = Role::hydrate(Cache::remember('roles.all', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
+        $lectorRole = $this->users->lectorRole();
 
-        return view('users.create', compact('roles'));
+        return view('users.create', compact('roles', 'lectorRole'));
     }
 
     /**

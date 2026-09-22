@@ -36,7 +36,7 @@ class UpdateUserRequest extends FormRequest
             'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'cedula')->ignore($this->route('user')->id)->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user')->id)->withoutTrashed()],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => ['nullable', 'string', 'confirmed', 'min:8'],
             'role_id' => ['required', 'exists:roles,id'],
         ];
     }
@@ -62,6 +62,7 @@ class UpdateUserRequest extends FormRequest
             'email.max' => 'El correo electronico no puede exceder los :max caracteres.',
             'email.unique' => 'Ya existe un usuario registrado con este correo electronico.',
             'password.min' => 'La contrasena debe tener al menos :min caracteres.',
+            'password.confirmed' => 'La confirmacion de la contrasena no coincide.',
             'role_id.required' => 'El rol es obligatorio.',
             'role_id.exists' => 'El rol seleccionado no es valido.',
         ];

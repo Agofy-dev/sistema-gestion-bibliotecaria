@@ -81,6 +81,13 @@
                                 class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
                             <x-input-error :messages="$errors->get('password')" class="mt-2" />
                         </div>
+
+                        <div>
+                            <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Confirmar Contraseña *</label>
+                            <input type="password" name="password_confirmation" id="password_confirmation" required
+                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                        </div>
                     </div>
 
                     <!-- Rol de Usuario (Selector solo para SuperAdmin) -->
@@ -99,10 +106,7 @@
                             <x-input-error :messages="$errors->get('role_id')" class="mt-2" />
                         </div>
                     @else
-                        @php
-                            $lectorRole = $roles->firstWhere('key', 'lector') ?? $roles->firstWhere('name', 'Lector');
-                        @endphp
-                        <input type="hidden" name="role_id" value="{{ $lectorRole->id ?? 3 }}">
+                        <input type="hidden" name="role_id" value="{{ $lectorRole->id }}">
                         <div class="p-3 bg-[#f0ebe1] rounded-md border border-[#e2dcce] text-xs text-[#6b634b]">
                             ℹ️ El usuario será registrado automáticamente con el rol de <strong>Lector</strong>. Solamente el SuperAdmin del sistema posee privilegios para otorgar otros roles.
                         </div>
