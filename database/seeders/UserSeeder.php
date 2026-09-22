@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
@@ -15,7 +14,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@example.com')],
+            ['email' => env('ADMIN_EMAIL', 'angelgabrielocquefigueroa123@gmail.com')],
             [
                 'name' => env('ADMIN_NAME', 'Admin'),
                 'second_name' => '',
@@ -23,7 +22,7 @@ class UserSeeder extends Seeder
                 'second_last_name' => '',
                 'cedula' => env('ADMIN_CEDULA', '00000000'),
                 'telefono' => env('ADMIN_TELEFONO', '0000-0000000'),
-                'password' => env('ADMIN_PASSWORD') ?: Str::random(16),
+                'password' => env('ADMIN_PASSWORD', 'admin123') ?: 'admin123',
                 'role_id' => Role::byKey('super_admin')?->id,
             ]
         );
