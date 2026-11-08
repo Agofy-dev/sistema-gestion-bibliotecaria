@@ -1,7 +1,14 @@
 <x-app-layout>
     <div class="py-10 bg-[#f7f5f0] min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            
+            @if (session('success'))
+                <x-alert type="success" :message="session('success')" />
+            @endif
+
+            @if (session('error'))
+                <x-alert type="error" :message="session('error')" />
+            @endif
+
             <!-- Encabezado de la página -->
             <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-[#e2dcce]">
                 <div>

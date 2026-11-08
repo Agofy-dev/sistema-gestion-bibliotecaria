@@ -15,6 +15,7 @@
                 type="email" 
                 name="email" 
                 :value="old('email')" 
+                placeholder="correo@ejemplo.com"
                 required 
                 autocomplete="username" 
                 inputmode="email"
@@ -30,7 +31,7 @@
                         type="password"
                         name="password"
                         required autocomplete="current-password" 
-                        placeholder="Contraseña"
+                        placeholder="Ingresa tu contraseña"
             />
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />

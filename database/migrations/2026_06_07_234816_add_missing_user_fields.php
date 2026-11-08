@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('second_name');
+            $table->string('second_name')->nullable();
             $table->string('last_name');
-            $table->string('second_last_name');
+            $table->string('second_last_name')->nullable();
             $table->boolean('status')->default(true);
             $table->boolean('disabled')->default(false);
         });

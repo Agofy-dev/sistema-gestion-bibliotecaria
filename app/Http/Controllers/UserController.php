@@ -12,9 +12,28 @@ use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class UserController extends Controller
+class UserController extends Controller implements HasMiddleware
 {
+    /**
+     * Defensa en profundidad: los mismos permisos del módulo users
+     * declarados en routes/web.php, aplicados también a nivel de
+     * controlador (solo: limita cada permiso a sus métodos).
+     *
+     * @return array<int, Middleware|string>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('check_permission:users,read', only: ['index']),
+            new Middleware('check_permission:users,create', only: ['create', 'store']),
+            new Middleware('check_permission:users,update', only: ['edit', 'update']),
+            new Middleware('check_permission:users,delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(private UserService $users)
     {
     }
@@ -34,8 +53,9 @@ class UserController extends Controller
     public function create(): View
     {
         $roles = Role::hydrate(Cache::remember('roles.all', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
+        $lectorRole = $this->users->lectorRole();
 
-        return view('users.create', compact('roles'));
+        return view('users.create', compact('roles', 'lectorRole'));
     }
 
     /**

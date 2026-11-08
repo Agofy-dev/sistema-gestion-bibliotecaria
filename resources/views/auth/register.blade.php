@@ -12,7 +12,7 @@
                     type="text" 
                     name="name" 
                     :value="old('name')" 
-                    placeholder="Ej: Ángel"
+                    placeholder="Primer nombre"
                     required 
                     autofocus 
                     autocomplete="given-name" 
@@ -28,7 +28,7 @@
                     type="text" 
                     name="second_name" 
                     :value="old('second_name')" 
-                    placeholder="Ej: José"
+                    placeholder="Segundo nombre (opcional)"
                     required 
                     autocomplete="additional-name" 
                 />
@@ -46,7 +46,7 @@
                     type="text" 
                     name="last_name" 
                     :value="old('last_name')" 
-                    placeholder="Ej: Ocque"
+                    placeholder="Primer apellido"
                     required 
                     autocomplete="family-name" 
                 />
@@ -61,7 +61,7 @@
                     type="text" 
                     name="second_last_name" 
                     :value="old('second_last_name')" 
-                    placeholder="Ej: Pérez"
+                    placeholder="Segundo apellido"
                     required 
                     autocomplete="family-name" 
                 />
@@ -78,7 +78,7 @@
                 type="text" 
                 name="cedula" 
                 :value="old('cedula')" 
-                placeholder="Ej: V-30143976"
+                placeholder="V-12345678"
                 required 
             />
             <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
@@ -93,7 +93,7 @@
                 type="text" 
                 name="telefono" 
                 :value="old('telefono')" 
-                placeholder="Ej: 0424-8471775"
+                placeholder="0400-0000000"
                 required 
             />
             <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
@@ -108,7 +108,7 @@
                 type="email" 
                 name="email" 
                 :value="old('email')" 
-                placeholder="usuario@ejemplo.com"
+                placeholder="correo@ejemplo.com"
                 required 
                 autocomplete="username" 
                 inputmode="email"
@@ -124,7 +124,7 @@
                 class="block mt-1 w-full"
                 type="password"
                 name="password"
-                placeholder="••••••••"
+                placeholder="Crea una contraseña"
                 required 
                 autocomplete="new-password" 
             />
@@ -139,7 +139,7 @@
                 class="block mt-1 w-full"
                 type="password"
                 name="password_confirmation" 
-                placeholder="••••••••"
+                placeholder="Confirma tu contraseña"
                 required 
                 autocomplete="new-password" 
             />
