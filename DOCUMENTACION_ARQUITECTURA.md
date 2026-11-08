@@ -45,7 +45,7 @@ Route::get('users', [UserController::class, 'index'])
     ->name('users.index');
 ```
 
-El resto de módulos repite el patrón (`authors`, `books`, `transactions`, `roles`, `permissions`, colecciones, ubicaciones, vitrinas, donantes, categorías, ejemplares). Excepción documentada: `fines` (`L124-150`) usa como acción el nombre del método (`index/store/show/edit/update/destroy/pay/waive`) en vez del CRUD genérico. `L331` carga `routes/auth.php` (login/registro/reset de Breeze).
+El resto de módulos repite el patrón (`authors`, `books`, `transactions`, `roles`, `permissions`, colecciones, ubicaciones, vitrinas, donantes, categorías, ejemplares), incluido `fines` (`L124-150`) con la convención CRUD (`read/create/update/delete`; `pay/waive` bajo `update`). `L331` carga `routes/auth.php` (login/registro/reset de Breeze).
 
 **Middlewares — `bootstrap/app.php` (`L19-26`).** Registro de alias y capa global:
 
@@ -213,8 +213,10 @@ Cada ruta declara su permiso (`check_permission:users,delete`); el middleware re
 
 ### Deuda técnica conocida (no bloqueante, alcance académico)
 
-1. Throttling de login deshabilitado intencionalmente (`LoginRequest` no-op, `routes/auth.php` sin `throttle`) — reactivar antes de cualquier despliegue.
-2. `UserController` sin `HasMiddleware` (protección solo a nivel de rutas) y `authorize(): true` delegado a middlewares.
-3. `fines` usa acciones literales en vez del CRUD genérico en sus middlewares.
-4. Credencial seed de desarrollo commiteada como fallback (`UserSeeder`) — rotar con `ADMIN_*` de entorno fuera de local.
-5. Banners inline duplicados en ~12 vistas índice pendientes de migrar a `x-alert`.
+1. Throttling de login deshabilitado intencionalmente (`LoginRequest` no-op, `routes/auth.php` sin `throttle`) por conveniencia académica para facilitar las pruebas del sistema — reactivar antes de cualquier despliegue.
+2. ~~`UserController` sin `HasMiddleware`~~ ✅ Resuelto: implementa `HasMiddleware` con `check_permission:users,…` por método (defensa en profundidad junto a las rutas).
+3. ~~`fines` con acciones literales~~ ✅ Resuelto: normalizado a CRUD (`read/create/update/delete`; `pay/waive` → `update`) en rutas, vistas, sidebar y `PermissionSeeder`.
+4. ~~Credencial seed hardcodeada~~ ✅ Resuelto: `UserSeeder` usa `env('ADMIN_PASSWORD', env('ADMIN_INITIAL_PASSWORD', 'password'))` (compatible con el `.env` actual).
+5. ~~Banners inline duplicados~~ ✅ Resuelto: los 14 índices usan `<x-alert>` (quedan `dashboard` y `transactions/show` con bloque propio, fuera del estándar de listados).
+
+Nota: `authorize(): true` delegado a middlewares se mantiene por diseño.
