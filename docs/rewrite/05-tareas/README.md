@@ -170,7 +170,7 @@ Detalle: [fase-7-limpieza-y-cierre.md](fase-7-limpieza-y-cierre.md)
 - [x] **F7-T3** · `CHECK` de dominios e integridad referencial — deps: F7-T1, F7-T2 · `f7c5d76`
 - [x] **F7-T4** · Suite completa y cobertura de las 13 RN — deps: F7-T3 · `e5bbb18`
 - [x] **F7-T5** · Regenerar diagramas y actualizar documentación — deps: F7-T4 · `172bc18`
-- [ ] **F7-T6** · Auditoría final esquema ↔ diccionario — deps: F7-T5
+- [~] **F7-T6** · Auditoría final esquema ↔ diccionario — deps: F7-T5 · @agente 2026-11-30
 
 ---
 
