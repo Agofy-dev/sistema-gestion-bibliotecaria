@@ -25,14 +25,18 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus
+                                :aria-describedby="$errors->has('name') ? 'name-error' : null"
+                                aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="second_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Nombre</label>
-                            <x-text-input id="second_name" name="second_name" type="text" value="{{ old('second_name') }}" class="mt-1 block w-full" />
-                            <x-input-error :messages="$errors->get('second_name')" class="mt-2" />
+                            <x-text-input id="second_name" name="second_name" type="text" value="{{ old('second_name') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('second_name') ? 'second_name-error' : null"
+                                aria-invalid="{{ $errors->has('second_name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('second_name')" name="second_name" class="mt-2" />
                         </div>
                     </div>
 
@@ -40,14 +44,18 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="last_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Apellido *</label>
-                            <x-text-input id="last_name" name="last_name" type="text" value="{{ old('last_name') }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
+                            <x-text-input id="last_name" name="last_name" type="text" value="{{ old('last_name') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('last_name') ? 'last_name-error' : null"
+                                aria-invalid="{{ $errors->has('last_name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('last_name')" name="last_name" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="second_last_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Apellido</label>
-                            <x-text-input id="second_last_name" name="second_last_name" type="text" value="{{ old('second_last_name') }}" class="mt-1 block w-full" />
-                            <x-input-error :messages="$errors->get('second_last_name')" class="mt-2" />
+                            <x-text-input id="second_last_name" name="second_last_name" type="text" value="{{ old('second_last_name') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('second_last_name') ? 'second_last_name-error' : null"
+                                aria-invalid="{{ $errors->has('second_last_name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('second_last_name')" name="second_last_name" class="mt-2" />
                         </div>
                     </div>
 
@@ -55,14 +63,18 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="cedula" class="block text-xs font-bold uppercase tracking-wider text-coffee">Cédula *</label>
-                            <x-text-input id="cedula" name="cedula" type="text" value="{{ old('cedula') }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
+                            <x-text-input id="cedula" name="cedula" type="text" value="{{ old('cedula') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('cedula') ? 'cedula-error' : null"
+                                aria-invalid="{{ $errors->has('cedula') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('cedula')" name="cedula" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="telefono" class="block text-xs font-bold uppercase tracking-wider text-coffee">Teléfono</label>
-                            <x-text-input id="telefono" name="telefono" type="text" value="{{ old('telefono') }}" class="mt-1 block w-full" />
-                            <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
+                            <x-text-input id="telefono" name="telefono" type="text" value="{{ old('telefono') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('telefono') ? 'telefono-error' : null"
+                                aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('telefono')" name="telefono" class="mt-2" />
                         </div>
                     </div>
 
@@ -70,20 +82,26 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-coffee">Correo Electrónico *</label>
-                            <x-text-input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                            <x-text-input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('email') ? 'email-error' : null"
+                                aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('email')" name="email" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="password" class="block text-xs font-bold uppercase tracking-wider text-coffee">Contraseña *</label>
-                            <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
-                            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                            <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password"
+                                :aria-describedby="$errors->has('password') ? 'password-error' : null"
+                                aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('password')" name="password" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-coffee">Confirmar Contraseña *</label>
-                            <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
-                            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                            <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password"
+                                :aria-describedby="$errors->has('password_confirmation') ? 'password_confirmation-error' : null"
+                                aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('password_confirmation')" name="password_confirmation" class="mt-2" />
                         </div>
                     </div>
 
@@ -92,6 +110,8 @@
                         <div>
                             <label for="role_id" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario *</label>
                             <select id="role_id" name="role_id" required
+                                @if ($errors->has('role_id')) aria-describedby="role_id-error" @endif
+                                aria-invalid="{{ $errors->has('role_id') ? 'true' : 'false' }}"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                                 <option value="" disabled {{ old('role_id') ? '' : 'selected' }}>Seleccione un rol...</option>
                                 @foreach ($roles as $role)
@@ -100,7 +120,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <x-input-error :messages="$errors->get('role_id')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('role_id')" name="role_id" class="mt-2" />
                         </div>
                     @else
                         <input type="hidden" name="role_id" value="{{ $lectorRole->id }}">

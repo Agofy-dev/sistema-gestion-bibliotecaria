@@ -25,18 +25,22 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $donor->name) }}" class="mt-1 block w-full" required autofocus />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $donor->name) }}" class="mt-1 block w-full" required autofocus
+                                :aria-describedby="$errors->has('name') ? 'name-error' : null"
+                                aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="status" class="block text-xs font-bold uppercase tracking-wider text-coffee">Estado *</label>
                             <select id="status" name="status" required
+                                @if ($errors->has('status')) aria-describedby="status-error" @endif
+                                aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                                 <option value="1" {{ old('status', $donor->status) ? 'selected' : '' }}>Activo</option>
                                 <option value="0" {{ old('status', $donor->status) ? '' : 'selected' }}>Inactivo</option>
                             </select>
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('status')" name="status" class="mt-2" />
                         </div>
                     </div>
 

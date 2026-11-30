@@ -37,9 +37,11 @@
                     class="mt-1 block w-3/4"
                     required
                     autocomplete="current-password"
+                    :aria-describedby="$errors->userDeletion->has('password') ? 'password-error' : null"
+                    aria-invalid="{{ $errors->userDeletion->has('password') ? 'true' : 'false' }}"
                 />
 
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+                <x-input-error :messages="$errors->userDeletion->get('password')" id="password-error" class="mt-2" />
             </div>
 
             <div class="mt-6 flex justify-end">

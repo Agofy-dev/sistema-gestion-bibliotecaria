@@ -25,31 +25,39 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="key" class="block text-xs font-bold uppercase tracking-wider text-coffee">Clave (Key) *</label>
-                            <x-text-input id="key" name="key" type="text" value="{{ old('key', $role->key) }}" class="mt-1 block w-full" required autofocus />
-                            <p class="mt-1 text-xs text-muted">Identificador interno del sistema. Ejemplo: <code>encargado_catalogo</code>. Sin espacios ni caracteres especiales.</p>
-                            <x-input-error :messages="$errors->get('key')" class="mt-2" />
+                            <x-text-input id="key" name="key" type="text" value="{{ old('key', $role->key) }}" class="mt-1 block w-full" required autofocus
+                                :aria-describedby="$errors->has('key') ? 'key-help key-error' : 'key-help'"
+                                aria-invalid="{{ $errors->has('key') ? 'true' : 'false' }}" />
+                            <p id="key-help" class="mt-1 text-xs text-muted">Identificador interno del sistema. Ejemplo: <code>encargado_catalogo</code>. Sin espacios ni caracteres especiales.</p>
+                            <x-input-error :messages="$errors->get('key')" name="key" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $role->name) }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $role->name) }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('name') ? 'name-error' : null"
+                                aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
                         </div>
 
                         <div class="md:col-span-2">
                             <label for="description" class="block text-xs font-bold uppercase tracking-wider text-coffee">Descripción *</label>
-                            <x-text-input id="description" name="description" type="text" value="{{ old('description', $role->description) }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                            <x-text-input id="description" name="description" type="text" value="{{ old('description', $role->description) }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('description') ? 'description-error' : null"
+                                aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('description')" name="description" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="status" class="block text-xs font-bold uppercase tracking-wider text-coffee">Estado *</label>
                             <select id="status" name="status" required
+                                @if ($errors->has('status')) aria-describedby="status-error" @endif
+                                aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                                 <option value="1" {{ old('status', $role->status) ? 'selected' : '' }}>Activo</option>
                                 <option value="0" {{ old('status', $role->status) ? '' : 'selected' }}>Inactivo</option>
                             </select>
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('status')" name="status" class="mt-2" />
                         </div>
                     </div>
 
@@ -100,7 +108,7 @@
                             <p class="text-sm text-muted">Aún no existen permisos registrados.</p>
                         @endforelse
 
-                        <x-input-error :messages="$errors->get('permissions')" class="mt-2" />
+                        <x-input-error :messages="$errors->get('permissions')" name="permissions" class="mt-2" />
                     </div>
 
                     {{-- Botones --}}

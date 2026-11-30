@@ -23,28 +23,34 @@
 
                     <div>
                         <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Nombre *</label>
-                        <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus placeholder="ej: Crear libro" />
-                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                        <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus placeholder="ej: Crear libro"
+                            :aria-describedby="$errors->has('name') ? 'name-error' : null"
+                            aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                        <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
                     </div>
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="module" class="block text-xs font-bold uppercase tracking-wider text-coffee">Módulo *</label>
-                            <x-text-input id="module" name="module" type="text" value="{{ old('module') }}" class="mt-1 block w-full" required placeholder="ej: books" />
-                            <p class="mt-1 text-xs text-muted">Nombre del módulo al que corresponde este permiso. Ejemplo: <code>books</code>, <code>authors</code>.</p>
-                            <x-input-error :messages="$errors->get('module')" class="mt-2" />
+                            <x-text-input id="module" name="module" type="text" value="{{ old('module') }}" class="mt-1 block w-full" required placeholder="ej: books"
+                                :aria-describedby="$errors->has('module') ? 'module-help module-error' : 'module-help'"
+                                aria-invalid="{{ $errors->has('module') ? 'true' : 'false' }}" />
+                            <p id="module-help" class="mt-1 text-xs text-muted">Nombre del módulo al que corresponde este permiso. Ejemplo: <code>books</code>, <code>authors</code>.</p>
+                            <x-input-error :messages="$errors->get('module')" name="module" class="mt-2" />
                         </div>
 
                         <div>
                             <label for="action" class="block text-xs font-bold uppercase tracking-wider text-coffee">Acción *</label>
                             <select id="action" name="action" required
+                                @if ($errors->has('action')) aria-describedby="action-error" @endif
+                                aria-invalid="{{ $errors->has('action') ? 'true' : 'false' }}"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                                 <option value="create" {{ old('action') == 'create' ? 'selected' : '' }}>Crear (create)</option>
                                 <option value="read" {{ old('action') == 'read' ? 'selected' : '' }}>Leer (read)</option>
                                 <option value="update" {{ old('action') == 'update' ? 'selected' : '' }}>Actualizar (update)</option>
                                 <option value="delete" {{ old('action') == 'delete' ? 'selected' : '' }}>Eliminar (delete)</option>
                             </select>
-                            <x-input-error :messages="$errors->get('action')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('action')" name="action" class="mt-2" />
                         </div>
                     </div>
 

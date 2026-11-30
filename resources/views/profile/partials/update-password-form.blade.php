@@ -15,20 +15,26 @@
 
         <div>
             <x-input-label for="update_password_current_password" :value="__('Contraseña Actual')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" placeholder="Escribe tu contraseña actual" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
+            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" placeholder="Escribe tu contraseña actual"
+                :aria-describedby="$errors->updatePassword->has('current_password') ? 'update_password_current_password-error' : null"
+                aria-invalid="{{ $errors->updatePassword->has('current_password') ? 'true' : 'false' }}" />
+            <x-input-error :messages="$errors->updatePassword->get('current_password')" id="update_password_current_password-error" class="mt-2" />
         </div>
 
         <div>
             <x-input-label for="update_password_password" :value="__('Nueva Contraseña')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" placeholder="Escribe tu nueva contraseña" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
+            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" placeholder="Escribe tu nueva contraseña"
+                :aria-describedby="$errors->updatePassword->has('password') ? 'update_password_password-error' : null"
+                aria-invalid="{{ $errors->updatePassword->has('password') ? 'true' : 'false' }}" />
+            <x-input-error :messages="$errors->updatePassword->get('password')" id="update_password_password-error" class="mt-2" />
         </div>
 
         <div>
             <x-input-label for="update_password_password_confirmation" :value="__('Confirmar Contraseña')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" placeholder="Confirma tu nueva contraseña" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
+            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" placeholder="Confirma tu nueva contraseña"
+                :aria-describedby="$errors->updatePassword->has('password_confirmation') ? 'update_password_password_confirmation-error' : null"
+                aria-invalid="{{ $errors->updatePassword->has('password_confirmation') ? 'true' : 'false' }}" />
+            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" id="update_password_password_confirmation-error" class="mt-2" />
         </div>
 
         <div class="flex items-center gap-4">
