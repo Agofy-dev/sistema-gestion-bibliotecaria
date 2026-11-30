@@ -88,14 +88,6 @@ class UserTest extends TestCase
         $this->assertEquals($role->id, $user->role->id);
     }
 
-    public function test_has_many_transactions(): void
-    {
-        $user = User::factory()->create();
-        \App\Models\Transaction::factory()->create(['user_id' => $user->id]);
-
-        $this->assertCount(1, $user->transactions);
-    }
-
     public function test_has_permission_checks_module_action(): void
     {
         $role = $this->role('admin');

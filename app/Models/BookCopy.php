@@ -233,9 +233,4 @@ class BookCopy extends Model
     {
         return $this->hasMany(Reading::class);
     }
-
-    public function transactionDetails(): HasMany
-    {
-        return $this->hasMany(TransactionDetail::class);
-    }
 }

@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -77,21 +76,6 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
-    }
-
-    public function loans(): HasMany
-    {
-        return $this->hasMany(Loan::class);
-    }
-
-    public function reservations(): HasMany
-    {
-        return $this->hasMany(Reservation::class);
-    }
-
-    public function transactions(): HasMany
-    {
-        return $this->hasMany(Transaction::class);
     }
 
     /**
@@ -238,8 +222,6 @@ class User extends Authenticatable
             'manage_books' => ['books', 'authors'],
             'manage_book_copies' => ['book_copies'],
             'manage_categories' => ['book_categories', 'book_collections'],
-            'manage_readings' => ['transactions.read', 'transactions.create'],
-            'manage_returns' => ['transactions.update', 'transactions.delete'],
             'register_donations' => ['donors'],
             'manage_sanction_rules' => ['sanction_rules'],
             'manage_reports' => ['reports'],
@@ -377,7 +359,6 @@ class User extends Authenticatable
             'sanctions' => 'manage_incidents_sanctions',
             'sanction_rules' => 'manage_sanction_rules',
             'catalog' => 'consult_catalog',
-            'transactions' => in_array($action, ['update', 'delete'], true) ? 'manage_returns' : 'manage_readings',
         ];
 
         return $map[$module] ?? $module.'.'.$action;
