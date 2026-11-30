@@ -435,6 +435,35 @@ class TransactionControllerTest extends TestCase
         $this->assertDatabaseHas('transaction_details', ['id' => $detailA->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
     }
 
+    public function test_cancelled_transaction_releases_copy_for_new_transaction(): void
+    {
+        $user = User::factory()->create();
+        $copy = BookCopy::factory()->create();
+        $payload = [
+            'type' => Transaction::TYPE_PRESTAMO,
+            'user_id' => $user->id,
+            'transaction_date' => now()->format('Y-m-d'),
+            'reading_desk' => 'Mesa 1',
+            'details' => [['book_copy_id' => $copy->id]],
+        ];
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/transactions', $payload)
+            ->assertSessionHasNoErrors();
+
+        $transaction = Transaction::firstOrFail();
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.cancel', $transaction))
+            ->assertRedirect(route('transactions.show', $transaction));
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/transactions', $payload)
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('transactions', 2);
+    }
+
     public function test_cancel_rechaza_si_ya_completada_o_cancelada(): void
     {
         $completed = Transaction::factory()->create(['status' => Transaction::STATUS_COMPLETADA]);

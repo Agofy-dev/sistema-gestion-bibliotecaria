@@ -42,8 +42,10 @@ class StoreTransactionRequest extends FormRequest
                         ->whereNotExists(function ($subquery): void {
                             $subquery->select(DB::raw(1))
                                 ->from('transaction_details')
+                                ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
                                 ->whereColumn('transaction_details.book_copy_id', 'book_copies.id')
-                                ->where('transaction_details.status', TransactionDetail::STATUS_PRESTADO);
+                                ->where('transaction_details.status', TransactionDetail::STATUS_PRESTADO)
+                                ->whereIn('transactions.status', [Transaction::STATUS_ACTIVA, Transaction::STATUS_VENCIDA]);
                         });
                 }),
             ],
