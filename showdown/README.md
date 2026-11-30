@@ -1,5 +1,9 @@
 # Showdown de la app
 
+> **Toolkit de desarrollo, no parte de la aplicación.** Vive en `showdown/`,
+> fuera de `app/`, `routes/`, `resources/` y `public/`; no se carga en runtime
+> ni entra en el build de producción. Sirve para regenerar el video demo.
+
 Video demostrativo sin narración, grabado con `page.screencast` de Playwright
 sobre una base PostgreSQL **desechable** (`ramo_sucre_showdown`) en
 `clementine`. No toca `ramo_sucre` ni `ramo_sucre_test`.
