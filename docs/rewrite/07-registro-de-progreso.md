@@ -13,11 +13,11 @@
 | Fecha | 2026-11-30 |
 | Fase en curso | F3 en curso (T1 cerrada) |
 | Rama activa | `rewrite/f3-donaciones` |
-| Última tarea cerrada | F3-T6 |
-| Tareas cerradas | 24 / 56 |
+| Última tarea cerrada | F3-T7 |
+| Tareas cerradas | 25 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
 | Suite de tests | 361/361, 1004 aserciones (F3-T4) |
-| Próxima tarea habilitada | F3-T7 |
+| Próxima tarea habilitada | F4-T1 (tras aprobación de G3) |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -52,6 +52,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F3-T4 | Completada | agente | `bd9d4be` | 5 rutas CU-14, permisos separados, `DonationService` y 12 tests; 361/361 |
 | 2026-11-30 | F3-T5 | Completada | agente | `8bc3fc7` | Vistas CU-14, sidebar Circulación, títulos/breadcrumbs; Playwright 17/17; 361/361 |
 | 2026-11-30 | F3-T6 | Completada | agente | `bac0d2d` | FK `book_copies.donation_id`, backfill idempotente y relación `donation()`; 1 fila sin mapear |
+| 2026-11-30 | F3-T7 | Completada | agente | `812f218` | 29 tests de CU-14, filtros, permisos y vínculo; suite 372/372, 1048 aserciones |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
