@@ -120,6 +120,9 @@ Leyenda: ✅ alineada · 🟡 existe, estructura distinta · ❌ ausente · ➕ 
 - Falta: `is_restricted`, `donation_id`, `operational_status`.
 - Sobra: `book_case_id`, `cota`, `barcode`, `shelf_level`, `condition`, `status`, `disable`, `deleted_at`.
 - Cambia: la condición física y la disponibilidad **dejan de almacenarse**; se derivan de `v_book_copy_status`.
+- **Estado F2 (2026-11-29):** `BookCopy::available()` solo filtra
+  `operational_status = 'ACTIVO'`; la vista `v_book_copy_status` y la
+  condición física derivada de inspecciones quedan **pendientes para F4-T3**.
 - ⚠️ `barcode` es útil operativamente pero el RF v1.5.4 lo elimina explícitamente. Si se conserva, debe registrarse como extensión en F0-T2.
 
 ### 3.3 Donaciones

@@ -52,6 +52,14 @@
                             </x-status-badge>
                         </dd>
                     </div>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Disponibilidad</dt>
+                        <dd class="sm:col-span-2">
+                            <x-status-badge :variant="$copy->is_available ? 'success' : 'neutral'" dot>
+                                {{ $copy->is_available ? 'Disponible' : 'No disponible' }}
+                            </x-status-badge>
+                        </dd>
+                    </div>
                 </dl>
             </x-panel>
 

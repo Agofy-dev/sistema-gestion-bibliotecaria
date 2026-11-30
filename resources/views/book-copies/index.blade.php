@@ -98,6 +98,7 @@
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Código de barras</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Restringido</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Estado operativo</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Disponibilidad</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">Acciones</th>
                             </tr>
                         </thead>
@@ -124,6 +125,11 @@
                                         </x-status-badge>
                                     </td>
                                     <td class="px-4 py-3">
+                                        <x-status-badge :variant="$copy->is_available ? 'success' : 'neutral'" dot>
+                                            {{ $copy->is_available ? 'Disponible' : 'No disponible' }}
+                                        </x-status-badge>
+                                    </td>
+                                    <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             @if (Auth::user()->hasPermission('manage_book_copies'))
                                                 <x-action-link :href="route('book-copies.show', $copy)" variant="view">Ver</x-action-link>
@@ -136,7 +142,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="p-0">
+                                    <td colspan="7" class="p-0">
                                         @if ($hasFilters)
                                             <x-empty-state
                                                 title="Sin ejemplares para esta búsqueda"
