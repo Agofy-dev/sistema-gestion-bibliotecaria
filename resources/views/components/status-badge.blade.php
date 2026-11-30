@@ -16,22 +16,23 @@
 ])
 
 @php
+    // Tonos semánticos definidos en tailwind.config.js (success/warning/danger/info).
     $variants = [
         'success' => [
-            'badge' => 'border-[#b8d8b0] bg-[#e7f0e3] text-[#2d5227]',
-            'dot' => 'bg-[#2d5227]',
+            'badge' => 'border-success-line bg-success-soft text-success',
+            'dot' => 'bg-success-dot',
         ],
         'warning' => [
-            'badge' => 'border-[#f59e0b] bg-[#fef3c7] text-[#78350f]',
-            'dot' => 'bg-[#d97706]',
+            'badge' => 'border-warning-line bg-warning-soft text-warning',
+            'dot' => 'bg-warning-dot',
         ],
         'danger' => [
-            'badge' => 'border-[#f5b5b5] bg-[#fde8e8] text-[#7f1d1d]',
-            'dot' => 'bg-[#7f1d1d]',
+            'badge' => 'border-danger-line bg-danger-soft text-danger',
+            'dot' => 'bg-danger-dot',
         ],
         'info' => [
-            'badge' => 'border-[#93c5fd] bg-[#dbeafe] text-[#1e40af]',
-            'dot' => 'bg-[#1e40af]',
+            'badge' => 'border-info-line bg-info-soft text-info',
+            'dot' => 'bg-info-dot',
         ],
         'neutral' => [
             'badge' => 'border-line-strong bg-parchment text-ink',
