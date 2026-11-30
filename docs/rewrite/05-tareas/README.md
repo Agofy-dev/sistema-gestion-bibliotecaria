@@ -148,7 +148,7 @@ Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 - [x] **F5-T7** · `SanctionService`, `SanctionController` y vistas con snapshots — deps: F5-T4, F5-T6 · `34e0e4b`
 - [x] **F5-T8** · Aplicar restricciones de sanciones `VIGENTE` en autorización — deps: F5-T7 · `26f458c`
 - [x] **F5-T9** · Migrar `fines` a `sanctions` o archivar `legacy_fines` — deps: F5-T7 · `20458ba`
-- [ ] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9
+- [~] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9 · @agente 2026-11-30
 
 ## 9. Fase 6 — Reportes, historial y lector (6)
 
