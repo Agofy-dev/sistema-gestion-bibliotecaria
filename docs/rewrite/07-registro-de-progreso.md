@@ -70,6 +70,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F4 | Fase cerrada / G4 | agente | `fase-4-cierre.md` | G4 APROBADO CON OBSERVACIONES: PostgreSQL 17.12 432/432, vista y constraints verificados, Playwright sin errores; deuda RN-04 (devolución inmediata) y archivo legado F5/F7 |
 | 2026-11-30 | G4 | Revalidación PostgreSQL sobre HEAD `695653e` | agente | `09-postgres-de-verificacion.md` | 52 migraciones en `ramo_sucre` y `ramo_sucre_test`; suite 432/432 (1274 aserciones); 5/5 constraints directos; guía de conexión documentada para futuras sesiones |
 | 2026-11-30 | F5-T1 | Completada | agente | `e4cef73` | `incidents` con 5 FK (incl. compuesta lectura↔ejemplar), CHECK `status` pgsql e índices; verificado en PostgreSQL 17.12; 4 tests de esquema |
+| 2026-11-30 | F5-T2 | Completada | agente | `628eb69` | `sanction_rules` + pivote con PK compuesta y cascada; 3 CHECK pgsql (dominios y duración condicional); `LectorPermissionRule` y 9 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
