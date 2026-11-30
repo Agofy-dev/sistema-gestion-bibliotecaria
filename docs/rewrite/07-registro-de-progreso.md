@@ -61,6 +61,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F4-T1 | Completada | agente | `0eec210` | `readings` con 3 FK RESTRICT, UNIQUE (id, book_copy_id) e índices parciales; verificado en SQLite y PostgreSQL; 388/388 |
 | 2026-11-30 | F4-T2 | Completada | agente | `3e0eeb4` | `inspections` con CHECK pgsql, corrección única y FK compuesta por lectura; 392/392 (1 skip esperado) |
 | 2026-11-30 | F4-T3 | Completada | agente | `4624d5e` | Modelos, scopes, condición física derivada y vista `v_book_copy_status`; SQLite 405/405 (4 skip) y PostgreSQL 409/409 |
+| 2026-11-30 | F4-T4 | Completada | agente | `8b996d2` | `ReadingService::register` con RN-02/05/06, locks, auditoría RN-07 y 9 tests; `finalize` cableado a T5 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
