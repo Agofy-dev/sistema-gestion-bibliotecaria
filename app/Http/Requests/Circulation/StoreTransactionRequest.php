@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Circulation;
 
+use App\Models\BookCopy;
 use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class StoreTransactionRequest extends FormRequest
@@ -34,7 +37,16 @@ class StoreTransactionRequest extends FormRequest
                 'integer',
                 'distinct',
                 Rule::exists('book_copies', 'id')->where(function ($query) {
-                    $query->where('status', true)->where('disable', false)->whereNull('deleted_at');
+                    $query->where('operational_status', BookCopy::STATUS_ACTIVO)
+                        ->whereNull('deleted_at')
+                        ->whereNotExists(function ($subquery): void {
+                            $subquery->select(DB::raw(1))
+                                ->from('transaction_details')
+                                ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
+                                ->whereColumn('transaction_details.book_copy_id', 'book_copies.id')
+                                ->where('transaction_details.status', TransactionDetail::STATUS_PRESTADO)
+                                ->whereIn('transactions.status', [Transaction::STATUS_ACTIVA, Transaction::STATUS_VENCIDA]);
+                        });
                 }),
             ],
         ];

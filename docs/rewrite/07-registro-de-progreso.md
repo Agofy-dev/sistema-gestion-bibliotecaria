@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-29 |
-| Fase en curso | F0 (decisiones) |
-| Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F1-T7 |
-| Tareas cerradas | 10 / 56 |
+| Fase en curso | F2 cerrada (siguiente: F3) |
+| Rama activa | `rewrite/f2-catalogo` |
+| Última tarea cerrada | F2-T8 |
+| Tareas cerradas | 18 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 320/320, 840 aserciones (F1) |
-| Próxima tarea habilitada | F2-T1 |
+| Suite de tests | 336/336, 897 aserciones (F2) |
+| Próxima tarea habilitada | F3-T1 (tras aprobación del dueño) |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -37,6 +37,15 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F1-T1 | `users` alineado al ER | agente | `4d6e43a` | 5 renombres; status textual; sin teléfono; role_id NOT NULL; 328/328 tests |
 | 2026-11-29 | F1-T2…T6 | RBAC alineado al RF | agente | `853c241` | 3 roles, 19 permisos, pivote compuesta, middleware de un código, roles/permisos en lectura/edición |
 | 2026-11-29 | F1-T7 | Login de cuentas deshabilitadas | agente | `44ba322` | status ACTIVA obligatorio; 320/320 tests |
+| 2026-11-29 | F2-T1 | `books` alineado al ER | agente | `9d2cb46` | renames, 7 columnas nuevas, ISBN 13 nullable, sin stock/estado; 9 tests de modelo |
+| 2026-11-29 | F2-T2 | Referencias y pivotes alineados | agente | `56d3771` | sin code/status/disable; description; pivotes con PK compuesta; 13 tests |
+| 2026-11-29 | F2-T3 | Colecciones N:M | agente | `06ad531` | pivote + backfill verificado; columna retirada; 14 tests |
+| 2026-11-29 | F2-T4 | `book_copies` alineado al ER | agente | `e5653cd` | is_restricted + operational_status; backfill verificado; circulación legada adaptada |
+| 2026-11-29 | F2-T5 | Modelos y relaciones consolidados | agente | `b931ab6` | constantes y casts; `CatalogSeeder` solo local/testing; 32 tests de modelos |
+| 2026-11-29 | F2-T6 | Controladores, requests y vistas del catálogo | agente | `f65d887` | formularios y filtros al ER; Playwright 17 rutas OK; suite pendiente en T8 |
+| 2026-11-29 | F2-T7 | Disponibilidad derivada | agente | `4ef09e7` | scope `available()` + accessor; vista F4-T3 pendiente; 4 tests |
+| 2026-11-29 | F2-T8 | Tests de catálogo | agente | `23ed214` | 116 tests de catálogo; suite 336/336, 897 aserciones |
+| 2026-11-29 | F2 | Fase cerrada / G2 | agente | `fase-2-cierre.md` | G2 APROBADO CON OBSERVACIONES: `barcode` D2, `donation_id` F3-T6, vista F4-T3 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

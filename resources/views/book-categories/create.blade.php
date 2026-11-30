@@ -19,20 +19,14 @@
                             <x-input-error :messages="$errors->get('name')" class="mt-2" />
                         </div>
 
-                        <div>
-                            <x-input-label for="code" value="Código *" />
-                            <x-text-input id="code" name="code" type="text" value="{{ old('code') }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('code')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <x-input-label for="status" value="Estado *" />
-                            <select id="status" name="status" required
-                                    class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
-                                <option value="1" @selected(old('status', '1') == '1')>Activo</option>
-                                <option value="0" @selected(old('status') == '0')>Inactivo</option>
-                            </select>
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
+                        <div class="md:col-span-2">
+                            <x-input-label for="description" value="Descripción" />
+                            <textarea id="description" name="description" rows="3"
+                                    class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee"
+                                    aria-describedby="description-error" aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}">{{ old('description') }}</textarea>
+                            <div id="description-error">
+                                <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                            </div>
                         </div>
                     </div>
 

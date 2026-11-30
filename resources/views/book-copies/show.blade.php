@@ -1,4 +1,12 @@
 <x-app-layout>
+    @php
+        $statusVariants = [
+            \App\Models\BookCopy::STATUS_ACTIVO => 'success',
+            \App\Models\BookCopy::STATUS_PERDIDO => 'danger',
+            \App\Models\BookCopy::STATUS_DE_BAJA => 'neutral',
+        ];
+    @endphp
+
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
@@ -18,51 +26,38 @@
                 </x-slot>
             </x-page-header>
 
-            <x-panel :padded="false" :title="$copy->barcode" :description="'Ejemplar #'.$copy->id.' — '.($copy->book?->titulo ?? '—')">
+            <x-panel :padded="false" :title="$copy->barcode" :description="'Ejemplar #'.$copy->id.' — '.($copy->book?->title ?? '—')">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Libro</dt>
-                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $copy->book?->titulo ?? '—' }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estante</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $copy->bookCase?->name ?? '—' }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Cota</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $copy->cota }}</dd>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Obra</dt>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $copy->book?->title ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código de barras</dt>
                         <dd class="text-sm text-ink sm:col-span-2">{{ $copy->barcode }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nivel</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $copy->shelf_level }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Condición</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">
-                            @php
-                                $conditionVariant = match ($copy->condition) {
-                                    'nuevo' => 'success',
-                                    'bueno' => 'neutral',
-                                    'regular' => 'warning',
-                                    'deteriorado' => 'danger',
-                                    default => 'neutral',
-                                };
-                            @endphp
-                            <x-status-badge :variant="$conditionVariant">{{ ucfirst($copy->condition) }}</x-status-badge>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Restringido</dt>
+                        <dd class="sm:col-span-2">
+                            <x-status-badge :variant="$copy->is_restricted ? 'warning' : 'neutral'">
+                                {{ $copy->is_restricted ? 'Sí, uso restringido' : 'No' }}
+                            </x-status-badge>
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">
-                            @if($copy->status)
-                                <x-status-badge variant="success" dot>Disponible</x-status-badge>
-                            @else
-                                <x-status-badge variant="neutral" dot>No disponible</x-status-badge>
-                            @endif
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado operativo</dt>
+                        <dd class="sm:col-span-2">
+                            <x-status-badge :variant="$statusVariants[$copy->operational_status] ?? 'neutral'" dot>
+                                {{ $copy->operational_status }}
+                            </x-status-badge>
+                        </dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Disponibilidad</dt>
+                        <dd class="sm:col-span-2">
+                            <x-status-badge :variant="$copy->is_available ? 'success' : 'neutral'" dot>
+                                {{ $copy->is_available ? 'Disponible' : 'No disponible' }}
+                            </x-status-badge>
                         </dd>
                     </div>
                 </dl>

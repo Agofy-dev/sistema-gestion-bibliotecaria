@@ -98,47 +98,30 @@ class AuthorControllerTest extends TestCase
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/authors', [
                 'name' => 'Gabriel García Márquez',
-                'code' => 'AUT-001',
-                'status' => true,
             ])
             ->assertRedirect('/authors')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('authors', ['name' => 'Gabriel García Márquez', 'code' => 'AUT-001']);
-    }
-
-    public function test_author_code_must_be_unique_on_store(): void
-    {
-        Author::create(['name' => 'Autor Existente', 'code' => 'AUT-001', 'status' => true]);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/authors', [
-                'name' => 'Otro Autor',
-                'code' => 'AUT-001',
-                'status' => true,
-            ])
-            ->assertSessionHasErrors('code');
+        $this->assertDatabaseHas('authors', ['name' => 'Gabriel García Márquez']);
     }
 
     public function test_super_admin_can_update_an_author(): void
     {
-        $author = Author::create(['name' => 'Autor', 'code' => 'AUT-001', 'status' => true]);
+        $author = Author::create(['name' => 'Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->put("/authors/{$author->id}", [
                 'name' => 'Autor Actualizado',
-                'code' => 'AUT-002',
-                'status' => false,
             ])
             ->assertRedirect('/authors')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('authors', ['id' => $author->id, 'name' => 'Autor Actualizado', 'code' => 'AUT-002', 'status' => false]);
+        $this->assertDatabaseHas('authors', ['id' => $author->id, 'name' => 'Autor Actualizado']);
     }
 
     public function test_super_admin_can_soft_delete_an_author(): void
     {
-        $author = Author::create(['name' => 'Autor', 'code' => 'AUT-001', 'status' => true]);
+        $author = Author::create(['name' => 'Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->delete("/authors/{$author->id}")
@@ -150,26 +133,22 @@ class AuthorControllerTest extends TestCase
 
     public function test_author_name_must_be_unique_on_store(): void
     {
-        Author::create(['name' => 'Autor Existente', 'code' => 'AUT-001', 'status' => true]);
+        Author::create(['name' => 'Autor Existente']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/authors', [
                 'name' => 'Autor Existente',
-                'code' => 'AUT-002',
-                'status' => true,
             ])
             ->assertSessionHasErrors('name');
     }
 
-    public function test_update_ignores_own_name_and_code(): void
+    public function test_update_ignores_own_name(): void
     {
-        $author = Author::create(['name' => 'Autor', 'code' => 'AUT-001', 'status' => true]);
+        $author = Author::create(['name' => 'Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->put("/authors/{$author->id}", [
                 'name' => 'Autor',
-                'code' => 'AUT-001',
-                'status' => true,
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/authors');
@@ -177,18 +156,17 @@ class AuthorControllerTest extends TestCase
 
     public function test_super_admin_can_view_an_author(): void
     {
-        $author = Author::create(['name' => 'Autor Visible', 'code' => 'AUT-009', 'status' => true]);
+        $author = Author::create(['name' => 'Autor Visible']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->get("/authors/{$author->id}")
             ->assertOk()
-            ->assertSee('Autor Visible')
-            ->assertSee('AUT-009');
+            ->assertSee('Autor Visible');
     }
 
     public function test_show_returns_404_for_soft_deleted_author(): void
     {
-        $author = Author::create(['name' => 'Autor Borrado', 'code' => 'AUT-010', 'status' => true]);
+        $author = Author::create(['name' => 'Autor Borrado']);
         $author->delete();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
@@ -198,8 +176,8 @@ class AuthorControllerTest extends TestCase
 
     public function test_index_supports_search_filter(): void
     {
-        Author::create(['name' => 'Gabriel García Márquez', 'code' => 'AUT-GGM', 'status' => true]);
-        Author::create(['name' => 'Otro Autor', 'code' => 'AUT-OTR', 'status' => true]);
+        Author::create(['name' => 'Gabriel García Márquez']);
+        Author::create(['name' => 'Otro Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->get('/authors?search='.urlencode('garcía'))

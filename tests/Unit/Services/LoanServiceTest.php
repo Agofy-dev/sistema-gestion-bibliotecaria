@@ -70,58 +70,65 @@ class LoanServiceTest extends TestCase
 
     public function test_available_copies_excludes_on_loan(): void
     {
-        $free = BookCopy::factory()->create(['status' => true, 'disable' => false]);
-        BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $free = BookCopy::factory()->create();
+        $onLoan = BookCopy::factory()->create();
+        $lost = BookCopy::factory()->lost()->create();
+        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA]);
+        TransactionDetail::factory()->create([
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $onLoan->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
 
         $ids = $this->service()->availableCopies()->pluck('id');
 
         $this->assertTrue($ids->contains($free->id));
+        $this->assertFalse($ids->contains($onLoan->id));
+        $this->assertFalse($ids->contains($lost->id));
         $this->assertLessThanOrEqual(200, $ids->count());
     }
 
     public function test_register_transaction_marks_copies_on_loan(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true]);
+        $copy = BookCopy::factory()->create();
 
         $trx = $this->service()->registerTransaction($this->registerPayload($user, $copy));
 
         $this->assertEquals(Transaction::STATUS_ACTIVA, $trx->status);
-        $this->assertFalse($copy->refresh()->status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copy->refresh()->operational_status);
         $this->assertDatabaseHas('transaction_details', ['transaction_id' => $trx->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
     }
 
     public function test_process_return_devuelto_completes_transaction(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true]);
+        $copy = BookCopy::factory()->create();
         $trx = $this->service()->registerTransaction($this->registerPayload($user, $copy));
         $detail = $trx->details()->first();
 
         $this->service()->processReturn($trx, ['items' => [['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DEVUELTO]]]);
 
         $this->assertEquals(Transaction::STATUS_COMPLETADA, $trx->refresh()->status);
-        $this->assertTrue($copy->refresh()->status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copy->refresh()->operational_status);
     }
 
     public function test_process_return_danado_disables_copy(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true]);
+        $copy = BookCopy::factory()->create();
         $trx = $this->service()->registerTransaction($this->registerPayload($user, $copy));
         $detail = $trx->details()->first();
 
         $this->service()->processReturn($trx, ['items' => [['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DANADO]]]);
 
-        $copy = $copy->refresh();
-        $this->assertFalse($copy->status);
-        $this->assertTrue($copy->disable);
+        $this->assertEquals(BookCopy::STATUS_DE_BAJA, $copy->refresh()->operational_status);
     }
 
     public function test_process_return_twice_aborts_422(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true]);
+        $copy = BookCopy::factory()->create();
         $trx = $this->service()->registerTransaction($this->registerPayload($user, $copy));
         $detail = $trx->details()->first();
         $this->service()->processReturn($trx, ['items' => [['detail_id' => $detail->id, 'status' => TransactionDetail::STATUS_DEVUELTO]]]);
@@ -133,13 +140,13 @@ class LoanServiceTest extends TestCase
     public function test_cancel_transaction_restores_copies(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true]);
+        $copy = BookCopy::factory()->create();
         $trx = $this->service()->registerTransaction($this->registerPayload($user, $copy));
 
         $this->service()->cancelTransaction($trx);
 
         $this->assertEquals(Transaction::STATUS_CANCELADA, $trx->refresh()->status);
-        $this->assertTrue($copy->refresh()->status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copy->refresh()->operational_status);
     }
 
     public function test_cancel_completed_aborts_422(): void

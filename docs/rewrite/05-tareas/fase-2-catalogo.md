@@ -3,7 +3,9 @@
 > **Objetivo:** alinear obras, autores, categorías, colecciones, ejemplares y
 > pivotes con el ER lógico; eliminar el modelo de ubicación física; derivar la
 > disponibilidad.
-> **Gate:** [G2](../04-plan-de-fases.md#g2--catálogo).
+> **Gate:** [G2](../04-plan-de-fases.md#g2--catálogo) — **APROBADO CON
+> OBSERVACIONES** (2026-11-29).
+> **Estado:** cerrada — 8/8 tareas, 336/336 tests.
 
 ⚠️ Fase destructiva: se eliminan columnas y tablas. Todos los commits van a
 `rewrite/f2-catalogo`; el merge espera al gate.
@@ -39,7 +41,7 @@ book_copies (
 
 ## F2-T1 · Migración de `books`
 
-- **Estado:** `[ ]` · **Depende de:** G1
+- **Estado:** `[x]` · **Depende de:** G1 · **Rama:** `rewrite/f2-catalogo`
 - **Objetivo:** ficha bibliográfica del ER.
 
 **Alcance**
@@ -64,7 +66,7 @@ book_copies (
 
 ## F2-T2 · Migración de autores, categorías, colecciones y pivotes
 
-- **Estado:** `[ ]` · **Depende de:** G1
+- **Estado:** `[x]` · **Depende de:** G1
 
 **Alcance**
 
@@ -91,7 +93,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T3 · `book_book_collection` + retiro de `books.book_collection_id`
 
-- **Estado:** `[ ]` · **Depende de:** F2-T1, F2-T2
+- **Estado:** `[x]` · **Depende de:** F2-T1, F2-T2
 - **Objetivo:** pasar de 1:N a N:M.
 
 **Alcance**
@@ -116,7 +118,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T4 · Migración de `book_copies`
 
-- **Estado:** `[ ]` · **Depende de:** F2-T1
+- **Estado:** `[x]` · **Depende de:** F2-T1
 - **Objetivo:** ejemplar del ER, sin ubicación física.
 
 **Alcance**
@@ -144,7 +146,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T5 · Modelos y relaciones del catálogo
 
-- **Estado:** `[ ]` · **Depende de:** F2-T1…F2-T4
+- **Estado:** `[x]` · **Depende de:** F2-T1…F2-T4
 
 **Alcance**
 
@@ -168,7 +170,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T6 · Controladores, Form Requests y vistas
 
-- **Estado:** `[ ]` · **Depende de:** F2-T5
+- **Estado:** `[x]` · **Depende de:** F2-T5
 
 **Alcance**
 
@@ -196,7 +198,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T7 · Disponibilidad derivada (scope Eloquent)
 
-- **Estado:** `[ ]` · **Depende de:** F2-T4, F2-T5
+- **Estado:** `[x]` · **Depende de:** F2-T4, F2-T5
 - **Objetivo:** dejar de almacenar disponibilidad y calcularla en consulta.
 
 **Semántica**
@@ -234,7 +236,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T8 · Tests de catálogo
 
-- **Estado:** `[ ]` · **Depende de:** F2-T6, F2-T7
+- **Estado:** `[x]` · **Depende de:** F2-T6, F2-T7
 
 **Cobertura mínima**
 

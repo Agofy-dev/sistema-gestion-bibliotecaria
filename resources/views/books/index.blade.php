@@ -3,19 +3,12 @@
         $searchValue = $search ?? request('search');
         $selectedAuthor = $authorId ?? request('author_id');
         $selectedCategory = $categoryId ?? request('category_id');
-        $selectedEstado = $estado ?? request('estado');
+        $selectedCollection = $collectionId ?? request('collection_id');
 
         $hasFilters = ($searchValue !== '' && $searchValue !== null)
             || $selectedAuthor
             || $selectedCategory
-            || $selectedEstado;
-
-        $estadoVariants = [
-            'disponible' => 'success',
-            'prestado' => 'warning',
-            'reservado' => 'info',
-            'inactivo' => 'neutral',
-        ];
+            || $selectedCollection;
     @endphp
 
     <div class="min-h-screen bg-paper py-10">
@@ -29,11 +22,10 @@
                 <x-alert type="error" :message="session('error')" />
             @endif
 
-            {{-- Encabezado de la página --}}
             <x-page-header
                 eyebrow="Acervo y catálogo"
                 title="Gestión de libros"
-                description="Administre el catálogo de libros registrados en la biblioteca.">
+                description="Administre la ficha bibliográfica de las obras registradas en la biblioteca.">
                 @if (Auth::user()->hasPermission('manage_books'))
                     @slot('actions')
                         <a href="{{ route('books.create') }}"
@@ -47,7 +39,6 @@
                 @endif
             </x-page-header>
 
-            {{-- Buscador y filtros --}}
             <x-panel :padded="false" class="p-4">
                 <form action="{{ route('books.index') }}" method="GET" class="flex flex-col gap-3">
                     <div class="flex flex-col gap-3 sm:flex-row">
@@ -94,32 +85,32 @@
                             </select>
                         </div>
                         <div>
-                            <label for="books-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="books-estado" name="estado"
+                            <label for="books-collection" class="sr-only">Filtrar por colección</label>
+                            <select id="books-collection" name="collection_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los estados</option>
-                                <option value="disponible" @selected($selectedEstado == 'disponible')>Disponible</option>
-                                <option value="prestado" @selected($selectedEstado == 'prestado')>Prestado</option>
-                                <option value="reservado" @selected($selectedEstado == 'reservado')>Reservado</option>
-                                <option value="inactivo" @selected($selectedEstado == 'inactivo')>Inactivo</option>
+                                <option value="">Todas las colecciones</option>
+                                @foreach ($collections as $collection)
+                                    <option value="{{ $collection->id }}" @selected($selectedCollection == $collection->id)>
+                                        {{ $collection->name }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
                 </form>
             </x-panel>
 
-            {{-- Tabla de libros --}}
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
-                        <caption class="sr-only">Listado de libros registrados en el catálogo</caption>
+                        <caption class="sr-only">Listado de obras registradas en el catálogo</caption>
                         <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
                                 <th scope="col" class="px-6 py-4">Título</th>
                                 <th scope="col" class="px-6 py-4">ISBN</th>
-                                <th scope="col" class="px-6 py-4">Stock</th>
-                                <th scope="col" class="px-6 py-4">Estado</th>
+                                <th scope="col" class="px-6 py-4">Autores</th>
+                                <th scope="col" class="px-6 py-4">Ejemplares</th>
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
@@ -130,18 +121,16 @@
                                         #{{ $book->id }}
                                     </td>
                                     <td class="px-6 py-4 font-semibold text-primary-active">
-                                        {{ $book->titulo }}
+                                        {{ $book->title }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-coffee">
-                                        {{ $book->isbn }}
+                                        {{ $book->isbn ?? '—' }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-ink">
-                                        {{ $book->stock }}
+                                        {{ $book->authors->isNotEmpty() ? $book->authors->pluck('name')->join(', ') : '—' }}
                                     </td>
-                                    <td class="px-6 py-4">
-                                        <x-status-badge :variant="$estadoVariants[$book->estado] ?? 'neutral'">
-                                            {{ ucfirst($book->estado) }}
-                                        </x-status-badge>
+                                    <td class="px-6 py-4 text-sm text-ink">
+                                        {{ $book->copies_count }}
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
@@ -149,15 +138,11 @@
                                                 <x-action-link :href="route('books.show', $book)">
                                                     Ver
                                                 </x-action-link>
-                                            @endif
 
-                                            @if(Auth::user()->hasPermission('manage_books'))
                                                 <x-action-link :href="route('books.edit', $book)" variant="edit">
                                                     Editar
                                                 </x-action-link>
-                                            @endif
 
-                                            @if(Auth::user()->hasPermission('manage_books'))
                                                 <x-action-link :href="route('books.destroy', $book)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este libro?">
                                                     Eliminar
@@ -172,11 +157,11 @@
                                         @if ($hasFilters)
                                             <x-empty-state
                                                 title="Sin resultados"
-                                                description="No se encontraron libros para los filtros aplicados. Ajuste la búsqueda o límpiela para ver todo el catálogo." />
+                                                description="No se encontraron obras para los filtros aplicados. Ajuste la búsqueda o límpiela para ver todo el catálogo." />
                                         @else
                                             <x-empty-state
                                                 title="Aún no hay libros registrados"
-                                                description="No se encontraron libros registrados en la base de datos.">
+                                                description="No se encontraron obras registradas en la base de datos.">
                                                 @if (Auth::user()->hasPermission('manage_books'))
                                                     @slot('action')
                                                         <a href="{{ route('books.create') }}"
@@ -195,7 +180,6 @@
                 </div>
             </x-panel>
 
-            {{-- Paginación --}}
             @if ($books->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
                     {{ $books->links() }}

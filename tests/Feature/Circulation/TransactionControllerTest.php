@@ -89,7 +89,7 @@ class TransactionControllerTest extends TestCase
     public function test_store_creates_transaction_atomically_and_mutates_book_copy(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
 
         $payload = [
             'type' => Transaction::TYPE_PRESTAMO,
@@ -124,13 +124,13 @@ class TransactionControllerTest extends TestCase
             'status' => TransactionDetail::STATUS_PRESTADO,
         ]);
 
-        $this->assertFalse($copy->refresh()->status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copy->refresh()->operational_status);
     }
 
     public function test_store_rejects_duplicate_book_copy_in_details(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
 
         $payload = [
             'type' => Transaction::TYPE_RESERVA,
@@ -162,7 +162,7 @@ class TransactionControllerTest extends TestCase
     public function test_reading_desk_required_when_prestamo(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/transactions', [
@@ -181,7 +181,7 @@ class TransactionControllerTest extends TestCase
     public function test_donor_required_when_donacion(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/transactions', [
@@ -200,7 +200,7 @@ class TransactionControllerTest extends TestCase
     public function test_due_date_must_be_after_transaction_date(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => true, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/transactions', [
@@ -221,7 +221,7 @@ class TransactionControllerTest extends TestCase
     public function test_unavailable_book_copy_is_rejected(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copy = BookCopy::factory()->lost()->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/transactions', [
@@ -241,7 +241,7 @@ class TransactionControllerTest extends TestCase
     public function test_process_return_devuelto_marca_completada_y_libera_copy(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
         $transaction = Transaction::factory()->create([
             'user_id' => $user->id,
             'status' => Transaction::STATUS_ACTIVA,
@@ -270,15 +270,14 @@ class TransactionControllerTest extends TestCase
 
         $this->assertNotNull($transaction->refresh()->return_date);
         $this->assertSame(Transaction::STATUS_COMPLETADA, $transaction->refresh()->status);
-        $this->assertTrue($copy->refresh()->status);
-        $this->assertFalse($copy->refresh()->disable);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copy->refresh()->operational_status);
     }
 
     public function test_process_return_parcial_mantiene_activa(): void
     {
         $user = User::factory()->create();
-        $copyA = BookCopy::factory()->create(['status' => false, 'disable' => false]);
-        $copyB = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copyA = BookCopy::factory()->create();
+        $copyB = BookCopy::factory()->create();
         $transaction = Transaction::factory()->create([
             'user_id' => $user->id,
             'status' => Transaction::STATUS_ACTIVA,
@@ -305,14 +304,19 @@ class TransactionControllerTest extends TestCase
 
         $this->assertNotNull($transaction->refresh()->return_date);
         $this->assertSame(Transaction::STATUS_ACTIVA, $transaction->refresh()->status);
-        $this->assertTrue($copyA->refresh()->status);
-        $this->assertFalse($copyB->refresh()->status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copyA->refresh()->operational_status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copyB->refresh()->operational_status);
+        $this->assertDatabaseHas('transaction_details', [
+            'transaction_id' => $transaction->id,
+            'book_copy_id' => $copyB->id,
+            'status' => TransactionDetail::STATUS_PRESTADO,
+        ]);
     }
 
     public function test_process_return_perdido_inhabilita_copy(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
         $transaction = Transaction::factory()->create([
             'user_id' => $user->id,
             'status' => Transaction::STATUS_VENCIDA,
@@ -335,14 +339,13 @@ class TransactionControllerTest extends TestCase
             'id' => $detail->id,
             'status' => TransactionDetail::STATUS_PERDIDO,
         ]);
-        $this->assertFalse($copy->refresh()->status);
-        $this->assertTrue($copy->refresh()->disable);
+        $this->assertEquals(BookCopy::STATUS_PERDIDO, $copy->refresh()->operational_status);
     }
 
     public function test_process_return_danado_inhabilita_copy(): void
     {
         $user = User::factory()->create();
-        $copy = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copy = BookCopy::factory()->create();
         $transaction = Transaction::factory()->create([
             'user_id' => $user->id,
             'status' => Transaction::STATUS_ACTIVA,
@@ -361,8 +364,7 @@ class TransactionControllerTest extends TestCase
             ])
             ->assertRedirect(route('transactions.show', $transaction));
 
-        $this->assertFalse($copy->refresh()->status);
-        $this->assertTrue($copy->refresh()->disable);
+        $this->assertEquals(BookCopy::STATUS_DE_BAJA, $copy->refresh()->operational_status);
     }
 
     public function test_process_return_rechaza_si_completada_o_cancelada(): void
@@ -415,8 +417,8 @@ class TransactionControllerTest extends TestCase
 
     public function test_cancel_activa_verifica_cancelada_y_libera_copias(): void
     {
-        $copyA = BookCopy::factory()->create(['status' => false, 'disable' => false]);
-        $copyB = BookCopy::factory()->create(['status' => false, 'disable' => false]);
+        $copyA = BookCopy::factory()->create();
+        $copyB = BookCopy::factory()->create();
         $user = User::factory()->create();
         $transaction = Transaction::factory()->create(['user_id' => $user->id, 'status' => Transaction::STATUS_ACTIVA]);
         $detailA = TransactionDetail::factory()->create(['transaction_id' => $transaction->id, 'book_copy_id' => $copyA->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
@@ -428,10 +430,38 @@ class TransactionControllerTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame(Transaction::STATUS_CANCELADA, $transaction->refresh()->status);
-        $this->assertTrue($copyA->refresh()->status);
-        $this->assertTrue($copyB->refresh()->status);
-        $this->assertFalse($copyA->refresh()->disable);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copyA->refresh()->operational_status);
+        $this->assertEquals(BookCopy::STATUS_ACTIVO, $copyB->refresh()->operational_status);
         $this->assertDatabaseHas('transaction_details', ['id' => $detailA->id, 'status' => TransactionDetail::STATUS_PRESTADO]);
+    }
+
+    public function test_cancelled_transaction_releases_copy_for_new_transaction(): void
+    {
+        $user = User::factory()->create();
+        $copy = BookCopy::factory()->create();
+        $payload = [
+            'type' => Transaction::TYPE_PRESTAMO,
+            'user_id' => $user->id,
+            'transaction_date' => now()->format('Y-m-d'),
+            'reading_desk' => 'Mesa 1',
+            'details' => [['book_copy_id' => $copy->id]],
+        ];
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/transactions', $payload)
+            ->assertSessionHasNoErrors();
+
+        $transaction = Transaction::firstOrFail();
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->patch(route('transactions.cancel', $transaction))
+            ->assertRedirect(route('transactions.show', $transaction));
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/transactions', $payload)
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('transactions', 2);
     }
 
     public function test_cancel_rechaza_si_ya_completada_o_cancelada(): void

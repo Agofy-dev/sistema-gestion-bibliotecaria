@@ -31,7 +31,7 @@
                 <form action="{{ route('book-collections.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
                     <label for="book-collections-search" class="sr-only">Buscar colecciones</label>
                     <input id="book-collections-search" type="text" name="search" value="{{ $search ?? request('search') }}"
-                           placeholder="Buscar por nombre o código..."
+                           placeholder="Buscar por nombre..."
                            class="w-full flex-1 rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                     <div class="flex gap-2">
                         <button type="submit"
@@ -55,8 +55,8 @@
                             <tr>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Nombre</th>
-                                <th scope="col" class="whitespace-nowrap px-4 py-3">Código</th>
-                                <th scope="col" class="whitespace-nowrap px-4 py-3">Estado</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Descripción</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Obras</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">Acciones</th>
                             </tr>
                         </thead>
@@ -70,14 +70,10 @@
                                         {{ $collection->name }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $collection->code }}
+                                        {{ $collection->description ?? '—' }}
                                     </td>
-                                    <td class="px-4 py-3">
-                                        @if ($collection->status)
-                                            <x-status-badge variant="success" dot>Activo</x-status-badge>
-                                        @else
-                                            <x-status-badge variant="neutral" dot>Inactivo</x-status-badge>
-                                        @endif
+                                    <td class="px-4 py-3 text-ink">
+                                        {{ $collection->books_count }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">

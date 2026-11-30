@@ -19,18 +19,7 @@ class BookCategoryFactory extends Factory
     {
         return [
             'name' => fake()->unique()->company(),
-            'code' => fake()->unique()->bothify('CAT-####'),
-            'status' => true,
+            'description' => fake()->optional()->sentence(),
         ];
-    }
-
-    /**
-     * Indicate that the category is inactive.
-     */
-    public function inactive(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => false,
-        ]);
     }
 }

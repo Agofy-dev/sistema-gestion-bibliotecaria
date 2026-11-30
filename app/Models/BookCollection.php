@@ -6,7 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BookCollection extends Model
@@ -15,21 +15,11 @@ class BookCollection extends Model
 
     protected $fillable = [
         'name',
-        'code',
-        'status',
-        'disable',
+        'description',
     ];
 
-    protected function casts(): array
+    public function books(): BelongsToMany
     {
-        return [
-            'status' => 'boolean',
-            'disable' => 'boolean',
-        ];
-    }
-
-    public function books(): HasMany
-    {
-        return $this->hasMany(Book::class, 'book_collection_id');
+        return $this->belongsToMany(Book::class, 'book_book_collection');
     }
 }
