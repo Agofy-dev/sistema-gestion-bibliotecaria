@@ -16,6 +16,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Sanctions\IncidentController;
+use App\Http\Controllers\Sanctions\SanctionRuleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -153,6 +154,23 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('incidents/{incident}/dismiss', [IncidentController::class, 'dismiss'])
         ->middleware('check_permission:manage_incidents_sanctions')
         ->name('incidents.dismiss');
+
+    // Reglas de sanción (RF-21) - solo Director, sin borrado
+    Route::get('sanction-rules', [SanctionRuleController::class, 'index'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.index');
+    Route::get('sanction-rules/create', [SanctionRuleController::class, 'create'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.create');
+    Route::post('sanction-rules', [SanctionRuleController::class, 'store'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.store');
+    Route::get('sanction-rules/{sanctionRule}/edit', [SanctionRuleController::class, 'edit'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.edit');
+    Route::put('sanction-rules/{sanctionRule}', [SanctionRuleController::class, 'update'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.update');
 
     // Fines (sanciones) - convención CRUD estándar
     Route::get('fines', [FineController::class, 'index'])

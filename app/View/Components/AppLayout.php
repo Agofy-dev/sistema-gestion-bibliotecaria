@@ -60,6 +60,10 @@ class AppLayout extends Component
         'incidents.create' => 'Registrar incidencia',
         'incidents.show' => 'Detalle de la incidencia',
 
+        'sanction-rules.index' => 'Reglas de sanción',
+        'sanction-rules.create' => 'Registrar regla de sanción',
+        'sanction-rules.edit' => 'Editar regla de sanción',
+
         'fines.index' => 'Sanciones',
         'fines.create' => 'Crear Nueva Sanción',
         'fines.show' => 'Detalle de la Sanción',
@@ -107,6 +111,7 @@ class AppLayout extends Component
         'readings.' => ['section' => 'Circulación', 'index' => 'readings.index', 'label' => 'Lecturas'],
         'donations.' => ['section' => 'Circulación', 'index' => 'donations.index', 'label' => 'Donaciones'],
         'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
+        'sanction-rules.' => ['section' => 'Circulación', 'index' => 'sanction-rules.index', 'label' => 'Reglas de sanción'],
         'fines.' => ['section' => 'Circulación', 'index' => 'fines.index', 'label' => 'Sanciones'],
         'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
         'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],
