@@ -126,7 +126,7 @@ Detalle: [fase-4-lecturas-e-inspecciones.md](fase-4-lecturas-e-inspecciones.md)
 - [x] **F4-T2** · Crear `inspections` con corrección única y FK compuesta — deps: F4-T1 · `3e0eeb4`
 - [x] **F4-T3** · Modelos `Reading`/`Inspection` y vista `v_book_copy_status` — deps: F4-T1, F4-T2 · `4624d5e`
 - [x] **F4-T4** · `ReadingService`: registrar y finalizar (RN-02/03/05/06) — deps: F4-T3 · `8b996d2`
-- [ ] **F4-T5** · `InspectionService`: inspeccionar y corregir (RN-04) — deps: F4-T3, F4-T4
+- [~] **F4-T5** · `InspectionService`: inspeccionar y corregir (RN-04) — deps: F4-T3, F4-T4 · @agente 2026-11-30
 - [ ] **F4-T6** · `ReadingController`, requests y rutas — deps: F4-T4, F4-T5
 - [ ] **F4-T7** · Vistas de lecturas e inspecciones — deps: F4-T6
 - [ ] **F4-T8** · Migrar datos de `transactions` a `readings` y conmutar la circulación (legacy dormido) — deps: F4-T6, F4-T7
