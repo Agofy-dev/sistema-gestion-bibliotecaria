@@ -34,7 +34,8 @@ Para no romper el módulo de transacciones antes de que F4 lo sustituya:
   toca el estado operativo.
 - `cancelTransaction()` no modifica el ejemplar.
 - `StoreTransactionRequest` valida `operational_status = ACTIVO` y ausencia de
-  detalle `PRESTADO` pendiente.
+  un detalle `PRESTADO` **en una transacción activa/vencida** (no bloquea
+  ejemplares de transacciones canceladas o completadas).
 - Se retiran los eager loads de `bookCase` que ya no existen.
 
 > Esta adaptación es transitoria y se documenta como deuda para F4-T8, donde la

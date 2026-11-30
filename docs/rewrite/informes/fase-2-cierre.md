@@ -103,7 +103,7 @@ Playwright (Chromium, sesión de Director) sobre `http://127.0.0.1:8001`:
 
 | Comando | Resultado |
 |---|---|
-| `php artisan test --compact` | **335/335**, 892 aserciones, 1 risky preexistente |
+| `php artisan test --compact` | **336/336**, 897 aserciones, 1 risky preexistente |
 | Filtro de catálogo (`BookControllerTest`, `BookCopyControllerTest`, `AuthorControllerTest`, `BookCategoryTest`, `BookCollectionControllerTest`, `BookServiceTest`, `CatalogSchemaTest`, `BookTest`, `BookCopyAvailabilityTest`) | **116/116**, 324 aserciones |
 | `php artisan migrate:fresh --seed` | OK |
 | `php artisan route:list` | OK, 105 rutas |

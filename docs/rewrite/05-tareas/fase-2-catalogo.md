@@ -5,7 +5,7 @@
 > disponibilidad.
 > **Gate:** [G2](../04-plan-de-fases.md#g2--catálogo) — **APROBADO CON
 > OBSERVACIONES** (2026-11-29).
-> **Estado:** cerrada — 8/8 tareas, 335/335 tests.
+> **Estado:** cerrada — 8/8 tareas, 336/336 tests.
 
 ⚠️ Fase destructiva: se eliminan columnas y tablas. Todos los commits van a
 `rewrite/f2-catalogo`; el merge espera al gate.

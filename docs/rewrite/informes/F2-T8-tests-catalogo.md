@@ -39,7 +39,7 @@ afectada por el nuevo esquema:
 
 | Comando | Resultado |
 |---|---|
-| `php artisan test --compact` | **335/335**, 892 aserciones, 1 risky preexistente |
+| `php artisan test --compact` | **336/336**, 897 aserciones, 1 risky preexistente |
 | `php artisan test --filter="BookControllerTest\|BookCopyControllerTest\|AuthorControllerTest\|BookCategoryTest\|BookCollectionControllerTest\|BookServiceTest\|CatalogSchemaTest\|BookTest\|BookCopyAvailabilityTest"` | **116/116**, 324 aserciones |
 | `php artisan migrate:fresh --seed` | OK (incluye `CatalogSeeder`) |
 | `php artisan route:list` | OK, 105 rutas |

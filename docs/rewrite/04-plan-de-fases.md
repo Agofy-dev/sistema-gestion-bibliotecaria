@@ -110,7 +110,7 @@ humana: 4–6 semanas si se revisa a diario.
 - [x] `book_book_collection` existe y `books.book_collection_id` fue eliminada.
 - [x] La disponibilidad derivada se calcula con `BookCopy::available()`.
 - [x] CRUD de catálogo y ejemplares verde (Playwright).
-- [x] Tests de catálogo verdes (335/335 en la suite, 892 aserciones).
+- [x] Tests de catálogo verdes (336/336 en la suite, 897 aserciones).
 
 ### G3 — Donaciones
 - [ ] `donors` con `donor_type/phone/email`.
