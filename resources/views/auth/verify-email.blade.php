@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-5 text-center">
         <h1 class="font-serif text-xl font-bold text-[#373222]">Verifica tu correo electrónico</h1>
-        <p class="mt-1 text-sm text-[#7c735a]">Solo falta un paso para activar tu cuenta.</p>
+        <p class="mt-1 text-sm text-muted">Solo falta un paso para activar tu cuenta.</p>
     </div>
 
     <div class="mb-4 text-sm leading-relaxed text-[#373222]">

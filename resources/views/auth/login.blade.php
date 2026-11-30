@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-5 text-center">
         <h1 class="font-serif text-xl font-bold text-[#373222]">Iniciar sesión</h1>
-        <p class="mt-1 text-sm text-[#7c735a]">Ingresa tus credenciales para acceder al sistema.</p>
+        <p class="mt-1 text-sm text-muted">Ingresa tus credenciales para acceder al sistema.</p>
     </div>
 
     <!-- Estado de la sesión -->

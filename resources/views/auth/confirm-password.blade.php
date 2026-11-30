@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-5 text-center">
         <h1 class="font-serif text-xl font-bold text-[#373222]">Confirmar contraseña</h1>
-        <p class="mt-1 text-sm text-[#7c735a]">Esta es un área segura del sistema. Confirma tu contraseña para continuar.</p>
+        <p class="mt-1 text-sm text-muted">Esta es un área segura del sistema. Confirma tu contraseña para continuar.</p>
     </div>
 
     <form method="POST" action="{{ route('password.confirm') }}">

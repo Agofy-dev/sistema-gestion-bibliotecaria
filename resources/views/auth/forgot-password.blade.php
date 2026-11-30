@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-5 text-center">
         <h1 class="font-serif text-xl font-bold text-[#373222]">Recuperar contraseña</h1>
-        <p class="mt-1 text-sm text-[#7c735a]">Te enviaremos un enlace para crear una nueva contraseña.</p>
+        <p class="mt-1 text-sm text-muted">Te enviaremos un enlace para crear una nueva contraseña.</p>
     </div>
 
     <!-- Estado de la sesión -->

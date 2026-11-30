@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-5 text-center">
         <h1 class="font-serif text-xl font-bold text-[#373222]">Restablecer contraseña</h1>
-        <p class="mt-1 text-sm text-[#7c735a]">Define una nueva contraseña para tu cuenta.</p>
+        <p class="mt-1 text-sm text-muted">Define una nueva contraseña para tu cuenta.</p>
     </div>
 
     <form method="POST" action="{{ route('password.store') }}">
@@ -47,7 +47,7 @@
                 aria-describedby="password-help password-error"
                 aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
             />
-            <p id="password-help" class="mt-1 text-xs text-[#7c735a]">Mínimo 8 caracteres.</p>
+            <p id="password-help" class="mt-1 text-xs text-muted">Mínimo 8 caracteres.</p>
             <div id="password-error">
                 <x-input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
