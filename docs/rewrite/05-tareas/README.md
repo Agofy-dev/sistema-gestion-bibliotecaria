@@ -36,9 +36,9 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F3 | 7 | 7 |
 | F4 | 9 | 9 |
 | F5 | 10 | 10 |
-| F6 | 6 | 4 |
+| F6 | 6 | 5 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **48** |
+| **Total** | **56** | **49** |
 
 Última actualización: 2026-11-30 (F6 en curso: T1 cerrada; G5 aprobado).
 
@@ -158,7 +158,7 @@ Detalle: [fase-6-reportes-historial-y-lector.md](fase-6-reportes-historial-y-lec
 - [x] **F6-T2** · `ReportController`, rutas y vistas — deps: F6-T1 · `fe0e415`
 - [x] **F6-T3** · CU-19: historial consultable sobre `activity_log` — deps: G5 · `bf147e8`
 - [x] **F6-T4** · CU-07: estado del lector en el perfil — deps: G5 · `894d880`
-- [~] **F6-T5** · CU-04/05: catálogo y disponibilidad para el Lector — deps: F2-T7, F1-T5 · @agente 2026-11-30
+- [x] **F6-T5** · CU-04/05: catálogo y disponibilidad para el Lector — deps: F2-T7, F1-T5 · `674641f`
 - [ ] **F6-T6** · Tests y verificación Playwright de las pantallas nuevas — deps: F6-T2…F6-T5
 
 ## 10. Fase 7 — Limpieza y cierre (6)
