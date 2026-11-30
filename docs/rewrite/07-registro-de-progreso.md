@@ -10,14 +10,14 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-11-29 |
-| Fase en curso | F2 cerrada (siguiente: F3) |
-| Rama activa | `rewrite/f2-catalogo` |
-| Última tarea cerrada | F2-T8 |
-| Tareas cerradas | 18 / 56 |
+| Fecha | 2026-11-30 |
+| Fase en curso | F3 en curso (T1 cerrada) |
+| Rama activa | `rewrite/f3-donaciones` |
+| Última tarea cerrada | F3-T1 |
+| Tareas cerradas | 19 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 336/336, 897 aserciones (F2) |
-| Próxima tarea habilitada | F3-T1 (tras aprobación del dueño) |
+| Suite de tests | 339/339, 909 aserciones (F3-T1) |
+| Próxima tarea habilitada | F3-T2 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -46,6 +46,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F2-T7 | Disponibilidad derivada | agente | `4ef09e7` | scope `available()` + accessor; vista F4-T3 pendiente; 4 tests |
 | 2026-11-29 | F2-T8 | Tests de catálogo | agente | `23ed214` | 116 tests de catálogo; suite 336/336, 897 aserciones |
 | 2026-11-29 | F2 | Fase cerrada / G2 | agente | `fase-2-cierre.md` | G2 APROBADO CON OBSERVACIONES: `barcode` D2, `donation_id` F3-T6, vista F4-T3 |
+| 2026-11-30 | F3-T1 | Completada | agente | `1002532` | `donor_type`/`phone`/`email`; retirados `status`/`disable`; CHECK pgsql; 339/339 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
