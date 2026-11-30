@@ -9,8 +9,7 @@ use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookCollection;
 use App\Models\BookCopy;
-use App\Models\Transaction;
-use App\Models\TransactionDetail;
+use App\Models\Reading;
 use App\Services\BookService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -91,15 +90,10 @@ class BookServiceTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function test_assert_copy_on_active_loan_aborts_422(): void
+    public function test_assert_copy_with_active_reading_aborts_422(): void
     {
         $copy = BookCopy::factory()->create();
-        $trx = Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA]);
-        TransactionDetail::factory()->create([
-            'transaction_id' => $trx->id,
-            'book_copy_id' => $copy->id,
-            'status' => TransactionDetail::STATUS_PRESTADO,
-        ]);
+        Reading::factory()->forCopy($copy)->create();
 
         $this->expectException(HttpException::class);
         $this->service()->assertCopyAvailable($copy);

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class BookCopy extends Model
 {
@@ -35,36 +36,97 @@ class BookCopy extends Model
     }
 
     /**
-     * Disponibilidad derivada.
+     * Disponibilidad derivada (RN-02, RN-04).
      *
-     * Mientras `readings` e `inspections` no existan (F4), la disponibilidad
-     * solo depende del estado operativo. F4 ampliará el scope con la lectura
-     * activa y la condición física de la última inspección válida.
+     * PostgreSQL consulta `v_book_copy_status`; SQLite (tests) reproduce la
+     * misma semántica con subconsultas: estado ACTIVO, sin lectura activa y
+     * sin una inspección válida CON_DAÑOS como última.
      *
      * @param Builder<BookCopy> $query
      * @return Builder<BookCopy>
      */
     public function scopeAvailable(Builder $query): Builder
     {
-        return $query->where('operational_status', self::STATUS_ACTIVO);
+        $query->where('operational_status', self::STATUS_ACTIVO)
+            ->whereDoesntHave('readings', function (Builder $readings): void {
+                $readings->whereNull('finalized_at');
+            });
+
+        if (DB::getDriverName() === 'pgsql') {
+            $query->whereIn('book_copies.id', function ($view): void {
+                $view->from('v_book_copy_status')
+                    ->select('book_copy_id')
+                    ->where('is_available', true);
+            });
+
+            return $query;
+        }
+
+        return $query->whereRaw(
+            'NOT EXISTS (
+                SELECT 1
+                FROM inspections i
+                INNER JOIN readings r ON r.id = i.reading_id
+                WHERE r.book_copy_id = book_copies.id
+                  AND i.result = ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM inspections c
+                      WHERE c.corrects_inspection_id = i.id
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM inspections later
+                      INNER JOIN readings lr ON lr.id = later.reading_id
+                      WHERE lr.book_copy_id = book_copies.id
+                        AND NOT EXISTS (
+                            SELECT 1 FROM inspections lc
+                            WHERE lc.corrects_inspection_id = later.id
+                        )
+                        AND (later.inspected_at > i.inspected_at
+                             OR (later.inspected_at = i.inspected_at AND later.id > i.id))
+                  )
+            )',
+            [Inspection::RESULT_CON_DANOS]
+        );
     }
 
     /**
      * Condición física derivada de la última inspección válida.
-     * Pendiente de F4-T3: hoy no hay inspecciones y siempre es `null`.
      */
     public function getPhysicalConditionAttribute(): ?string
     {
-        return null;
+        if (array_key_exists('physical_condition', $this->attributes)) {
+            return $this->attributes['physical_condition'];
+        }
+
+        if (! $this->exists) {
+            return null;
+        }
+
+        if (! $this->conditionResolved) {
+            $this->condition = $this->latestValidInspectionResult();
+            $this->conditionResolved = true;
+        }
+
+        return $this->condition;
     }
 
     /**
-     * Indica si el ejemplar tiene una lectura activa.
-     * Pendiente de F4: hoy no existe la tabla `readings`.
+     * Indica si el ejemplar tiene una lectura activa (RN-02).
      */
     public function hasActiveReading(): bool
     {
-        return false;
+        if (! $this->exists) {
+            return false;
+        }
+
+        if ($this->activeReadingResolved === null) {
+            $this->activeReadingResolved = $this->readings()
+                ->whereNull('finalized_at')
+                ->exists();
+        }
+
+        return $this->activeReadingResolved;
     }
 
     public function isAvailable(): bool
@@ -73,12 +135,30 @@ class BookCopy extends Model
 
         return $this->operational_status === self::STATUS_ACTIVO
             && ! $this->hasActiveReading()
-            && ($condition === null || $condition === 'BUENAS_CONDICIONES');
+            && ($condition === null || $condition === Inspection::RESULT_BUENAS_CONDICIONES);
     }
 
     public function getIsAvailableAttribute(): bool
     {
         return $this->isAvailable();
+    }
+
+    private ?string $condition = null;
+
+    private bool $conditionResolved = false;
+
+    private ?bool $activeReadingResolved = null;
+
+    private function latestValidInspectionResult(): ?string
+    {
+        return Inspection::query()
+            ->valid()
+            ->whereHas('reading', function (Builder $reading): void {
+                $reading->where('book_copy_id', $this->getKey());
+            })
+            ->orderByDesc('inspected_at')
+            ->orderByDesc('id')
+            ->value('result');
     }
 
     public function book(): BelongsTo
@@ -89,6 +169,11 @@ class BookCopy extends Model
     public function donation(): BelongsTo
     {
         return $this->belongsTo(Donation::class);
+    }
+
+    public function readings(): HasMany
+    {
+        return $this->hasMany(Reading::class);
     }
 
     public function transactionDetails(): HasMany

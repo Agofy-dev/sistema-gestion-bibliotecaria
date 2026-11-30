@@ -6,6 +6,8 @@ namespace Tests\Unit\Models;
 
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Inspection;
+use App\Models\Reading;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -60,5 +62,76 @@ class BookCopyAvailabilityTest extends TestCase
         $this->assertNotContains('is_available', $columns);
         $this->assertNotContains('physical_condition', $columns);
         $this->assertNotContains('condition', $columns);
+    }
+
+    public function test_a_copy_with_an_active_reading_is_not_available(): void
+    {
+        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
+        Reading::factory()->forCopy($copy)->create();
+
+        $this->assertTrue($copy->hasActiveReading());
+        $this->assertTrue($copy->fresh()->hasActiveReading());
+        $this->assertFalse($copy->fresh()->is_available);
+        $this->assertSame([], BookCopy::available()->pluck('id')->all());
+    }
+
+    public function test_a_finalized_reading_with_good_conditions_keeps_the_copy_available(): void
+    {
+        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
+        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        Inspection::factory()->create(['reading_id' => $reading->id]);
+
+        $copy->refresh();
+
+        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $copy->physical_condition);
+        $this->assertTrue($copy->is_available);
+    }
+
+    public function test_a_valid_damage_inspection_makes_the_copy_unavailable(): void
+    {
+        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
+        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+
+        $copy->refresh();
+
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $copy->physical_condition);
+        $this->assertFalse($copy->is_available);
+        $this->assertSame([], BookCopy::available()->pluck('id')->all());
+    }
+
+    public function test_a_corrected_damage_inspection_stops_blocking_availability(): void
+    {
+        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
+        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        $original = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        Inspection::factory()->correcting($original)->create([
+            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
+        ]);
+
+        $copy->refresh();
+
+        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $copy->physical_condition);
+        $this->assertTrue($copy->is_available);
+    }
+
+    public function test_only_the_latest_valid_inspection_decides_the_condition(): void
+    {
+        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
+        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+
+        Inspection::factory()->create([
+            'reading_id' => $reading->id,
+            'inspected_at' => now()->subDay(),
+        ]);
+        Inspection::factory()->withDamage()->create([
+            'reading_id' => $reading->id,
+            'inspected_at' => now(),
+        ]);
+
+        $copy->refresh();
+
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $copy->physical_condition);
+        $this->assertFalse($copy->is_available);
     }
 }

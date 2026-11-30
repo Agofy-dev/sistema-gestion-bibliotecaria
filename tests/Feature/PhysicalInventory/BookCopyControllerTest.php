@@ -6,8 +6,7 @@ use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Role;
-use App\Models\Transaction;
-use App\Models\TransactionDetail;
+use App\Models\Reading;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -257,15 +256,10 @@ class BookCopyControllerTest extends TestCase
             });
     }
 
-    public function test_update_returns_422_when_copy_on_active_loan(): void
+    public function test_update_returns_422_when_copy_has_an_active_reading(): void
     {
         $copy = BookCopy::factory()->create();
-        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_ACTIVA]);
-        TransactionDetail::factory()->create([
-            'transaction_id' => $transaction->id,
-            'book_copy_id' => $copy->id,
-            'status' => TransactionDetail::STATUS_PRESTADO,
-        ]);
+        Reading::factory()->forCopy($copy)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -277,15 +271,10 @@ class BookCopyControllerTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_destroy_returns_422_when_copy_on_active_loan(): void
+    public function test_destroy_returns_422_when_copy_has_an_active_reading(): void
     {
         $copy = BookCopy::factory()->create();
-        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_VENCIDA]);
-        TransactionDetail::factory()->create([
-            'transaction_id' => $transaction->id,
-            'book_copy_id' => $copy->id,
-            'status' => TransactionDetail::STATUS_PRESTADO,
-        ]);
+        Reading::factory()->forCopy($copy)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -295,15 +284,10 @@ class BookCopyControllerTest extends TestCase
         $this->assertDatabaseHas('book_copies', ['id' => $copy->id, 'deleted_at' => null]);
     }
 
-    public function test_update_allowed_when_transaction_completed(): void
+    public function test_update_allowed_when_the_reading_is_finalized(): void
     {
         $copy = BookCopy::factory()->create();
-        $transaction = Transaction::factory()->create(['status' => Transaction::STATUS_COMPLETADA]);
-        TransactionDetail::factory()->create([
-            'transaction_id' => $transaction->id,
-            'book_copy_id' => $copy->id,
-            'status' => TransactionDetail::STATUS_PRESTADO,
-        ]);
+        Reading::factory()->forCopy($copy)->finalized()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
