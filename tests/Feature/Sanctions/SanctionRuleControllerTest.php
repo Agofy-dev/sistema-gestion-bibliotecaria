@@ -176,7 +176,7 @@ class SanctionRuleControllerTest extends TestCase
         $this->actingAs($director)->get('/sanction-rules/create')
             ->assertOk()
             ->assertSee('Registrar regla de sanción')
-            ->assertSee('read_in_room');
+            ->assertSee('Lectura en sala');
 
         $this->actingAs($director)->get(route('sanction-rules.edit', $rule))
             ->assertOk()

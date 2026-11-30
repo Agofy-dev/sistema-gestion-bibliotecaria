@@ -5,7 +5,7 @@
             <x-page-header
                 eyebrow="Circulación"
                 title="Editar regla de sanción"
-                description="Los cambios no alteran las sanciones ya aplicadas: cada una conserva su snapshot.">
+                description="Los cambios no alteran las sanciones ya aplicadas: cada una conserva su instantánea.">
                 <x-slot name="breadcrumb">
                     <a href="{{ route('sanction-rules.index') }}" class="hover:text-coffee">← Volver a reglas</a>
                 </x-slot>

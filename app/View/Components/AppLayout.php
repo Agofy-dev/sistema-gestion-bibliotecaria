@@ -80,12 +80,9 @@ class AppLayout extends Component
         'users.edit' => 'Editar Usuario',
 
         'roles.index' => 'Roles del sistema',
-        'roles.create' => 'Crear Nuevo Rol',
         'roles.edit' => 'Editar Rol',
 
         'permissions.index' => 'Catálogo de permisos',
-        'permissions.create' => 'Crear Nuevo Permiso',
-        'permissions.edit' => 'Editar Permiso',
 
         'donors.index' => 'Gestión de Donantes',
         'donors.create' => 'Crear Nuevo Donante',

@@ -190,8 +190,8 @@ test('CU-16 · El Director actualiza la descripción de un rol', async () => {
 test('CU-17 · El catálogo de permisos es fijo y tiene 19 códigos', async () => {
   await directorPage.goto('/permissions');
   await expect(directorPage.locator('table tbody tr')).toHaveCount(15);
-  await expect(directorPage.locator('table')).toContainText('consult_catalog');
-  await expect(directorPage.locator('table')).toContainText('manage_incidents_sanctions');
+  await expect(directorPage.locator('table')).toContainText('Consultar catálogo');
+  await expect(directorPage.locator('table')).toContainText('Gestionar incidencias y sanciones');
 
   await directorPage.goto('/permissions?page=2');
   await expect(directorPage.locator('table tbody tr')).toHaveCount(4);
@@ -411,7 +411,7 @@ test('CU-21 · El Director crea una regla que restringe lectura en sala', async 
   await directorPage.locator('select[name="severity"]').selectOption('ALTO');
   await directorPage.locator('select[name="measure_type"]').selectOption('SUSPENSION_TEMPORAL');
   await directorPage.locator('input[name="duration_days"]').fill('30');
-  await directorPage.locator('label', { hasText: 'read_in_room' }).locator('input[type="checkbox"]').check();
+  await directorPage.locator('label', { hasText: 'Lectura en sala' }).locator('input[type="checkbox"]').check();
   await submitAndWait(directorPage, 'Registrar regla', /\/sanction-rules$/);
   await expect(directorPage.locator('table')).toContainText(RULE_CONDUCT);
 });
@@ -452,7 +452,7 @@ test('CU-20/RN-10 · Solo el Director sanciona y la restricción surte efecto', 
   sanctionId = directorPage.url().split('/').pop() as string;
   await expect(directorPage.locator('body')).toContainText(/vigente/i);
   await expect(directorPage.locator('body')).toContainText(RULE_CONDUCT);
-  await expect(directorPage.locator('body')).toContainText('read_in_room');
+  await expect(directorPage.locator('body')).toContainText('Lectura en sala');
 
   await readerPage.goto('/my-status');
   await expect(readerPage.locator('body')).toContainText('Vigente');

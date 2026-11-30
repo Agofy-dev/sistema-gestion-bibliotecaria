@@ -74,7 +74,7 @@ las capacidades que el sistema anterior no tenía:
    (`CU-08`, RN-01/02/03).
 3. **Inspección obligatoria** y corrección única (`inspections`, `CU-09/10`).
 4. **Incidencias separadas de sanciones** (`incidents`, `CU-20`, RN-11).
-5. **Reglas de sanción y sanciones con snapshot** (`sanction_rules`,
+5. **Reglas de sanción y sanciones con instantánea** (`sanction_rules`,
    `sanctions`, `CU-20/21`, RN-10).
 6. **Restricciones efectivas en autorización** (`v_active_restrictions`): el
    Lector sancionado queda bloqueado en la UI y recupera el permiso al levantar

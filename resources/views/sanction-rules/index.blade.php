@@ -127,7 +127,7 @@
                                         </td>
                                         <td class="px-6 py-4 text-xs text-muted">
                                             @forelse ($rule->permissions as $permission)
-                                                <span class="mr-1 inline-block">{{ $permission->name }}</span>
+                                                <span class="mr-1 inline-block">{{ $permission->label() }}</span>
                                             @empty
                                                 Sin restricciones
                                             @endforelse

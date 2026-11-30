@@ -161,7 +161,7 @@ class SanctionControllerTest extends TestCase
         $this->actingAs($director)->get(route('sanctions.show', $sanction))
             ->assertOk()
             ->assertSee('Detalle de la sanción')
-            ->assertSee('Snapshot de la regla aplicada');
+            ->assertSee('Instantánea de la regla aplicada');
     }
 
     public function test_the_incident_show_now_offers_the_sanction_form(): void

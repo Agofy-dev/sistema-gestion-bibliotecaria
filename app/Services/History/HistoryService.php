@@ -7,6 +7,7 @@ namespace App\Services\History;
 use App\Models\Donation;
 use App\Models\Incident;
 use App\Models\Inspection;
+use App\Models\Permission;
 use App\Models\Reading;
 use App\Models\Sanction;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,7 +79,7 @@ final class HistoryService
         'second_surname' => 'Segundo apellido',
         'identification_number' => 'Cédula',
         'email' => 'Correo',
-        'status' => 'Estado de la cuenta',
+        'status' => 'Estado',
         'title' => 'Título',
         'isbn' => 'ISBN',
         'description' => 'Descripción',
@@ -93,6 +94,39 @@ final class HistoryService
         'formato' => 'Formato',
         'filtros' => 'Filtros',
         'categoria' => 'Categoría',
+        'donor_id' => 'Donante',
+        'donor_type' => 'Tipo de donante',
+        'phone' => 'Teléfono',
+        'registered_by_user_id' => 'Registrado por',
+        'donation_type' => 'Tipo de donación',
+        'received_at' => 'Fecha de recepción',
+        'decided_by_user_id' => 'Decidido por',
+        'decided_at' => 'Fecha de decisión',
+        'book_id' => 'Obra',
+        'donation_id' => 'Donación',
+        'reader_user_id' => 'Lector',
+        'reading_id' => 'Lectura',
+        'book_copy_id' => 'Ejemplar',
+        'inspection_id' => 'Inspección',
+        'inspected_at' => 'Fecha de inspección',
+        'occurred_at' => 'Fecha del hecho',
+        'incident_id' => 'Incidencia',
+        'sanction_rule_id' => 'Regla de sanción',
+        'conduct' => 'Conducta',
+        'severity' => 'Gravedad',
+        'measure' => 'Medida',
+        'measure_type' => 'Tipo de medida',
+        'duration_days' => 'Duración (días)',
+        'expires_at' => 'Vence',
+        'closed_at' => 'Fecha de cierre',
+        'closed_by_user_id' => 'Cerrado por',
+        'applied_at' => 'Fecha de aplicación',
+        'permissions' => 'Permisos',
+        'restricted_permissions' => 'Permisos restringidos',
+        'conduct_snapshot' => 'Conducta registrada',
+        'severity_snapshot' => 'Gravedad registrada',
+        'measure_snapshot' => 'Medida registrada',
+        'duration_days_snapshot' => 'Duración registrada (días)',
     ];
 
     /**
@@ -104,6 +138,29 @@ final class HistoryService
         'deleted' => 'Baja',
         'export' => 'Exportación',
         'restored' => 'Restauración',
+    ];
+
+    /**
+     * Nombres en español de los modelos que aparecen en `activity_log`.
+     *
+     * @var array<string, string>
+     */
+    private const SUBJECT_LABELS = [
+        'User' => 'Usuario',
+        'Book' => 'Obra',
+        'BookCopy' => 'Ejemplar',
+        'Author' => 'Autor',
+        'BookCategory' => 'Categoría',
+        'BookCollection' => 'Colección',
+        'Donor' => 'Donante',
+        'Donation' => 'Donación',
+        'Reading' => 'Lectura',
+        'Inspection' => 'Inspección',
+        'Incident' => 'Incidencia',
+        'Sanction' => 'Sanción',
+        'SanctionRule' => 'Regla de sanción',
+        'Role' => 'Rol',
+        'Permission' => 'Permiso',
     ];
 
     /**
@@ -489,7 +546,7 @@ final class HistoryService
             default => null,
         };
 
-        $base = $type !== '' ? $type : 'Registro';
+        $base = self::SUBJECT_LABELS[$type] ?? 'Registro';
         $id = $activity->subject_id !== null ? '#'.$activity->subject_id : '';
 
         return $description !== null && $description !== ''
@@ -524,7 +581,7 @@ final class HistoryService
                     'campo' => (string) $key,
                     'etiqueta' => self::FIELD_LABELS[$key] ?? (string) $key,
                     'antiguo' => '—',
-                    'nuevo' => $this->stringify($value),
+                    'nuevo' => $this->stringify($value, (string) $key),
                 ];
             }
 
@@ -532,8 +589,8 @@ final class HistoryService
         }
 
         foreach ($keys as $key) {
-            $before = $this->stringify($old[$key] ?? null);
-            $after = $this->stringify($new[$key] ?? null);
+            $before = $this->stringify($old[$key] ?? null, (string) $key);
+            $after = $this->stringify($new[$key] ?? null, (string) $key);
 
             if ($before === $after) {
                 continue;
@@ -585,7 +642,7 @@ final class HistoryService
         return false;
     }
 
-    private function stringify(mixed $value): string
+    private function stringify(mixed $value, ?string $key = null): string
     {
         if ($value === null || $value === '') {
             return '—';
@@ -593,6 +650,16 @@ final class HistoryService
 
         if (is_bool($value)) {
             return $value ? 'Sí' : 'No';
+        }
+
+        if (is_array($value) && in_array($key, ['permissions', 'restricted_permissions'], true)) {
+            $labels = Permission::query()
+                ->whereIn('name', array_filter($value, 'is_string'))
+                ->get()
+                ->map(static fn (Permission $permission): string => $permission->label())
+                ->all();
+
+            return $labels === [] ? '—' : implode(', ', $labels);
         }
 
         if (is_scalar($value)) {

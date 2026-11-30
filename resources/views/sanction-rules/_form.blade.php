@@ -80,7 +80,7 @@
                            @checked(in_array($permission->id, array_map('intval', $selectedPermissions), true))
                            class="mt-0.5 rounded border-line-strong text-coffee shadow-sm focus:ring-coffee" />
                     <span>
-                        <span class="block font-semibold">{{ $permission->name }}</span>
+                        <span class="block font-semibold">{{ $permission->label() }}</span>
                         <span class="block text-xs text-muted">{{ $permission->description }}</span>
                     </span>
                 </label>

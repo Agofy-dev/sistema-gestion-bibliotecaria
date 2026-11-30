@@ -59,7 +59,7 @@
                                                 {{ in_array($permission->id, old('permissions', $role->permissions->pluck('id')->all())) ? 'checked' : '' }}
                                                 x-on:change="updateCount()">
                                             <span>
-                                                <span class="block text-sm font-semibold text-ink">{{ $permission->name }}</span>
+                                                <span class="block text-sm font-semibold text-ink">{{ $permission->label() }}</span>
                                                 <span class="block text-xs text-muted">{{ $permission->description }}</span>
                                             </span>
                                         </label>

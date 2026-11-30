@@ -33,7 +33,7 @@
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="space-y-6 lg:col-span-2">
-                    <x-panel title="Snapshot de la regla aplicada"
+                    <x-panel title="Instantánea de la regla aplicada"
                              description="Estos valores quedan congelados: los cambios posteriores de la regla no alteran esta sanción.">
                         <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                             <div class="sm:col-span-2">
@@ -64,7 +64,7 @@
                     <x-panel title="Permisos restringidos">
                         @forelse ($sanction->permissions as $permission)
                             <span class="mr-2 mb-2 inline-flex rounded-full border border-line-strong bg-surface-muted px-3 py-1 text-xs font-bold text-ink">
-                                {{ $permission->name }}
+                                {{ $permission->label() }}
                             </span>
                         @empty
                             <p class="text-sm text-muted">Esta regla no restringió permisos del Lector.</p>
