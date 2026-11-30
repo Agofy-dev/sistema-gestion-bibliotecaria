@@ -196,7 +196,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T7 · Disponibilidad derivada (scope Eloquent)
 
-- **Estado:** `[ ]` · **Depende de:** F2-T4, F2-T5
+- **Estado:** `[x]` · **Depende de:** F2-T4, F2-T5
 - **Objetivo:** dejar de almacenar disponibilidad y calcularla en consulta.
 
 **Semántica**

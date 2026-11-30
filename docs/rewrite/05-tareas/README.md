@@ -95,7 +95,7 @@ Detalle: [fase-2-catalogo.md](fase-2-catalogo.md)
 - [x] **F2-T4** · Migración de `book_copies` (restricción, estado operativo, sin ubicación) — deps: F2-T1 · `e5653cd`
 - [x] **F2-T5** · Modelos y relaciones del catálogo — deps: F2-T1…F2-T4 · `b931ab6`
 - [x] **F2-T6** · Controladores, Form Requests y vistas del catálogo — deps: F2-T5 · `f65d887`
-- [~] **F2-T7** · Disponibilidad derivada en Eloquent (la vista se crea en F4-T3) — deps: F2-T4, F2-T5 · @agente 2026-11-29
+- [x] **F2-T7** · Disponibilidad derivada en Eloquent (la vista se crea en F4-T3) — deps: F2-T4, F2-T5 · `4ef09e7`
 - [ ] **F2-T8** · Tests de catálogo y disponibilidad — deps: F2-T6, F2-T7
 
 ## 6. Fase 3 — Donaciones (7)
