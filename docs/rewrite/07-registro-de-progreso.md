@@ -71,6 +71,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | G4 | Revalidación PostgreSQL sobre HEAD `695653e` | agente | `09-postgres-de-verificacion.md` | 52 migraciones en `ramo_sucre` y `ramo_sucre_test`; suite 432/432 (1274 aserciones); 5/5 constraints directos; guía de conexión documentada para futuras sesiones |
 | 2026-11-30 | F5-T1 | Completada | agente | `e4cef73` | `incidents` con 5 FK (incl. compuesta lectura↔ejemplar), CHECK `status` pgsql e índices; verificado en PostgreSQL 17.12; 4 tests de esquema |
 | 2026-11-30 | F5-T2 | Completada | agente | `628eb69` | `sanction_rules` + pivote con PK compuesta y cascada; 3 CHECK pgsql (dominios y duración condicional); `LectorPermissionRule` y 9 tests |
+| 2026-11-30 | F5-T3 | Completada | agente | `58ec9b0` | `sanctions` con `incident_id` UNIQUE, snapshots, 3 CHECK pgsql (estado, `expires_at`, cierre con excepción de vencimiento) y pivote; 7 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
