@@ -5,17 +5,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Biblioteca Literaria Casa Ramos Sucre</title>
+        {{-- Título por página resuelto en AppLayout; respaldo institucional si el layout se renderiza aislado. --}}
+        <title>{{ $pageTitle ?? config('app.name') }}</title>
 
-        <!-- Favicon institucional (SVG) con respaldo ICO para navegadores antiguos -->
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
-        <!-- Fonts -->
+        <!-- Fuentes institucionales (Bunny Fonts) -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|playfair-display:600,700&display=swap" rel="stylesheet" />
 
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body
@@ -60,19 +59,19 @@
             <div class="lg:pl-64 min-h-screen flex flex-col">
                 @include('layouts.navigation')
 
-            <!-- Encabezado de Página (Sepia Cálido) -->
-            @if (isset($header))
-                <header class="bg-guest-parchment border-b border-line shadow-sm">
-                    <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 font-serif text-ink">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endif
+                {{-- Encabezado de página opcional (pergamino cálido) --}}
+                @if (isset($header))
+                    <header class="bg-guest-parchment border-b border-line shadow-sm">
+                        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 font-serif text-ink">
+                            {{ $header }}
+                        </div>
+                    </header>
+                @endif
 
-            <!-- Contenido Principal -->
-            <main id="contenido-principal" tabindex="-1" class="flex-1 focus:outline-none">
-                {{ $slot }}
-            </main>
+                {{-- El tabindex permite que el enlace "Saltar al contenido" mueva el foco aquí. --}}
+                <main id="contenido-principal" tabindex="-1" class="flex-1 focus:outline-none">
+                    {{ $slot }}
+                </main>
             </div>
         </div>
     </body>

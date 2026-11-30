@@ -1,4 +1,5 @@
 {{-- Sidebar lateral fijo (desktop) + drawer móvil. Requiere el estado Alpine `sidebarOpen` definido en layouts/app. --}}
+{{-- `x-cloak` evita que el drawer tape el contenido antes de hidratar; app.css lo desactiva en escritorio. --}}
 @php
     // Anillo de foco compartido por todos los controles del shell autenticado.
     $focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-paper';
@@ -24,6 +25,7 @@
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
     :inert="! isDesktop && ! sidebarOpen"
+    x-cloak
     class="w-64 h-screen fixed left-0 top-0 z-30 flex flex-col justify-between bg-paper border-r border-line select-none transform transition-transform duration-200 ease-in-out lg:translate-x-0"
 >
     {{-- Encabezado con marca institucional --}}

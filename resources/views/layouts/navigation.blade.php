@@ -26,17 +26,23 @@
             </div>
 
             <!-- Menú de cuenta -->
-            <div class="flex shrink-0 items-center ms-2 sm:ms-6">
+            <div class="flex min-w-0 items-center justify-end ms-2 sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-ink bg-parchment hover:text-coffee focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                        <button
+                            type="button"
+                            x-ref="trigger"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            :aria-expanded="open ? 'true' : 'false'"
+                            aria-label="Menú de la cuenta de {{ Auth::user()->name }}"
+                            class="inline-flex max-w-[9rem] sm:max-w-[16rem] items-center gap-1 rounded-md border border-transparent bg-parchment px-3 py-2 text-sm font-medium leading-4 text-ink transition duration-150 ease-in-out hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
+                        >
+                            <span class="truncate" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</span>
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                            <svg class="h-4 w-4 shrink-0 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
                         </button>
                     </x-slot>
 
@@ -45,7 +51,6 @@
                             {{ __('Perfil') }}
                         </x-dropdown-link>
 
-                        <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
 

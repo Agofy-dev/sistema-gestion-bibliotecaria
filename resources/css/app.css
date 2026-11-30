@@ -8,6 +8,19 @@
         display: none !important;
     }
 
+    /*
+     * Mejora progresiva del shell: en móvil el drawer debe permanecer oculto
+     * hasta que Alpine aplique `-translate-x-full` (x-cloak ya lo consigue).
+     * En escritorio la barra lateral es parte del layout estático, así que se
+     * muestra aunque `x-cloak` siga presente: sin JavaScript o con hidratación
+     * lenta nunca desaparece la navegación de escritorio.
+     */
+    @media (min-width: 1024px) {
+        #app-sidebar[x-cloak] {
+            display: flex !important;
+        }
+    }
+
     /* Respeta la preferencia de movimiento reducido del sistema operativo. */
     @media (prefers-reduced-motion: reduce) {
         *,

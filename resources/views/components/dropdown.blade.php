@@ -1,3 +1,13 @@
+{{--
+    Menú desplegable accesible (patrón disclosure: botón + panel de enlaces).
+
+    El contenido del slot `trigger` debe incluir un botón con:
+      - `type="button"`, `x-ref="trigger"`,
+      - `aria-haspopup="true"` y `:aria-expanded="open"`.
+
+    El componente cierra el panel con clic fuera, con `Escape` (devolviendo el
+    foco al disparador) y tras elegir una opción.
+--}}
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => 'border border-line bg-parchment py-1'])
 
 @php
@@ -13,7 +23,23 @@ $width = match ($width) {
 };
 @endphp
 
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
+<div
+    class="relative"
+    x-data="{
+        open: false,
+        close() {
+            if (! this.open) {
+                return;
+            }
+
+            this.open = false;
+            (this.$refs.trigger ?? this.$el.querySelector('[aria-haspopup]'))?.focus();
+        }
+    }"
+    @click.outside="open = false"
+    @close.stop="open = false"
+    @keydown.escape.stop="close()"
+>
     <div @click="open = ! open">
         {{ $trigger }}
     </div>
