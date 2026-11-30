@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Permission;
@@ -12,44 +14,40 @@ class PermissionControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected Role $superAdminRole;
+    private Role $director;
 
-    protected Role $adminRole;
+    private Role $bibliotecario;
+
+    private Role $lector;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
-        $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
+        $this->director = Role::create(['name' => 'director', 'description' => 'Acceso total']);
+        $this->bibliotecario = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
+        $this->lector = Role::create(['name' => 'lector', 'description' => 'Consulta']);
 
-        $this->seedPermissions();
-    }
+        $codes = [
+            'consult_catalog', 'consult_availability', 'consult_institutional_info',
+            'consult_own_status', 'read_in_room', 'manage_readings', 'manage_returns',
+            'manage_books', 'manage_book_copies', 'manage_categories',
+            'register_donations', 'decide_donations', 'manage_users',
+            'manage_user_roles', 'manage_role_permissions', 'manage_reports',
+            'consult_history', 'manage_incidents_sanctions', 'manage_sanction_rules',
+        ];
 
-    private function seedPermissions(): void
-    {
-        $modules = ['users', 'authors', 'roles', 'permissions'];
-        $actions = ['create', 'read', 'update', 'delete'];
-        $allPermissions = [];
-
-        foreach ($modules as $module) {
-            foreach ($actions as $action) {
-                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
-                $allPermissions[] = $perm->id;
-            }
+        foreach ($codes as $code) {
+            Permission::create(['name' => $code, 'description' => "Descripción de {$code}"]);
         }
 
-        $this->superAdminRole->permissions()->sync($allPermissions);
-
-        $adminPerms = Permission::where('module', 'users')->whereIn('action', ['read', 'update'])
-            ->orWhere('module', 'authors')
-            ->orWhere(function ($q) {
-                $q->where('module', 'roles')->where('action', 'read');
-            })
-            ->orWhere(function ($q) {
-                $q->where('module', 'permissions')->where('action', 'read');
-            })->pluck('id');
-        $this->adminRole->permissions()->sync($adminPerms);
+        $this->director->permissions()->sync(Permission::pluck('id'));
+        $this->bibliotecario->permissions()->sync(
+            Permission::whereIn('name', ['manage_books', 'manage_readings', 'manage_returns'])->pluck('id')
+        );
+        $this->lector->permissions()->sync(
+            Permission::whereIn('name', ['consult_catalog', 'consult_own_status'])->pluck('id')
+        );
     }
 
     private function userWithRole(Role $role): User
@@ -62,121 +60,42 @@ class PermissionControllerTest extends TestCase
         $this->get('/permissions')->assertRedirect('/login');
     }
 
-    public function test_admin_can_view_permissions_index_but_cannot_create(): void
+    public function test_director_can_view_permissions_index(): void
     {
-        $this->actingAs($this->userWithRole($this->adminRole))
+        $this->actingAs($this->userWithRole($this->director))
             ->get('/permissions')
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('consult_catalog')
+            ->assertSee('manage_sanction_rules');
+    }
 
-        $this->actingAs($this->userWithRole($this->adminRole))
-            ->get('/permissions/create')
+    public function test_bibliotecario_cannot_view_permissions_index(): void
+    {
+        $this->actingAs($this->userWithRole($this->bibliotecario))
+            ->get('/permissions')
             ->assertForbidden();
     }
 
-    public function test_super_admin_can_view_permissions_index(): void
+    public function test_lector_cannot_view_permissions_index(): void
     {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
+        $this->actingAs($this->userWithRole($this->lector))
             ->get('/permissions')
-            ->assertOk();
+            ->assertForbidden();
     }
 
-    public function test_super_admin_can_view_permission_creation_form(): void
+    public function test_catalog_has_19_permissions(): void
     {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
+        $this->assertSame(19, Permission::count());
+    }
+
+    public function test_permission_crud_routes_are_removed(): void
+    {
+        $this->actingAs($this->userWithRole($this->director))
             ->get('/permissions/create')
-            ->assertOk();
+            ->assertNotFound();
+
+        $this->actingAs($this->userWithRole($this->director))
+            ->post('/permissions', ['name' => 'nuevo'])
+            ->assertStatus(405);
     }
-
-    public function test_super_admin_can_store_a_permission(): void
-    {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/permissions', [
-                'name' => 'Crear préstamo',
-                'module' => 'loans',
-                'action' => 'create',
-            ])
-            ->assertRedirect('/permissions')
-            ->assertSessionHas('success');
-
-        $this->assertDatabaseHas('permissions', ['module' => 'loans', 'action' => 'create']);
-    }
-
-    public function test_permission_module_and_action_must_be_unique(): void
-    {
-        Permission::create(['name' => 'Leer libros', 'module' => 'books', 'action' => 'read']);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/permissions', [
-                'name' => 'Leer libros duplicado',
-                'module' => 'books',
-                'action' => 'read',
-            ])
-            ->assertSessionHasErrors('module');
-    }
-
-    public function test_super_admin_can_view_permission_edit_form(): void
-    {
-        $permission = Permission::create(['name' => 'Leer libros', 'module' => 'books', 'action' => 'read']);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/permissions/{$permission->id}/edit")
-            ->assertOk();
-    }
-
-    public function test_super_admin_can_soft_delete_a_permission(): void
-    {
-        $permission = Permission::create(['name' => 'Leer libros', 'module' => 'books', 'action' => 'read']);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->delete("/permissions/{$permission->id}")
-            ->assertRedirect('/permissions')
-            ->assertSessionHas('success');
-
-        $this->assertSoftDeleted('permissions', ['id' => $permission->id]);
-    }
-
-    public function test_index_paginates_fifteen_records_per_page(): void
-    {
-        for ($i = 1; $i <= 8; $i++) {
-            Permission::create(['name' => "extra.pag{$i}", 'module' => 'extra', 'action' => "pag{$i}"]);
-        }
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/permissions')
-            ->assertOk()
-            ->assertViewHas('permissions', function ($paginator) {
-                return $paginator->perPage() === 15 && $paginator->total() === 24;
-            });
-    }
-
-    public function test_user_has_permission_memoizes_repeated_checks(): void
-    {
-        $user = $this->userWithRole($this->superAdminRole);
-
-        $this->assertTrue($user->hasPermission('users', 'read'));
-        $this->assertTrue($user->hasPermission('users', 'read'));
-        $this->assertFalse($user->hasPermission('inexistente', 'read'));
-    }
-
-    public function test_user_has_any_permission_with_string_notation(): void
-    {
-        $user = $this->userWithRole($this->superAdminRole);
-
-        $this->assertTrue($user->hasAnyPermission(['users.read', 'inexistente.read']));
-        $this->assertFalse($user->hasAnyPermission(['inexistente.read']));
-    }
-
-    public function test_user_has_any_permission_with_array_pairs(): void
-    {
-        $user = $this->userWithRole($this->superAdminRole);
-
-        $this->assertTrue($user->hasAnyPermission([['users', 'read']]));
-        $this->assertFalse($user->hasAnyPermission([['inexistente', 'read']]));
-    }
-
-    public function test_guest_cannot_access_permissions_index(): void
-    {
-        $this->get('/permissions')->assertRedirect('/login');
-    }
-
 }

@@ -15,10 +15,8 @@ class Role extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'key',
         'name',
         'description',
-        'status',
     ];
 
     public function users(): HasMany
@@ -28,7 +26,20 @@ class Role extends Model
 
     public static function byKey(string $key): ?self
     {
-        return static::where('key', $key)->first();
+        $normalize = static fn (string $value): string => strtolower(str_replace([' ', '_', '-'], '', $value));
+
+        $aliases = [
+            'superadmin' => 'director',
+            'director' => 'director',
+            'admin' => 'bibliotecario',
+            'bibliotecario' => 'bibliotecario',
+            'lector' => 'lector',
+        ];
+
+        $normalized = $normalize($key);
+        $name = $aliases[$normalized] ?? $normalized;
+
+        return static::where('name', $name)->first();
     }
 
     public function permissions(): BelongsToMany

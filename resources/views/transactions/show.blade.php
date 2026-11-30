@@ -138,7 +138,7 @@
                         @focusin.window="if ((showCancel || showDelete) && !(showCancel ? $refs.cancelDialog : $refs.deleteDialog).contains($event.target)) { focusDialog(showCancel ? $refs.cancelDialog : $refs.deleteDialog) }">
                         <x-action-link :href="route('transactions.index')" variant="view">Volver</x-action-link>
 
-                        @if($transaction->status === \App\Models\Transaction::STATUS_ACTIVA && auth()->user()->hasPermission('transactions','update'))
+                        @if($transaction->status === \App\Models\Transaction::STATUS_ACTIVA && auth()->user()->hasPermission('manage_returns'))
                             <button @click="openDialog('showCancel', $refs.cancelDialog, $event)" type="button"
                                 aria-haspopup="dialog"
                                 class="inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-parchment px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-coffee shadow-sm transition duration-150 ease-in-out hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
@@ -146,7 +146,7 @@
                             </button>
                         @endif
 
-                        @if(auth()->user()->hasPermission('transactions','delete'))
+                        @if(auth()->user()->hasPermission('manage_returns'))
                             <button @click="openDialog('showDelete', $refs.deleteDialog, $event)" type="button"
                                 aria-haspopup="dialog"
                                 class="inline-flex items-center justify-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-red-800 shadow-sm transition duration-150 ease-in-out hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 focus-visible:ring-offset-2">

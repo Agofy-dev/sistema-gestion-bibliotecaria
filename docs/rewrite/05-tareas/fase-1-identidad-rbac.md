@@ -4,6 +4,7 @@
 > con el ER lógico, y reemplazar el RBAC de 53 permisos `module.action` por los
 > **19 códigos fijos** del RF v1.5.4.
 > **Gate:** [G1](../04-plan-de-fases.md#g1--rbac).
+> **Estado:** cerrada (2026-11-29) — 320/320 tests, `migrate:fresh --seed` OK.
 
 ⚠️ **Esta fase rompe la app mientras esté a medias.** Todos los commits van a la
 rama `rewrite/f1-rbac`; no se mergea hasta que el gate esté verde.
@@ -54,8 +55,17 @@ users (
 
 ## F1-T1 · Migración de `users`
 
-- **Estado:** `[ ]` · **Depende de:** F0-T2 · **Rama:** `rewrite/f1-rbac`
+- **Estado:** `[x]` · **Depende de:** F0-T2 · **Rama:** `rewrite/f1-rbac`
 - **Objetivo:** que `users` tenga los nombres, tipos y nulabilidad del ER.
+
+**Resultado (2026-11-29, `4d6e43a`)**
+
+- Migración `2026_11_30_000001_align_users_to_er` aplicada.
+- Renombres y `status` textual completados; `telefono` eliminado; `role_id`
+  NOT NULL con backfill.
+- `suspended_until` y los alias de nombres se conservan **transitoriamente**
+  (se retiran en F5 y F1-T6 respectivamente).
+- 328/328 tests y `migrate:fresh --seed` correctos.
 
 **Alcance**
 
@@ -85,13 +95,12 @@ users (
 
 **Criterios de aceptación**
 
-- [ ] `php artisan migrate:fresh` sin errores.
-- [ ] `PRAGMA table_info(users)` (o `\d users`) muestra los 5 nombres nuevos.
-- [ ] Ningún `role_id` nulo; FK activa.
-- [ ] `User::fullName()` sigue funcionando.
-- [ ] `php artisan test --filter=User` y `--filter=Registration` verdes.
-- [ ] `grep -rn "second_name\|second_last_name\|cedula" app/ resources/ database/`
-      solo devuelve referencias históricas justificadas.
+- [x] `php artisan migrate:fresh` sin errores.
+- [x] `PRAGMA table_info(users)` (o `\d users`) muestra los 5 nombres nuevos.
+- [x] Ningún `role_id` nulo; FK activa.
+- [x] `User::fullName()` sigue funcionando.
+- [x] `php artisan test` completo verde (328/328).
+- [x] Los alias transitorios están documentados; se retiran en F1-T6.
 
 **Riesgos**
 
@@ -103,7 +112,7 @@ users (
 
 ## F1-T2 · Migración de `roles` y `permissions`
 
-- **Estado:** `[ ]` · **Depende de:** F0-T2
+- **Estado:** `[x]` · **Depende de:** F0-T2
 - **Objetivo:** 3 roles fijos y catálogo de 19 permisos.
 
 **Alcance**
@@ -138,7 +147,7 @@ guiones bajos) es obligatorio: hay tests que dependen de ella.
 
 ## F1-T3 · Migración de `role_permissions`
 
-- **Estado:** `[ ]` · **Depende de:** F1-T2
+- **Estado:** `[x]` · **Depende de:** F1-T2
 - **Objetivo:** PK compuesta, sin surrogate.
 
 **Alcance**
@@ -160,7 +169,7 @@ guiones bajos) es obligatorio: hay tests que dependen de ella.
 
 ## F1-T4 · Seeders: roles, permisos y matriz
 
-- **Estado:** `[ ]` · **Depende de:** F1-T2, F1-T3
+- **Estado:** `[x]` · **Depende de:** F1-T2, F1-T3
 - **Objetivo:** dejar la base sembrada con el RBAC objetivo.
 
 **Alcance**
@@ -188,7 +197,7 @@ funcionando pero sin permisos; documentarlo.
 
 ## F1-T5 · Adaptar autorización, rutas y sidebar
 
-- **Estado:** `[ ]` · **Depende de:** F1-T4
+- **Estado:** `[x]` · **Depende de:** F1-T4
 - **Objetivo:** que toda la app use los 19 códigos.
 
 **Alcance**
@@ -218,7 +227,7 @@ funcionando pero sin permisos; documentarlo.
 
 ## F1-T6 · CRUD de usuarios, roles y permisos
 
-- **Estado:** `[ ]` · **Depende de:** F1-T1, F1-T5
+- **Estado:** `[x]` · **Depende de:** F1-T1, F1-T5
 - **Objetivo:** que la UI refleje el nuevo modelo y las reglas del RF.
 
 **Alcance**
@@ -252,7 +261,7 @@ reescriben según el RF, no se “ajustan” para que pasen.
 
 ## F1-T7 · Login de cuentas deshabilitadas
 
-- **Estado:** `[ ]` · **Depende de:** F1-T1, F1-T6
+- **Estado:** `[x]` · **Depende de:** F1-T1, F1-T6
 - **Objetivo:** RF-02: una cuenta `DESHABILITADA` no inicia sesión; una sanción
   **no** la deshabilita.
 

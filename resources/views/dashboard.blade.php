@@ -47,7 +47,7 @@
 
                 $modules = [];
 
-                if ($user->hasPermission('books', 'read')) {
+                if ($user->hasPermission('manage_books')) {
                     $modules[] = [
                         'url' => route('books.index'),
                         'title' => 'Acervo y catálogo',
@@ -57,7 +57,7 @@
                     ];
                 }
 
-                if ($user->hasPermission('authors', 'read')) {
+                if ($user->hasPermission('manage_books')) {
                     $modules[] = [
                         'url' => route('authors.index'),
                         'title' => 'Autores',
@@ -67,7 +67,7 @@
                     ];
                 }
 
-                if ($user->hasPermission('transactions', 'read')) {
+                if ($user->hasPermission('manage_readings')) {
                     $modules[] = [
                         'url' => route('transactions.index'),
                         'title' => 'Circulación',
@@ -77,7 +77,7 @@
                     ];
                 }
 
-                if ($user->hasPermission('fines', 'read')) {
+                if ($user->hasPermission('manage_incidents_sanctions')) {
                     $modules[] = [
                         'url' => route('fines.index'),
                         'title' => 'Sanciones',
@@ -87,8 +87,8 @@
                     ];
                 }
 
-                if ($user->hasPermission('users', 'read')) {
-                    if ($user->hasPermission('users', 'update')) {
+                if ($user->hasPermission('manage_users')) {
+                    if ($user->hasPermission('manage_users')) {
                         $usersDescription = $isSuperAdmin
                             ? 'Administre cuentas, roles y datos de contacto del personal y los lectores.'
                             : 'Consulte y actualice los datos de contacto de lectores y personal.';
@@ -107,8 +107,8 @@
                     ];
                 }
 
-                if ($user->hasPermission('roles', 'read') || $user->hasPermission('permissions', 'read')) {
-                    $canReadRoles = $user->hasPermission('roles', 'read');
+                if ($user->hasPermission('manage_user_roles') || $user->hasPermission('manage_role_permissions')) {
+                    $canReadRoles = $user->hasPermission('manage_user_roles');
 
                     $modules[] = [
                         'url' => $canReadRoles ? route('roles.index') : route('permissions.index'),
@@ -147,31 +147,31 @@
                     }
                 }
 
-                if ($isSuperAdmin && $user->hasPermission('users', 'read')) {
+                if ($isSuperAdmin && $user->hasPermission('manage_users')) {
                     $primaryAction = [
                         'url' => route('users.index'),
                         'label' => 'Gestionar usuarios',
                         'icon' => $icons['users'],
                     ];
-                } elseif ($user->hasPermission('transactions', 'create')) {
+                } elseif ($user->hasPermission('manage_readings')) {
                     $primaryAction = [
                         'url' => route('transactions.create'),
                         'label' => 'Registrar préstamo',
                         'icon' => $icons['circulation'],
                     ];
-                } elseif ($user->hasPermission('books', 'read')) {
+                } elseif ($user->hasPermission('manage_books')) {
                     $primaryAction = [
                         'url' => route('books.index'),
                         'label' => 'Explorar catálogo',
                         'icon' => $icons['book'],
                     ];
-                } elseif ($user->hasPermission('authors', 'read')) {
+                } elseif ($user->hasPermission('manage_books')) {
                     $primaryAction = [
                         'url' => route('authors.index'),
                         'label' => 'Explorar autores',
                         'icon' => $icons['pen'],
                     ];
-                } elseif ($user->hasPermission('users', 'read')) {
+                } elseif ($user->hasPermission('manage_users')) {
                     $primaryAction = [
                         'url' => route('users.index'),
                         'label' => 'Consultar usuarios',

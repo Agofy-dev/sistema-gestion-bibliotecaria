@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Permission;
@@ -12,53 +14,47 @@ class RoleControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected Role $superAdminRole;
+    private Role $director;
 
-    protected Role $adminRole;
+    private Role $bibliotecario;
 
-    protected Role $lectorRole;
+    private Role $lector;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
-        $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
-        $this->lectorRole = Role::create(['key' => 'lector', 'name' => 'Lector (Usuario Normal)', 'description' => 'Consulta', 'status' => true]);
+        $this->director = Role::create(['name' => 'director', 'description' => 'Acceso total']);
+        $this->bibliotecario = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
+        $this->lector = Role::create(['name' => 'lector', 'description' => 'Consulta']);
 
-        $this->seedPermissions();
-    }
+        $codes = [
+            'consult_catalog', 'consult_availability', 'consult_institutional_info',
+            'consult_own_status', 'read_in_room', 'manage_readings', 'manage_returns',
+            'manage_books', 'manage_book_copies', 'manage_categories',
+            'register_donations', 'decide_donations', 'manage_users',
+            'manage_user_roles', 'manage_role_permissions', 'manage_reports',
+            'consult_history', 'manage_incidents_sanctions', 'manage_sanction_rules',
+        ];
 
-    private function seedPermissions(): void
-    {
-        $modules = ['users', 'authors', 'roles', 'permissions'];
-        $actions = ['create', 'read', 'update', 'delete'];
-        $allPermissions = [];
-
-        foreach ($modules as $module) {
-            foreach ($actions as $action) {
-                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
-                $allPermissions[] = $perm->id;
-            }
+        foreach ($codes as $code) {
+            Permission::create(['name' => $code, 'description' => $code]);
         }
 
-        $this->superAdminRole->permissions()->sync($allPermissions);
-
-        $adminPerms = Permission::where('module', 'users')->whereIn('action', ['read', 'update'])
-            ->orWhere('module', 'authors')
-            ->orWhere(function ($q) {
-                $q->where('module', 'roles')->where('action', 'read');
-            })
-            ->orWhere(function ($q) {
-                $q->where('module', 'permissions')->where('action', 'read');
-            })->pluck('id');
-        $this->adminRole->permissions()->sync($adminPerms);
-
-        $lectorPerms = Permission::where('module', 'users')->where('action', 'read')
-            ->orWhere(function ($q) {
-                $q->where('module', 'authors')->where('action', 'read');
-            })->pluck('id');
-        $this->lectorRole->permissions()->sync($lectorPerms);
+        $this->director->permissions()->sync(Permission::pluck('id'));
+        $this->bibliotecario->permissions()->sync(
+            Permission::whereIn('name', [
+                'consult_catalog', 'consult_availability', 'consult_institutional_info',
+                'consult_own_status', 'read_in_room', 'manage_readings', 'manage_returns',
+                'manage_books', 'manage_book_copies', 'manage_categories', 'register_donations',
+            ])->pluck('id')
+        );
+        $this->lector->permissions()->sync(
+            Permission::whereIn('name', [
+                'consult_catalog', 'consult_availability', 'consult_institutional_info',
+                'consult_own_status', 'read_in_room',
+            ])->pluck('id')
+        );
     }
 
     private function userWithRole(Role $role): User
@@ -71,118 +67,81 @@ class RoleControllerTest extends TestCase
         $this->get('/roles')->assertRedirect('/login');
     }
 
-    public function test_lector_cannot_access_roles_module(): void
+    public function test_director_can_view_roles_index(): void
     {
-        $this->actingAs($this->userWithRole($this->lectorRole))
-            ->get('/roles')
-            ->assertForbidden();
-    }
-
-    public function test_admin_can_view_roles_index_but_cannot_create(): void
-    {
-        $this->actingAs($this->userWithRole($this->adminRole))
-            ->get('/roles')
-            ->assertOk();
-
-        $this->actingAs($this->userWithRole($this->adminRole))
-            ->get('/roles/create')
-            ->assertForbidden();
-    }
-
-    public function test_super_admin_can_view_roles_index(): void
-    {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/roles')
-            ->assertOk();
-    }
-
-    public function test_super_admin_can_view_role_creation_form(): void
-    {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/roles/create')
-            ->assertOk();
-    }
-
-    public function test_super_admin_can_view_role_edit_form(): void
-    {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/roles/{$this->adminRole->id}/edit")
-            ->assertOk();
-    }
-
-    public function test_super_admin_can_create_a_role_with_permissions(): void
-    {
-        $permission = Permission::create(['name' => 'Crear libro', 'module' => 'books', 'action' => 'create']);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/roles', [
-                'key' => 'encargado_catalogo',
-                'name' => 'Encargado de Catálogo',
-                'description' => 'Gestiona el catálogo de libros',
-                'status' => true,
-                'permissions' => [$permission->id],
-            ])
-            ->assertRedirect('/roles')
-            ->assertSessionHas('success');
-
-        $this->assertDatabaseHas('roles', ['key' => 'encargado_catalogo']);
-        $this->assertDatabaseHas('role_permissions', ['permission_id' => $permission->id]);
-    }
-
-    public function test_role_key_validation_requires_lowercase_underscores(): void
-    {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/roles', [
-                'key' => 'Key Invalida!',
-                'name' => 'Rol',
-                'description' => 'Descripción',
-            ])
-            ->assertSessionHasErrors('key');
-    }
-
-    public function test_super_admin_cannot_delete_super_admin_role(): void
-    {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->delete("/roles/{$this->superAdminRole->id}")
-            ->assertForbidden();
-    }
-
-    public function test_role_with_users_cannot_be_deleted(): void
-    {
-        $this->userWithRole($this->adminRole);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->from('/roles')
-            ->delete("/roles/{$this->adminRole->id}")
-            ->assertRedirect('/roles')
-            ->assertSessionHas('error');
-
-        $this->assertDatabaseHas('roles', ['id' => $this->adminRole->id]);
-    }
-
-    public function test_super_admin_can_soft_delete_an_unassigned_role(): void
-    {
-        $orphanRole = Role::create(['key' => 'catalogo', 'name' => 'Catálogo', 'description' => 'Rol temporal', 'status' => true]);
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->delete("/roles/{$orphanRole->id}")
-            ->assertRedirect('/roles')
-            ->assertSessionHas('success');
-
-        $this->assertSoftDeleted('roles', ['id' => $orphanRole->id]);
-    }
-
-    public function test_index_paginates_fifteen_records_per_page(): void
-    {
-        for ($i = 1; $i <= 13; $i++) {
-            Role::create(['key' => "extra_{$i}", 'name' => "Extra {$i}", 'description' => 'Paginación', 'status' => true]);
-        }
-
-        $this->actingAs($this->userWithRole($this->superAdminRole))
+        $this->actingAs($this->userWithRole($this->director))
             ->get('/roles')
             ->assertOk()
-            ->assertViewHas('roles', function ($paginator) {
-                return $paginator->perPage() === 15 && $paginator->total() === 16;
-            });
+            ->assertSee('director')
+            ->assertSee('bibliotecario')
+            ->assertSee('lector');
+    }
+
+    public function test_bibliotecario_cannot_view_roles_index(): void
+    {
+        $this->actingAs($this->userWithRole($this->bibliotecario))
+            ->get('/roles')
+            ->assertForbidden();
+    }
+
+    public function test_lector_cannot_view_roles_index(): void
+    {
+        $this->actingAs($this->userWithRole($this->lector))
+            ->get('/roles')
+            ->assertForbidden();
+    }
+
+    public function test_director_can_edit_role_permissions(): void
+    {
+        $this->actingAs($this->userWithRole($this->director))
+            ->get("/roles/{$this->lector->id}/edit")
+            ->assertOk()
+            ->assertSee('consult_catalog')
+            ->assertSee('read_in_room');
+    }
+
+    public function test_bibliotecario_cannot_edit_role_permissions(): void
+    {
+        $this->actingAs($this->userWithRole($this->bibliotecario))
+            ->get("/roles/{$this->lector->id}/edit")
+            ->assertForbidden();
+    }
+
+    public function test_director_can_update_description_and_sync_permissions(): void
+    {
+        $selected = Permission::whereIn('name', ['consult_catalog', 'consult_own_status'])->pluck('id')->all();
+
+        $this->actingAs($this->userWithRole($this->director))
+            ->put("/roles/{$this->lector->id}", [
+                'description' => 'Lector con consulta básica.',
+                'permissions' => $selected,
+            ])
+            ->assertRedirect('/roles')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('roles', [
+            'id' => $this->lector->id,
+            'description' => 'Lector con consulta básica.',
+        ]);
+
+        $this->assertEqualsCanonicalizing($selected, $this->lector->fresh()->permissions->pluck('id')->all());
+    }
+
+    public function test_update_requires_description(): void
+    {
+        $this->actingAs($this->userWithRole($this->director))
+            ->put("/roles/{$this->lector->id}", ['description' => ''])
+            ->assertSessionHasErrors('description');
+    }
+
+    public function test_roles_are_fixed_and_crud_routes_are_removed(): void
+    {
+        $this->actingAs($this->userWithRole($this->director))
+            ->post('/roles', ['name' => 'nuevo'])
+            ->assertStatus(405);
+
+        $this->actingAs($this->userWithRole($this->director))
+            ->delete("/roles/{$this->lector->id}")
+            ->assertStatus(405);
     }
 }

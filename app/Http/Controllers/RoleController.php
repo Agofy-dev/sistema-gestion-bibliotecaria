@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreRoleRequest;
 use App\Http\Requests\UpdateRoleRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
 class RoleController extends Controller
 {
     public function __construct(private UserService $users)
     {
     }
+
     /**
-     * Muestra la lista general de roles con el conteo de usuarios y permisos.
+     * Lista los tres roles fijos con sus conteos.
      */
     public function index(): View
     {
@@ -29,60 +29,37 @@ class RoleController extends Controller
     }
 
     /**
-     * Muestra el formulario para crear un nuevo rol.
-     */
-    public function create(): View
-    {
-        $permissions = Permission::hydrate(Cache::remember('permissions.grouped', 3600, fn (): array => Permission::orderBy('module')->orderBy('action')->get()->toArray()))->groupBy('module');
-
-        return view('roles.create', compact('permissions'));
-    }
-
-    /**
-     * Registra un nuevo rol en la base de datos.
-     */
-    public function store(StoreRoleRequest $request): RedirectResponse
-    {
-        $validated = $request->validated();
-
-        $role = Role::create([
-            'key' => $validated['key'],
-            'name' => $validated['name'],
-            'description' => $validated['description'],
-            'status' => $validated['status'] ?? true,
-        ]);
-
-        $this->users->syncRolePermissions($role, $request->input('permissions', []));
-
-        Cache::forget('roles.all');
-        Cache::forget('permissions.grouped');
-
-        return redirect()->route('roles.index')->with('success', 'Rol creado correctamente.');
-    }
-
-    /**
-     * Muestra el formulario para editar un rol existente.
+     * Edita la descripción y los permisos de un rol fijo.
      */
     public function edit(Role $role): View
     {
         $role->load('permissions');
-        $permissions = Permission::hydrate(Cache::remember('permissions.grouped', 3600, fn (): array => Permission::orderBy('module')->orderBy('action')->get()->toArray()))->groupBy('module');
+
+        $permissions = Permission::orderBy('name')->get()->groupBy(function (Permission $permission): string {
+            return match (true) {
+                str_starts_with($permission->name, 'consult_'),
+                $permission->name === 'read_in_room' => 'Consulta y lectura',
+                in_array($permission->name, ['manage_readings', 'manage_returns'], true) => 'Circulación',
+                in_array($permission->name, ['manage_books', 'manage_book_copies', 'manage_categories'], true) => 'Acervo y catálogo',
+                in_array($permission->name, ['register_donations', 'decide_donations'], true) => 'Donaciones',
+                in_array($permission->name, ['manage_users', 'manage_user_roles', 'manage_role_permissions'], true) => 'Administración',
+                in_array($permission->name, ['manage_reports', 'consult_history'], true) => 'Reportes e historial',
+                default => 'Sanciones',
+            };
+        });
 
         return view('roles.edit', compact('role', 'permissions'));
     }
 
     /**
-     * Actualiza los datos del rol especificado y sincroniza sus permisos.
+     * Actualiza la descripción y sincroniza los permisos del rol.
      */
     public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
         $validated = $request->validated();
 
         $role->update([
-            'key' => $validated['key'],
-            'name' => $validated['name'],
-            'description' => $validated['description'],
-            'status' => $validated['status'] ?? $role->status,
+            'description' => $validated['description'] ?? $role->description,
         ]);
 
         $this->users->syncRolePermissions($role, $request->input('permissions', []));
@@ -91,26 +68,5 @@ class RoleController extends Controller
         Cache::forget('permissions.grouped');
 
         return redirect()->route('roles.index')->with('success', 'Rol actualizado correctamente.');
-    }
-
-    /**
-     * Elimina un rol de la base de datos (soft delete).
-     */
-    public function destroy(Role $role): RedirectResponse
-    {
-        if ($role->key === 'super_admin') {
-            abort(403, 'No se puede eliminar el rol SuperAdmin.');
-        }
-
-        if ($role->users()->exists()) {
-            return back()->with('error', 'No se puede eliminar un rol que tiene usuarios asignados.');
-        }
-
-        $role->delete();
-
-        Cache::forget('roles.all');
-        Cache::forget('permissions.grouped');
-
-        return redirect()->route('roles.index')->with('success', 'Rol eliminado correctamente.');
     }
 }

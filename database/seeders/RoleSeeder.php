@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\Role;
@@ -8,35 +10,29 @@ use Illuminate\Database\Seeder;
 class RoleSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Siembra los tres roles fijos del sistema.
      */
     public function run(): void
     {
         $roles = [
             [
-                'key' => 'super_admin',
-                'name' => 'SuperAdmin (Director)',
-                'description' => 'Posee acceso total a la administración y configuración del sistema.',
+                'name' => 'lector',
+                'description' => 'Consulta de catálogo, disponibilidad, información institucional y estado propio; lectura en sala.',
             ],
             [
-                'key' => 'admin',
-                'name' => 'Admin (Bibliotecario)',
-                'description' => 'Gestión de libros, catálogo, préstamos y usuarios lectores.',
+                'name' => 'bibliotecario',
+                'description' => 'Gestión de catálogo, lecturas, devoluciones y registro de donaciones.',
             ],
             [
-                'key' => 'lector',
-                'name' => 'Lector (Usuario Normal)',
-                'description' => 'Usuario registrado para consulta de catálogo y solicitudes de préstamo.',
+                'name' => 'director',
+                'description' => 'Acceso total: usuarios, roles, permisos, reportes, historial y sanciones.',
             ],
         ];
 
         foreach ($roles as $role) {
             Role::updateOrCreate(
-                ['key' => $role['key']], // Busca por la columna 'key'
-                [
-                    'name' => $role['name'],
-                    'description' => $role['description'],
-                ]
+                ['name' => $role['name']],
+                ['description' => $role['description']]
             );
         }
     }

@@ -85,7 +85,8 @@ class Transaction extends Model
         return $query->where(function (Builder $inner) use ($pattern): void {
             $inner->whereRaw("LOWER(code) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereHas('user', function (Builder $userQuery) use ($pattern): void {
-                    $userQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern])
+                    $userQuery->whereRaw("LOWER(first_name) LIKE ? ESCAPE '\\'", [$pattern])
+                        ->orWhereRaw("LOWER(first_surname) LIKE ? ESCAPE '\\'", [$pattern])
                         ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
         });

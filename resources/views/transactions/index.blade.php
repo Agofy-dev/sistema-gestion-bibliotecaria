@@ -15,7 +15,7 @@
                 title="Transacciones"
                 description="Historial centralizado de préstamos, reservas y donaciones.">
                 <x-slot:actions>
-                    @if(Auth::user()->hasPermission('transactions', 'create'))
+                    @if(Auth::user()->hasPermission('manage_readings'))
                         <a href="{{ route('transactions.create') }}"
                             class="inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                             <svg class="me-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -97,7 +97,7 @@
                     <x-empty-state
                         title="Sin transacciones registradas"
                         description="No se encontraron transacciones con los criterios seleccionados. Ajuste los filtros o registre una nueva transacción.">
-                        @if(Auth::user()->hasPermission('transactions', 'create'))
+                        @if(Auth::user()->hasPermission('manage_readings'))
                             <x-slot:action>
                                 <a href="{{ route('transactions.create') }}"
                                     class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">

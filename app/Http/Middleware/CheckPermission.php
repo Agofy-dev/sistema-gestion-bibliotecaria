@@ -8,11 +8,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckPermission
 {
-    public function handle(Request $request, Closure $next, string $module, string $action): Response
+    public function handle(Request $request, Closure $next, string $permission, ?string $action = null): Response
     {
         $user = auth()->user();
 
-        if (! $user || ! $user->hasPermission($module, $action)) {
+        if (! $user || ! $user->hasPermission($permission, $action)) {
             abort(403, 'No tiene permisos para realizar esta acción.');
         }
 

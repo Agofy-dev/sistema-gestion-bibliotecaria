@@ -31,16 +31,16 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | Fase | Tareas | Hechas |
 |---|---|---|
 | F0 | 3 | 3 |
-| F1 | 7 | 0 |
+| F1 | 7 | 7 |
 | F2 | 8 | 0 |
 | F3 | 7 | 0 |
 | F4 | 9 | 0 |
 | F5 | 10 | 0 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **3** |
+| **Total** | **56** | **10** |
 
-Última actualización: 2026-11-29 (F0 cerrada).
+Última actualización: 2026-11-29 (F1 cerrada).
 
 ---
 
@@ -77,13 +77,13 @@ Detalle: [fase-0-decisiones.md](fase-0-decisiones.md)
 
 Detalle: [fase-1-identidad-rbac.md](fase-1-identidad-rbac.md)
 
-- [ ] **F1-T1** · Migración de `users` al esquema objetivo — deps: F0-T2
-- [ ] **F1-T2** · Migración de `roles` y `permissions` (19 códigos) — deps: F0-T2
-- [ ] **F1-T3** · Migración de `role_permissions` con PK compuesta — deps: F1-T2
-- [ ] **F1-T4** · Seeders: 3 roles + 19 permisos + matriz — deps: F1-T2, F1-T3
-- [ ] **F1-T5** · Adaptar middleware, rutas, `User` y sidebar a los 19 permisos — deps: F1-T4
-- [ ] **F1-T6** · CRUD de usuarios/roles/permisos y vistas al nuevo modelo — deps: F1-T1, F1-T5
-- [ ] **F1-T7** · Bloqueo de cuentas `DESHABILITADA` en login + tests — deps: F1-T1, F1-T6
+- [x] **F1-T1** · Migración de `users` al esquema objetivo — deps: F0-T2 · `4d6e43a`
+- [x] **F1-T2** · Migración de `roles` y `permissions` (19 códigos) — deps: F0-T2 · `853c241`
+- [x] **F1-T3** · Migración de `role_permissions` con PK compuesta — deps: F1-T2 · `853c241`
+- [x] **F1-T4** · Seeders: 3 roles + 19 permisos + matriz — deps: F1-T2, F1-T3 · `853c241`
+- [x] **F1-T5** · Adaptar middleware, rutas, `User` y sidebar a los 19 permisos — deps: F1-T4 · `853c241`
+- [x] **F1-T6** · CRUD de usuarios/roles/permisos y vistas al nuevo modelo — deps: F1-T1, F1-T5 · `853c241`
+- [x] **F1-T7** · Bloqueo de cuentas `DESHABILITADA` en login + tests — deps: F1-T1, F1-T6 · `44ba322`
 
 ## 5. Fase 2 — Catálogo (8)
 
