@@ -18,8 +18,8 @@ class BookCopyAvailabilityTest extends TestCase
     private function copy(string $status): BookCopy
     {
         return BookCopy::factory()->create([
-            'book_id' => Book::factory()->create()->id,
-            'operational_status' => $status,
+            'libro_id' => Book::factory()->create()->id,
+            'estado_operativo' => $status,
         ]);
     }
 
@@ -79,7 +79,7 @@ class BookCopyAvailabilityTest extends TestCase
     {
         $copy = $this->copy(BookCopy::STATUS_ACTIVO);
         $reading = Reading::factory()->forCopy($copy)->finalized()->create();
-        Inspection::factory()->create(['reading_id' => $reading->id]);
+        Inspection::factory()->create(['lectura_id' => $reading->id]);
 
         $copy->refresh();
 
@@ -91,7 +91,7 @@ class BookCopyAvailabilityTest extends TestCase
     {
         $copy = $this->copy(BookCopy::STATUS_ACTIVO);
         $reading = Reading::factory()->forCopy($copy)->finalized()->create();
-        Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
 
         $copy->refresh();
 
@@ -104,9 +104,9 @@ class BookCopyAvailabilityTest extends TestCase
     {
         $copy = $this->copy(BookCopy::STATUS_ACTIVO);
         $reading = Reading::factory()->forCopy($copy)->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
         Inspection::factory()->correcting($original)->create([
-            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
+            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
         ]);
 
         $copy->refresh();
@@ -121,12 +121,12 @@ class BookCopyAvailabilityTest extends TestCase
         $reading = Reading::factory()->forCopy($copy)->finalized()->create();
 
         Inspection::factory()->create([
-            'reading_id' => $reading->id,
-            'inspected_at' => now()->subDay(),
+            'lectura_id' => $reading->id,
+            'inspeccionada_en' => now()->subDay(),
         ]);
         Inspection::factory()->withDamage()->create([
-            'reading_id' => $reading->id,
-            'inspected_at' => now(),
+            'lectura_id' => $reading->id,
+            'inspeccionada_en' => now(),
         ]);
 
         $copy->refresh();

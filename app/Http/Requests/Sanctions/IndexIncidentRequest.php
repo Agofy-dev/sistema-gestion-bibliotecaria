@@ -22,7 +22,7 @@ class IndexIncidentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['nullable', 'string', Rule::in(array_keys(Incident::STATUSES))],
+            'estado' => ['nullable', 'string', Rule::in(array_keys(Incident::STATUSES))],
             'reader' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -33,7 +33,7 @@ class IndexIncidentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.in' => 'El estado de la incidencia seleccionado no es válido.',
+            'estado.in' => 'El estado de la incidencia seleccionado no es válido.',
             'reader.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
         ];
     }
@@ -46,7 +46,7 @@ class IndexIncidentRequest extends FormRequest
         $data = $this->validated();
 
         return [
-            'status' => (string) ($data['status'] ?? ''),
+            'estado' => (string) ($data['status'] ?? ''),
             'reader' => (string) ($data['reader'] ?? ''),
         ];
     }

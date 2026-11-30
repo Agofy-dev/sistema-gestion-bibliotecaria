@@ -56,7 +56,7 @@
                         </div>
                         <div>
                             <label for="readings-state" class="sr-only">Filtrar por estado</label>
-                            <select id="readings-state" name="state"
+                            <select id="readings-state" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las lecturas</option>
                                 <option value="activa" @selected($stateValue === 'activa')>Activas</option>
@@ -113,22 +113,22 @@
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-semibold text-ink">{{ $reading->reader?->full_name ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $reading->reader?->identification_number ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $reading->reader?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $reading->bookCopy?->book?->title ?? 'Ejemplar eliminado' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $reading->bookCopy?->book?->titulo ?? 'Ejemplar eliminado' }}</div>
                                             <div class="text-xs text-muted">
-                                                {{ $reading->bookCopy?->barcode ?? '—' }}
-                                                @if ($reading->bookCopy?->is_restricted)
+                                                {{ $reading->bookCopy?->codigo_barras ?? '—' }}
+                                                @if ($reading->bookCopy?->es_restringido)
                                                     · <span class="font-bold text-warning">Restringido</span>
                                                 @endif
                                             </div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
-                                            {{ $reading->started_at?->format('d/m/Y H:i') ?? '—' }}
+                                            {{ $reading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
-                                            {{ $reading->finalized_at?->format('d/m/Y H:i') ?? '—' }}
+                                            {{ $reading->finalizada_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-6 py-4">
                                             @if ($reading->isActive())
@@ -137,7 +137,7 @@
                                                 <div class="space-y-1">
                                                     <x-status-badge variant="success" dot>Finalizada</x-status-badge>
                                                     @if ($inspection)
-                                                        <x-status-badge :variant="$inspection->result === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
+                                                        <x-status-badge :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
                                                             {{ $inspection->resultLabel() }}
                                                         </x-status-badge>
                                                     @endif

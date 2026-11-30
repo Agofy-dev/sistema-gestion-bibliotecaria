@@ -1,8 +1,8 @@
 <x-app-layout>
     @php
         $searchValue = $search ?? request('search');
-        $selectedStatus = $operationalStatus ?? request('operational_status');
-        $selectedRestricted = $restricted ?? request('is_restricted');
+        $selectedStatus = $operationalStatus ?? request('estado_operativo');
+        $selectedRestricted = $restricted ?? request('es_restringido');
 
         $hasFilters = ($searchValue !== '' && $searchValue !== null)
             || $selectedStatus
@@ -66,7 +66,7 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                             <label for="book-copies-status" class="sr-only">Filtrar por estado operativo</label>
-                            <select id="book-copies-status" name="operational_status"
+                            <select id="book-copies-status" name="estado_operativo"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los estados operativos</option>
                                 @foreach ([\App\Models\BookCopy::STATUS_ACTIVO, \App\Models\BookCopy::STATUS_PERDIDO, \App\Models\BookCopy::STATUS_DE_BAJA] as $status)
@@ -76,7 +76,7 @@
                         </div>
                         <div>
                             <label for="book-copies-restricted" class="sr-only">Filtrar por restricción</label>
-                            <select id="book-copies-restricted" name="is_restricted"
+                            <select id="book-copies-restricted" name="es_restringido"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los ejemplares</option>
                                 <option value="1" @selected((string) $selectedRestricted === '1')>Solo restringidos</option>
@@ -109,19 +109,19 @@
                                         #{{ $copy->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $copy->book?->title ?? '—' }}
+                                        {{ $copy->book?->titulo ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $copy->barcode }}
+                                        {{ $copy->codigo_barras }}
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$copy->is_restricted ? 'warning' : 'neutral'">
-                                            {{ $copy->is_restricted ? 'Sí' : 'No' }}
+                                        <x-status-badge :variant="$copy->es_restringido ? 'warning' : 'neutral'">
+                                            {{ $copy->es_restringido ? 'Sí' : 'No' }}
                                         </x-status-badge>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$statusVariants[$copy->operational_status] ?? 'neutral'" dot>
-                                            {{ $copy->operational_status }}
+                                        <x-status-badge :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'" dot>
+                                            {{ $copy->estado_operativo }}
                                         </x-status-badge>
                                     </td>
                                     <td class="px-4 py-3">

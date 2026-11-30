@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * F4-T3 · Vista `v_book_copy_status` (solo PostgreSQL).
+ * F4-T3 · Vista `v_estado_ejemplar` (solo PostgreSQL).
  *
  * @group pgsql
  */
@@ -25,7 +25,7 @@ class BookCopyStatusViewTest extends TestCase
         parent::setUp();
 
         if (DB::getDriverName() !== 'pgsql') {
-            $this->markTestSkipped('v_book_copy_status solo existe en PostgreSQL; en SQLite se usa el equivalente Eloquent.');
+            $this->markTestSkipped('v_estado_ejemplar solo existe en PostgreSQL; en SQLite se usa el equivalente Eloquent.');
         }
     }
 
@@ -33,12 +33,12 @@ class BookCopyStatusViewTest extends TestCase
     {
         $copy = BookCopy::factory()->create();
 
-        $row = DB::table('v_book_copy_status')->where('book_copy_id', $copy->id)->first();
+        $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $copy->id)->first();
 
         $this->assertNotNull($row);
-        $this->assertNull($row->physical_condition);
-        $this->assertFalse((bool) $row->has_active_reading);
-        $this->assertTrue((bool) $row->is_available);
+        $this->assertNull($row->condicion_fisica);
+        $this->assertFalse((bool) $row->tiene_lectura_activa);
+        $this->assertTrue((bool) $row->esta_disponible);
     }
 
     public function test_the_view_follows_active_reading_and_valid_inspection(): void
@@ -46,26 +46,26 @@ class BookCopyStatusViewTest extends TestCase
         $copy = BookCopy::factory()->create();
         $reading = Reading::factory()->forCopy($copy)->create();
 
-        $row = DB::table('v_book_copy_status')->where('book_copy_id', $copy->id)->first();
-        $this->assertTrue((bool) $row->has_active_reading);
-        $this->assertFalse((bool) $row->is_available);
+        $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $copy->id)->first();
+        $this->assertTrue((bool) $row->tiene_lectura_activa);
+        $this->assertFalse((bool) $row->esta_disponible);
 
-        $reading->update(['finalized_at' => now()]);
+        $reading->update(['finalizada_en' => now()]);
 
-        $inspection = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        $inspection = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
 
-        $row = DB::table('v_book_copy_status')->where('book_copy_id', $copy->id)->first();
-        $this->assertFalse((bool) $row->has_active_reading);
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $row->physical_condition);
-        $this->assertFalse((bool) $row->is_available);
+        $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $copy->id)->first();
+        $this->assertFalse((bool) $row->tiene_lectura_activa);
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $row->condicion_fisica);
+        $this->assertFalse((bool) $row->esta_disponible);
 
         Inspection::factory()->correcting($inspection)->create([
-            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
+            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
         ]);
 
-        $row = DB::table('v_book_copy_status')->where('book_copy_id', $copy->id)->first();
-        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $row->physical_condition);
-        $this->assertTrue((bool) $row->is_available);
+        $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $copy->id)->first();
+        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $row->condicion_fisica);
+        $this->assertTrue((bool) $row->esta_disponible);
     }
 
     public function test_the_eloquent_scope_matches_the_view(): void
@@ -74,9 +74,9 @@ class BookCopyStatusViewTest extends TestCase
         $busy = BookCopy::factory()->create();
         Reading::factory()->forCopy($busy)->create();
 
-        $viewIds = DB::table('v_book_copy_status')
-            ->where('is_available', true)
-            ->pluck('book_copy_id')
+        $viewIds = DB::table('v_estado_ejemplar')
+            ->where('esta_disponible', true)
+            ->pluck('ejemplar_id')
             ->map(fn ($id): int => (int) $id)
             ->all();
 

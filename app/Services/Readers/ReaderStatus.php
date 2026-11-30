@@ -39,6 +39,6 @@ final class ReaderStatus
 
     public function isAccountActive(): bool
     {
-        return $this->user->status !== User::STATUS_DESHABILITADA;
+        return $this->user->estado !== User::STATUS_DESHABILITADA;
     }
 }

@@ -21,8 +21,8 @@ class StoreBookCollectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120', Rule::unique('book_collections', 'name')->withoutTrashed()],
-            'description' => ['nullable', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:120', Rule::unique('colecciones_libro', 'nombre')->withoutTrashed()],
+            'descripcion' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -32,10 +32,10 @@ class StoreBookCollectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre de la colección es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'name.unique' => 'Ya existe una colección registrada con este nombre.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
+            'nombre.required' => 'El nombre de la colección es obligatorio.',
+            'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'nombre.unique' => 'Ya existe una colección registrada con este nombre.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
         ];
     }
 }

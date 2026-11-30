@@ -15,38 +15,38 @@
                     {{-- Nombres --}}
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus
-                                :aria-describedby="$errors->has('name') ? 'name-error' : null"
-                                aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
-                            <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
+                            <label for="primer_nombre" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Nombre *</label>
+                            <x-text-input id="primer_nombre" name="primer_nombre" type="text" value="{{ old('primer_nombre') }}" class="mt-1 block w-full" required autofocus
+                                :aria-describedby="$errors->has('primer_nombre') ? 'primer_nombre-error' : null"
+                                aria-invalid="{{ $errors->has('primer_nombre') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('primer_nombre')" name="primer_nombre" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="second_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Nombre</label>
-                            <x-text-input id="second_name" name="second_name" type="text" value="{{ old('second_name') }}" class="mt-1 block w-full"
-                                :aria-describedby="$errors->has('second_name') ? 'second_name-error' : null"
-                                aria-invalid="{{ $errors->has('second_name') ? 'true' : 'false' }}" />
-                            <x-input-error :messages="$errors->get('second_name')" name="second_name" class="mt-2" />
+                            <label for="segundo_nombre" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Nombre</label>
+                            <x-text-input id="segundo_nombre" name="segundo_nombre" type="text" value="{{ old('segundo_nombre') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('segundo_nombre') ? 'second_primer_nombre-error' : null"
+                                aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('segundo_nombre')" name="segundo_nombre" class="mt-2" />
                         </div>
                     </div>
 
                     {{-- Apellidos --}}
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="last_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Apellido *</label>
-                            <x-text-input id="last_name" name="last_name" type="text" value="{{ old('last_name') }}" class="mt-1 block w-full" required
-                                :aria-describedby="$errors->has('last_name') ? 'last_name-error' : null"
-                                aria-invalid="{{ $errors->has('last_name') ? 'true' : 'false' }}" />
-                            <x-input-error :messages="$errors->get('last_name')" name="last_name" class="mt-2" />
+                            <label for="primer_apellido" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Apellido *</label>
+                            <x-text-input id="primer_apellido" name="primer_apellido" type="text" value="{{ old('primer_apellido') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('primer_apellido') ? 'last_primer_nombre-error' : null"
+                                aria-invalid="{{ $errors->has('primer_apellido') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('primer_apellido')" name="primer_apellido" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="second_last_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Apellido</label>
-                            <x-text-input id="second_last_name" name="second_last_name" type="text" value="{{ old('second_last_name') }}" class="mt-1 block w-full"
-                                :aria-describedby="$errors->has('second_last_name') ? 'second_last_name-error' : null"
-                                aria-invalid="{{ $errors->has('second_last_name') ? 'true' : 'false' }}" />
-                            <x-input-error :messages="$errors->get('second_last_name')" name="second_last_name" class="mt-2" />
+                            <label for="segundo_apellido" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Apellido</label>
+                            <x-text-input id="segundo_apellido" name="segundo_apellido" type="text" value="{{ old('segundo_apellido') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('segundo_apellido') ? 'second_last_primer_nombre-error' : null"
+                                aria-invalid="{{ $errors->has('segundo_apellido') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('segundo_apellido')" name="segundo_apellido" class="mt-2" />
                         </div>
                     </div>
 
@@ -99,22 +99,22 @@
                     {{-- Rol de Usuario (selector solo para SuperAdmin) --}}
                     @if (Auth::user()->hasRole('superadmin'))
                         <div>
-                            <label for="role_id" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario *</label>
-                            <select id="role_id" name="role_id" required
-                                @if ($errors->has('role_id')) aria-describedby="role_id-error" @endif
-                                aria-invalid="{{ $errors->has('role_id') ? 'true' : 'false' }}"
+                            <label for="rol_id" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario *</label>
+                            <select id="rol_id" name="rol_id" required
+                                @if ($errors->has('rol_id')) aria-describedby="rol_id-error" @endif
+                                aria-invalid="{{ $errors->has('rol_id') ? 'true' : 'false' }}"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
-                                <option value="" disabled {{ old('role_id') ? '' : 'selected' }}>Seleccione un rol...</option>
+                                <option value="" disabled {{ old('rol_id') ? '' : 'selected' }}>Seleccione un rol...</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
-                                        {{ $role->name }} ({{ $role->key }})
+                                    <option value="{{ $role->id }}" {{ old('rol_id') == $role->id ? 'selected' : '' }}>
+                                        {{ $role->nombre }}
                                     </option>
                                 @endforeach
                             </select>
-                            <x-input-error :messages="$errors->get('role_id')" name="role_id" class="mt-2" />
+                            <x-input-error :messages="$errors->get('rol_id')" name="rol_id" class="mt-2" />
                         </div>
                     @else
-                        <input type="hidden" name="role_id" value="{{ $lectorRole->id }}">
+                        <input type="hidden" name="rol_id" value="{{ $lectorRole->id }}">
                         <div class="rounded-md border border-line bg-surface-muted p-3 text-xs text-muted">
                             <div class="flex items-start gap-2">
                                 <svg class="mt-0.5 h-4 w-4 shrink-0 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

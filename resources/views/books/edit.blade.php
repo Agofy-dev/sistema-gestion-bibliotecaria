@@ -5,7 +5,7 @@
             <x-page-header
                 eyebrow="Acervo y catálogo"
                 title="Editar libro"
-                :description="'Modifique la ficha bibliográfica de «'.$book->title.'».'">
+                :description="'Modifique la ficha bibliográfica de «'.$book->titulo.'».'">
             </x-page-header>
 
             <x-panel>

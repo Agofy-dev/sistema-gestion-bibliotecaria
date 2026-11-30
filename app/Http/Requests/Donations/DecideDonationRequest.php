@@ -27,7 +27,7 @@ class DecideDonationRequest extends FormRequest
                 'string',
                 Rule::in([Donation::STATUS_ACEPTADA, Donation::STATUS_RECHAZADA]),
             ],
-            'decision_observations' => [
+            'observaciones_decision' => [
                 'nullable',
                 'string',
                 'max:2000',
@@ -44,8 +44,8 @@ class DecideDonationRequest extends FormRequest
         return [
             'decision.required' => 'Debe seleccionar aceptar o rechazar la donación.',
             'decision.in' => 'La decisión seleccionada no es válida.',
-            'decision_observations.required_if' => 'El rechazo exige una justificación.',
-            'decision_observations.max' => 'La justificación no puede exceder los :max caracteres.',
+            'observaciones_decision.required_if' => 'El rechazo exige una justificación.',
+            'observaciones_decision.max' => 'La justificación no puede exceder los :max caracteres.',
         ];
     }
 }

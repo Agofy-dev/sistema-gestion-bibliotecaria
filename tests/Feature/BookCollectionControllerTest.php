@@ -22,7 +22,7 @@ class BookCollectionControllerTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -41,12 +41,12 @@ class BookCollectionControllerTest extends TestCase
 
         $this->actingAs($lector)
             ->post('/book-collections', [
-                'name' => 'Colección Inválida',
-                'description' => 'Sin permiso.',
+                'nombre' => 'Colección Inválida',
+                'descripcion' => 'Sin permiso.',
             ])
             ->assertForbidden();
 
-        $this->assertDatabaseCount('book_collections', 0);
+        $this->assertDatabaseCount('colecciones_libro', 0);
     }
 
     public function test_admin_can_view_the_collections_index(): void
@@ -66,8 +66,8 @@ class BookCollectionControllerTest extends TestCase
 
         $response = $this->actingAs($superAdmin)
             ->post('/book-collections', [
-                'name' => 'Literatura Venezolana',
-                'description' => 'Obras venezolanas.',
+                'nombre' => 'Literatura Venezolana',
+                'descripcion' => 'Obras venezolanas.',
             ]);
 
         $response
@@ -75,9 +75,9 @@ class BookCollectionControllerTest extends TestCase
             ->assertRedirect('/book-collections')
             ->assertSessionHas('success', 'Colección creada exitosamente.');
 
-        $this->assertDatabaseHas('book_collections', [
-            'name' => 'Literatura Venezolana',
-            'description' => 'Obras venezolanas.',
+        $this->assertDatabaseHas('colecciones_libro', [
+            'nombre' => 'Literatura Venezolana',
+            'descripcion' => 'Obras venezolanas.',
         ]);
     }
 
@@ -87,27 +87,27 @@ class BookCollectionControllerTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/book-collections', [])
-            ->assertSessionHasErrors(['name']);
+            ->assertSessionHasErrors(['nombre']);
 
-        $this->assertDatabaseCount('book_collections', 0);
+        $this->assertDatabaseCount('colecciones_libro', 0);
     }
 
     public function test_name_must_be_unique_ignoring_soft_deleted_records(): void
     {
-        BookCollection::factory()->create(['name' => 'Colección Activa']);
-        BookCollection::factory()->create(['name' => 'Colección Borrada'])->delete();
+        BookCollection::factory()->create(['nombre' => 'Colección Activa']);
+        BookCollection::factory()->create(['nombre' => 'Colección Borrada'])->delete();
 
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-collections', [
-                'name' => 'Colección Activa',
+                'nombre' => 'Colección Activa',
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
 
         $this->actingAs($admin)
             ->post('/book-collections', [
-                'name' => 'Colección Borrada',
+                'nombre' => 'Colección Borrada',
             ])
             ->assertSessionHasNoErrors();
     }
@@ -119,8 +119,8 @@ class BookCollectionControllerTest extends TestCase
 
         $response = $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
-                'name' => 'Colección Actualizada',
-                'description' => $collection->description,
+                'nombre' => 'Colección Actualizada',
+                'descripcion' => $collection->descripcion,
             ]);
 
         $response
@@ -128,26 +128,26 @@ class BookCollectionControllerTest extends TestCase
             ->assertRedirect('/book-collections')
             ->assertSessionHas('success', 'Colección actualizada correctamente.');
 
-        $this->assertSame('Colección Actualizada', $collection->refresh()->name);
+        $this->assertSame('Colección Actualizada', $collection->refresh()->nombre);
     }
 
     public function test_update_validates_name_against_other_records(): void
     {
-        $other = BookCollection::factory()->create(['name' => 'Colección Ajena']);
-        $collection = BookCollection::factory()->create(['name' => 'Colección Propia']);
+        $other = BookCollection::factory()->create(['nombre' => 'Colección Ajena']);
+        $collection = BookCollection::factory()->create(['nombre' => 'Colección Propia']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
-                'name' => 'Colección Propia',
+                'nombre' => 'Colección Propia',
             ])
             ->assertSessionHasNoErrors();
 
         $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
-                'name' => $other->name,
+                'nombre' => $other->nombre,
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
     }
 
     public function test_admin_can_delete_a_collection_with_soft_delete(): void
@@ -167,24 +167,24 @@ class BookCollectionControllerTest extends TestCase
 
     public function test_name_must_be_unique_on_creation(): void
     {
-        BookCollection::factory()->create(['name' => 'Colección Única']);
+        BookCollection::factory()->create(['nombre' => 'Colección Única']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-collections', [
-                'name' => 'Colección Única',
+                'nombre' => 'Colección Única',
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
     }
 
     public function test_update_ignores_own_name(): void
     {
-        $collection = BookCollection::factory()->create(['name' => 'Nombre Propio']);
+        $collection = BookCollection::factory()->create(['nombre' => 'Nombre Propio']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
-                'name' => 'Nombre Propio',
+                'nombre' => 'Nombre Propio',
             ])
             ->assertSessionHasNoErrors();
     }
@@ -192,10 +192,10 @@ class BookCollectionControllerTest extends TestCase
     public function test_admin_can_view_a_collection_with_its_books(): void
     {
         $collection = BookCollection::factory()->create([
-            'name' => 'Colección Visible',
-            'description' => 'Descripción de la colección.',
+            'nombre' => 'Colección Visible',
+            'descripcion' => 'Descripción de la colección.',
         ]);
-        $book = \App\Models\Book::factory()->create(['title' => 'Libro Asociado']);
+        $book = \App\Models\Book::factory()->create(['titulo' => 'Libro Asociado']);
         $book->collections()->attach($collection->id);
         $admin = $this->createUserWithRole('admin');
 
@@ -220,8 +220,8 @@ class BookCollectionControllerTest extends TestCase
 
     public function test_index_supports_search_filter(): void
     {
-        BookCollection::factory()->create(['name' => 'Literatura Venezolana']);
-        BookCollection::factory()->create(['name' => 'Ciencia Ficción']);
+        BookCollection::factory()->create(['nombre' => 'Literatura Venezolana']);
+        BookCollection::factory()->create(['nombre' => 'Ciencia Ficción']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)

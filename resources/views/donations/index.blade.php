@@ -1,8 +1,8 @@
 <x-app-layout>
     @php
         $searchValue = $search ?? request('search');
-        $selectedStatus = $status ?? request('status');
-        $selectedType = $donationType ?? request('donation_type');
+        $selectedStatus = $status ?? request('estado');
+        $selectedType = $donationType ?? request('tipo_donacion');
         $statusLabels = $statuses ?? \App\Models\Donation::statuses();
         $typeLabels = $donationTypes ?? \App\Models\Donation::types();
         $hasFilters = ($searchValue !== '' && $searchValue !== null)
@@ -68,7 +68,7 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                             <label for="donations-status" class="sr-only">Filtrar por estado</label>
-                            <select id="donations-status" name="status"
+                            <select id="donations-status" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los estados</option>
                                 @foreach ($statusLabels as $key => $label)
@@ -78,7 +78,7 @@
                         </div>
                         <div>
                             <label for="donations-type" class="sr-only">Filtrar por tipo</label>
-                            <select id="donations-type" name="donation_type"
+                            <select id="donations-type" name="tipo_donacion"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los tipos</option>
                                 @foreach ($typeLabels as $key => $label)
@@ -113,10 +113,10 @@
                                         #{{ $donation->id }}
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
-                                        {{ $donation->received_at?->format('d/m/Y') ?? '—' }}
+                                        {{ $donation->recibida_en?->format('d/m/Y') ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $donation->donor?->name ?? '—' }}
+                                        {{ $donation->donor?->nombre ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <x-status-badge :variant="$donation->isMonetary() ? 'info' : 'neutral'">
@@ -125,14 +125,14 @@
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
                                         @if ($donation->isMonetary())
-                                            {{ number_format((float) $donation->amount, 2, ',', '.') }}
+                                            {{ number_format((float) $donation->monto, 2, ',', '.') }}
                                             {{ $donation->currencyLabel() }}
                                         @else
                                             —
                                         @endif
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$statusVariants[$donation->status] ?? 'neutral'" dot>
+                                        <x-status-badge :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
                                             {{ $donation->statusLabel() }}
                                         </x-status-badge>
                                     </td>

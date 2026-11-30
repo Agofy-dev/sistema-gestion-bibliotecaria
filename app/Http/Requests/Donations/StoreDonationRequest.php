@@ -22,19 +22,19 @@ class StoreDonationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'donor_id' => [
+            'donante_id' => [
                 'required',
                 'integer',
-                Rule::exists('donors', 'id')->whereNull('deleted_at'),
+                Rule::exists('donantes', 'id')->whereNull('deleted_at'),
             ],
-            'donation_type' => ['required', 'string', Rule::in(array_keys(Donation::types()))],
-            'received_at' => ['required', 'date'],
-            'description' => ['required', 'string', 'max:5000'],
-            'observations' => ['nullable', 'string', 'max:2000'],
-            'amount' => ['nullable', 'required_if:donation_type,'.Donation::TYPE_MONETARIA, 'numeric', 'gt:0', 'decimal:0,2'],
-            'currency' => [
+            'tipo_donacion' => ['required', 'string', Rule::in(array_keys(Donation::types()))],
+            'recibida_en' => ['required', 'date'],
+            'descripcion' => ['required', 'string', 'max:5000'],
+            'observaciones' => ['nullable', 'string', 'max:2000'],
+            'monto' => ['nullable', 'required_if:tipo_donacion,'.Donation::TYPE_MONETARIA, 'numeric', 'gt:0', 'decimal:0,2'],
+            'moneda' => [
                 'nullable',
-                'required_if:donation_type,'.Donation::TYPE_MONETARIA,
+                'required_if:tipo_donacion,'.Donation::TYPE_MONETARIA,
                 'string',
                 Rule::in(array_keys(Donation::currencies())),
             ],
@@ -47,21 +47,21 @@ class StoreDonationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'donor_id.required' => 'El donante es obligatorio.',
-            'donor_id.exists' => 'El donante seleccionado no existe o fue dado de baja.',
-            'donation_type.required' => 'El tipo de donación es obligatorio.',
-            'donation_type.in' => 'El tipo de donación seleccionado no es válido.',
-            'received_at.required' => 'La fecha de recepción es obligatoria.',
-            'received_at.date' => 'La fecha de recepción no es válida.',
-            'description.required' => 'La descripción de lo recibido es obligatoria.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
-            'observations.max' => 'Las observaciones no pueden exceder los :max caracteres.',
-            'amount.required_if' => 'Las donaciones monetarias exigen un importe.',
-            'amount.numeric' => 'El importe debe ser un número.',
-            'amount.gt' => 'El importe debe ser mayor que cero.',
-            'amount.decimal' => 'El importe admite como máximo dos decimales.',
-            'currency.required_if' => 'Las donaciones monetarias exigen una moneda.',
-            'currency.in' => 'La moneda seleccionada no es válida.',
+            'donante_id.required' => 'El donante es obligatorio.',
+            'donante_id.exists' => 'El donante seleccionado no existe o fue dado de baja.',
+            'tipo_donacion.required' => 'El tipo de donación es obligatorio.',
+            'tipo_donacion.in' => 'El tipo de donación seleccionado no es válido.',
+            'recibida_en.required' => 'La fecha de recepción es obligatoria.',
+            'recibida_en.date' => 'La fecha de recepción no es válida.',
+            'descripcion.required' => 'La descripción de lo recibido es obligatoria.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
+            'observaciones.max' => 'Las observaciones no pueden exceder los :max caracteres.',
+            'monto.required_if' => 'Las donaciones monetarias exigen un importe.',
+            'monto.numeric' => 'El importe debe ser un número.',
+            'monto.gt' => 'El importe debe ser mayor que cero.',
+            'monto.decimal' => 'El importe admite como máximo dos decimales.',
+            'moneda.required_if' => 'Las donaciones monetarias exigen una moneda.',
+            'moneda.in' => 'La moneda seleccionada no es válida.',
         ];
     }
 }

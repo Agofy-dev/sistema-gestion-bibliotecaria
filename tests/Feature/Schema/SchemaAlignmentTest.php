@@ -10,82 +10,80 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F7-T6 · Auditoría automática esquema ↔ diccionario de datos.
+ * Auditoría automática esquema ↔ glosario español (F1).
  *
- * Fuente canónica: `docs/rewrite/normativa/diccionario-de-datos.md`.
- * Las únicas diferencias permitidas son las extensiones aprobadas en el
- * ADR-0001:
+ * Fuente canónica: `docs/refactor-espanol/GLOSARIO.md` y
+ * `docs/rewrite/informes/schema-final.sql`, traducidos en F1.
+ *
+ * Diferencias permitidas (extensiones aprobadas en ADR-0001):
  *   D1 · `deleted_at` en entidades de negocio.
- *   D2 · `books.imagen_portada` y `book_copies.barcode`.
- *
- * El test falla si falta una tabla/columna/vista declarada **o** si aparece
- * una columna no declarada fuera de la lista blanca.
+ *   D2 · `libros.imagen_portada` y `ejemplares.codigo_barras`.
  */
 class SchemaAlignmentTest extends TestCase
 {
     use RefreshDatabase;
 
     /**
-     * Columnas del diccionario, sin extensiones aprobadas.
+     * Columnas del glosario, sin extensiones aprobadas.
      *
      * @var array<string, array<int, string>>
      */
     private const TABLES = [
-        'roles' => ['id', 'name', 'description', 'created_at', 'updated_at'],
-        'permissions' => ['id', 'name', 'description', 'created_at', 'updated_at'],
-        'role_permissions' => ['role_id', 'permission_id'],
-        'users' => [
-            'id', 'first_name', 'middle_name', 'first_surname', 'second_surname',
-            'identification_number', 'email', 'email_verified_at', 'password',
-            'remember_token', 'status', 'role_id', 'created_at', 'updated_at',
+        'roles' => ['id', 'nombre', 'descripcion', 'created_at', 'updated_at'],
+        'permisos' => ['id', 'codigo', 'descripcion', 'created_at', 'updated_at'],
+        'rol_permiso' => ['rol_id', 'permiso_id'],
+        'usuarios' => [
+            'id', 'primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido',
+            'cedula', 'email', 'email_verified_at', 'password', 'remember_token',
+            'estado', 'rol_id', 'created_at', 'updated_at',
         ],
-        'authors' => ['id', 'name', 'created_at', 'updated_at'],
-        'book_categories' => ['id', 'name', 'description', 'created_at', 'updated_at'],
-        'book_collections' => ['id', 'name', 'description', 'created_at', 'updated_at'],
-        'books' => [
-            'id', 'title', 'edition', 'publication_city', 'publisher',
-            'publication_year', 'page_count', 'volume', 'isbn', 'observations',
-            'dewey_cutter', 'created_at', 'updated_at',
+        'autores' => ['id', 'nombre', 'created_at', 'updated_at'],
+        'categorias_libro' => ['id', 'nombre', 'descripcion', 'created_at', 'updated_at'],
+        'colecciones_libro' => ['id', 'nombre', 'descripcion', 'created_at', 'updated_at'],
+        'libros' => [
+            'id', 'titulo', 'edicion', 'ciudad_publicacion', 'editorial',
+            'anio_publicacion', 'numero_paginas', 'volumen', 'isbn', 'observaciones',
+            'codigo_dewey_cutter', 'created_at', 'updated_at',
         ],
-        'author_book' => ['book_id', 'author_id'],
-        'book_category_book' => ['book_id', 'book_category_id'],
-        'book_book_collection' => ['book_id', 'book_collection_id'],
-        'book_copies' => [
-            'id', 'book_id', 'is_restricted', 'operational_status',
-            'donation_id', 'created_at', 'updated_at',
+        'autor_libro' => ['libro_id', 'autor_id'],
+        'libro_categoria' => ['libro_id', 'categoria_libro_id'],
+        'libro_coleccion' => ['libro_id', 'coleccion_libro_id'],
+        'ejemplares' => [
+            'id', 'libro_id', 'es_restringido', 'estado_operativo',
+            'donacion_id', 'created_at', 'updated_at',
         ],
-        'donors' => ['id', 'donor_type', 'name', 'phone', 'email', 'created_at', 'updated_at'],
-        'donations' => [
-            'id', 'donor_id', 'registered_by_user_id', 'donation_type',
-            'received_at', 'description', 'observations', 'amount', 'currency',
-            'status', 'decided_by_user_id', 'decided_at', 'decision_observations',
+        'donantes' => ['id', 'tipo_donante', 'nombre', 'telefono', 'correo', 'created_at', 'updated_at'],
+        'donaciones' => [
+            'id', 'donante_id', 'registrado_por_id', 'tipo_donacion',
+            'recibida_en', 'descripcion', 'observaciones', 'monto', 'moneda',
+            'estado', 'decidido_por_id', 'decidida_en', 'observaciones_decision',
             'created_at', 'updated_at',
         ],
-        'readings' => [
-            'id', 'reader_user_id', 'book_copy_id', 'registered_by_user_id',
-            'started_at', 'finalized_at', 'created_at', 'updated_at',
+        'lecturas' => [
+            'id', 'lector_id', 'ejemplar_id', 'registrado_por_id',
+            'iniciada_en', 'finalizada_en', 'created_at', 'updated_at',
         ],
-        'inspections' => [
-            'id', 'reading_id', 'inspected_by_user_id', 'inspected_at', 'result',
-            'observations', 'corrects_inspection_id', 'created_at', 'updated_at',
+        'inspecciones' => [
+            'id', 'lectura_id', 'inspeccionado_por_id', 'inspeccionada_en', 'resultado',
+            'observaciones', 'corrige_inspeccion_id', 'created_at', 'updated_at',
         ],
-        'incidents' => [
-            'id', 'reader_user_id', 'registered_by_user_id', 'occurred_at',
-            'description', 'observations', 'reading_id', 'book_copy_id', 'status',
+        'incidencias' => [
+            'id', 'lector_id', 'registrado_por_id', 'ocurrida_en',
+            'descripcion', 'observaciones', 'lectura_id', 'ejemplar_id', 'estado',
             'created_at', 'updated_at',
         ],
-        'sanction_rules' => [
-            'id', 'conduct', 'severity', 'measure_type', 'duration_days',
-            'is_active', 'created_at', 'updated_at',
+        'reglas_sancion' => [
+            'id', 'conducta', 'gravedad', 'tipo_medida', 'dias_duracion',
+            'activa', 'created_at', 'updated_at',
         ],
-        'sanction_rule_permissions' => ['sanction_rule_id', 'permission_id'],
-        'sanctions' => [
-            'id', 'incident_id', 'sanction_rule_id', 'decided_by_user_id',
-            'applied_at', 'status', 'expires_at', 'closed_at', 'closed_by_user_id',
-            'conduct_snapshot', 'severity_snapshot', 'measure_snapshot',
-            'duration_days_snapshot', 'created_at', 'updated_at',
+        'regla_sancion_permiso' => ['regla_sancion_id', 'permiso_id'],
+        'sanciones' => [
+            'id', 'incidencia_id', 'regla_sancion_id', 'decidido_por_id',
+            'aplicada_en', 'estado', 'vence_en', 'cerrada_en', 'cerrado_por_id',
+            'conducta_instantanea', 'gravedad_instantanea', 'medida_instantanea',
+            'dias_duracion_instantanea', 'created_at', 'updated_at',
         ],
-        'sanction_permissions' => ['sanction_id', 'permission_id'],
+        'sancion_permiso' => ['sancion_id', 'permiso_id'],
     ];
 
     /**
@@ -95,25 +93,25 @@ class SchemaAlignmentTest extends TestCase
      */
     private const APPROVED_EXTENSIONS = [
         'roles' => ['deleted_at'],
-        'users' => ['deleted_at'],
-        'authors' => ['deleted_at'],
-        'book_categories' => ['deleted_at'],
-        'book_collections' => ['deleted_at'],
-        'books' => ['imagen_portada', 'deleted_at'],
-        'book_copies' => ['barcode', 'deleted_at'],
-        'donors' => ['deleted_at'],
+        'usuarios' => ['deleted_at'],
+        'autores' => ['deleted_at'],
+        'categorias_libro' => ['deleted_at'],
+        'colecciones_libro' => ['deleted_at'],
+        'libros' => ['imagen_portada', 'deleted_at'],
+        'ejemplares' => ['codigo_barras', 'deleted_at'],
+        'donantes' => ['deleted_at'],
     ];
 
     /**
      * @var array<string, array<int, string>>
      */
     private const VIEWS = [
-        'v_valid_inspections' => [
-            'id', 'reading_id', 'inspected_by_user_id', 'inspected_at', 'result',
-            'observations', 'corrects_inspection_id', 'created_at', 'updated_at',
+        'v_inspecciones_validas' => [
+            'id', 'lectura_id', 'inspeccionado_por_id', 'inspeccionada_en', 'resultado',
+            'observaciones', 'corrige_inspeccion_id', 'created_at', 'updated_at',
         ],
-        'v_book_copy_status' => ['book_copy_id', 'physical_condition', 'has_active_reading', 'is_available'],
-        'v_active_restrictions' => ['reader_user_id', 'sanction_id', 'permission_id', 'permission_name'],
+        'v_estado_ejemplar' => ['ejemplar_id', 'condicion_fisica', 'tiene_lectura_activa', 'esta_disponible'],
+        'v_restricciones_activas' => ['lector_id', 'sancion_id', 'permiso_id', 'permiso_codigo'],
     ];
 
     /**
@@ -190,10 +188,10 @@ class SchemaAlignmentTest extends TestCase
             static fn (string $name): bool => ! str_starts_with($name, 'sqlite_')
         ));
 
-        $this->assertSame([], $undeclared, 'Hay tablas no declaradas en el diccionario.');
+        $this->assertSame([], $undeclared, 'Hay tablas no declaradas en el glosario.');
     }
 
-    public function test_each_table_has_exactly_the_dictionary_columns(): void
+    public function test_each_table_has_exactly_the_glossary_columns(): void
     {
         foreach (self::TABLES as $table => $dictionaryColumns) {
             $expected = $this->sorted(array_merge(
@@ -204,12 +202,12 @@ class SchemaAlignmentTest extends TestCase
             $this->assertSame(
                 $expected,
                 $this->columnsOf($table),
-                "Las columnas de {$table} no coinciden con el diccionario."
+                "Las columnas de {$table} no coinciden con el glosario."
             );
         }
     }
 
-    public function test_the_primary_keys_match_the_dictionary(): void
+    public function test_the_primary_keys_match_the_glossary(): void
     {
         foreach (self::TABLES as $table => $columns) {
             $primary = collect(Schema::getIndexes($table))
@@ -218,12 +216,12 @@ class SchemaAlignmentTest extends TestCase
             $this->assertNotNull($primary, "La tabla {$table} no tiene PK.");
 
             $expected = match ($table) {
-                'role_permissions' => ['role_id', 'permission_id'],
-                'author_book' => ['book_id', 'author_id'],
-                'book_category_book' => ['book_id', 'book_category_id'],
-                'book_book_collection' => ['book_id', 'book_collection_id'],
-                'sanction_rule_permissions' => ['sanction_rule_id', 'permission_id'],
-                'sanction_permissions' => ['sanction_id', 'permission_id'],
+                'rol_permiso' => ['rol_id', 'permiso_id'],
+                'autor_libro' => ['libro_id', 'autor_id'],
+                'libro_categoria' => ['libro_id', 'categoria_libro_id'],
+                'libro_coleccion' => ['libro_id', 'coleccion_libro_id'],
+                'regla_sancion_permiso' => ['regla_sancion_id', 'permiso_id'],
+                'sancion_permiso' => ['sancion_id', 'permiso_id'],
                 default => ['id'],
             };
 
@@ -234,18 +232,18 @@ class SchemaAlignmentTest extends TestCase
     public function test_main_unique_constraints_exist(): void
     {
         $expected = [
-            ['roles', ['name']],
-            ['permissions', ['name']],
-            ['users', ['identification_number']],
-            ['users', ['email']],
-            ['book_categories', ['name']],
-            ['book_collections', ['name']],
-            ['books', ['isbn']],
-            ['book_copies', ['barcode']],
-            ['readings', ['id', 'book_copy_id']],
-            ['inspections', ['id', 'reading_id']],
-            ['inspections', ['corrects_inspection_id']],
-            ['sanctions', ['incident_id']],
+            ['roles', ['nombre']],
+            ['permisos', ['codigo']],
+            ['usuarios', ['cedula']],
+            ['usuarios', ['email']],
+            ['categorias_libro', ['nombre']],
+            ['colecciones_libro', ['nombre']],
+            ['libros', ['isbn']],
+            ['ejemplares', ['codigo_barras']],
+            ['lecturas', ['id', 'ejemplar_id']],
+            ['inspecciones', ['id', 'lectura_id']],
+            ['inspecciones', ['corrige_inspeccion_id']],
+            ['sanciones', ['incidencia_id']],
         ];
 
         foreach ($expected as [$table, $columns]) {
@@ -265,26 +263,26 @@ class SchemaAlignmentTest extends TestCase
     public function test_main_foreign_keys_point_to_the_right_tables(): void
     {
         $expected = [
-            ['role_permissions', 'role_id', 'roles'],
-            ['role_permissions', 'permission_id', 'permissions'],
-            ['users', 'role_id', 'roles'],
-            ['author_book', 'book_id', 'books'],
-            ['author_book', 'author_id', 'authors'],
-            ['book_category_book', 'book_id', 'books'],
-            ['book_category_book', 'book_category_id', 'book_categories'],
-            ['book_book_collection', 'book_id', 'books'],
-            ['book_book_collection', 'book_collection_id', 'book_collections'],
-            ['book_copies', 'book_id', 'books'],
-            ['book_copies', 'donation_id', 'donations'],
-            ['donations', 'donor_id', 'donors'],
-            ['donations', 'registered_by_user_id', 'users'],
-            ['readings', 'reader_user_id', 'users'],
-            ['readings', 'book_copy_id', 'book_copies'],
-            ['inspections', 'reading_id', 'readings'],
-            ['incidents', 'reader_user_id', 'users'],
-            ['sanctions', 'incident_id', 'incidents'],
-            ['sanctions', 'sanction_rule_id', 'sanction_rules'],
-            ['sanction_permissions', 'sanction_id', 'sanctions'],
+            ['rol_permiso', 'rol_id', 'roles'],
+            ['rol_permiso', 'permiso_id', 'permisos'],
+            ['usuarios', 'rol_id', 'roles'],
+            ['autor_libro', 'libro_id', 'libros'],
+            ['autor_libro', 'autor_id', 'autores'],
+            ['libro_categoria', 'libro_id', 'libros'],
+            ['libro_categoria', 'categoria_libro_id', 'categorias_libro'],
+            ['libro_coleccion', 'libro_id', 'libros'],
+            ['libro_coleccion', 'coleccion_libro_id', 'colecciones_libro'],
+            ['ejemplares', 'libro_id', 'libros'],
+            ['ejemplares', 'donacion_id', 'donaciones'],
+            ['donaciones', 'donante_id', 'donantes'],
+            ['donaciones', 'registrado_por_id', 'usuarios'],
+            ['lecturas', 'lector_id', 'usuarios'],
+            ['lecturas', 'ejemplar_id', 'ejemplares'],
+            ['inspecciones', 'lectura_id', 'lecturas'],
+            ['incidencias', 'lector_id', 'usuarios'],
+            ['sanciones', 'incidencia_id', 'incidencias'],
+            ['sanciones', 'regla_sancion_id', 'reglas_sancion'],
+            ['sancion_permiso', 'sancion_id', 'sanciones'],
         ];
 
         foreach ($expected as [$table, $column, $parent]) {
@@ -297,22 +295,22 @@ class SchemaAlignmentTest extends TestCase
         }
     }
 
-    public function test_foreign_key_delete_actions_match_the_dictionary(): void
+    public function test_foreign_key_delete_actions_match_the_glossary(): void
     {
         if (DB::getDriverName() !== 'pgsql') {
             $this->markTestSkipped('SQLite no permite alterar FK; las acciones se verifican en PostgreSQL.');
         }
 
         $expected = [
-            ['book_copies', 'book_id', 'restrict'],
-            ['users', 'role_id', 'restrict'],
-            ['donations', 'donor_id', 'restrict'],
-            ['book_copies', 'donation_id', 'set null'],
-            ['readings', 'book_copy_id', 'restrict'],
-            ['inspections', 'reading_id', 'restrict'],
-            ['sanctions', 'incident_id', 'restrict'],
-            ['role_permissions', 'role_id', 'cascade'],
-            ['author_book', 'book_id', 'cascade'],
+            ['ejemplares', 'libro_id', 'restrict'],
+            ['usuarios', 'rol_id', 'restrict'],
+            ['donaciones', 'donante_id', 'restrict'],
+            ['ejemplares', 'donacion_id', 'set null'],
+            ['lecturas', 'ejemplar_id', 'restrict'],
+            ['inspecciones', 'lectura_id', 'restrict'],
+            ['sanciones', 'incidencia_id', 'restrict'],
+            ['rol_permiso', 'rol_id', 'cascade'],
+            ['autor_libro', 'libro_id', 'cascade'],
         ];
 
         foreach ($expected as [$table, $column, $action]) {
@@ -324,10 +322,10 @@ class SchemaAlignmentTest extends TestCase
         }
     }
 
-    public function test_the_three_dictionary_views_exist_with_their_columns(): void
+    public function test_the_three_glossary_views_exist_with_their_columns(): void
     {
         if (DB::getDriverName() !== 'pgsql') {
-            $this->markTestSkipped('Las vistas del diccionario son PostgreSQL; en SQLite se usan scopes Eloquent.');
+            $this->markTestSkipped('Las vistas del glosario son PostgreSQL; en SQLite se usan scopes Eloquent.');
         }
 
         $views = array_map(

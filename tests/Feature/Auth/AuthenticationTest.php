@@ -44,7 +44,7 @@ class AuthenticationTest extends TestCase
 
     public function test_disabled_user_cannot_authenticate(): void
     {
-        $user = User::factory()->create(['status' => 'DESHABILITADA']);
+        $user = User::factory()->create(['estado' => 'DESHABILITADA']);
 
         $this->post('/login', [
             'email' => $user->email,
@@ -56,7 +56,7 @@ class AuthenticationTest extends TestCase
 
     public function test_active_user_can_authenticate_explicitly(): void
     {
-        $user = User::factory()->create(['status' => 'ACTIVA']);
+        $user = User::factory()->create(['estado' => 'ACTIVA']);
 
         $this->post('/login', [
             'email' => $user->email,

@@ -72,61 +72,62 @@ final class HistoryService
      * @var array<string, string>
      */
     private const FIELD_LABELS = [
-        'role_id' => 'Rol',
-        'first_name' => 'Nombre',
-        'middle_name' => 'Segundo nombre',
-        'first_surname' => 'Apellido',
-        'second_surname' => 'Segundo apellido',
-        'identification_number' => 'Cédula',
+        'rol_id' => 'Rol',
+        'primer_nombre' => 'Nombre',
+        'segundo_nombre' => 'Segundo nombre',
+        'primer_apellido' => 'Apellido',
+        'segundo_apellido' => 'Segundo apellido',
+        'cedula' => 'Cédula',
         'email' => 'Correo',
-        'status' => 'Estado',
-        'title' => 'Título',
+        'estado' => 'Estado',
+        'titulo' => 'Título',
         'isbn' => 'ISBN',
-        'description' => 'Descripción',
-        'amount' => 'Monto',
-        'currency' => 'Moneda',
-        'decision_observations' => 'Observaciones de la decisión',
-        'operational_status' => 'Estado operativo',
-        'is_restricted' => 'Restringido',
-        'result' => 'Resultado',
-        'observations' => 'Observaciones',
+        'descripcion' => 'Descripción',
+        'monto' => 'Monto',
+        'moneda' => 'Moneda',
+        'observaciones_decision' => 'Observaciones de la decisión',
+        'estado_operativo' => 'Estado operativo',
+        'es_restringido' => 'Restringido',
+        'resultado' => 'Resultado',
+        'observaciones' => 'Observaciones',
         'tipo' => 'Tipo',
         'formato' => 'Formato',
         'filtros' => 'Filtros',
         'categoria' => 'Categoría',
-        'donor_id' => 'Donante',
-        'donor_type' => 'Tipo de donante',
-        'phone' => 'Teléfono',
-        'registered_by_user_id' => 'Registrado por',
-        'donation_type' => 'Tipo de donación',
-        'received_at' => 'Fecha de recepción',
-        'decided_by_user_id' => 'Decidido por',
-        'decided_at' => 'Fecha de decisión',
-        'book_id' => 'Obra',
-        'donation_id' => 'Donación',
-        'reader_user_id' => 'Lector',
-        'reading_id' => 'Lectura',
-        'book_copy_id' => 'Ejemplar',
-        'inspection_id' => 'Inspección',
-        'inspected_at' => 'Fecha de inspección',
-        'occurred_at' => 'Fecha del hecho',
-        'incident_id' => 'Incidencia',
-        'sanction_rule_id' => 'Regla de sanción',
-        'conduct' => 'Conducta',
-        'severity' => 'Gravedad',
-        'measure' => 'Medida',
-        'measure_type' => 'Tipo de medida',
-        'duration_days' => 'Duración (días)',
-        'expires_at' => 'Vence',
-        'closed_at' => 'Fecha de cierre',
-        'closed_by_user_id' => 'Cerrado por',
-        'applied_at' => 'Fecha de aplicación',
-        'permissions' => 'Permisos',
+        'donante_id' => 'Donante',
+        'tipo_donante' => 'Tipo de donante',
+        'telefono' => 'Teléfono',
+        'correo' => 'Correo',
+        'registrado_por_id' => 'Registrado por',
+        'tipo_donacion' => 'Tipo de donación',
+        'recibida_en' => 'Fecha de recepción',
+        'decidido_por_id' => 'Decidido por',
+        'decidida_en' => 'Fecha de decisión',
+        'libro_id' => 'Obra',
+        'donacion_id' => 'Donación',
+        'lector_id' => 'Lector',
+        'lectura_id' => 'Lectura',
+        'ejemplar_id' => 'Ejemplar',
+        'inspeccion_id' => 'Inspección',
+        'inspeccionada_en' => 'Fecha de inspección',
+        'ocurrida_en' => 'Fecha del hecho',
+        'incidencia_id' => 'Incidencia',
+        'regla_sancion_id' => 'Regla de sanción',
+        'conducta' => 'Conducta',
+        'gravedad' => 'Gravedad',
+        'medida' => 'Medida',
+        'tipo_medida' => 'Tipo de medida',
+        'dias_duracion' => 'Duración (días)',
+        'vence_en' => 'Vence',
+        'cerrada_en' => 'Fecha de cierre',
+        'cerrado_por_id' => 'Cerrado por',
+        'aplicada_en' => 'Fecha de aplicación',
+        'permisos' => 'Permisos',
         'restricted_permissions' => 'Permisos restringidos',
-        'conduct_snapshot' => 'Conducta registrada',
-        'severity_snapshot' => 'Gravedad registrada',
-        'measure_snapshot' => 'Medida registrada',
-        'duration_days_snapshot' => 'Duración registrada (días)',
+        'conducta_instantanea' => 'Conducta registrada',
+        'gravedad_instantanea' => 'Gravedad registrada',
+        'medida_instantanea' => 'Medida registrada',
+        'dias_duracion_instantanea' => 'Duración registrada (días)',
     ];
 
     /**
@@ -285,13 +286,13 @@ final class HistoryService
         $query = Reading::query()
             ->finalized()
             ->with(['reader', 'bookCopy.book', 'registeredBy'])
-            ->orderByDesc('finalized_at')
+            ->orderByDesc('finalizada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'finalized_at', $filtros);
+        $this->applyDateRange($query, 'finalizada_en', $filtros);
 
         if ($usuario = $this->intFilter($filtros, 'usuario')) {
-            $query->where('reader_user_id', $usuario);
+            $query->where('lector_id', $usuario);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
@@ -309,13 +310,13 @@ final class HistoryService
     {
         $query = Inspection::query()
             ->with(['reading.reader', 'reading.bookCopy.book', 'inspectedBy', 'corrects'])
-            ->orderByDesc('inspected_at')
+            ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'inspected_at', $filtros);
+        $this->applyDateRange($query, 'inspeccionada_en', $filtros);
 
         if ($usuario = $this->intFilter($filtros, 'usuario')) {
-            $query->where('inspected_by_user_id', $usuario);
+            $query->where('inspeccionado_por_id', $usuario);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
@@ -333,13 +334,13 @@ final class HistoryService
     {
         $query = Incident::query()
             ->with(['reader', 'registeredBy', 'sanction'])
-            ->orderByDesc('occurred_at')
+            ->orderByDesc('ocurrida_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'occurred_at', $filtros);
+        $this->applyDateRange($query, 'ocurrida_en', $filtros);
 
         if ($usuario = $this->intFilter($filtros, 'usuario')) {
-            $query->where('reader_user_id', $usuario);
+            $query->where('lector_id', $usuario);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
@@ -357,14 +358,14 @@ final class HistoryService
     {
         $query = Sanction::query()
             ->with(['incident.reader', 'decidedBy'])
-            ->orderByDesc('applied_at')
+            ->orderByDesc('aplicada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'applied_at', $filtros);
+        $this->applyDateRange($query, 'aplicada_en', $filtros);
 
         if ($usuario = $this->intFilter($filtros, 'usuario')) {
             $query->whereHas('incident', function (Builder $incident) use ($usuario): void {
-                $incident->where('reader_user_id', $usuario);
+                $incident->where('lector_id', $usuario);
             });
         }
 
@@ -382,15 +383,15 @@ final class HistoryService
     private function donationsQuery(array $filtros): Builder
     {
         $query = Donation::query()
-            ->whereNotNull('decided_at')
+            ->whereNotNull('decidida_en')
             ->with(['donor', 'decidedBy'])
-            ->orderByDesc('decided_at')
+            ->orderByDesc('decidida_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'decided_at', $filtros);
+        $this->applyDateRange($query, 'decidida_en', $filtros);
 
         if ($usuario = $this->intFilter($filtros, 'usuario')) {
-            $query->where('decided_by_user_id', $usuario);
+            $query->where('decidido_por_id', $usuario);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
@@ -441,10 +442,10 @@ final class HistoryService
 
     private function mapReading(Reading $reading): HistoryEntry
     {
-        $book = $reading->bookCopy?->book?->title ?? 'Obra no disponible';
+        $book = $reading->bookCopy?->book?->titulo ?? 'Obra no disponible';
 
         return new HistoryEntry(
-            fecha: $this->date($reading->finalized_at),
+            fecha: $this->date($reading->finalizada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_READINGS],
             titulo: 'Lectura #'.$reading->id.' finalizada',
             detalle: ($reading->reader?->full_name ?? 'Lector no disponible').' · '.$book.' · Ejemplar #'.($reading->bookCopy?->id ?? '—'),
@@ -458,32 +459,32 @@ final class HistoryService
     private function mapInspection(Inspection $inspection): HistoryEntry
     {
         $reading = $inspection->reading;
-        $book = $reading?->bookCopy?->book?->title ?? 'Obra no disponible';
+        $book = $reading?->bookCopy?->book?->titulo ?? 'Obra no disponible';
 
         return new HistoryEntry(
-            fecha: $this->date($inspection->inspected_at),
+            fecha: $this->date($inspection->inspeccionada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INSPECTIONS],
             titulo: ($inspection->isCorrection() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
             detalle: $inspection->resultLabel().' · '.($reading?->reader?->full_name ?? 'Lector no disponible').' · '.$book,
             actor: $inspection->inspectedBy?->full_name ?? '—',
             url: $reading !== null ? route('readings.show', $reading) : null,
-            badgeVariant: $inspection->result === Inspection::RESULT_CON_DANOS ? 'warning' : 'success',
+            badgeVariant: $inspection->resultado === Inspection::RESULT_CON_DANOS ? 'warning' : 'success',
             badgeLabel: $inspection->resultLabel(),
         );
     }
 
     private function mapIncident(Incident $incident): HistoryEntry
     {
-        $descripcion = mb_strimwidth($incident->description, 0, 120, '…');
+        $descripcion = mb_strimwidth($incident->descripcion, 0, 120, '…');
 
         return new HistoryEntry(
-            fecha: $this->date($incident->occurred_at),
+            fecha: $this->date($incident->ocurrida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INCIDENTS],
             titulo: 'Incidencia #'.$incident->id.' · '.$incident->statusLabel(),
             detalle: $descripcion.' · '.($incident->reader?->full_name ?? 'Lector no disponible'),
             actor: $incident->registeredBy?->full_name ?? '—',
             url: route('incidents.show', $incident),
-            badgeVariant: match ($incident->status) {
+            badgeVariant: match ($incident->estado) {
                 Incident::STATUS_SANCIONADA => 'danger',
                 Incident::STATUS_PENDIENTE => 'warning',
                 default => 'neutral',
@@ -495,11 +496,11 @@ final class HistoryService
     private function mapSanction(Sanction $sanction): HistoryEntry
     {
         return new HistoryEntry(
-            fecha: $this->date($sanction->applied_at),
+            fecha: $this->date($sanction->aplicada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_SANCTIONS],
             titulo: 'Sanción #'.$sanction->id.' · '.$sanction->statusLabel(),
             detalle: ($sanction->incident?->reader?->full_name ?? 'Lector no disponible')
-                .' · '.$sanction->conduct_snapshot
+                .' · '.$sanction->conducta_instantanea
                 .' · '.$sanction->measureLabel(),
             actor: $sanction->decidedBy?->full_name ?? '—',
             url: route('sanctions.show', $sanction),
@@ -510,15 +511,15 @@ final class HistoryService
 
     private function mapDonation(Donation $donation): HistoryEntry
     {
-        $amount = $donation->amount !== null
-            ? number_format((float) $donation->amount, 2, ',', '.').' '.($donation->currencyLabel() ?? '')
+        $monto = $donation->monto !== null
+            ? number_format((float) $donation->monto, 2, ',', '.').' '.($donation->currencyLabel() ?? '')
             : $donation->typeLabel();
 
         return new HistoryEntry(
-            fecha: $this->date($donation->decided_at),
+            fecha: $this->date($donation->decidida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_DONATIONS],
             titulo: 'Donación #'.$donation->id.' · '.$donation->statusLabel(),
-            detalle: ($donation->donor?->name ?? 'Donante no disponible').' · '.$donation->typeLabel().' · '.$amount,
+            detalle: ($donation->donor?->nombre ?? 'Donante no disponible').' · '.$donation->typeLabel().' · '.$monto,
             actor: $donation->decidedBy?->full_name ?? '—',
             url: route('donations.show', $donation),
             badgeVariant: $donation->isAccepted() ? 'success' : 'danger',
@@ -537,12 +538,12 @@ final class HistoryService
 
         $description = match ($type) {
             'User' => $subject?->full_name,
-            'Book' => $subject?->title,
-            'Donation' => $subject?->description,
-            'Incident' => $subject?->description,
-            'Sanction' => $subject?->conduct_snapshot,
-            'SanctionRule' => $subject?->conduct,
-            'Role', 'Permission' => $subject?->name,
+            'Book' => $subject?->titulo,
+            'Donation' => $subject?->descripcion,
+            'Incident' => $subject?->descripcion,
+            'Sanction' => $subject?->conducta_instantanea,
+            'SanctionRule' => $subject?->conducta,
+            'Role', 'Permission' => $subject?->nombre,
             default => null,
         };
 
@@ -654,7 +655,7 @@ final class HistoryService
 
         if (is_array($value) && in_array($key, ['permissions', 'restricted_permissions'], true)) {
             $labels = Permission::query()
-                ->whereIn('name', array_filter($value, 'is_string'))
+                ->whereIn('codigo', array_filter($value, 'is_string'))
                 ->get()
                 ->map(static fn (Permission $permission): string => $permission->label())
                 ->all();

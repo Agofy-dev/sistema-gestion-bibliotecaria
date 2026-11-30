@@ -21,7 +21,7 @@ class StoreAuthorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:150', Rule::unique('authors', 'name')->withoutTrashed()],
+            'nombre' => ['required', 'string', 'max:150', Rule::unique('autores', 'nombre')->withoutTrashed()],
         ];
     }
 
@@ -31,9 +31,9 @@ class StoreAuthorRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre del autor es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'name.unique' => 'Ya existe un autor registrado con este nombre.',
+            'nombre.required' => 'El nombre del autor es obligatorio.',
+            'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'nombre.unique' => 'Ya existe un autor registrado con este nombre.',
         ];
     }
 }

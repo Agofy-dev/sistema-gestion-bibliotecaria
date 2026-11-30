@@ -26,8 +26,8 @@ class BookCopyController extends Controller
         $filters = $request->validated();
 
         $search = trim((string) ($filters['search'] ?? ''));
-        $operationalStatus = $filters['operational_status'] ?? null;
-        $restricted = isset($filters['is_restricted']) ? $request->boolean('is_restricted') : null;
+        $operationalStatus = $filters['estado_operativo'] ?? null;
+        $restricted = isset($filters['es_restringido']) ? $request->boolean('es_restringido') : null;
 
         $copies = $this->books->filteredCopies($search, $operationalStatus, $restricted)
             ->with(['book'])
@@ -40,11 +40,11 @@ class BookCopyController extends Controller
 
     public function create(): View
     {
-        $books = Book::orderBy('title')->get();
+        $books = Book::orderBy('titulo')->get();
         $donations = Donation::query()
             ->acceptedBibliographic()
             ->with('donor')
-            ->orderByDesc('received_at')
+            ->orderByDesc('recibida_en')
             ->get();
 
         return view('book-copies.create', compact('books', 'donations'));
@@ -53,7 +53,7 @@ class BookCopyController extends Controller
     public function store(StoreBookCopyRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $data['is_restricted'] = $request->boolean('is_restricted');
+        $data['es_restringido'] = $request->boolean('es_restringido');
 
         BookCopy::create($data);
 
@@ -69,11 +69,11 @@ class BookCopyController extends Controller
 
     public function edit(BookCopy $book_copy): View
     {
-        $books = Book::orderBy('title')->get();
+        $books = Book::orderBy('titulo')->get();
         $donations = Donation::query()
             ->acceptedBibliographic()
             ->with('donor')
-            ->orderByDesc('received_at')
+            ->orderByDesc('recibida_en')
             ->get();
 
         return view('book-copies.edit', [
@@ -88,7 +88,7 @@ class BookCopyController extends Controller
         $this->books->assertCopyAvailable($book_copy);
 
         $data = $request->validated();
-        $data['is_restricted'] = $request->boolean('is_restricted');
+        $data['es_restringido'] = $request->boolean('es_restringido');
 
         $book_copy->update($data);
 

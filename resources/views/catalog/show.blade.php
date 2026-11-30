@@ -15,31 +15,31 @@
             </x-page-header>
 
             <x-panel
-                :title="$book->title"
+                :title="$book->titulo"
                 :description="'Libro #'.$book->id.' · '.$book->copies_count.' '.($book->copies_count === 1 ? 'ejemplar registrado' : 'ejemplares registrados')"
                 :padded="false">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Autores</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->authors->isNotEmpty() ? $book->authors->pluck('name')->join(', ') : '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->authors->isNotEmpty() ? $book->authors->pluck('nombre')->join(', ') : '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Edición</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->edition ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->edicion ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Publicación</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->publication_city ?? '—' }}
-                            @if ($book->publisher) · {{ $book->publisher }} @endif
-                            @if ($book->publication_year) · {{ $book->publication_year }} @endif
+                            {{ $book->ciudad_publicacion ?? '—' }}
+                            @if ($book->editorial) · {{ $book->editorial }} @endif
+                            @if ($book->anio_publicacion) · {{ $book->anio_publicacion }} @endif
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Páginas / Tomo</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->page_count ?? '—' }}
-                            @if ($book->volume) · {{ $book->volume }} @endif
+                            {{ $book->numero_paginas ?? '—' }}
+                            @if ($book->volumen) · {{ $book->volumen }} @endif
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
@@ -48,19 +48,19 @@
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Dewey / Cutter</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->dewey_cutter ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->codigo_dewey_cutter ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Categorías</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->categories->isNotEmpty() ? $book->categories->pluck('name')->join(', ') : '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->categories->isNotEmpty() ? $book->categories->pluck('nombre')->join(', ') : '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Colecciones</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->collections->isNotEmpty() ? $book->collections->pluck('name')->join(', ') : '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->collections->isNotEmpty() ? $book->collections->pluck('nombre')->join(', ') : '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Observaciones</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->observations ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->observaciones ?? '—' }}</dd>
                     </div>
                 </dl>
             </x-panel>
@@ -100,10 +100,10 @@
                                     @foreach ($copies as $copy)
                                         @php
                                             $isAvailable = $copy->isAvailableFromSnapshot();
-                                            $onReading = $copy->active_reading_id !== null;
+                                            $onReading = $copy->lectura_activa_id !== null;
 
                                             $estado = match (true) {
-                                                $copy->operational_status !== \App\Models\BookCopy::STATUS_ACTIVO => 'No disponible',
+                                                $copy->estado_operativo !== \App\Models\BookCopy::STATUS_ACTIVO => 'No disponible',
                                                 $onReading => 'En sala',
                                                 ! $isAvailable => 'No disponible',
                                                 default => 'Disponible',
@@ -121,7 +121,7 @@
                                                 <x-status-badge :variant="$variant" dot>{{ $estado }}</x-status-badge>
                                             </td>
                                             <td class="px-6 py-3">
-                                                @if ($copy->is_restricted)
+                                                @if ($copy->es_restringido)
                                                     <x-status-badge variant="warning">Solo consulta con el Director</x-status-badge>
                                                 @else
                                                     <span class="text-xs text-muted">Consulta ordinaria</span>

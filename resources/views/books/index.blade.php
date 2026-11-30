@@ -1,9 +1,9 @@
 <x-app-layout>
     @php
         $searchValue = $search ?? request('search');
-        $selectedAuthor = $authorId ?? request('author_id');
-        $selectedCategory = $categoryId ?? request('category_id');
-        $selectedCollection = $collectionId ?? request('collection_id');
+        $selectedAuthor = $authorId ?? request('autor_id');
+        $selectedCategory = $categoryId ?? request('categoria_libro_id');
+        $selectedCollection = $collectionId ?? request('coleccion_libro_id');
 
         $hasFilters = ($searchValue !== '' && $searchValue !== null)
             || $selectedAuthor
@@ -62,36 +62,36 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
                             <label for="books-author" class="sr-only">Filtrar por autor</label>
-                            <select id="books-author" name="author_id"
+                            <select id="books-author" name="autor_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los autores</option>
                                 @foreach ($authors as $author)
                                     <option value="{{ $author->id }}" @selected($selectedAuthor == $author->id)>
-                                        {{ $author->name }}
+                                        {{ $author->nombre }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
                             <label for="books-category" class="sr-only">Filtrar por categoría</label>
-                            <select id="books-category" name="category_id"
+                            <select id="books-category" name="categoria_libro_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las categorías</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}" @selected($selectedCategory == $category->id)>
-                                        {{ $category->name }}
+                                        {{ $category->nombre }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
                             <label for="books-collection" class="sr-only">Filtrar por colección</label>
-                            <select id="books-collection" name="collection_id"
+                            <select id="books-collection" name="coleccion_libro_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las colecciones</option>
                                 @foreach ($collections as $collection)
                                     <option value="{{ $collection->id }}" @selected($selectedCollection == $collection->id)>
-                                        {{ $collection->name }}
+                                        {{ $collection->nombre }}
                                     </option>
                                 @endforeach
                             </select>
@@ -121,13 +121,13 @@
                                         #{{ $book->id }}
                                     </td>
                                     <td class="px-6 py-4 font-semibold text-primary-active">
-                                        {{ $book->title }}
+                                        {{ $book->titulo }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-coffee">
                                         {{ $book->isbn ?? '—' }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-ink">
-                                        {{ $book->authors->isNotEmpty() ? $book->authors->pluck('name')->join(', ') : '—' }}
+                                        {{ $book->authors->isNotEmpty() ? $book->authors->pluck('nombre')->join(', ') : '—' }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-ink">
                                         {{ $book->copies_count }}

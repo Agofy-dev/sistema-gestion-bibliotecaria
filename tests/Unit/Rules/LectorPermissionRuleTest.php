@@ -31,7 +31,7 @@ class LectorPermissionRuleTest extends TestCase
     public function test_the_five_lector_permissions_are_accepted(): void
     {
         $ids = collect(Permission::LECTOR_PERMISSIONS)
-            ->map(fn (string $name): int => Permission::factory()->create(['name' => $name])->id)
+            ->map(fn (string $name): int => Permission::factory()->create(['codigo' => $name])->id)
             ->all();
 
         $this->assertTrue($this->validate($ids)->passes());
@@ -39,7 +39,7 @@ class LectorPermissionRuleTest extends TestCase
 
     public function test_a_staff_permission_is_rejected(): void
     {
-        $staff = Permission::factory()->create(['name' => 'manage_books']);
+        $staff = Permission::factory()->create(['codigo' => 'manage_books']);
 
         $validator = $this->validate([$staff->id]);
 
@@ -52,8 +52,8 @@ class LectorPermissionRuleTest extends TestCase
 
     public function test_a_mix_of_lector_and_staff_permissions_is_rejected(): void
     {
-        $lector = Permission::factory()->create(['name' => 'read_in_room']);
-        $staff = Permission::factory()->create(['name' => 'manage_reports']);
+        $lector = Permission::factory()->create(['codigo' => 'read_in_room']);
+        $staff = Permission::factory()->create(['codigo' => 'manage_reports']);
 
         $this->assertTrue($this->validate([$lector->id, $staff->id])->fails());
     }

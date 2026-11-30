@@ -65,7 +65,7 @@ class UserController extends Controller implements HasMiddleware
     {
         $isSuperAdmin = auth()->user()->hasRole('super_admin');
         $roleId = $this->users->resolveRoleId(
-            $request->input('role_id') !== null ? (int) $request->input('role_id') : null,
+            $request->input('rol_id') !== null ? (int) $request->input('rol_id') : null,
             $isSuperAdmin
         );
 
@@ -91,9 +91,9 @@ class UserController extends Controller implements HasMiddleware
     {
         $isSuperAdmin = auth()->user()->hasRole('super_admin');
         $roleId = $this->users->resolveRoleId(
-            $request->input('role_id') !== null ? (int) $request->input('role_id') : null,
+            $request->input('rol_id') !== null ? (int) $request->input('rol_id') : null,
             $isSuperAdmin,
-            $user->role_id
+            $user->rol_id
         );
 
         $this->users->updateUser(

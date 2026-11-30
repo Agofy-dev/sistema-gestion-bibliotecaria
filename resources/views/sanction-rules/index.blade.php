@@ -1,8 +1,8 @@
 <x-app-layout>
     @php
-        $severityValue = $filters['severity'] ?? '';
-        $measureValue = $filters['measure'] ?? '';
-        $stateValue = $filters['state'] ?? '';
+        $severityValue = $filters['gravedad'] ?? '';
+        $measureValue = $filters['tipo_medida'] ?? '';
+        $stateValue = $filters['estado'] ?? '';
         $hasFilters = $severityValue !== '' || $measureValue !== '' || $stateValue !== '';
     @endphp
 
@@ -32,8 +32,8 @@
                 <form action="{{ route('sanction-rules.index') }}" method="GET" class="space-y-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                            <label for="rules-severity" class="sr-only">Filtrar por gravedad</label>
-                            <select id="rules-severity" name="severity"
+                            <label for="rules-gravedad" class="sr-only">Filtrar por gravedad</label>
+                            <select id="rules-gravedad" name="gravedad"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las gravedades</option>
                                 @foreach (\App\Models\SanctionRule::severities() as $value => $label)
@@ -43,7 +43,7 @@
                         </div>
                         <div>
                             <label for="rules-measure" class="sr-only">Filtrar por medida</label>
-                            <select id="rules-measure" name="measure"
+                            <select id="rules-measure" name="tipo_medida"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las medidas</option>
                                 @foreach (\App\Models\SanctionRule::measures() as $value => $label)
@@ -53,7 +53,7 @@
                         </div>
                         <div>
                             <label for="rules-state" class="sr-only">Filtrar por estado</label>
-                            <select id="rules-state" name="state"
+                            <select id="rules-state" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los estados</option>
                                 <option value="activa" @selected($stateValue === 'activa')>Activas</option>
@@ -106,12 +106,12 @@
                                 @foreach ($rules as $rule)
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $rule->conduct }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $rule->conducta }}</div>
                                             <div class="text-xs text-muted">{{ $rule->sanctions_count }} sanción(es)</div>
                                         </td>
                                         <td class="px-6 py-4">
                                             @php
-                                                $severityVariant = match ($rule->severity) {
+                                                $severityVariant = match ($rule->gravedad) {
                                                     \App\Models\SanctionRule::SEVERITY_ALTO => 'danger',
                                                     \App\Models\SanctionRule::SEVERITY_MEDIO => 'warning',
                                                     default => 'info',
@@ -121,8 +121,8 @@
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
                                             {{ $rule->measureLabel() }}
-                                            @if ($rule->duration_days !== null)
-                                                <span class="text-muted">· {{ $rule->duration_days }} días</span>
+                                            @if ($rule->dias_duracion !== null)
+                                                <span class="text-muted">· {{ $rule->dias_duracion }} días</span>
                                             @endif
                                         </td>
                                         <td class="px-6 py-4 text-xs text-muted">

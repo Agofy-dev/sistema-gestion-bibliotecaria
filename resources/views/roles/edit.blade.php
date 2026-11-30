@@ -4,7 +4,7 @@
 
             <x-page-header
                 eyebrow="Administración"
-                title="Editar rol: {{ $role->name }}"
+                title="Editar rol: {{ $role->nombre }}"
                 description="El nombre del rol es fijo. Puede ajustar su descripción y los permisos asignados.">
             </x-page-header>
 
@@ -14,11 +14,11 @@
                     @method('PUT')
 
                     <div>
-                        <label for="description" class="block text-xs font-bold uppercase tracking-wider text-coffee">Descripción *</label>
-                        <x-text-input id="description" name="description" type="text" value="{{ old('description', $role->description) }}" class="mt-1 block w-full" required
-                            :aria-describedby="$errors->has('description') ? 'description-error' : null"
-                            aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" />
-                        <x-input-error :messages="$errors->get('description')" name="description" class="mt-2" />
+                        <label for="descripcion" class="block text-xs font-bold uppercase tracking-wider text-coffee">Descripción *</label>
+                        <x-text-input id="descripcion" name="descripcion" type="text" value="{{ old('descripcion', $role->descripcion) }}" class="mt-1 block w-full" required
+                            :aria-describedby="$errors->has('descripcion') ? 'description-error' : null"
+                            aria-invalid="{{ $errors->has('descripcion') ? 'true' : 'false' }}" />
+                        <x-input-error :messages="$errors->get('descripcion')" name="descripcion" class="mt-2" />
                     </div>
 
                     <div class="border-t border-line pt-6"
@@ -60,7 +60,7 @@
                                                 x-on:change="updateCount()">
                                             <span>
                                                 <span class="block text-sm font-semibold text-ink">{{ $permission->label() }}</span>
-                                                <span class="block text-xs text-muted">{{ $permission->description }}</span>
+                                                <span class="block text-xs text-muted">{{ $permission->descripcion }}</span>
                                             </span>
                                         </label>
                                     @endforeach

@@ -29,8 +29,8 @@ class InspectionController extends Controller
             $this->inspections->correct(
                 $inspection,
                 $actor,
-                $data['result'],
-                $data['observations'] ?? null
+                $data['resultado'],
+                $data['observaciones'] ?? null
             );
         } catch (BusinessRuleException $exception) {
             throw ValidationException::withMessages([
@@ -39,7 +39,7 @@ class InspectionController extends Controller
         }
 
         return redirect()
-            ->route('readings.show', $inspection->reading_id)
+            ->route('readings.show', $inspection->lectura_id)
             ->with('success', 'Corrección de inspección registrada.');
     }
 }

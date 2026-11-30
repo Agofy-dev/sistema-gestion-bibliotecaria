@@ -39,7 +39,7 @@ class CatalogControllerTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -53,7 +53,7 @@ class CatalogControllerTest extends TestCase
 
     public function test_the_three_roles_can_consult_the_catalog(): void
     {
-        $book = Book::factory()->create(['title' => 'Obra visible para todos']);
+        $book = Book::factory()->create(['titulo' => 'Obra visible para todos']);
 
         foreach (['lector', 'bibliotecario', 'director'] as $roleKey) {
             $user = $this->userWithRole($roleKey);
@@ -66,7 +66,7 @@ class CatalogControllerTest extends TestCase
     public function test_a_role_without_consult_catalog_is_forbidden(): void
     {
         $book = Book::factory()->create();
-        $permission = Permission::query()->where('name', 'consult_catalog')->firstOrFail();
+        $permission = Permission::query()->where('codigo', 'consult_catalog')->firstOrFail();
         Role::byKey('lector')->permissions()->detach($permission->id);
 
         $lector = $this->userWithRole('lector');
@@ -77,29 +77,29 @@ class CatalogControllerTest extends TestCase
 
     public function test_search_by_title_author_category_and_collection(): void
     {
-        $author = Author::factory()->create(['name' => 'José Antonio Ramos Sucre']);
-        $category = BookCategory::factory()->create(['name' => 'Poesía']);
-        $collection = BookCollection::factory()->create(['name' => 'Obras patrimoniales']);
+        $author = Author::factory()->create(['nombre' => 'José Antonio Ramos Sucre']);
+        $category = BookCategory::factory()->create(['nombre' => 'Poesía']);
+        $collection = BookCollection::factory()->create(['nombre' => 'Obras patrimoniales']);
 
-        $matching = Book::factory()->create(['title' => 'Obras completas']);
+        $matching = Book::factory()->create(['titulo' => 'Obras completas']);
         $matching->authors()->attach($author->id);
         $matching->categories()->attach($category->id);
         $matching->collections()->attach($collection->id);
 
-        $other = Book::factory()->create(['title' => 'Cumaná y su historia']);
+        $other = Book::factory()->create(['titulo' => 'Cumaná y su historia']);
 
         $lector = $this->userWithRole('lector');
 
         $this->actingAs($lector)->get('/catalog?search=Obras')
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?author_id='.$author->id)
+        $this->actingAs($lector)->get('/catalog?autor_id='.$author->id)
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?category_id='.$category->id)
+        $this->actingAs($lector)->get('/catalog?categoria_libro_id='.$category->id)
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?collection_id='.$collection->id)
+        $this->actingAs($lector)->get('/catalog?coleccion_libro_id='.$collection->id)
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
         $this->actingAs($lector)->get('/catalog?search=No existe')
@@ -122,26 +122,26 @@ class CatalogControllerTest extends TestCase
 
     public function test_availability_is_derived_and_restricted_copies_are_marked(): void
     {
-        $book = Book::factory()->create(['title' => 'Obra con ejemplares']);
+        $book = Book::factory()->create(['titulo' => 'Obra con ejemplares']);
 
         $available = BookCopy::factory()->create([
-            'book_id' => $book->id,
-            'barcode' => 'BC-INTERNO-01',
+            'libro_id' => $book->id,
+            'codigo_barras' => 'BC-INTERNO-01',
         ]);
         $occupied = BookCopy::factory()->create([
-            'book_id' => $book->id,
-            'barcode' => 'BC-INTERNO-02',
+            'libro_id' => $book->id,
+            'codigo_barras' => 'BC-INTERNO-02',
         ]);
         $lost = BookCopy::factory()->lost()->create([
-            'book_id' => $book->id,
-            'barcode' => 'BC-INTERNO-03',
+            'libro_id' => $book->id,
+            'codigo_barras' => 'BC-INTERNO-03',
         ]);
         $restricted = BookCopy::factory()->restricted()->create([
-            'book_id' => $book->id,
-            'barcode' => 'BC-INTERNO-04',
+            'libro_id' => $book->id,
+            'codigo_barras' => 'BC-INTERNO-04',
         ]);
 
-        Reading::factory()->create(['book_copy_id' => $occupied->id]);
+        Reading::factory()->create(['ejemplar_id' => $occupied->id]);
 
         $lector = $this->userWithRole('lector');
 
@@ -162,20 +162,20 @@ class CatalogControllerTest extends TestCase
         $this->assertTrue($available->fresh()->isAvailable());
         $this->assertFalse($lost->fresh()->isAvailable());
         $this->assertTrue($restricted->fresh()->isAvailable());
-        $this->assertTrue($restricted->is_restricted);
+        $this->assertTrue($restricted->es_restringido);
     }
 
     public function test_a_copy_with_a_damaged_last_inspection_is_not_available(): void
     {
         $book = Book::factory()->create();
-        $copy = BookCopy::factory()->create(['book_id' => $book->id]);
-        $reading = Reading::factory()->finalized()->create(['book_copy_id' => $copy->id]);
+        $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
+        $reading = Reading::factory()->finalized()->create(['ejemplar_id' => $copy->id]);
 
         Inspection::factory()->create([
-            'reading_id' => $reading->id,
-            'inspected_by_user_id' => $reading->registered_by_user_id,
-            'result' => Inspection::RESULT_CON_DANOS,
-            'inspected_at' => now(),
+            'lectura_id' => $reading->id,
+            'inspeccionado_por_id' => $reading->registrado_por_id,
+            'resultado' => Inspection::RESULT_CON_DANOS,
+            'inspeccionada_en' => now(),
         ]);
 
         $lector = $this->userWithRole('lector');
@@ -189,11 +189,11 @@ class CatalogControllerTest extends TestCase
     {
         $book = Book::factory()->create();
         BookCopy::factory()->restricted()->create([
-            'book_id' => $book->id,
-            'barcode' => 'BC-PRIVADO-99',
+            'libro_id' => $book->id,
+            'codigo_barras' => 'BC-PRIVADO-99',
         ]);
 
-        $permission = Permission::query()->where('name', 'consult_availability')->firstOrFail();
+        $permission = Permission::query()->where('codigo', 'consult_availability')->firstOrFail();
         Role::byKey('lector')->permissions()->detach($permission->id);
 
         $lector = $this->userWithRole('lector');

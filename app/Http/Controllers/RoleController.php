@@ -35,15 +35,15 @@ class RoleController extends Controller
     {
         $role->load('permissions');
 
-        $permissions = Permission::orderBy('name')->get()->groupBy(function (Permission $permission): string {
+        $permissions = Permission::orderBy('codigo')->get()->groupBy(function (Permission $permission): string {
             return match (true) {
-                str_starts_with($permission->name, 'consult_'),
-                $permission->name === 'read_in_room' => 'Consulta y lectura',
-                in_array($permission->name, ['manage_readings', 'manage_returns'], true) => 'Circulación',
-                in_array($permission->name, ['manage_books', 'manage_book_copies', 'manage_categories'], true) => 'Acervo y catálogo',
-                in_array($permission->name, ['register_donations', 'decide_donations'], true) => 'Donaciones',
-                in_array($permission->name, ['manage_users', 'manage_user_roles', 'manage_role_permissions'], true) => 'Administración',
-                in_array($permission->name, ['manage_reports', 'consult_history'], true) => 'Reportes e historial',
+                str_starts_with($permission->codigo, 'consult_'),
+                $permission->codigo === 'read_in_room' => 'Consulta y lectura',
+                in_array($permission->codigo, ['manage_readings', 'manage_returns'], true) => 'Circulación',
+                in_array($permission->codigo, ['manage_books', 'manage_book_copies', 'manage_categories'], true) => 'Acervo y catálogo',
+                in_array($permission->codigo, ['register_donations', 'decide_donations'], true) => 'Donaciones',
+                in_array($permission->codigo, ['manage_users', 'manage_user_roles', 'manage_role_permissions'], true) => 'Administración',
+                in_array($permission->codigo, ['manage_reports', 'consult_history'], true) => 'Reportes e historial',
                 default => 'Sanciones',
             };
         });
@@ -59,7 +59,7 @@ class RoleController extends Controller
         $validated = $request->validated();
 
         $role->update([
-            'description' => $validated['description'] ?? $role->description,
+            'descripcion' => $validated['descripcion'] ?? $role->descripcion,
         ]);
 
         $this->users->syncRolePermissions($role, $request->input('permissions', []));

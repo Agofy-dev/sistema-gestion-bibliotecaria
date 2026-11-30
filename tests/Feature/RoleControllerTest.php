@@ -24,9 +24,9 @@ class RoleControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->director = Role::create(['name' => 'director', 'description' => 'Acceso total']);
-        $this->bibliotecario = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
-        $this->lector = Role::create(['name' => 'lector', 'description' => 'Consulta']);
+        $this->director = Role::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
+        $this->bibliotecario = Role::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
+        $this->lector = Role::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
 
         $codes = [
             'consult_catalog', 'consult_availability', 'consult_institutional_info',
@@ -38,19 +38,19 @@ class RoleControllerTest extends TestCase
         ];
 
         foreach ($codes as $code) {
-            Permission::create(['name' => $code, 'description' => $code]);
+            Permission::create(['codigo' => $code, 'descripcion' => $code]);
         }
 
         $this->director->permissions()->sync(Permission::pluck('id'));
         $this->bibliotecario->permissions()->sync(
-            Permission::whereIn('name', [
+            Permission::whereIn('codigo', [
                 'consult_catalog', 'consult_availability', 'consult_institutional_info',
                 'consult_own_status', 'read_in_room', 'manage_readings', 'manage_returns',
                 'manage_books', 'manage_book_copies', 'manage_categories', 'register_donations',
             ])->pluck('id')
         );
         $this->lector->permissions()->sync(
-            Permission::whereIn('name', [
+            Permission::whereIn('codigo', [
                 'consult_catalog', 'consult_availability', 'consult_institutional_info',
                 'consult_own_status', 'read_in_room',
             ])->pluck('id')
@@ -59,7 +59,7 @@ class RoleControllerTest extends TestCase
 
     private function userWithRole(Role $role): User
     {
-        return User::factory()->create(['role_id' => $role->id]);
+        return User::factory()->create(['rol_id' => $role->id]);
     }
 
     public function test_roles_index_requires_authentication(): void
@@ -109,11 +109,11 @@ class RoleControllerTest extends TestCase
 
     public function test_director_can_update_description_and_sync_permissions(): void
     {
-        $selected = Permission::whereIn('name', ['consult_catalog', 'consult_own_status'])->pluck('id')->all();
+        $selected = Permission::whereIn('codigo', ['consult_catalog', 'consult_own_status'])->pluck('id')->all();
 
         $this->actingAs($this->userWithRole($this->director))
             ->put("/roles/{$this->lector->id}", [
-                'description' => 'Lector con consulta básica.',
+                'descripcion' => 'Lector con consulta básica.',
                 'permissions' => $selected,
             ])
             ->assertRedirect('/roles')
@@ -121,7 +121,7 @@ class RoleControllerTest extends TestCase
 
         $this->assertDatabaseHas('roles', [
             'id' => $this->lector->id,
-            'description' => 'Lector con consulta básica.',
+            'descripcion' => 'Lector con consulta básica.',
         ]);
 
         $this->assertEqualsCanonicalizing($selected, $this->lector->fresh()->permissions->pluck('id')->all());
@@ -130,14 +130,14 @@ class RoleControllerTest extends TestCase
     public function test_update_requires_description(): void
     {
         $this->actingAs($this->userWithRole($this->director))
-            ->put("/roles/{$this->lector->id}", ['description' => ''])
-            ->assertSessionHasErrors('description');
+            ->put("/roles/{$this->lector->id}", ['descripcion' => ''])
+            ->assertSessionHasErrors('descripcion');
     }
 
     public function test_roles_are_fixed_and_crud_routes_are_removed(): void
     {
         $this->actingAs($this->userWithRole($this->director))
-            ->post('/roles', ['name' => 'nuevo'])
+            ->post('/roles', ['nombre' => 'nuevo'])
             ->assertStatus(405);
 
         $this->actingAs($this->userWithRole($this->director))

@@ -66,10 +66,10 @@
                                         #{{ $category->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $category->name }}
+                                        {{ $category->nombre }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $category->description ?? '—' }}
+                                        {{ $category->descripcion ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">

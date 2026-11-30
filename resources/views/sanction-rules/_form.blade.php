@@ -1,8 +1,8 @@
 @php
     $selectedPermissions = old('permissions', isset($rule) ? $rule->permissions->pluck('id')->all() : []);
-    $currentMeasure = old('measure_type', $rule->measure_type ?? '');
-    $currentSeverity = old('severity', $rule->severity ?? '');
-    $currentActive = old('is_active', isset($rule) ? (int) $rule->is_active : 1);
+    $currentMeasure = old('tipo_medida', $rule->tipo_medida ?? '');
+    $currentSeverity = old('gravedad', $rule->gravedad ?? '');
+    $currentActive = old('activa', isset($rule) ? (int) $rule->activa : 1);
 @endphp
 
 <form action="{{ $action }}" method="POST" class="space-y-6" x-data="{ measure: '{{ $currentMeasure }}' }">
@@ -14,56 +14,56 @@
     <x-panel title="Datos de la regla" description="La conducta, la gravedad y la medida son obligatorias.">
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
-                <x-input-label for="conduct" value="Conducta o hecho" />
-                <input id="conduct" type="text" name="conduct" required maxlength="255"
-                       value="{{ old('conduct', $rule->conduct ?? '') }}"
+                <x-input-label for="conducta" value="Conducta o hecho" />
+                <input id="conducta" type="text" name="conducta" required maxlength="255"
+                       value="{{ old('conducta', $rule->conducta ?? '') }}"
                        class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee" />
-                <x-input-error :messages="$errors->get('conduct')" class="mt-2" />
+                <x-input-error :messages="$errors->get('conducta')" class="mt-2" />
             </div>
 
             <div>
-                <x-input-label for="severity" value="Gravedad" />
-                <select id="severity" name="severity" required
+                <x-input-label for="gravedad" value="Gravedad" />
+                <select id="gravedad" name="gravedad" required
                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                     <option value="">Seleccione…</option>
                     @foreach (\App\Models\SanctionRule::severities() as $value => $label)
                         <option value="{{ $value }}" @selected($currentSeverity === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <x-input-error :messages="$errors->get('severity')" class="mt-2" />
+                <x-input-error :messages="$errors->get('gravedad')" class="mt-2" />
             </div>
 
             <div>
-                <x-input-label for="measure_type" value="Medida" />
-                <select id="measure_type" name="measure_type" required x-model="measure"
+                <x-input-label for="tipo_medida" value="Medida" />
+                <select id="tipo_medida" name="tipo_medida" required x-model="measure"
                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                     <option value="">Seleccione…</option>
                     @foreach (\App\Models\SanctionRule::measures() as $value => $label)
                         <option value="{{ $value }}" @selected($currentMeasure === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <x-input-error :messages="$errors->get('measure_type')" class="mt-2" />
+                <x-input-error :messages="$errors->get('tipo_medida')" class="mt-2" />
             </div>
 
             <div x-show="measure === '{{ \App\Models\SanctionRule::MEASURE_SUSPENSION_TEMPORAL }}'" x-cloak>
-                <x-input-label for="duration_days" value="Duración en días" />
-                <input id="duration_days" type="number" name="duration_days" min="1" max="3650"
+                <x-input-label for="dias_duracion" value="Duración en días" />
+                <input id="dias_duracion" type="number" name="dias_duracion" min="1" max="3650"
                        x-bind:required="measure === '{{ \App\Models\SanctionRule::MEASURE_SUSPENSION_TEMPORAL }}'"
-                       value="{{ old('duration_days', $rule->duration_days ?? '') }}"
+                       value="{{ old('dias_duracion', $rule->dias_duracion ?? '') }}"
                        class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee" />
                 <p class="mt-1 text-xs text-muted">Solo la suspensión temporal usa duración.</p>
-                <x-input-error :messages="$errors->get('duration_days')" class="mt-2" />
+                <x-input-error :messages="$errors->get('dias_duracion')" class="mt-2" />
             </div>
 
             @isset($showActive)
                 <div class="sm:col-span-2">
-                    <input type="hidden" name="is_active" value="0">
-                    <label for="is_active" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
-                        <input id="is_active" type="checkbox" name="is_active" value="1" @checked((bool) $currentActive)
+                    <input type="hidden" name="activa" value="0">
+                    <label for="activa" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+                        <input id="activa" type="checkbox" name="activa" value="1" @checked((bool) $currentActive)
                                class="rounded border-line-strong text-coffee shadow-sm focus:ring-coffee" />
                         Regla habilitada para aplicar sanciones
                     </label>
-                    <x-input-error :messages="$errors->get('is_active')" class="mt-2" />
+                    <x-input-error :messages="$errors->get('activa')" class="mt-2" />
                 </div>
             @endisset
         </div>
@@ -81,7 +81,7 @@
                            class="mt-0.5 rounded border-line-strong text-coffee shadow-sm focus:ring-coffee" />
                     <span>
                         <span class="block font-semibold">{{ $permission->label() }}</span>
-                        <span class="block text-xs text-muted">{{ $permission->description }}</span>
+                        <span class="block text-xs text-muted">{{ $permission->descripcion }}</span>
                     </span>
                 </label>
             @endforeach

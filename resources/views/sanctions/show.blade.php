@@ -1,11 +1,11 @@
 <x-app-layout>
     @php
-        $variant = match ($sanction->status) {
+        $variant = match ($sanction->estado) {
             \App\Models\Sanction::STATUS_VIGENTE => 'danger',
             \App\Models\Sanction::STATUS_LEVANTADA => 'warning',
             default => 'success',
         };
-        $isBlocking = $sanction->measure_snapshot === \App\Models\SanctionRule::MEASURE_BLOQUEO_DEFINITIVO;
+        $isBlocking = $sanction->medida_instantanea === \App\Models\SanctionRule::MEASURE_BLOQUEO_DEFINITIVO;
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -22,7 +22,7 @@
             <x-page-header
                 eyebrow="Circulación"
                 title="Detalle de la sanción"
-                description="{{ $sanction->conduct_snapshot }} · {{ $sanction->incident?->reader?->full_name ?? 'Lector' }}">
+                description="{{ $sanction->conducta_instantanea }} · {{ $sanction->incident?->reader?->full_name ?? 'Lector' }}">
                 <x-slot name="breadcrumb">
                     <a href="{{ route('sanctions.index') }}" class="hover:text-coffee">← Volver a sanciones</a>
                 </x-slot>
@@ -38,7 +38,7 @@
                         <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                             <div class="sm:col-span-2">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Conducta</dt>
-                                <dd class="mt-1 text-ink">{{ $sanction->conduct_snapshot }}</dd>
+                                <dd class="mt-1 text-ink">{{ $sanction->conducta_instantanea }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Gravedad</dt>
@@ -51,12 +51,12 @@
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Duración</dt>
                                 <dd class="mt-1 text-ink">
-                                    {{ $sanction->duration_days_snapshot !== null ? $sanction->duration_days_snapshot.' días' : 'No aplica' }}
+                                    {{ $sanction->dias_duracion_instantanea !== null ? $sanction->dias_duracion_instantanea.' días' : 'No aplica' }}
                                 </dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Regla base</dt>
-                                <dd class="mt-1 text-ink">#{{ $sanction->sanction_rule_id }} · {{ $sanction->rule?->conduct ?? 'Regla no disponible' }}</dd>
+                                <dd class="mt-1 text-ink">#{{ $sanction->regla_sancion_id }} · {{ $sanction->rule?->conducta ?? 'Regla no disponible' }}</dd>
                             </div>
                         </dl>
                     </x-panel>
@@ -75,15 +75,15 @@
                         <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Aplicada</dt>
-                                <dd class="mt-1 text-ink">{{ $sanction->applied_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                                <dd class="mt-1 text-ink">{{ $sanction->aplicada_en?->format('d/m/Y H:i') ?? '—' }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Vence</dt>
-                                <dd class="mt-1 text-ink">{{ $sanction->expires_at?->format('d/m/Y H:i') ?? 'No vence' }}</dd>
+                                <dd class="mt-1 text-ink">{{ $sanction->vence_en?->format('d/m/Y H:i') ?? 'No vence' }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Cierre</dt>
-                                <dd class="mt-1 text-ink">{{ $sanction->closed_at?->format('d/m/Y H:i') ?? 'Sin cierre' }}</dd>
+                                <dd class="mt-1 text-ink">{{ $sanction->cerrada_en?->format('d/m/Y H:i') ?? 'Sin cierre' }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Cerrada por</dt>
@@ -95,10 +95,10 @@
 
                 <div class="space-y-6">
                     <x-panel title="Incidencia de origen">
-                        <p class="text-sm text-ink">Incidencia #{{ $sanction->incident_id }}</p>
-                        <p class="mt-1 text-sm text-muted">{{ $sanction->incident?->occurred_at?->format('d/m/Y H:i') ?? '—' }}</p>
+                        <p class="text-sm text-ink">Incidencia #{{ $sanction->incidencia_id }}</p>
+                        <p class="mt-1 text-sm text-muted">{{ $sanction->incident?->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}</p>
                         <div class="mt-4">
-                            <x-action-link :href="route('incidents.show', $sanction->incident_id)">Ver incidencia</x-action-link>
+                            <x-action-link :href="route('incidents.show', $sanction->incidencia_id)">Ver incidencia</x-action-link>
                         </div>
                     </x-panel>
 
@@ -112,7 +112,7 @@
                             @if ($sanction->isTemporarySuspension())
                                 <p class="mb-3 text-xs text-muted">
                                     Esta suspensión también vence automáticamente el
-                                    {{ $sanction->expires_at?->format('d/m/Y H:i') ?? '—' }}.
+                                    {{ $sanction->vence_en?->format('d/m/Y H:i') ?? '—' }}.
                                 </p>
                             @endif
 

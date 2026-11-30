@@ -22,7 +22,7 @@ class BookCategoryTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -41,12 +41,12 @@ class BookCategoryTest extends TestCase
 
         $this->actingAs($lector)
             ->post('/book-categories', [
-                'name' => 'Categoría Inválida',
-                'description' => 'Sin permiso.',
+                'nombre' => 'Categoría Inválida',
+                'descripcion' => 'Sin permiso.',
             ])
             ->assertForbidden();
 
-        $this->assertDatabaseCount('book_categories', 0);
+        $this->assertDatabaseCount('categorias_libro', 0);
     }
 
     public function test_admin_can_view_the_categories_index(): void
@@ -66,8 +66,8 @@ class BookCategoryTest extends TestCase
 
         $response = $this->actingAs($superAdmin)
             ->post('/book-categories', [
-                'name' => 'Novela Histórica',
-                'description' => 'Narrativa histórica.',
+                'nombre' => 'Novela Histórica',
+                'descripcion' => 'Narrativa histórica.',
             ]);
 
         $response
@@ -75,9 +75,9 @@ class BookCategoryTest extends TestCase
             ->assertRedirect('/book-categories')
             ->assertSessionHas('success', 'Categoría creada exitosamente.');
 
-        $this->assertDatabaseHas('book_categories', [
-            'name' => 'Novela Histórica',
-            'description' => 'Narrativa histórica.',
+        $this->assertDatabaseHas('categorias_libro', [
+            'nombre' => 'Novela Histórica',
+            'descripcion' => 'Narrativa histórica.',
         ]);
     }
 
@@ -87,27 +87,27 @@ class BookCategoryTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/book-categories', [])
-            ->assertSessionHasErrors(['name']);
+            ->assertSessionHasErrors(['nombre']);
 
-        $this->assertDatabaseCount('book_categories', 0);
+        $this->assertDatabaseCount('categorias_libro', 0);
     }
 
     public function test_name_must_be_unique_ignoring_soft_deleted_records(): void
     {
-        BookCategory::factory()->create(['name' => 'Categoría Activa']);
-        BookCategory::factory()->create(['name' => 'Categoría Borrada'])->delete();
+        BookCategory::factory()->create(['nombre' => 'Categoría Activa']);
+        BookCategory::factory()->create(['nombre' => 'Categoría Borrada'])->delete();
 
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-categories', [
-                'name' => 'Categoría Activa',
+                'nombre' => 'Categoría Activa',
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
 
         $this->actingAs($admin)
             ->post('/book-categories', [
-                'name' => 'Categoría Borrada',
+                'nombre' => 'Categoría Borrada',
             ])
             ->assertSessionHasNoErrors();
     }
@@ -119,8 +119,8 @@ class BookCategoryTest extends TestCase
 
         $response = $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
-                'name' => 'Categoría Actualizada',
-                'description' => $category->description,
+                'nombre' => 'Categoría Actualizada',
+                'descripcion' => $category->descripcion,
             ]);
 
         $response
@@ -128,26 +128,26 @@ class BookCategoryTest extends TestCase
             ->assertRedirect('/book-categories')
             ->assertSessionHas('success', 'Categoría actualizada correctamente.');
 
-        $this->assertSame('Categoría Actualizada', $category->refresh()->name);
+        $this->assertSame('Categoría Actualizada', $category->refresh()->nombre);
     }
 
     public function test_update_validates_name_against_other_records(): void
     {
-        $other = BookCategory::factory()->create(['name' => 'Categoría Ajena']);
-        $category = BookCategory::factory()->create(['name' => 'Categoría Propia']);
+        $other = BookCategory::factory()->create(['nombre' => 'Categoría Ajena']);
+        $category = BookCategory::factory()->create(['nombre' => 'Categoría Propia']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
-                'name' => 'Categoría Propia',
+                'nombre' => 'Categoría Propia',
             ])
             ->assertSessionHasNoErrors();
 
         $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
-                'name' => $other->name,
+                'nombre' => $other->nombre,
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
     }
 
     public function test_admin_can_delete_a_category_with_soft_delete(): void
@@ -167,24 +167,24 @@ class BookCategoryTest extends TestCase
 
     public function test_name_must_be_unique_on_creation(): void
     {
-        BookCategory::factory()->create(['name' => 'Novela Única']);
+        BookCategory::factory()->create(['nombre' => 'Novela Única']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-categories', [
-                'name' => 'Novela Única',
+                'nombre' => 'Novela Única',
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
     }
 
     public function test_update_ignores_own_name(): void
     {
-        $category = BookCategory::factory()->create(['name' => 'Nombre Propio']);
+        $category = BookCategory::factory()->create(['nombre' => 'Nombre Propio']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
-                'name' => 'Nombre Propio',
+                'nombre' => 'Nombre Propio',
             ])
             ->assertSessionHasNoErrors();
     }
@@ -192,8 +192,8 @@ class BookCategoryTest extends TestCase
     public function test_admin_can_view_a_category(): void
     {
         $category = BookCategory::factory()->create([
-            'name' => 'Categoría Visible',
-            'description' => 'Descripción visible de la categoría.',
+            'nombre' => 'Categoría Visible',
+            'descripcion' => 'Descripción visible de la categoría.',
         ]);
         $admin = $this->createUserWithRole('admin');
 
@@ -217,8 +217,8 @@ class BookCategoryTest extends TestCase
 
     public function test_index_supports_search_filter(): void
     {
-        BookCategory::factory()->create(['name' => 'Novela Histórica']);
-        BookCategory::factory()->create(['name' => 'Poesía Moderna']);
+        BookCategory::factory()->create(['nombre' => 'Novela Histórica']);
+        BookCategory::factory()->create(['nombre' => 'Poesía Moderna']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)

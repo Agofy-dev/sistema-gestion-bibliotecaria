@@ -6,8 +6,8 @@
 
 @php
     $user = $status->user;
-    $initials = mb_strtoupper(mb_substr((string) $user->first_name, 0, 1).mb_substr((string) $user->first_surname, 0, 1));
-    $roleName = $user->role?->name ?? 'Sin rol';
+    $initials = mb_strtoupper(mb_substr((string) $user->primer_nombre, 0, 1).mb_substr((string) $user->primer_apellido, 0, 1));
+    $roleName = $user->role?->nombre ?? 'Sin rol';
     $roleLabel = match ($roleName) {
         'director' => 'Director',
         'bibliotecario' => 'Bibliotecario',
@@ -26,7 +26,7 @@
                 <div class="min-w-0">
                     <h2 class="truncate font-serif text-xl font-bold text-ink">{{ $user->full_name }}</h2>
                     <p class="truncate text-sm text-muted">{{ $user->email }} · {{ $roleLabel }}</p>
-                    <p class="text-xs text-muted">Cédula: {{ $user->identification_number ?? '—' }}</p>
+                    <p class="text-xs text-muted">Cédula: {{ $user->cedula ?? '—' }}</p>
                 </div>
             </div>
 
@@ -51,15 +51,15 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <x-status-badge variant="danger" dot>{{ $sanction->statusLabel() }}</x-status-badge>
                                 <span class="text-xs text-muted">
-                                    Aplicada: {{ $sanction->applied_at?->format('d/m/Y') ?? '—' }}
+                                    Aplicada: {{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}
                                 </span>
                             </div>
                             <p class="mt-2 text-sm font-bold text-ink">{{ $sanction->measureLabel() }}</p>
-                            <p class="mt-1 text-sm text-ink">Motivo: {{ $sanction->conduct_snapshot }}</p>
+                            <p class="mt-1 text-sm text-ink">Motivo: {{ $sanction->conducta_instantanea }}</p>
                             <p class="mt-1 text-xs text-muted">
                                 Vigencia:
-                                @if ($sanction->expires_at !== null)
-                                    hasta {{ $sanction->expires_at->format('d/m/Y') }}
+                                @if ($sanction->vence_en !== null)
+                                    hasta {{ $sanction->vence_en->format('d/m/Y') }}
                                 @else
                                     sin vencimiento registrado
                                 @endif
@@ -76,7 +76,7 @@
                 @else
                     <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
                         @foreach ($status->restrictions as $permission)
-                            <li>{{ $permission->description }}</li>
+                            <li>{{ $permission->descripcion }}</li>
                         @endforeach
                     </ul>
                 @endif
@@ -95,7 +95,7 @@
                 <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Obra</dt>
-                        <dd class="mt-1 text-sm font-semibold text-ink">{{ $copy?->book?->title ?? 'Obra no disponible' }}</dd>
+                        <dd class="mt-1 text-sm font-semibold text-ink">{{ $copy?->book?->titulo ?? 'Obra no disponible' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Ejemplar</dt>
@@ -103,13 +103,13 @@
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Inicio</dt>
-                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->started_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
                         <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registeredBy?->full_name ?? '—' }}</dd>
                     </div>
-                    @if ($copy?->is_restricted)
+                    @if ($copy?->es_restringido)
                         <div class="flex items-end">
                             <x-status-badge variant="warning">Ejemplar restringido</x-status-badge>
                         </div>
@@ -137,10 +137,10 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($status->recentReadings as $reading)
                             <tr class="transition hover:bg-paper">
-                                <td class="px-6 py-3">{{ $reading->bookCopy?->book?->title ?? 'Obra no disponible' }}</td>
+                                <td class="px-6 py-3">{{ $reading->bookCopy?->book?->titulo ?? 'Obra no disponible' }}</td>
                                 <td class="px-6 py-3 text-muted">#{{ $reading->bookCopy?->id ?? '—' }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $reading->started_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $reading->finalized_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $reading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $reading->finalizada_en?->format('d/m/Y H:i') ?? '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -166,15 +166,15 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($status->sanctionHistory as $sanction)
                             <tr class="transition hover:bg-paper">
-                                <td class="px-6 py-3">{{ $sanction->conduct_snapshot }}</td>
+                                <td class="px-6 py-3">{{ $sanction->conducta_instantanea }}</td>
                                 <td class="px-6 py-3 text-muted">{{ $sanction->measureLabel() }}</td>
                                 <td class="px-6 py-3">
-                                    <x-status-badge :variant="$sanction->status === \App\Models\Sanction::STATUS_LEVANTADA ? 'warning' : 'success'">
+                                    <x-status-badge :variant="$sanction->estado === \App\Models\Sanction::STATUS_LEVANTADA ? 'warning' : 'success'">
                                         {{ $sanction->statusLabel() }}
                                     </x-status-badge>
                                 </td>
-                                <td class="px-6 py-3 text-muted">{{ $sanction->applied_at?->format('d/m/Y') ?? '—' }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $sanction->closed_at?->format('d/m/Y') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $sanction->cerrada_en?->format('d/m/Y') ?? '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

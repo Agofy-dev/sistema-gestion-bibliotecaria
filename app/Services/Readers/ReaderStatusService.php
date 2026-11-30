@@ -24,20 +24,20 @@ final class ReaderStatusService
         $activeSanctions = Sanction::query()
             ->with(['permissions', 'incident'])
             ->whereHas('incident', function ($incident) use ($user): void {
-                $incident->where('reader_user_id', $user->getKey());
+                $incident->where('lector_id', $user->getKey());
             })
-            ->where('status', Sanction::STATUS_VIGENTE)
-            ->orderByDesc('applied_at')
+            ->where('estado', Sanction::STATUS_VIGENTE)
+            ->orderByDesc('aplicada_en')
             ->orderByDesc('id')
             ->get();
 
         $sanctionHistory = Sanction::query()
             ->with(['permissions', 'incident'])
             ->whereHas('incident', function ($incident) use ($user): void {
-                $incident->where('reader_user_id', $user->getKey());
+                $incident->where('lector_id', $user->getKey());
             })
-            ->where('status', '!=', Sanction::STATUS_VIGENTE)
-            ->orderByDesc('applied_at')
+            ->where('estado', '!=', Sanction::STATUS_VIGENTE)
+            ->orderByDesc('aplicada_en')
             ->orderByDesc('id')
             ->limit(10)
             ->get();
@@ -45,22 +45,22 @@ final class ReaderStatusService
         $activeReading = Reading::query()
             ->active()
             ->with(['bookCopy.book', 'registeredBy'])
-            ->where('reader_user_id', $user->getKey())
-            ->orderByDesc('started_at')
+            ->where('lector_id', $user->getKey())
+            ->orderByDesc('iniciada_en')
             ->first();
 
         $recentReadings = Reading::query()
             ->finalized()
             ->with(['bookCopy.book'])
-            ->where('reader_user_id', $user->getKey())
-            ->orderByDesc('finalized_at')
+            ->where('lector_id', $user->getKey())
+            ->orderByDesc('finalizada_en')
             ->orderByDesc('id')
             ->limit(5)
             ->get();
 
         $restrictions = Permission::query()
-            ->whereIn('name', $user->activeRestrictions())
-            ->orderBy('name')
+            ->whereIn('codigo', $user->activeRestrictions())
+            ->orderBy('codigo')
             ->get();
 
         return new ReaderStatus(

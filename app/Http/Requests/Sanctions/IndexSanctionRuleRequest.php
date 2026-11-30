@@ -22,9 +22,9 @@ class IndexSanctionRuleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'severity' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::SEVERITIES))],
-            'measure' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
-            'state' => ['nullable', 'string', Rule::in(['activa', 'inactiva'])],
+            'gravedad' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::SEVERITIES))],
+            'tipo_medida' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
+            'estado' => ['nullable', 'string', Rule::in(['activa', 'inactiva'])],
         ];
     }
 
@@ -34,23 +34,23 @@ class IndexSanctionRuleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'severity.in' => 'La gravedad seleccionada no es válida.',
-            'measure.in' => 'La medida seleccionada no es válida.',
-            'state.in' => 'El estado seleccionado no es válido.',
+            'gravedad.in' => 'La gravedad seleccionada no es válida.',
+            'tipo_medida.in' => 'La medida seleccionada no es válida.',
+            'estado.in' => 'El estado seleccionado no es válido.',
         ];
     }
 
     /**
-     * @return array{severity: string, measure: string, state: string}
+     * @return array{gravedad: string, measure: string, state: string}
      */
     public function filters(): array
     {
         $data = $this->validated();
 
         return [
-            'severity' => (string) ($data['severity'] ?? ''),
-            'measure' => (string) ($data['measure'] ?? ''),
-            'state' => (string) ($data['state'] ?? ''),
+            'gravedad' => (string) ($data['gravedad'] ?? ''),
+            'tipo_medida' => (string) ($data['measure'] ?? ''),
+            'estado' => (string) ($data['state'] ?? ''),
         ];
     }
 }

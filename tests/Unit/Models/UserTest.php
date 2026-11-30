@@ -25,14 +25,14 @@ class UserTest extends TestCase
         ];
 
         return Role::firstOrCreate(
-            ['name' => $map[$key] ?? $key],
-            ['description' => 'Test']
+            ['nombre' => $map[$key] ?? $key],
+            ['descripcion' => 'Test']
         );
     }
 
     public function test_has_role_normalizes_keys(): void
     {
-        $user = User::factory()->create(['role_id' => $this->role('super_admin')->id]);
+        $user = User::factory()->create(['rol_id' => $this->role('super_admin')->id]);
 
         $this->assertTrue($user->hasRole('super_admin'));
         $this->assertTrue($user->hasRole('superadmin'));
@@ -42,7 +42,7 @@ class UserTest extends TestCase
 
     public function test_has_role_accepts_array(): void
     {
-        $user = User::factory()->create(['role_id' => $this->role('admin')->id]);
+        $user = User::factory()->create(['rol_id' => $this->role('admin')->id]);
 
         $this->assertTrue($user->hasRole(['lector', 'admin']));
         $this->assertFalse($user->hasRole(['lector']));
@@ -51,7 +51,7 @@ class UserTest extends TestCase
     public function test_has_role_false_without_role(): void
     {
         $user = User::factory()->make();
-        $user->role_id = 999999;
+        $user->rol_id = 999999;
         $user->setRelation('role', null);
 
         $this->assertFalse($user->hasRole('admin'));
@@ -59,7 +59,7 @@ class UserTest extends TestCase
 
     public function test_full_name_accessor_trims_spaces(): void
     {
-        $user = User::factory()->make(['name' => '  Ana ', 'second_name' => '', 'last_name' => 'Pérez', 'second_last_name' => ' ']);
+        $user = User::factory()->make(['primer_nombre' => '  Ana ', 'segundo_nombre' => '', 'primer_apellido' => 'Pérez', 'segundo_apellido' => ' ']);
 
         $this->assertEquals('Ana Pérez', $user->full_name);
     }
@@ -82,7 +82,7 @@ class UserTest extends TestCase
     public function test_belongs_to_role(): void
     {
         $role = $this->role('lector');
-        $user = User::factory()->create(['role_id' => $role->id]);
+        $user = User::factory()->create(['rol_id' => $role->id]);
 
         $this->assertInstanceOf(Role::class, $user->role);
         $this->assertEquals($role->id, $user->role->id);
@@ -91,9 +91,9 @@ class UserTest extends TestCase
     public function test_has_permission_checks_module_action(): void
     {
         $role = $this->role('admin');
-        $perm = \App\Models\Permission::create(['name' => 'books.read', 'module' => 'books', 'action' => 'read']);
+        $perm = \App\Models\Permission::create(['codigo' => 'books.read', 'module' => 'books', 'action' => 'read']);
         $role->permissions()->sync([$perm->id]);
-        $user = User::factory()->create(['role_id' => $role->id]);
+        $user = User::factory()->create(['rol_id' => $role->id]);
 
         $this->assertTrue($user->hasPermission('books', 'read'));
         $this->assertFalse($user->hasPermission('books', 'delete'));

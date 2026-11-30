@@ -3,7 +3,7 @@
         $copy = $reading->bookCopy;
         $canManageReturns = Auth::user()->hasPermission('manage_returns');
         $isDirector = Auth::user()->hasRole('director');
-        $restrictedBlocked = (bool) $copy?->is_restricted && ! $isDirector;
+        $restrictedBlocked = (bool) $copy?->es_restringido && ! $isDirector;
         $condition = $copy?->physical_condition;
         $conditionLabel = $condition !== null
             ? (\App\Models\Inspection::RESULTS[$condition] ?? $condition)
@@ -38,7 +38,7 @@
                         <x-status-badge variant="success" dot>Finalizada</x-status-badge>
                     @endif
 
-                    @if ($copy?->is_restricted)
+                    @if ($copy?->es_restringido)
                         <x-status-badge variant="warning">Restringido</x-status-badge>
                     @endif
 
@@ -58,16 +58,16 @@
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
                                     {{ $reading->reader?->full_name ?? '—' }}
                                     <span class="block text-xs font-normal text-muted">
-                                        {{ $reading->reader?->identification_number ?? '—' }}
+                                        {{ $reading->reader?->cedula ?? '—' }}
                                     </span>
                                 </dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Ejemplar</dt>
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
-                                    {{ $copy?->book?->title ?? 'Ejemplar eliminado' }}
+                                    {{ $copy?->book?->titulo ?? 'Ejemplar eliminado' }}
                                     <span class="block text-xs font-normal text-muted">
-                                        Código {{ $copy?->barcode ?? '—' }}
+                                        Código {{ $copy?->codigo_barras ?? '—' }}
                                     </span>
                                 </dd>
                             </div>
@@ -77,11 +77,11 @@
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Inicio</dt>
-                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->started_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Finalización</dt>
-                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->finalized_at?->format('d/m/Y H:i') ?? 'Aún activa' }}</dd>
+                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->finalizada_en?->format('d/m/Y H:i') ?? 'Aún activa' }}</dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Condición física</dt>
@@ -108,12 +108,12 @@
                                         <span class="absolute -left-2 top-1.5 h-3 w-3 rounded-full border border-line-strong bg-coffee ring-4 ring-parchment" aria-hidden="true"></span>
 
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <x-status-badge :variant="$inspection->result === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
+                                            <x-status-badge :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
                                                 {{ $inspection->resultLabel() }}
                                             </x-status-badge>
 
                                             @if ($inspection->isCorrection())
-                                                <x-status-badge variant="info">Corrección de #{{ $inspection->corrects_inspection_id }}</x-status-badge>
+                                                <x-status-badge variant="info">Corrección de #{{ $inspection->corrige_inspeccion_id }}</x-status-badge>
                                             @else
                                                 <x-status-badge variant="neutral">Original</x-status-badge>
                                             @endif
@@ -125,11 +125,11 @@
 
                                         <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">
                                             {{ $inspection->inspectedBy?->full_name ?? 'Inspector eliminado' }}
-                                            · {{ $inspection->inspected_at?->format('d/m/Y H:i') }}
+                                            · {{ $inspection->inspeccionada_en?->format('d/m/Y H:i') }}
                                         </p>
 
-                                        @if ($inspection->observations)
-                                            <p class="mt-2 whitespace-pre-line text-sm text-ink">{{ $inspection->observations }}</p>
+                                        @if ($inspection->observaciones)
+                                            <p class="mt-2 whitespace-pre-line text-sm text-ink">{{ $inspection->observaciones }}</p>
                                         @endif
                                     </li>
                                 @endforeach
@@ -178,27 +178,27 @@
                                     @method('PATCH')
 
                                     <div>
-                                        <x-input-label for="result" value="Resultado de la inspección *" />
-                                        <select id="result" name="result" required
+                                        <x-input-label for="resultado" value="Resultado de la inspección *" />
+                                        <select id="resultado" name="resultado" required
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                            aria-describedby="result-error" aria-invalid="{{ $errors->has('result') ? 'true' : 'false' }}">
+                                            aria-describedby="resultado-error" aria-invalid="{{ $errors->has('resultado') ? 'true' : 'false' }}">
                                             <option value="">Seleccione el resultado</option>
                                             @foreach (\App\Models\Inspection::results() as $value => $label)
-                                                <option value="{{ $value }}" @selected(old('result') === $value)>{{ $label }}</option>
+                                                <option value="{{ $value }}" @selected(old('resultado') === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
-                                        <div id="result-error">
-                                            <x-input-error :messages="$errors->get('result')" class="mt-2" />
+                                        <div id="resultado-error">
+                                            <x-input-error :messages="$errors->get('resultado')" class="mt-2" />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <x-input-label for="observations" value="Observaciones" />
-                                        <textarea id="observations" name="observations" rows="3"
+                                        <x-input-label for="observaciones" value="Observaciones" />
+                                        <textarea id="observaciones" name="observaciones" rows="3"
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                            placeholder="Hallazgos, daños o notas de la inspección...">{{ old('observations') }}</textarea>
+                                            placeholder="Hallazgos, daños o notas de la inspección...">{{ old('observaciones') }}</textarea>
                                         <div>
-                                            <x-input-error :messages="$errors->get('observations')" class="mt-2" />
+                                            <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
                                         </div>
                                     </div>
 
@@ -226,26 +226,26 @@
 
                                     <div>
                                         <x-input-label for="correction_result" value="Resultado corregido *" />
-                                        <select id="correction_result" name="result" required
+                                        <select id="correction_result" name="resultado" required
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                            aria-describedby="correction_result-error" aria-invalid="{{ $errors->has('result') ? 'true' : 'false' }}">
+                                            aria-describedby="correction_resultado-error" aria-invalid="{{ $errors->has('resultado') ? 'true' : 'false' }}">
                                             <option value="">Seleccione el resultado</option>
                                             @foreach (\App\Models\Inspection::results() as $value => $label)
-                                                <option value="{{ $value }}" @selected(old('result') === $value)>{{ $label }}</option>
+                                                <option value="{{ $value }}" @selected(old('resultado') === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
-                                        <div id="correction_result-error">
-                                            <x-input-error :messages="$errors->get('result')" class="mt-2" />
+                                        <div id="correction_resultado-error">
+                                            <x-input-error :messages="$errors->get('resultado')" class="mt-2" />
                                         </div>
                                     </div>
 
                                     <div>
                                         <x-input-label for="correction_observations" value="Motivo de la corrección" />
-                                        <textarea id="correction_observations" name="observations" rows="3"
+                                        <textarea id="correction_observations" name="observaciones" rows="3"
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                            placeholder="Explique por qué se corrige la inspección...">{{ old('observations') }}</textarea>
+                                            placeholder="Explique por qué se corrige la inspección...">{{ old('observaciones') }}</textarea>
                                         <div>
-                                            <x-input-error :messages="$errors->get('observations')" class="mt-2" />
+                                            <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
                                         </div>
                                     </div>
 

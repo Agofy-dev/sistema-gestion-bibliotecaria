@@ -34,8 +34,8 @@
                             @forelse ($roles as $role)
                                 <tr class="transition duration-150 hover:bg-paper">
                                     <td class="px-6 py-4 font-bold text-coffee">#{{ $role->id }}</td>
-                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $role->name }}</td>
-                                    <td class="px-6 py-4 text-sm text-coffee">{{ $role->description }}</td>
+                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $role->nombre }}</td>
+                                    <td class="px-6 py-4 text-sm text-coffee">{{ $role->descripcion }}</td>
                                     <td class="px-6 py-4 text-center">
                                         <x-status-badge variant="info">{{ $role->users_count }}</x-status-badge>
                                     </td>

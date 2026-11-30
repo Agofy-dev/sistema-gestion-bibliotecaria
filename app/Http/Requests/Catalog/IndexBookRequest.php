@@ -22,9 +22,9 @@ class IndexBookRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'author_id' => ['nullable', 'integer', Rule::exists('authors', 'id')->whereNull('deleted_at')],
-            'category_id' => ['nullable', 'integer', Rule::exists('book_categories', 'id')->whereNull('deleted_at')],
-            'collection_id' => ['nullable', 'integer', Rule::exists('book_collections', 'id')->whereNull('deleted_at')],
+            'autor_id' => ['nullable', 'integer', Rule::exists('autores', 'id')->whereNull('deleted_at')],
+            'categoria_libro_id' => ['nullable', 'integer', Rule::exists('categorias_libro', 'id')->whereNull('deleted_at')],
+            'coleccion_libro_id' => ['nullable', 'integer', Rule::exists('colecciones_libro', 'id')->whereNull('deleted_at')],
         ];
     }
 
@@ -35,9 +35,9 @@ class IndexBookRequest extends FormRequest
     {
         return [
             'search.max' => 'La búsqueda no puede exceder los :max caracteres.',
-            'author_id.exists' => 'El autor seleccionado no existe o está inactivo.',
-            'category_id.exists' => 'La categoría seleccionada no existe o está inactiva.',
-            'collection_id.exists' => 'La colección seleccionada no existe o está inactiva.',
+            'autor_id.exists' => 'El autor seleccionado no existe o está inactivo.',
+            'categoria_libro_id.exists' => 'La categoría seleccionada no existe o está inactiva.',
+            'coleccion_libro_id.exists' => 'La colección seleccionada no existe o está inactiva.',
         ];
     }
 }

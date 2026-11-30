@@ -31,8 +31,8 @@ class ReadingController extends Controller
 
         $readings = Reading::query()
             ->with(['reader', 'bookCopy.book', 'registeredBy'])
-            ->when(($filters['state'] ?? null) === 'activa', fn (Builder $query) => $query->active())
-            ->when(($filters['state'] ?? null) === 'finalizada', fn (Builder $query) => $query->finalized())
+            ->when(($filters['estado'] ?? null) === 'activa', fn (Builder $query) => $query->active())
+            ->when(($filters['estado'] ?? null) === 'finalizada', fn (Builder $query) => $query->finalized())
             ->when(
                 filled($filters['search'] ?? null),
                 function (Builder $query) use ($filters): void {
@@ -42,9 +42,9 @@ class ReadingController extends Controller
                         $this->applyReaderSearch($inner, $pattern);
 
                         $inner->orWhereHas('bookCopy.book', function (Builder $book) use ($pattern): void {
-                            $book->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern]);
+                            $book->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
                         })->orWhereHas('bookCopy', function (Builder $copy) use ($pattern): void {
-                            $copy->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern]);
+                            $copy->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern]);
                         });
                     });
                 }
@@ -61,12 +61,12 @@ class ReadingController extends Controller
                 fn (Builder $query) => $query->whereHas(
                     'bookCopy.book',
                     fn (Builder $book) => $book->whereRaw(
-                        "LOWER(title) LIKE ? ESCAPE '\\'",
+                        "LOWER(titulo) LIKE ? ESCAPE '\\'",
                         [$this->pattern((string) $filters['book'])]
                     )
                 )
             )
-            ->orderByDesc('started_at')
+            ->orderByDesc('iniciada_en')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -80,12 +80,12 @@ class ReadingController extends Controller
         $copySearch = trim((string) $request->query('copy_search', ''));
 
         $readers = User::query()
-            ->where('status', User::STATUS_ACTIVA)
+            ->where('estado', User::STATUS_ACTIVA)
             ->when($readerSearch !== '', function (Builder $query) use ($readerSearch): void {
                 $this->applyReaderSearch($query, $this->pattern($readerSearch));
             })
-            ->orderBy('first_surname')
-            ->orderBy('first_name')
+            ->orderBy('primer_apellido')
+            ->orderBy('primer_nombre')
             ->limit(50)
             ->get();
 
@@ -97,9 +97,9 @@ class ReadingController extends Controller
 
                 $query->where(function (Builder $inner) use ($pattern): void {
                     $inner->whereHas('book', function (Builder $book) use ($pattern): void {
-                        $book->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern])
+                        $book->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
                             ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
-                    })->orWhereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern]);
+                    })->orWhereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
             })
             ->orderBy('id')
@@ -107,14 +107,14 @@ class ReadingController extends Controller
             ->get();
 
         $restrictedReaderIds = \App\Models\Permission::query()
-            ->join('sanction_permissions', 'sanction_permissions.permission_id', '=', 'permissions.id')
-            ->join('sanctions', 'sanctions.id', '=', 'sanction_permissions.sanction_id')
-            ->join('incidents', 'incidents.id', '=', 'sanctions.incident_id')
-            ->whereIn('incidents.reader_user_id', $readers->pluck('id'))
-            ->where('permissions.name', 'read_in_room')
-            ->where('sanctions.status', \App\Models\Sanction::STATUS_VIGENTE)
+            ->join('sancion_permiso', 'sancion_permiso.permiso_id', '=', 'permisos.id')
+            ->join('sanciones', 'sanciones.id', '=', 'sancion_permiso.sancion_id')
+            ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
+            ->whereIn('incidencias.lector_id', $readers->pluck('id'))
+            ->where('permisos.codigo', 'read_in_room')
+            ->where('sanciones.estado', \App\Models\Sanction::STATUS_VIGENTE)
             ->distinct()
-            ->pluck('incidents.reader_user_id')
+            ->pluck('incidencias.lector_id')
             ->all();
 
         return view('readings.create', compact('readers', 'copies', 'readerSearch', 'copySearch', 'restrictedReaderIds'));
@@ -125,9 +125,9 @@ class ReadingController extends Controller
         $data = $request->validated();
 
         /** @var User $reader */
-        $reader = User::findOrFail($data['reader_user_id']);
+        $reader = User::findOrFail($data['lector_id']);
         /** @var BookCopy $copy */
-        $copy = BookCopy::findOrFail($data['book_copy_id']);
+        $copy = BookCopy::findOrFail($data['ejemplar_id']);
         /** @var User $actor */
         $actor = $request->user();
 
@@ -150,7 +150,7 @@ class ReadingController extends Controller
             'reader',
             'registeredBy',
             'bookCopy.book',
-            'inspections' => fn ($query) => $query->with('inspectedBy')->orderByDesc('inspected_at')->orderByDesc('id'),
+            'inspections' => fn ($query) => $query->with('inspectedBy')->orderByDesc('inspeccionada_en')->orderByDesc('id'),
         ]);
 
         $validInspection = $reading->validInspection();
@@ -189,7 +189,7 @@ class ReadingController extends Controller
     private function applyReaderSearch(Builder $query, string $pattern): void
     {
         $query->where(function (Builder $inner) use ($pattern): void {
-            foreach (['first_name', 'middle_name', 'first_surname', 'second_surname', 'identification_number'] as $column) {
+            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $column) {
                 $inner->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '\\'", [$pattern]);
             }
         });

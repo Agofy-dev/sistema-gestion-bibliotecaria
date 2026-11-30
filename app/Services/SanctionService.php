@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  * `apply()` copia la fotografía de la regla y sus permisos restringidos; a
  * partir de ahí la sanción es inmutable aunque la regla cambie. `close()` solo
  * sella el cierre manual; la suspensión temporal vence sola por
- * `expires_at` y queda `CUMPLIDA` sin `closed_at`.
+ * `vence_en` y queda `CUMPLIDA` sin `cerrada_en`.
  */
 class SanctionService
 {
@@ -37,19 +37,19 @@ class SanctionService
                 ->first();
 
             if ($locked === null) {
-                throw new BusinessRuleException('incident_id', 'La incidencia ya no existe.');
+                throw new BusinessRuleException('incidencia_id', 'La incidencia ya no existe.');
             }
 
             if (! $locked->isPending()) {
                 throw new BusinessRuleException(
-                    'incident_id',
+                    'incidencia_id',
                     'Solo una incidencia pendiente puede sancionarse.'
                 );
             }
 
             if ($locked->sanction()->exists()) {
                 throw new BusinessRuleException(
-                    'incident_id',
+                    'incidencia_id',
                     'La incidencia ya tiene una sanción registrada.'
                 );
             }
@@ -61,54 +61,54 @@ class SanctionService
                 ->first();
 
             if ($lockedRule === null) {
-                throw new BusinessRuleException('sanction_rule_id', 'La regla seleccionada ya no existe.');
+                throw new BusinessRuleException('regla_sancion_id', 'La regla seleccionada ya no existe.');
             }
 
             if (! $lockedRule->isActive()) {
                 throw new BusinessRuleException(
-                    'sanction_rule_id',
+                    'regla_sancion_id',
                     'La regla seleccionada está deshabilitada y no puede aplicarse.'
                 );
             }
 
             $appliedAt = now();
-            $expiresAt = $lockedRule->measure_type === SanctionRule::MEASURE_SUSPENSION_TEMPORAL
-                ? $appliedAt->copy()->addDays((int) $lockedRule->duration_days)
+            $expiresAt = $lockedRule->tipo_medida === SanctionRule::MEASURE_SUSPENSION_TEMPORAL
+                ? $appliedAt->copy()->addDays((int) $lockedRule->dias_duracion)
                 : null;
 
             $sanction = Sanction::create([
-                'incident_id' => $locked->id,
-                'sanction_rule_id' => $lockedRule->id,
-                'decided_by_user_id' => $director->id,
-                'applied_at' => $appliedAt,
-                'status' => Sanction::STATUS_VIGENTE,
-                'expires_at' => $expiresAt,
-                'closed_at' => null,
-                'closed_by_user_id' => null,
-                'conduct_snapshot' => $lockedRule->conduct,
-                'severity_snapshot' => $lockedRule->severity,
-                'measure_snapshot' => $lockedRule->measure_type,
-                'duration_days_snapshot' => $lockedRule->duration_days,
+                'incidencia_id' => $locked->id,
+                'regla_sancion_id' => $lockedRule->id,
+                'decidido_por_id' => $director->id,
+                'aplicada_en' => $appliedAt,
+                'estado' => Sanction::STATUS_VIGENTE,
+                'vence_en' => $expiresAt,
+                'cerrada_en' => null,
+                'cerrado_por_id' => null,
+                'conducta_instantanea' => $lockedRule->conducta,
+                'gravedad_instantanea' => $lockedRule->gravedad,
+                'medida_instantanea' => $lockedRule->tipo_medida,
+                'dias_duracion_instantanea' => $lockedRule->dias_duracion,
             ]);
 
             // Copia de los permisos restringidos vigentes de la regla.
-            $permissionIds = $lockedRule->permissions()->pluck('permissions.id')->all();
+            $permissionIds = $lockedRule->permissions()->pluck('permisos.id')->all();
             $sanction->permissions()->sync($permissionIds);
 
-            $locked->update(['status' => Incident::STATUS_SANCIONADA]);
+            $locked->update(['estado' => Incident::STATUS_SANCIONADA]);
 
             activity()
                 ->performedOn($sanction)
                 ->causedBy($director)
                 ->withProperties([
-                    'incident_id' => $locked->id,
-                    'sanction_rule_id' => $lockedRule->id,
-                    'conduct' => $sanction->conduct_snapshot,
-                    'severity' => $sanction->severity_snapshot,
-                    'measure' => $sanction->measure_snapshot,
-                    'duration_days' => $sanction->duration_days_snapshot,
-                    'expires_at' => $expiresAt?->toIso8601String(),
-                    'restricted_permissions' => $lockedRule->permissions()->pluck('name')->all(),
+                    'incidencia_id' => $locked->id,
+                    'regla_sancion_id' => $lockedRule->id,
+                    'conducta' => $sanction->conducta_instantanea,
+                    'gravedad' => $sanction->gravedad_instantanea,
+                    'medida' => $sanction->medida_instantanea,
+                    'dias_duracion' => $sanction->dias_duracion_instantanea,
+                    'vence_en' => $expiresAt?->toIso8601String(),
+                    'restricted_permissions' => $lockedRule->permissions()->pluck('codigo')->all(),
                 ])
                 ->log('Sanción aplicada por el Director (RF-20).');
 
@@ -146,7 +146,7 @@ class SanctionService
             }
 
             if ($outcome === Sanction::STATUS_CUMPLIDA
-                && $locked->measure_snapshot === SanctionRule::MEASURE_BLOQUEO_DEFINITIVO) {
+                && $locked->medida_instantanea === SanctionRule::MEASURE_BLOQUEO_DEFINITIVO) {
                 throw new BusinessRuleException(
                     'outcome',
                     'El bloqueo definitivo solo puede terminar mediante LEVANTADA.'
@@ -156,9 +156,9 @@ class SanctionService
             $closedAt = now();
 
             $locked->update([
-                'status' => $outcome,
-                'closed_at' => $closedAt,
-                'closed_by_user_id' => $director->id,
+                'estado' => $outcome,
+                'cerrada_en' => $closedAt,
+                'cerrado_por_id' => $director->id,
             ]);
 
             activity()
@@ -166,7 +166,7 @@ class SanctionService
                 ->causedBy($director)
                 ->withProperties([
                     'outcome' => $outcome,
-                    'closed_at' => $closedAt->toIso8601String(),
+                    'cerrada_en' => $closedAt->toIso8601String(),
                 ])
                 ->log('Sanción cerrada manualmente por el Director (RF-20).');
 
@@ -184,25 +184,25 @@ class SanctionService
         $now ??= now();
 
         $overdue = Sanction::query()
-            ->where('status', Sanction::STATUS_VIGENTE)
-            ->where('measure_snapshot', SanctionRule::MEASURE_SUSPENSION_TEMPORAL)
-            ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', $now)
+            ->where('estado', Sanction::STATUS_VIGENTE)
+            ->where('medida_instantanea', SanctionRule::MEASURE_SUSPENSION_TEMPORAL)
+            ->whereNotNull('vence_en')
+            ->where('vence_en', '<=', $now)
             ->get();
 
         $count = 0;
 
         foreach ($overdue as $sanction) {
             $sanction->update([
-                'status' => Sanction::STATUS_CUMPLIDA,
-                'closed_at' => null,
-                'closed_by_user_id' => null,
+                'estado' => Sanction::STATUS_CUMPLIDA,
+                'cerrada_en' => null,
+                'cerrado_por_id' => null,
             ]);
 
             activity()
                 ->performedOn($sanction)
                 ->withProperties([
-                    'expires_at' => $sanction->expires_at?->toIso8601String(),
+                    'vence_en' => $sanction->vence_en?->toIso8601String(),
                 ])
                 ->log('Suspensión temporal vencida marcada como CUMPLIDA por el sistema (RF-20).');
 

@@ -21,13 +21,13 @@ class UpdateBookCollectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [
+            'nombre' => [
                 'required',
                 'string',
                 'max:120',
-                Rule::unique('book_collections', 'name')->ignore($this->route('book_collection'))->withoutTrashed(),
+                Rule::unique('colecciones_libro', 'nombre')->ignore($this->route('book_collection'))->withoutTrashed(),
             ],
-            'description' => ['nullable', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -37,10 +37,10 @@ class UpdateBookCollectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre de la colección es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'name.unique' => 'Ya existe una colección registrada con este nombre.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
+            'nombre.required' => 'El nombre de la colección es obligatorio.',
+            'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'nombre.unique' => 'Ya existe una colección registrada con este nombre.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
         ];
     }
 }

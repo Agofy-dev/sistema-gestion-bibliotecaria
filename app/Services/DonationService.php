@@ -18,18 +18,18 @@ class DonationService
     public function register(array $validated, int $registeredByUserId): Donation
     {
         return DB::transaction(function () use ($validated, $registeredByUserId): Donation {
-            $isMonetary = $validated['donation_type'] === Donation::TYPE_MONETARIA;
+            $isMonetary = $validated['tipo_donacion'] === Donation::TYPE_MONETARIA;
 
             return Donation::create([
-                'donor_id' => $validated['donor_id'],
-                'registered_by_user_id' => $registeredByUserId,
-                'donation_type' => $validated['donation_type'],
-                'received_at' => $validated['received_at'],
-                'description' => $validated['description'],
-                'observations' => $validated['observations'] ?? null,
-                'amount' => $isMonetary ? $validated['amount'] : null,
-                'currency' => $isMonetary ? $validated['currency'] : null,
-                'status' => Donation::STATUS_RECIBIDA,
+                'donante_id' => $validated['donante_id'],
+                'registrado_por_id' => $registeredByUserId,
+                'tipo_donacion' => $validated['tipo_donacion'],
+                'recibida_en' => $validated['recibida_en'],
+                'descripcion' => $validated['descripcion'],
+                'observaciones' => $validated['observaciones'] ?? null,
+                'monto' => $isMonetary ? $validated['monto'] : null,
+                'moneda' => $isMonetary ? $validated['moneda'] : null,
+                'estado' => Donation::STATUS_RECIBIDA,
             ]);
         });
     }
@@ -62,17 +62,17 @@ class DonationService
                 abort(422, 'La decisión seleccionada no es válida.');
             }
 
-            $observations = $validated['decision_observations'] ?? null;
+            $observaciones = $validated['observaciones_decision'] ?? null;
 
-            if ($decision === Donation::STATUS_RECHAZADA && ($observations === null || trim($observations) === '')) {
+            if ($decision === Donation::STATUS_RECHAZADA && ($observaciones === null || trim($observaciones) === '')) {
                 abort(422, 'El rechazo exige una justificación.');
             }
 
             $locked->update([
-                'status' => $decision,
-                'decided_by_user_id' => auth()->id() ?? $decider->id,
-                'decided_at' => now(),
-                'decision_observations' => $observations,
+                'estado' => $decision,
+                'decidido_por_id' => auth()->id() ?? $decider->id,
+                'decidida_en' => now(),
+                'observaciones_decision' => $observaciones,
             ]);
 
             return $locked;

@@ -29,15 +29,15 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'second_name' => ['nullable', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'second_last_name' => ['nullable', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'identification_number')->withoutTrashed()],
+            'primer_nombre' => ['required', 'string', 'max:255'],
+            'segundo_nombre' => ['nullable', 'string', 'max:255'],
+            'primer_apellido' => ['required', 'string', 'max:255'],
+            'segundo_apellido' => ['nullable', 'string', 'max:255'],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('usuarios', 'cedula')->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->withoutTrashed()],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios', 'email')->withoutTrashed()],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role_id' => ['required', 'exists:roles,id'],
+            'rol_id' => ['required', 'exists:roles,id'],
         ];
     }
 
@@ -49,10 +49,10 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'last_name.required' => 'El apellido es obligatorio.',
-            'last_name.max' => 'El apellido no puede exceder los :max caracteres.',
+            'primer_nombre.required' => 'El nombre es obligatorio.',
+            'primer_nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'primer_apellido.required' => 'El apellido es obligatorio.',
+            'primer_apellido.max' => 'El apellido no puede exceder los :max caracteres.',
             'cedula.required' => 'La cedula es obligatoria.',
             'cedula.max' => 'La cedula no puede exceder los :max caracteres.',
             'cedula.unique' => 'Ya existe un usuario registrado con esta cedula.',
@@ -64,8 +64,8 @@ class StoreUserRequest extends FormRequest
             'password.required' => 'La contrasena es obligatoria.',
             'password.min' => 'La contrasena debe tener al menos :min caracteres.',
             'password.confirmed' => 'La confirmacion de la contrasena no coincide.',
-            'role_id.required' => 'El rol es obligatorio.',
-            'role_id.exists' => 'El rol seleccionado no es valido.',
+            'rol_id.required' => 'El rol es obligatorio.',
+            'rol_id.exists' => 'El rol seleccionado no es valido.',
         ];
     }
 }

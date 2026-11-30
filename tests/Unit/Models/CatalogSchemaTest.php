@@ -20,31 +20,31 @@ class CatalogSchemaTest extends TestCase
     public function test_reference_tables_match_the_target_columns(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['id', 'name', 'created_at', 'updated_at', 'deleted_at'],
-            DB::getSchemaBuilder()->getColumnListing('authors')
+            ['id', 'nombre', 'created_at', 'updated_at', 'deleted_at'],
+            DB::getSchemaBuilder()->getColumnListing('autores')
         );
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'name', 'description', 'created_at', 'updated_at', 'deleted_at'],
-            DB::getSchemaBuilder()->getColumnListing('book_categories')
+            ['id', 'nombre', 'descripcion', 'created_at', 'updated_at', 'deleted_at'],
+            DB::getSchemaBuilder()->getColumnListing('categorias_libro')
         );
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'name', 'description', 'created_at', 'updated_at', 'deleted_at'],
-            DB::getSchemaBuilder()->getColumnListing('book_collections')
+            ['id', 'nombre', 'descripcion', 'created_at', 'updated_at', 'deleted_at'],
+            DB::getSchemaBuilder()->getColumnListing('colecciones_libro')
         );
     }
 
     public function test_pivots_have_only_the_two_composite_key_columns(): void
     {
-        $this->assertSame(['book_id', 'author_id'], DB::getSchemaBuilder()->getColumnListing('author_book'));
+        $this->assertSame(['libro_id', 'autor_id'], DB::getSchemaBuilder()->getColumnListing('autor_libro'));
         $this->assertSame(
-            ['book_id', 'book_category_id'],
-            DB::getSchemaBuilder()->getColumnListing('book_category_book')
+            ['libro_id', 'categoria_libro_id'],
+            DB::getSchemaBuilder()->getColumnListing('libro_categoria')
         );
         $this->assertSame(
-            ['book_id', 'book_collection_id'],
-            DB::getSchemaBuilder()->getColumnListing('book_book_collection')
+            ['libro_id', 'coleccion_libro_id'],
+            DB::getSchemaBuilder()->getColumnListing('libro_coleccion')
         );
     }
 
@@ -53,11 +53,11 @@ class CatalogSchemaTest extends TestCase
         $book = Book::factory()->create();
         $author = Author::factory()->create();
 
-        DB::table('author_book')->insert(['book_id' => $book->id, 'author_id' => $author->id]);
+        DB::table('autor_libro')->insert(['libro_id' => $book->id, 'autor_id' => $author->id]);
 
         $this->expectException(QueryException::class);
 
-        DB::table('author_book')->insert(['book_id' => $book->id, 'author_id' => $author->id]);
+        DB::table('autor_libro')->insert(['libro_id' => $book->id, 'autor_id' => $author->id]);
     }
 
     public function test_relations_still_work_after_rebuilding_the_pivots(): void
@@ -72,6 +72,6 @@ class CatalogSchemaTest extends TestCase
 
         $this->assertTrue($book->authors()->whereKey($author->id)->exists());
         $this->assertTrue($book->categories()->whereKey($category->id)->exists());
-        $this->assertContains('description', $collection->getFillable());
+        $this->assertContains('descripcion', $collection->getFillable());
     }
 }

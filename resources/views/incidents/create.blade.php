@@ -21,39 +21,39 @@
                 <x-panel title="Datos del hecho" description="El lector y la fecha son obligatorios.">
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div class="sm:col-span-2">
-                            <x-input-label for="reader_user_id" value="Lector involucrado" />
-                            <select id="reader_user_id" name="reader_user_id" required
+                            <x-input-label for="lector_id" value="Lector involucrado" />
+                            <select id="lector_id" name="lector_id" required
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Seleccione un lector…</option>
                                 @foreach ($readers as $reader)
-                                    <option value="{{ $reader->id }}" @selected(old('reader_user_id') == $reader->id)>
-                                        {{ $reader->full_name }} — {{ $reader->identification_number }}
+                                    <option value="{{ $reader->id }}" @selected(old('lector_id') == $reader->id)>
+                                        {{ $reader->full_name }} — {{ $reader->cedula }}
                                     </option>
                                 @endforeach
                             </select>
-                            <x-input-error :messages="$errors->get('reader_user_id')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('lector_id')" class="mt-2" />
                         </div>
 
                         <div>
-                            <x-input-label for="occurred_at" value="Fecha y hora del hecho" />
-                            <input id="occurred_at" type="datetime-local" name="occurred_at"
-                                   value="{{ old('occurred_at', now()->format('Y-m-d\TH:i')) }}" required
+                            <x-input-label for="ocurrida_en" value="Fecha y hora del hecho" />
+                            <input id="ocurrida_en" type="datetime-local" name="ocurrida_en"
+                                   value="{{ old('ocurrida_en', now()->format('Y-m-d\TH:i')) }}" required
                                    class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee" />
-                            <x-input-error :messages="$errors->get('occurred_at')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('ocurrida_en')" class="mt-2" />
                         </div>
 
                         <div>
-                            <x-input-label for="description" value="Descripción del hecho" />
-                            <textarea id="description" name="description" rows="4" required
-                                class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">{{ old('description') }}</textarea>
-                            <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                            <x-input-label for="descripcion" value="Descripción del hecho" />
+                            <textarea id="descripcion" name="descripcion" rows="4" required
+                                class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">{{ old('descripcion') }}</textarea>
+                            <x-input-error :messages="$errors->get('descripcion')" class="mt-2" />
                         </div>
 
                         <div class="sm:col-span-2">
-                            <x-input-label for="observations" value="Observaciones (opcional)" />
-                            <textarea id="observations" name="observations" rows="3"
-                                class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">{{ old('observations') }}</textarea>
-                            <x-input-error :messages="$errors->get('observations')" class="mt-2" />
+                            <x-input-label for="observaciones" value="Observaciones (opcional)" />
+                            <textarea id="observaciones" name="observaciones" rows="3"
+                                class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">{{ old('observaciones') }}</textarea>
+                            <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
                         </div>
                     </div>
                 </x-panel>
@@ -62,33 +62,33 @@
                          description="Si relaciona una lectura y un ejemplar, deben corresponder entre sí y pertenecer al lector indicado.">
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <x-input-label for="reading_id" value="Lectura relacionada" />
-                            <select id="reading_id" name="reading_id"
+                            <x-input-label for="lectura_id" value="Lectura relacionada" />
+                            <select id="lectura_id" name="lectura_id"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Sin lectura relacionada</option>
                                 @foreach ($readings as $reading)
-                                    <option value="{{ $reading->id }}" @selected(old('reading_id') == $reading->id)>
+                                    <option value="{{ $reading->id }}" @selected(old('lectura_id') == $reading->id)>
                                         #{{ $reading->id }} · {{ $reading->reader?->full_name ?? 'Lector' }} ·
-                                        {{ $reading->bookCopy?->book?->title ?? 'Ejemplar' }}
-                                        ({{ $reading->started_at?->format('d/m/Y') }})
+                                        {{ $reading->bookCopy?->book?->titulo ?? 'Ejemplar' }}
+                                        ({{ $reading->iniciada_en?->format('d/m/Y') }})
                                     </option>
                                 @endforeach
                             </select>
-                            <x-input-error :messages="$errors->get('reading_id')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('lectura_id')" class="mt-2" />
                         </div>
 
                         <div>
-                            <x-input-label for="book_copy_id" value="Ejemplar afectado" />
-                            <select id="book_copy_id" name="book_copy_id"
+                            <x-input-label for="ejemplar_id" value="Ejemplar afectado" />
+                            <select id="ejemplar_id" name="ejemplar_id"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Sin ejemplar específico</option>
                                 @foreach ($copies as $copy)
-                                    <option value="{{ $copy->id }}" @selected(old('book_copy_id') == $copy->id)>
-                                        {{ $copy->book?->title ?? 'Ejemplar' }} — {{ $copy->barcode }}
+                                    <option value="{{ $copy->id }}" @selected(old('ejemplar_id') == $copy->id)>
+                                        {{ $copy->book?->titulo ?? 'Ejemplar' }} — {{ $copy->codigo_barras }}
                                     </option>
                                 @endforeach
                             </select>
-                            <x-input-error :messages="$errors->get('book_copy_id')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('ejemplar_id')" class="mt-2" />
                         </div>
                     </div>
                 </x-panel>

@@ -26,7 +26,7 @@ class DonorTest extends TestCase
     {
         $donor = Donor::factory()->create();
 
-        Donation::factory()->count(2)->create(['donor_id' => $donor->id]);
+        Donation::factory()->count(2)->create(['donante_id' => $donor->id]);
 
         $this->assertCount(2, $donor->donations);
         $this->assertInstanceOf(Donation::class, $donor->donations->first());
@@ -35,12 +35,12 @@ class DonorTest extends TestCase
     public function test_scopes_filter_by_type_and_search_contact_data(): void
     {
         $natural = Donor::factory()->natural()->create([
-            'name' => 'Ana Pérez',
-            'email' => 'ana@example.test',
+            'nombre' => 'Ana Pérez',
+            'correo' => 'ana@example.test',
         ]);
         $juridica = Donor::factory()->juridica()->create([
-            'name' => 'Fundación Cultura',
-            'phone' => '0414-123-4567',
+            'nombre' => 'Fundación Cultura',
+            'telefono' => '0414-123-4567',
         ]);
 
         $this->assertTrue(Donor::byType(Donor::TYPE_PERSONA_JURIDICA)->get()->contains($juridica));
@@ -54,7 +54,7 @@ class DonorTest extends TestCase
     public function test_soft_deleted_donor_stays_visible_from_its_donations(): void
     {
         $donor = Donor::factory()->create();
-        $donation = Donation::factory()->create(['donor_id' => $donor->id]);
+        $donation = Donation::factory()->create(['donante_id' => $donor->id]);
 
         $donor->delete();
 

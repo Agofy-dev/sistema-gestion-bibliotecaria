@@ -44,8 +44,8 @@ class SanctionModelsTest extends TestCase
         $director = User::factory()->create();
 
         $incident = Incident::factory()->create([
-            'reader_user_id' => $reader->id,
-            'registered_by_user_id' => $director->id,
+            'lector_id' => $reader->id,
+            'registrado_por_id' => $director->id,
         ]);
 
         $this->assertTrue($incident->reader->is($reader));
@@ -72,18 +72,18 @@ class SanctionModelsTest extends TestCase
 
         $suspension = SanctionRule::factory()->suspension(15)->create();
         $this->assertTrue($suspension->requiresDuration());
-        $this->assertSame(15, $suspension->duration_days);
+        $this->assertSame(15, $suspension->dias_duracion);
         $this->assertSame(2, SanctionRule::query()->active()->count());
         $this->assertSame('Suspensión temporal', $suspension->measureLabel());
     }
 
     public function test_sanction_rule_restricts_only_the_permissions_attached(): void
     {
-        $permission = Permission::factory()->create(['name' => 'read_in_room']);
+        $permission = Permission::factory()->create(['codigo' => 'read_in_room']);
         $rule = SanctionRule::factory()->restricting($permission)->create();
 
         $this->assertCount(1, $rule->fresh()->permissions);
-        $this->assertSame('read_in_room', $rule->fresh()->permissions->first()->name);
+        $this->assertSame('read_in_room', $rule->fresh()->permissions->first()->codigo);
     }
 
     public function test_sanction_exposes_status_relations_and_labels(): void
@@ -106,7 +106,7 @@ class SanctionModelsTest extends TestCase
         $this->assertNotNull($sanction->decidedBy);
         $this->assertNull($sanction->closedBy);
         $this->assertSame('Vigente', $sanction->statusLabel());
-        $this->assertSame(30, $sanction->duration_days_snapshot);
+        $this->assertSame(30, $sanction->dias_duracion_instantanea);
         $this->assertSame(1, Sanction::query()->active()->count());
     }
 
@@ -115,11 +115,11 @@ class SanctionModelsTest extends TestCase
         $director = User::factory()->create();
 
         $sanction = Sanction::factory()->closedSanction()->create([
-            'closed_by_user_id' => $director->id,
+            'cerrado_por_id' => $director->id,
         ]);
 
         $this->assertFalse($sanction->isActive());
-        $this->assertNotNull($sanction->closed_at);
+        $this->assertNotNull($sanction->cerrada_en);
         $this->assertTrue($sanction->closedBy->is($director));
         $this->assertSame(0, Sanction::query()->active()->count());
     }
@@ -132,18 +132,18 @@ class SanctionModelsTest extends TestCase
         $rules = SanctionRule::query()->with('permissions')->get();
         $this->assertCount(5, $rules);
 
-        $permissions = DB::table('sanction_rule_permissions')->count();
+        $permissions = DB::table('regla_sancion_permiso')->count();
 
         $this->seed(SanctionRuleSeeder::class);
 
         $this->assertSame(5, SanctionRule::query()->count());
-        $this->assertSame($permissions, DB::table('sanction_rule_permissions')->count());
+        $this->assertSame($permissions, DB::table('regla_sancion_permiso')->count());
 
-        $suspension = SanctionRule::query()->where('conduct', 'Reincidencia en daños')->firstOrFail();
-        $this->assertSame(SanctionRule::MEASURE_SUSPENSION_TEMPORAL, $suspension->measure_type);
-        $this->assertSame(30, $suspension->duration_days);
+        $suspension = SanctionRule::query()->where('conducta', 'Reincidencia en daños')->firstOrFail();
+        $this->assertSame(SanctionRule::MEASURE_SUSPENSION_TEMPORAL, $suspension->tipo_medida);
+        $this->assertSame(30, $suspension->dias_duracion);
 
-        $blocking = SanctionRule::query()->where('conduct', 'Sustraer un ejemplar')->firstOrFail();
+        $blocking = SanctionRule::query()->where('conducta', 'Sustraer un ejemplar')->firstOrFail();
         $this->assertCount(5, $blocking->permissions);
     }
 }

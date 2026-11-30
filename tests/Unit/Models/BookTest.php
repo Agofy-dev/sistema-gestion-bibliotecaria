@@ -21,14 +21,14 @@ class BookTest extends TestCase
     public function test_book_can_be_created_without_isbn(): void
     {
         $book = Book::create([
-            'title' => 'Obra sin ISBN',
-            'observations' => 'Ficha incompleta.',
+            'titulo' => 'Obra sin ISBN',
+            'observaciones' => 'Ficha incompleta.',
         ]);
 
         $this->assertNull($book->isbn);
-        $this->assertDatabaseHas('books', [
+        $this->assertDatabaseHas('libros', [
             'id' => $book->id,
-            'title' => 'Obra sin ISBN',
+            'titulo' => 'Obra sin ISBN',
             'isbn' => null,
         ]);
     }
@@ -36,60 +36,60 @@ class BookTest extends TestCase
     public function test_book_persists_the_bibliographic_fields(): void
     {
         $book = Book::create([
-            'title' => 'Rayuela',
-            'edition' => '2a edición',
-            'publication_city' => 'Cumaná',
-            'publisher' => 'Editorial Institucional',
-            'publication_year' => '1963',
-            'page_count' => '736',
-            'volume' => 'Tomo I',
+            'titulo' => 'Rayuela',
+            'edicion' => '2a edición',
+            'ciudad_publicacion' => 'Cumaná',
+            'editorial' => 'Editorial Institucional',
+            'anio_publicacion' => '1963',
+            'numero_paginas' => '736',
+            'volumen' => 'Tomo I',
             'isbn' => '9780307474728',
-            'observations' => 'Primera impresión.',
-            'dewey_cutter' => '863.6 C828',
+            'observaciones' => 'Primera impresión.',
+            'codigo_dewey_cutter' => '863.6 C828',
             'imagen_portada' => 'portadas/rayuela.webp',
         ]);
 
         $book->refresh();
 
-        $this->assertSame('Rayuela', $book->title);
-        $this->assertSame('2a edición', $book->edition);
-        $this->assertSame('Cumaná', $book->publication_city);
-        $this->assertSame('Editorial Institucional', $book->publisher);
-        $this->assertSame(1963, $book->publication_year);
-        $this->assertSame(736, $book->page_count);
-        $this->assertSame('Tomo I', $book->volume);
+        $this->assertSame('Rayuela', $book->titulo);
+        $this->assertSame('2a edición', $book->edicion);
+        $this->assertSame('Cumaná', $book->ciudad_publicacion);
+        $this->assertSame('Editorial Institucional', $book->editorial);
+        $this->assertSame(1963, $book->anio_publicacion);
+        $this->assertSame(736, $book->numero_paginas);
+        $this->assertSame('Tomo I', $book->volumen);
         $this->assertSame('9780307474728', $book->isbn);
-        $this->assertSame('Primera impresión.', $book->observations);
-        $this->assertSame('863.6 C828', $book->dewey_cutter);
+        $this->assertSame('Primera impresión.', $book->observaciones);
+        $this->assertSame('863.6 C828', $book->codigo_dewey_cutter);
         $this->assertSame('portadas/rayuela.webp', $book->imagen_portada);
     }
 
     public function test_books_table_matches_the_target_columns(): void
     {
-        $columns = DB::getSchemaBuilder()->getColumnListing('books');
+        $columns = DB::getSchemaBuilder()->getColumnListing('libros');
 
         $this->assertEqualsCanonicalizing([
             'id',
-            'title',
-            'edition',
-            'publication_city',
-            'publisher',
-            'publication_year',
-            'page_count',
-            'volume',
+            'titulo',
+            'edicion',
+            'ciudad_publicacion',
+            'editorial',
+            'anio_publicacion',
+            'numero_paginas',
+            'volumen',
             'isbn',
-            'observations',
-            'dewey_cutter',
+            'observaciones',
+            'codigo_dewey_cutter',
             'imagen_portada',
             'created_at',
             'updated_at',
             'deleted_at',
         ], $columns);
 
-        $this->assertNotContains('book_collection_id', $columns);
+        $this->assertNotContains('coleccion_libro_id', $columns);
 
-        $this->assertNotContains('titulo', $columns);
-        $this->assertNotContains('descripcion', $columns);
+        $this->assertNotContains('title', $columns);
+        $this->assertNotContains('description', $columns);
         $this->assertNotContains('stock', $columns);
         $this->assertNotContains('estado', $columns);
     }
@@ -140,7 +140,7 @@ class BookTest extends TestCase
     public function test_has_many_copies(): void
     {
         $book = Book::factory()->create();
-        BookCopy::factory()->create(['book_id' => $book->id]);
+        BookCopy::factory()->create(['libro_id' => $book->id]);
 
         $this->assertCount(1, $book->fresh()->copies);
     }
@@ -150,15 +150,15 @@ class BookTest extends TestCase
         $book = Book::factory()->create();
         $book->delete();
 
-        $this->assertSoftDeleted('books', ['id' => $book->id]);
+        $this->assertSoftDeleted('libros', ['id' => $book->id]);
         $this->assertNull(Book::find($book->id));
     }
 
     public function test_filtered_query_searches_title_and_isbn(): void
     {
         $service = app(BookService::class);
-        Book::factory()->create(['title' => 'Rayuela Única', 'isbn' => '9781111111111']);
-        Book::factory()->create(['title' => 'Otro Título', 'isbn' => '9782222222222']);
+        Book::factory()->create(['titulo' => 'Rayuela Única', 'isbn' => '9781111111111']);
+        Book::factory()->create(['titulo' => 'Otro Título', 'isbn' => '9782222222222']);
 
         $this->assertEquals(1, $service->filteredQuery('rayuela')->count());
         $this->assertEquals(1, $service->filteredQuery('9782222222222')->count());

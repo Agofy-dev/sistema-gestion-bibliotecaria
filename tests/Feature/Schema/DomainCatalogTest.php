@@ -31,7 +31,7 @@ class DomainCatalogTest extends TestCase
 
         $this->assertSame(
             ['bibliotecario', 'director', 'lector'],
-            Role::query()->orderBy('name')->pluck('name')->all()
+            Role::query()->orderBy('nombre')->pluck('nombre')->all()
         );
 
         $this->assertSame(['ACTIVA', 'DESHABILITADA'], [User::STATUS_ACTIVA, User::STATUS_DESHABILITADA]);

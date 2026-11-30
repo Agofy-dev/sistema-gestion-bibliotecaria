@@ -23,19 +23,19 @@ class InspectionService
     /**
      * @throws BusinessRuleException si la lectura ya está finalizada o el resultado no es válido
      */
-    public function inspect(Reading $reading, User $inspector, string $result, ?string $observations): Inspection
+    public function inspect(Reading $reading, User $inspector, string $result, ?string $observaciones): Inspection
     {
         $this->assertValidResult($result);
         $this->assertDirectorForRestricted($reading, $inspector);
 
         if (! $reading->isActive()) {
             throw new BusinessRuleException(
-                'result',
+                'resultado',
                 'La lectura ya fue finalizada; registre una corrección sobre la inspección vigente.'
             );
         }
 
-        return DB::transaction(function () use ($reading, $inspector, $result, $observations): Inspection {
+        return DB::transaction(function () use ($reading, $inspector, $result, $observaciones): Inspection {
             /** @var Reading|null $locked */
             $locked = Reading::query()
                 ->whereKey($reading->getKey())
@@ -44,14 +44,14 @@ class InspectionService
 
             if ($locked === null || ! $locked->isActive()) {
                 throw new BusinessRuleException(
-                    'result',
+                    'resultado',
                     'La lectura ya fue finalizada por otra operación.'
                 );
             }
 
             if ($locked->inspections()->exists()) {
                 throw new BusinessRuleException(
-                    'result',
+                    'resultado',
                     'La lectura ya tiene una inspección registrada.'
                 );
             }
@@ -59,24 +59,24 @@ class InspectionService
             $inspectedAt = now();
 
             $inspection = Inspection::create([
-                'reading_id' => $locked->id,
-                'inspected_by_user_id' => $inspector->id,
-                'inspected_at' => $inspectedAt,
-                'result' => $result,
-                'observations' => $observations,
-                'corrects_inspection_id' => null,
+                'lectura_id' => $locked->id,
+                'inspeccionado_por_id' => $inspector->id,
+                'inspeccionada_en' => $inspectedAt,
+                'resultado' => $result,
+                'observaciones' => $observaciones,
+                'corrige_inspeccion_id' => null,
             ]);
 
-            $locked->update(['finalized_at' => $inspectedAt]);
+            $locked->update(['finalizada_en' => $inspectedAt]);
 
             activity()
                 ->performedOn($locked)
                 ->causedBy($inspector)
                 ->withProperties([
                     'inspection_id' => $inspection->id,
-                    'result' => $result,
-                    'observations' => $observations,
-                    'inspected_at' => $inspectedAt->toIso8601String(),
+                    'resultado' => $result,
+                    'observaciones' => $observaciones,
+                    'inspeccionada_en' => $inspectedAt->toIso8601String(),
                 ])
                 ->log('Inspección física de devolución registrada (RN-04).');
 
@@ -89,13 +89,13 @@ class InspectionService
      *
      * @throws BusinessRuleException si la original ya fue corregida, es una corrección o la lectura no está finalizada
      */
-    public function correct(Inspection $original, User $inspector, string $result, ?string $observations): Inspection
+    public function correct(Inspection $original, User $inspector, string $result, ?string $observaciones): Inspection
     {
         $this->assertValidResult($result);
 
         if ($original->isCorrection()) {
             throw new BusinessRuleException(
-                'result',
+                'resultado',
                 'Una corrección no puede corregirse; corrija la inspección original.'
             );
         }
@@ -103,19 +103,19 @@ class InspectionService
         $reading = $original->reading;
 
         if ($reading === null) {
-            throw new BusinessRuleException('result', 'La inspección no tiene una lectura asociada.');
+            throw new BusinessRuleException('resultado', 'La inspección no tiene una lectura asociada.');
         }
 
         if ($reading->isActive()) {
             throw new BusinessRuleException(
-                'result',
+                'resultado',
                 'La lectura aún está activa; use la finalización con inspección.'
             );
         }
 
         $this->assertDirectorForRestricted($reading, $inspector);
 
-        return DB::transaction(function () use ($original, $inspector, $result, $observations, $reading): Inspection {
+        return DB::transaction(function () use ($original, $inspector, $result, $observaciones, $reading): Inspection {
             /** @var Inspection|null $lockedOriginal */
             $lockedOriginal = Inspection::query()
                 ->whereKey($original->getKey())
@@ -123,30 +123,30 @@ class InspectionService
                 ->first();
 
             if ($lockedOriginal === null) {
-                throw new BusinessRuleException('result', 'La inspección original ya no existe.');
+                throw new BusinessRuleException('resultado', 'La inspección original ya no existe.');
             }
 
-            if ($lockedOriginal->corrects_inspection_id !== null) {
+            if ($lockedOriginal->corrige_inspeccion_id !== null) {
                 throw new BusinessRuleException(
-                    'result',
+                    'resultado',
                     'Una corrección no puede corregirse; corrija la inspección original.'
                 );
             }
 
             if ($lockedOriginal->correction()->exists()) {
                 throw new BusinessRuleException(
-                    'result',
+                    'resultado',
                     'Esta inspección ya fue corregida; cada original admite una sola corrección.'
                 );
             }
 
             $correction = Inspection::create([
-                'reading_id' => $lockedOriginal->reading_id,
-                'inspected_by_user_id' => $inspector->id,
-                'inspected_at' => now(),
-                'result' => $result,
-                'observations' => $observations,
-                'corrects_inspection_id' => $lockedOriginal->id,
+                'lectura_id' => $lockedOriginal->lectura_id,
+                'inspeccionado_por_id' => $inspector->id,
+                'inspeccionada_en' => now(),
+                'resultado' => $result,
+                'observaciones' => $observaciones,
+                'corrige_inspeccion_id' => $lockedOriginal->id,
             ]);
 
             activity()
@@ -154,9 +154,9 @@ class InspectionService
                 ->causedBy($inspector)
                 ->withProperties([
                     'inspection_id' => $correction->id,
-                    'corrects_inspection_id' => $lockedOriginal->id,
-                    'result' => $result,
-                    'observations' => $observations,
+                    'corrige_inspeccion_id' => $lockedOriginal->id,
+                    'resultado' => $result,
+                    'observaciones' => $observaciones,
                 ])
                 ->log('Corrección de inspección física registrada (RN-04).');
 
@@ -168,7 +168,7 @@ class InspectionService
     {
         if (! array_key_exists($result, Inspection::RESULTS)) {
             throw new BusinessRuleException(
-                'result',
+                'resultado',
                 'El resultado de la inspección debe ser BUENAS_CONDICIONES o CON_DAÑOS.'
             );
         }
@@ -178,7 +178,7 @@ class InspectionService
     {
         $copy = $reading->bookCopy;
 
-        if ($copy !== null && $copy->is_restricted && ! $inspector->hasRole('director')) {
+        if ($copy !== null && $copy->es_restringido && ! $inspector->hasRole('director')) {
             abort(403, 'Solo el Director puede inspeccionar ejemplares restringidos (RN-06).');
         }
     }

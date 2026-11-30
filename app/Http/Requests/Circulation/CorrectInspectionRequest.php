@@ -22,8 +22,8 @@ class CorrectInspectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'result' => ['required', 'string', Rule::in(array_keys(Inspection::RESULTS))],
-            'observations' => ['nullable', 'string', 'max:2000'],
+            'resultado' => ['required', 'string', Rule::in(array_keys(Inspection::RESULTS))],
+            'observaciones' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -33,9 +33,9 @@ class CorrectInspectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'result.required' => 'Debe registrar el resultado corregido de la inspección.',
-            'result.in' => 'El resultado debe ser «Buenas condiciones» o «Con daños».',
-            'observations.max' => 'Las observaciones no pueden exceder los :max caracteres.',
+            'resultado.required' => 'Debe registrar el resultado corregido de la inspección.',
+            'resultado.in' => 'El resultado debe ser «Buenas condiciones» o «Con daños».',
+            'observaciones.max' => 'Las observaciones no pueden exceder los :max caracteres.',
         ];
     }
 }

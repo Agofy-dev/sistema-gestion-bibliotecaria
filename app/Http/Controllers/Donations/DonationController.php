@@ -23,15 +23,15 @@ class DonationController extends Controller
     public function index(IndexDonationRequest $request): View
     {
         $search = trim((string) ($request->validated('search') ?? ''));
-        $status = (string) ($request->validated('status') ?? '');
-        $donationType = (string) ($request->validated('donation_type') ?? '');
+        $status = (string) ($request->validated('estado') ?? '');
+        $donationType = (string) ($request->validated('tipo_donacion') ?? '');
 
         $donations = Donation::query()
             ->with(['donor', 'registeredBy', 'decidedBy'])
             ->search($search)
             ->byStatus($status)
             ->byType($donationType)
-            ->orderByDesc('received_at')
+            ->orderByDesc('recibida_en')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -49,7 +49,7 @@ class DonationController extends Controller
     public function create(): View
     {
         return view('donations.create', [
-            'donors' => Donor::query()->orderBy('name')->get(),
+            'donors' => Donor::query()->orderBy('nombre')->get(),
             'donationTypes' => Donation::types(),
             'currencies' => Donation::currencies(),
         ]);

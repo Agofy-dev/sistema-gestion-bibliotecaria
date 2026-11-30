@@ -24,59 +24,59 @@
             @else
                 <x-panel>
                     <form method="POST" action="{{ route('donations.store') }}" class="space-y-6"
-                          x-data="{ donationType: {{ \Illuminate\Support\Js::from(old('donation_type', \App\Models\Donation::TYPE_BIBLIOGRAFICA)) }} }">
+                          x-data="{ donationType: {{ \Illuminate\Support\Js::from(old('tipo_donacion', \App\Models\Donation::TYPE_BIBLIOGRAFICA)) }} }">
                         @csrf
 
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
-                                <x-input-label for="donor_id" value="Donante *" />
-                                <select id="donor_id" name="donor_id" required
+                                <x-input-label for="donante_id" value="Donante *" />
+                                <select id="donante_id" name="donante_id" required
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                    aria-describedby="donor_id-error" aria-invalid="{{ $errors->has('donor_id') ? 'true' : 'false' }}">
+                                    aria-describedby="donante_id-error" aria-invalid="{{ $errors->has('donante_id') ? 'true' : 'false' }}">
                                     <option value="">Seleccione un donante</option>
                                     @foreach ($donors as $donor)
-                                        <option value="{{ $donor->id }}" @selected(old('donor_id') == $donor->id)>
-                                            {{ $donor->name }} — {{ \App\Models\Donor::types()[$donor->donor_type] ?? $donor->donor_type }}
+                                        <option value="{{ $donor->id }}" @selected(old('donante_id') == $donor->id)>
+                                            {{ $donor->nombre }} — {{ \App\Models\Donor::types()[$donor->tipo_donante] ?? $donor->tipo_donante }}
                                         </option>
                                     @endforeach
                                 </select>
-                                <div id="donor_id-error">
-                                    <x-input-error :messages="$errors->get('donor_id')" class="mt-2" />
+                                <div id="donante_id-error">
+                                    <x-input-error :messages="$errors->get('donante_id')" class="mt-2" />
                                 </div>
                             </div>
 
                             <div>
-                                <x-input-label for="donation_type" value="Tipo de donación *" />
-                                <select id="donation_type" name="donation_type" required x-model="donationType"
+                                <x-input-label for="tipo_donacion" value="Tipo de donación *" />
+                                <select id="tipo_donacion" name="tipo_donacion" required x-model="donationType"
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                    aria-describedby="donation_type-error" aria-invalid="{{ $errors->has('donation_type') ? 'true' : 'false' }}">
+                                    aria-describedby="tipo_donacion-error" aria-invalid="{{ $errors->has('tipo_donacion') ? 'true' : 'false' }}">
                                     @foreach ($donationTypes as $key => $label)
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
-                                <div id="donation_type-error">
-                                    <x-input-error :messages="$errors->get('donation_type')" class="mt-2" />
+                                <div id="tipo_donacion-error">
+                                    <x-input-error :messages="$errors->get('tipo_donacion')" class="mt-2" />
                                 </div>
                             </div>
 
                             <div>
-                                <x-input-label for="received_at" value="Fecha de recepción *" />
-                                <x-text-input id="received_at" name="received_at" type="date"
-                                    value="{{ old('received_at', now()->format('Y-m-d')) }}" class="mt-1 block w-full" required
-                                    aria-describedby="received_at-error" aria-invalid="{{ $errors->has('received_at') ? 'true' : 'false' }}" />
-                                <div id="received_at-error">
-                                    <x-input-error :messages="$errors->get('received_at')" class="mt-2" />
+                                <x-input-label for="recibida_en" value="Fecha de recepción *" />
+                                <x-text-input id="recibida_en" name="recibida_en" type="date"
+                                    value="{{ old('recibida_en', now()->format('Y-m-d')) }}" class="mt-1 block w-full" required
+                                    aria-describedby="recibida_en-error" aria-invalid="{{ $errors->has('recibida_en') ? 'true' : 'false' }}" />
+                                <div id="recibida_en-error">
+                                    <x-input-error :messages="$errors->get('recibida_en')" class="mt-2" />
                                 </div>
                             </div>
 
                             <div>
-                                <x-input-label for="description" value="Descripción de lo recibido *" />
-                                <textarea id="description" name="description" rows="3" required
+                                <x-input-label for="descripcion" value="Descripción de lo recibido *" />
+                                <textarea id="descripcion" name="descripcion" rows="3" required
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee"
                                     placeholder="Detalle general de los libros, artículos o aporte recibido..."
-                                    aria-describedby="description-error" aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}">{{ old('description') }}</textarea>
-                                <div id="description-error">
-                                    <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                                    aria-describedby="descripcion-error" aria-invalid="{{ $errors->has('descripcion') ? 'true' : 'false' }}">{{ old('descripcion') }}</textarea>
+                                <div id="descripcion-error">
+                                    <x-input-error :messages="$errors->get('descripcion')" class="mt-2" />
                                 </div>
                             </div>
                         </div>
@@ -84,40 +84,40 @@
                         <div x-show="donationType === '{{ \App\Models\Donation::TYPE_MONETARIA }}'" x-cloak
                              class="grid grid-cols-1 gap-6 rounded-md border border-line bg-surface-muted/60 p-4 md:grid-cols-2">
                             <div>
-                                <x-input-label for="amount" value="Importe *" />
-                                <x-text-input id="amount" name="amount" type="number" step="0.01" min="0.01"
-                                    value="{{ old('amount') }}" class="mt-1 block w-full"
+                                <x-input-label for="monto" value="Importe *" />
+                                <x-text-input id="monto" name="monto" type="number" step="0.01" min="0.01"
+                                    value="{{ old('monto') }}" class="mt-1 block w-full"
                                     x-bind:required="donationType === '{{ \App\Models\Donation::TYPE_MONETARIA }}'"
-                                    aria-describedby="amount-error" aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}" />
-                                <div id="amount-error">
-                                    <x-input-error :messages="$errors->get('amount')" class="mt-2" />
+                                    aria-describedby="monto-error" aria-invalid="{{ $errors->has('monto') ? 'true' : 'false' }}" />
+                                <div id="monto-error">
+                                    <x-input-error :messages="$errors->get('monto')" class="mt-2" />
                                 </div>
                             </div>
                             <div>
-                                <x-input-label for="currency" value="Moneda *" />
-                                <select id="currency" name="currency"
+                                <x-input-label for="moneda" value="Moneda *" />
+                                <select id="moneda" name="moneda"
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
                                     x-bind:required="donationType === '{{ \App\Models\Donation::TYPE_MONETARIA }}'"
-                                    aria-describedby="currency-error" aria-invalid="{{ $errors->has('currency') ? 'true' : 'false' }}">
+                                    aria-describedby="moneda-error" aria-invalid="{{ $errors->has('moneda') ? 'true' : 'false' }}">
                                     <option value="">Seleccione una moneda</option>
                                     @foreach ($currencies as $key => $label)
-                                        <option value="{{ $key }}" @selected(old('currency') === $key)>{{ $label }}</option>
+                                        <option value="{{ $key }}" @selected(old('moneda') === $key)>{{ $label }}</option>
                                     @endforeach
                                 </select>
-                                <div id="currency-error">
-                                    <x-input-error :messages="$errors->get('currency')" class="mt-2" />
+                                <div id="moneda-error">
+                                    <x-input-error :messages="$errors->get('moneda')" class="mt-2" />
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="observations" value="Observaciones" />
-                            <textarea id="observations" name="observations" rows="2"
+                            <x-input-label for="observaciones" value="Observaciones" />
+                            <textarea id="observaciones" name="observaciones" rows="2"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee"
                                 placeholder="Notas adicionales sobre la entrega..."
-                                aria-describedby="observations-error" aria-invalid="{{ $errors->has('observations') ? 'true' : 'false' }}">{{ old('observations') }}</textarea>
-                            <div id="observations-error">
-                                <x-input-error :messages="$errors->get('observations')" class="mt-2" />
+                                aria-describedby="observaciones-error" aria-invalid="{{ $errors->has('observaciones') ? 'true' : 'false' }}">{{ old('observaciones') }}</textarea>
+                            <div id="observaciones-error">
+                                <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
                             </div>
                         </div>
 

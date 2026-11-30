@@ -57,20 +57,20 @@ class SmokeRoutesTest extends TestCase
         $book->categories()->attach($category);
         $book->collections()->attach($collection);
 
-        $copy = BookCopy::factory()->create(['book_id' => $book->id]);
-        $reader = User::factory()->create(['role_id' => Role::byKey('lector')->id]);
+        $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
+        $reader = User::factory()->create(['rol_id' => Role::byKey('lector')->id]);
         $reading = Reading::factory()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ]);
 
         $donor = Donor::factory()->create();
-        $donation = Donation::factory()->create(['donor_id' => $donor->id]);
-        $incident = Incident::factory()->create(['reader_user_id' => $reader->id]);
+        $donation = Donation::factory()->create(['donante_id' => $donor->id]);
+        $incident = Incident::factory()->create(['lector_id' => $reader->id]);
         $rule = SanctionRule::factory()->create();
         $sanction = Sanction::factory()->create([
-            'incident_id' => $incident->id,
-            'sanction_rule_id' => $rule->id,
+            'incidencia_id' => $incident->id,
+            'regla_sancion_id' => $rule->id,
         ]);
 
         return compact(
@@ -156,7 +156,7 @@ class SmokeRoutesTest extends TestCase
         $data = $this->fixture();
 
         foreach (['director', 'bibliotecario', 'lector'] as $roleKey) {
-            $user = User::factory()->create(['role_id' => Role::byKey($roleKey)->id]);
+            $user = User::factory()->create(['rol_id' => Role::byKey($roleKey)->id]);
 
             foreach ($this->routes($data) as [$name, $parameters]) {
                 $status = $this->actingAs($user)

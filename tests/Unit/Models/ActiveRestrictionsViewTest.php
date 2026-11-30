@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * F5-T8 · Vista `v_active_restrictions` (solo PostgreSQL).
+ * F5-T8 · Vista `v_restricciones_activas` (solo PostgreSQL).
  *
  * @group pgsql
  */
@@ -29,7 +29,7 @@ class ActiveRestrictionsViewTest extends TestCase
         parent::setUp();
 
         if (DB::getDriverName() !== 'pgsql') {
-            $this->markTestSkipped('v_active_restrictions solo existe en PostgreSQL; en SQLite se usa User::activeRestrictions().');
+            $this->markTestSkipped('v_restricciones_activas solo existe en PostgreSQL; en SQLite se usa User::activeRestrictions().');
         }
 
         $this->seed(PermissionSeeder::class);
@@ -39,18 +39,18 @@ class ActiveRestrictionsViewTest extends TestCase
     {
         $reader = User::factory()->create();
         $director = User::factory()->create();
-        $permission = Permission::query()->where('name', 'read_in_room')->firstOrFail();
+        $permission = Permission::query()->where('codigo', 'read_in_room')->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
         $incident = Incident::factory()->pendingIncident()->create([
-            'reader_user_id' => $reader->id,
+            'lector_id' => $reader->id,
         ]);
 
         $sanction = app(SanctionService::class)->apply($incident, $rule, $director);
 
-        $rows = DB::table('v_active_restrictions')->where('reader_user_id', $reader->id)->get();
+        $rows = DB::table('v_restricciones_activas')->where('lector_id', $reader->id)->get();
 
         $this->assertCount(1, $rows);
-        $this->assertSame('read_in_room', $rows->first()->permission_name);
+        $this->assertSame('read_in_room', $rows->first()->permiso_codigo);
         $this->assertSame($sanction->id, $rows->first()->sanction_id);
 
         // Al levantar la sanción desaparece de la vista.
@@ -58,7 +58,7 @@ class ActiveRestrictionsViewTest extends TestCase
 
         $this->assertSame(
             0,
-            DB::table('v_active_restrictions')->where('reader_user_id', $reader->id)->count()
+            DB::table('v_restricciones_activas')->where('lector_id', $reader->id)->count()
         );
     }
 }

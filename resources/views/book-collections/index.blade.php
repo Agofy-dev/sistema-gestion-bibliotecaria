@@ -67,10 +67,10 @@
                                         #{{ $collection->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $collection->name }}
+                                        {{ $collection->nombre }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $collection->description ?? '—' }}
+                                        {{ $collection->descripcion ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-ink">
                                         {{ $collection->books_count }}

@@ -20,13 +20,13 @@
 
             {{-- Ficha del autor --}}
             <x-panel
-                :title="$author->name"
+                :title="$author->nombre"
                 :description="'Autor #'.$author->id"
                 :padded="false">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
-                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $author->name }}</dd>
+                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $author->nombre }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>

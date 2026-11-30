@@ -30,11 +30,11 @@ class GeneradorReportesTest extends TestCase
         $reader = User::factory()->create();
         $copy = BookCopy::factory()->create();
         $reading = Reading::factory()->finalized()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ]);
         $donation = Donation::factory()->accepted()->create();
-        $incident = Incident::factory()->sanctioned()->create(['reader_user_id' => $reader->id]);
+        $incident = Incident::factory()->sanctioned()->create(['lector_id' => $reader->id]);
         $sanction = Sanction::factory()->forIncident($incident)->create();
 
         $generador = new GeneradorReportes;
@@ -63,8 +63,8 @@ class GeneradorReportesTest extends TestCase
 
     public function test_filtra_lecturas_por_estado_y_rango_de_fechas(): void
     {
-        $active = Reading::factory()->create(['started_at' => now()]);
-        Reading::factory()->finalized()->create(['started_at' => now()->subMonth()]);
+        $active = Reading::factory()->create(['iniciada_en' => now()]);
+        Reading::factory()->finalized()->create(['iniciada_en' => now()->subMonth()]);
 
         $generador = new GeneradorReportes;
 
@@ -89,7 +89,7 @@ class GeneradorReportesTest extends TestCase
         $occupied = BookCopy::factory()->create();
         $lost = BookCopy::factory()->lost()->create();
 
-        Reading::factory()->create(['book_copy_id' => $occupied->id]);
+        Reading::factory()->create(['ejemplar_id' => $occupied->id]);
 
         // El número de consultas no depende de la cantidad de ejemplares:
         // disponibilidad y última inspección viajan como subconsultas.
@@ -123,7 +123,7 @@ class GeneradorReportesTest extends TestCase
     public function test_filtra_donaciones_por_estado_y_entidad(): void
     {
         $donor = Donor::factory()->create();
-        $accepted = Donation::factory()->accepted()->create(['donor_id' => $donor->id]);
+        $accepted = Donation::factory()->accepted()->create(['donante_id' => $donor->id]);
         Donation::factory()->received()->create();
 
         $generador = new GeneradorReportes;
@@ -142,10 +142,10 @@ class GeneradorReportesTest extends TestCase
         $other = User::factory()->create();
 
         Sanction::factory()->create([
-            'incident_id' => Incident::factory()->sanctioned()->create(['reader_user_id' => $reader->id])->id,
+            'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $reader->id])->id,
         ]);
         Sanction::factory()->lifted()->create([
-            'incident_id' => Incident::factory()->sanctioned()->create(['reader_user_id' => $other->id])->id,
+            'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $other->id])->id,
         ]);
 
         $generador = new GeneradorReportes;

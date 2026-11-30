@@ -18,15 +18,15 @@
                 </x-slot>
             </x-page-header>
 
-            <x-panel :padded="false" :title="$category->name" :description="'Categoría #'.$category->id">
+            <x-panel :padded="false" :title="$category->nombre" :description="'Categoría #'.$category->id">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
-                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $category->name }}</dd>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $category->nombre }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $category->description ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $category->descripcion ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>

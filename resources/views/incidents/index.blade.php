@@ -1,6 +1,6 @@
 <x-app-layout>
     @php
-        $statusValue = $filters['status'] ?? '';
+        $statusValue = $filters['estado'] ?? '';
         $readerValue = $filters['reader'] ?? '';
         $hasFilters = $statusValue !== '' || $readerValue !== '';
     @endphp
@@ -42,7 +42,7 @@
                         </div>
                         <div>
                             <label for="incidents-status" class="sr-only">Filtrar por estado</label>
-                            <select id="incidents-status" name="status"
+                            <select id="incidents-status" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las incidencias</option>
                                 @foreach (\App\Models\Incident::statuses() as $value => $label)
@@ -96,17 +96,17 @@
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-semibold text-ink">{{ $incident->reader?->full_name ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $incident->reader?->identification_number ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $incident->reader?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
-                                            {{ $incident->occurred_at?->format('d/m/Y H:i') ?? '—' }}
+                                            {{ $incident->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="max-w-md px-6 py-4 text-sm text-ink">
-                                            {{ \Illuminate\Support\Str::limit($incident->description, 90) }}
+                                            {{ \Illuminate\Support\Str::limit($incident->descripcion, 90) }}
                                         </td>
                                         <td class="px-6 py-4">
                                             @php
-                                                $variant = match ($incident->status) {
+                                                $variant = match ($incident->estado) {
                                                     \App\Models\Incident::STATUS_SANCIONADA => 'danger',
                                                     \App\Models\Incident::STATUS_SIN_SANCION => 'success',
                                                     default => 'warning',

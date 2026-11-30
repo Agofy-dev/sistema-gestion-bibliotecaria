@@ -40,7 +40,7 @@ class InspectionServiceTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -63,13 +63,13 @@ class InspectionServiceTest extends TestCase
 
         $reading->refresh();
 
-        $this->assertTrue($reading->finalized_at->equalTo($inspection->inspected_at));
+        $this->assertTrue($reading->finalizada_en->equalTo($inspection->inspeccionada_en));
         $this->assertFalse($reading->isActive());
-        $this->assertDatabaseHas('inspections', [
+        $this->assertDatabaseHas('inspecciones', [
             'id' => $inspection->id,
-            'reading_id' => $reading->id,
-            'inspected_by_user_id' => $inspector->id,
-            'corrects_inspection_id' => null,
+            'lectura_id' => $reading->id,
+            'inspeccionado_por_id' => $inspector->id,
+            'corrige_inspeccion_id' => null,
         ]);
     }
 
@@ -91,14 +91,14 @@ class InspectionServiceTest extends TestCase
         $actor = $this->userWithRole('bibliotecario');
 
         $finalized = app(ReadingService::class)->finalize($reading, $actor, [
-            'result' => Inspection::RESULT_CON_DANOS,
-            'observations' => 'Marca de humedad.',
+            'resultado' => Inspection::RESULT_CON_DANOS,
+            'observaciones' => 'Marca de humedad.',
         ]);
 
         $this->assertFalse($finalized->isActive());
-        $this->assertNotNull($finalized->finalized_at);
+        $this->assertNotNull($finalized->finalizada_en);
         $this->assertSame(1, $finalized->inspections()->count());
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $finalized->inspections()->first()->result);
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $finalized->inspections()->first()->resultado);
     }
 
     public function test_a_failed_inspection_does_not_finalize_the_reading(): void
@@ -107,16 +107,16 @@ class InspectionServiceTest extends TestCase
         $actor = $this->userWithRole('bibliotecario');
 
         try {
-            app(ReadingService::class)->finalize($reading, $actor, ['result' => 'REGULAR']);
+            app(ReadingService::class)->finalize($reading, $actor, ['resultado' => 'REGULAR']);
             $this->fail('Se esperaba el rechazo del resultado inválido.');
         } catch (BusinessRuleException $exception) {
-            $this->assertSame('result', $exception->field);
+            $this->assertSame('resultado', $exception->field);
         }
 
         $reading->refresh();
 
         $this->assertTrue($reading->isActive());
-        $this->assertNull($reading->finalized_at);
+        $this->assertNull($reading->finalizada_en);
         $this->assertSame(0, $reading->inspections()->count());
     }
 
@@ -127,15 +127,15 @@ class InspectionServiceTest extends TestCase
 
         $original = $this->service->inspect($reading, $inspector, Inspection::RESULT_CON_DANOS, 'Daño detectado.');
         $reading->refresh();
-        $finalizedAt = $reading->finalized_at;
+        $finalizedAt = $reading->finalizada_en;
 
         $correction = $this->service->correct($original, $inspector, Inspection::RESULT_BUENAS_CONDICIONES, 'Se verificó mejor.');
 
         $reading->refresh();
 
-        $this->assertSame($reading->id, $correction->reading_id);
-        $this->assertSame($original->id, $correction->corrects_inspection_id);
-        $this->assertTrue($reading->finalized_at->equalTo($finalizedAt));
+        $this->assertSame($reading->id, $correction->lectura_id);
+        $this->assertSame($original->id, $correction->corrige_inspeccion_id);
+        $this->assertTrue($reading->finalizada_en->equalTo($finalizedAt));
         $this->assertSame(2, $reading->inspections()->count());
     }
 
@@ -195,7 +195,7 @@ class InspectionServiceTest extends TestCase
             'Desgaste en el lomo.'
         );
 
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $inspection->result);
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $inspection->resultado);
         $this->assertFalse($reading->refresh()->isActive());
     }
 

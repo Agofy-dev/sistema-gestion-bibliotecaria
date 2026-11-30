@@ -32,7 +32,7 @@ class ReadingViewsTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -47,7 +47,7 @@ class ReadingViewsTest extends TestCase
             ->assertOk()
             ->assertSee('Lecturas en sala')
             ->assertSee($reading->reader->full_name)
-            ->assertSee($reading->bookCopy->barcode)
+            ->assertSee($reading->bookCopy->codigo_barras)
             ->assertSee('Lecturas')
             ->assertDontSee('Transacciones')
             ->assertSee('Registrar lectura');
@@ -60,15 +60,15 @@ class ReadingViewsTest extends TestCase
         $finalized = Reading::factory()->finalized()->create();
 
         $this->actingAs($librarian)
-            ->get('/readings?state=activa')
+            ->get('/readings?estado=activa')
             ->assertOk()
-            ->assertSee($active->reader->identification_number)
-            ->assertDontSee($finalized->reader->identification_number);
+            ->assertSee($active->reader->cedula)
+            ->assertDontSee($finalized->reader->cedula);
 
         $this->actingAs($librarian)
-            ->get('/readings?reader='.urlencode($finalized->reader->identification_number))
+            ->get('/readings?reader='.urlencode($finalized->reader->cedula))
             ->assertOk()
-            ->assertSee($finalized->reader->identification_number);
+            ->assertSee($finalized->reader->cedula);
     }
 
     public function test_the_create_form_searches_readers_and_available_copies(): void
@@ -76,29 +76,29 @@ class ReadingViewsTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
         $copy = BookCopy::factory()->create([
-            'book_id' => Book::factory()->create(['title' => 'Obra buscable'])->id,
+            'libro_id' => Book::factory()->create(['titulo' => 'Obra buscable'])->id,
         ]);
 
         $response = $this->actingAs($librarian)
             ->get('/readings/create?'.http_build_query([
-                'reader_search' => $reader->identification_number,
+                'reader_search' => $reader->cedula,
                 'copy_search' => 'Obra buscable',
             ]));
 
         $response
             ->assertOk()
             ->assertSee('Registrar lectura')
-            ->assertSee($reader->identification_number)
-            ->assertSee($copy->barcode)
+            ->assertSee($reader->cedula)
+            ->assertSee($copy->codigo_barras)
             ->assertSee('solo pueden ser registrados por el Director');
     }
 
     public function test_the_create_form_hides_copies_with_an_active_reading(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $busy = BookCopy::factory()->create(['barcode' => 'BC-OCUPADO']);
+        $busy = BookCopy::factory()->create(['codigo_barras' => 'BC-OCUPADO']);
         Reading::factory()->forCopy($busy)->create();
-        BookCopy::factory()->create(['barcode' => 'BC-LIBRE']);
+        BookCopy::factory()->create(['codigo_barras' => 'BC-LIBRE']);
 
         $this->actingAs($librarian)
             ->get('/readings/create')
@@ -126,8 +126,8 @@ class ReadingViewsTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Reading::factory()->finalized()->create();
         Inspection::factory()->withDamage()->create([
-            'reading_id' => $reading->id,
-            'observations' => 'Desgaste en el lomo.',
+            'lectura_id' => $reading->id,
+            'observaciones' => 'Desgaste en el lomo.',
         ]);
 
         $this->actingAs($librarian)
@@ -145,10 +145,10 @@ class ReadingViewsTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
         Inspection::factory()->correcting($original)->create([
-            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
-            'observations' => 'El daño era superficial.',
+            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+            'observaciones' => 'El daño era superficial.',
         ]);
 
         $this->actingAs($librarian)

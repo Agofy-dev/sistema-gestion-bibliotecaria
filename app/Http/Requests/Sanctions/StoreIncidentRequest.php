@@ -35,25 +35,25 @@ class StoreIncidentRequest extends FormRequest
         $lectorRoleId = Role::byKey('lector')?->id;
 
         return [
-            'reader_user_id' => [
+            'lector_id' => [
                 'required',
                 'integer',
-                Rule::exists('users', 'id')
+                Rule::exists('usuarios', 'id')
                     ->whereNull('deleted_at')
-                    ->when($lectorRoleId !== null, fn ($rule) => $rule->where('role_id', $lectorRoleId)),
+                    ->when($lectorRoleId !== null, fn ($rule) => $rule->where('rol_id', $lectorRoleId)),
             ],
-            'occurred_at' => ['required', 'date', 'before_or_equal:now'],
-            'description' => ['required', 'string', 'max:5000'],
-            'observations' => ['nullable', 'string', 'max:5000'],
-            'reading_id' => [
+            'ocurrida_en' => ['required', 'date', 'before_or_equal:now'],
+            'descripcion' => ['required', 'string', 'max:5000'],
+            'observaciones' => ['nullable', 'string', 'max:5000'],
+            'lectura_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('readings', 'id'),
+                Rule::exists('lecturas', 'id'),
             ],
-            'book_copy_id' => [
+            'ejemplar_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('book_copies', 'id')->whereNull('deleted_at'),
+                Rule::exists('ejemplares', 'id')->whereNull('deleted_at'),
             ],
         ];
     }
@@ -64,23 +64,23 @@ class StoreIncidentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reader_user_id.required' => 'Debe seleccionar el lector involucrado.',
-            'reader_user_id.exists' => 'El lector seleccionado no existe, está dado de baja o no tiene rol Lector.',
-            'occurred_at.required' => 'Debe indicar la fecha y hora del hecho.',
-            'occurred_at.before_or_equal' => 'La fecha del hecho no puede estar en el futuro.',
-            'description.required' => 'Debe describir el hecho ocurrido.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
-            'observations.max' => 'Las observaciones no pueden exceder los :max caracteres.',
-            'reading_id.exists' => 'La lectura seleccionada no existe.',
-            'book_copy_id.exists' => 'El ejemplar seleccionado no existe o fue dado de baja.',
+            'lector_id.required' => 'Debe seleccionar el lector involucrado.',
+            'lector_id.exists' => 'El lector seleccionado no existe, está dado de baja o no tiene rol Lector.',
+            'ocurrida_en.required' => 'Debe indicar la fecha y hora del hecho.',
+            'ocurrida_en.before_or_equal' => 'La fecha del hecho no puede estar en el futuro.',
+            'descripcion.required' => 'Debe describir el hecho ocurrido.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
+            'observaciones.max' => 'Las observaciones no pueden exceder los :max caracteres.',
+            'lectura_id.exists' => 'La lectura seleccionada no existe.',
+            'ejemplar_id.exists' => 'El ejemplar seleccionado no existe o fue dado de baja.',
         ];
     }
 
     protected function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $readingId = $this->input('reading_id');
-            $bookCopyId = $this->input('book_copy_id');
+            $readingId = $this->input('lectura_id');
+            $bookCopyId = $this->input('ejemplar_id');
 
             if ($readingId === null || $bookCopyId === null) {
                 return;
@@ -93,18 +93,18 @@ class StoreIncidentRequest extends FormRequest
                 return;
             }
 
-            if ((int) $reading->book_copy_id !== (int) $bookCopyId) {
+            if ((int) $reading->ejemplar_id !== (int) $bookCopyId) {
                 $validator->errors()->add(
-                    'book_copy_id',
+                    'ejemplar_id',
                     'El ejemplar indicado no forma parte de la lectura seleccionada.'
                 );
 
                 return;
             }
 
-            if ((int) $reading->reader_user_id !== (int) $this->input('reader_user_id')) {
+            if ((int) $reading->lector_id !== (int) $this->input('lector_id')) {
                 $validator->errors()->add(
-                    'reading_id',
+                    'lectura_id',
                     'La lectura seleccionada pertenece a otro lector.'
                 );
             }

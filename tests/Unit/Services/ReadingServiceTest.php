@@ -38,7 +38,7 @@ class ReadingServiceTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -50,14 +50,14 @@ class ReadingServiceTest extends TestCase
 
         $reading = $this->service->register($reader, $copy, $librarian);
 
-        $this->assertDatabaseHas('readings', [
+        $this->assertDatabaseHas('lecturas', [
             'id' => $reading->id,
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
-            'registered_by_user_id' => $librarian->id,
-            'finalized_at' => null,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
+            'registrado_por_id' => $librarian->id,
+            'finalizada_en' => null,
         ]);
-        $this->assertNotNull($reading->started_at);
+        $this->assertNotNull($reading->iniciada_en);
         $this->assertTrue($reading->isActive());
     }
 
@@ -72,7 +72,7 @@ class ReadingServiceTest extends TestCase
             $this->service->register($reader, BookCopy::factory()->create(), $librarian);
             $this->fail('Se esperaba una violación de RN-02.');
         } catch (BusinessRuleException $exception) {
-            $this->assertSame('reader_user_id', $exception->field);
+            $this->assertSame('lector_id', $exception->field);
         }
 
         $this->assertSame(1, Reading::count());
@@ -89,7 +89,7 @@ class ReadingServiceTest extends TestCase
             $this->service->register($this->userWithRole('lector'), $copy, $librarian);
             $this->fail('Se esperaba una violación de RN-02 por ejemplar.');
         } catch (BusinessRuleException $exception) {
-            $this->assertSame('book_copy_id', $exception->field);
+            $this->assertSame('ejemplar_id', $exception->field);
         }
 
         $this->assertSame(1, Reading::count());
@@ -98,14 +98,14 @@ class ReadingServiceTest extends TestCase
     public function test_a_disabled_reader_is_rejected(): void
     {
         $reader = $this->userWithRole('lector');
-        $reader->forceFill(['status' => User::STATUS_DESHABILITADA])->save();
+        $reader->forceFill(['estado' => User::STATUS_DESHABILITADA])->save();
 
         $this->expectException(BusinessRuleException::class);
 
         try {
             $this->service->register($reader, BookCopy::factory()->create(), $this->userWithRole('bibliotecario'));
         } catch (BusinessRuleException $exception) {
-            $this->assertSame('reader_user_id', $exception->field);
+            $this->assertSame('lector_id', $exception->field);
             $this->assertStringContainsString('deshabilitada', $exception->getMessage());
 
             throw $exception;
@@ -115,15 +115,15 @@ class ReadingServiceTest extends TestCase
     public function test_a_reader_without_read_in_room_permission_is_rejected(): void
     {
         $role = Role::byKey('lector');
-        $role->permissions()->sync(Permission::where('name', 'consult_catalog')->pluck('id'));
+        $role->permissions()->sync(Permission::where('codigo', 'consult_catalog')->pluck('id'));
 
-        $reader = User::factory()->create(['role_id' => $role->id]);
+        $reader = User::factory()->create(['rol_id' => $role->id]);
 
         try {
             $this->service->register($reader, BookCopy::factory()->create(), $this->userWithRole('bibliotecario'));
             $this->fail('Se esperaba el rechazo por falta de read_in_room.');
         } catch (BusinessRuleException $exception) {
-            $this->assertSame('reader_user_id', $exception->field);
+            $this->assertSame('lector_id', $exception->field);
         }
     }
 
@@ -135,7 +135,7 @@ class ReadingServiceTest extends TestCase
             $this->service->register($this->userWithRole('lector'), $copy, $this->userWithRole('bibliotecario'));
             $this->fail('Se esperaba el rechazo del ejemplar perdido.');
         } catch (BusinessRuleException $exception) {
-            $this->assertSame('book_copy_id', $exception->field);
+            $this->assertSame('ejemplar_id', $exception->field);
         }
     }
 
@@ -156,7 +156,7 @@ class ReadingServiceTest extends TestCase
 
         $reading = $this->service->register($reader, $copy, $director);
 
-        $this->assertSame($director->id, $reading->registered_by_user_id);
+        $this->assertSame($director->id, $reading->registrado_por_id);
         $this->assertDatabaseHas('activity_log', [
             'subject_type' => Reading::class,
             'subject_id' => $reading->id,

@@ -30,9 +30,9 @@ class BookController extends Controller
         $filters = $request->validated();
 
         $search = trim((string) ($filters['search'] ?? ''));
-        $authorId = isset($filters['author_id']) ? (int) $filters['author_id'] : null;
-        $categoryId = isset($filters['category_id']) ? (int) $filters['category_id'] : null;
-        $collectionId = isset($filters['collection_id']) ? (int) $filters['collection_id'] : null;
+        $authorId = isset($filters['autor_id']) ? (int) $filters['autor_id'] : null;
+        $categoryId = isset($filters['categoria_libro_id']) ? (int) $filters['categoria_libro_id'] : null;
+        $collectionId = isset($filters['coleccion_libro_id']) ? (int) $filters['coleccion_libro_id'] : null;
 
         $books = $this->books->filteredQuery($search, $authorId, $categoryId, $collectionId)
             ->withCount('copies')

@@ -43,12 +43,12 @@ class ReadingSchemaTest extends TestCase
         $registeredBy = User::factory()->create();
         $copy = BookCopy::factory()->create();
 
-        DB::table('readings')->insert(array_merge([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
-            'registered_by_user_id' => $registeredBy->id,
-            'started_at' => now(),
-            'finalized_at' => null,
+        DB::table('lecturas')->insert(array_merge([
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
+            'registrado_por_id' => $registeredBy->id,
+            'iniciada_en' => now(),
+            'finalizada_en' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
@@ -56,23 +56,23 @@ class ReadingSchemaTest extends TestCase
 
     public function test_readings_table_has_the_expected_columns(): void
     {
-        $this->assertTrue(Schema::hasTable('readings'));
+        $this->assertTrue(Schema::hasTable('lecturas'));
 
         foreach ([
             'id',
-            'reader_user_id',
-            'book_copy_id',
-            'registered_by_user_id',
-            'started_at',
-            'finalized_at',
+            'lector_id',
+            'ejemplar_id',
+            'registrado_por_id',
+            'iniciada_en',
+            'finalizada_en',
             'created_at',
             'updated_at',
         ] as $column) {
-            $this->assertTrue(Schema::hasColumn('readings', $column), "Falta la columna {$column}.");
+            $this->assertTrue(Schema::hasColumn('lecturas', $column), "Falta la columna {$column}.");
         }
 
         foreach (['code', 'reading_desk', 'due_date', 'return_date'] as $forbidden) {
-            $this->assertFalse(Schema::hasColumn('readings', $forbidden), "La columna {$forbidden} no debe existir.");
+            $this->assertFalse(Schema::hasColumn('lecturas', $forbidden), "La columna {$forbidden} no debe existir.");
         }
     }
 
@@ -81,20 +81,20 @@ class ReadingSchemaTest extends TestCase
         $fixtures = $this->fixtures();
 
         $this->insertReading([
-            'reader_user_id' => $fixtures['reader']->id,
-            'book_copy_id' => $fixtures['copy']->id,
+            'lector_id' => $fixtures['reader']->id,
+            'ejemplar_id' => $fixtures['copy']->id,
         ]);
 
         $otherCopy = BookCopy::factory()->create();
 
         $this->expectException(QueryException::class);
 
-        DB::table('readings')->insert([
-            'reader_user_id' => $fixtures['reader']->id,
-            'book_copy_id' => $otherCopy->id,
-            'registered_by_user_id' => $fixtures['registeredBy']->id,
-            'started_at' => now(),
-            'finalized_at' => null,
+        DB::table('lecturas')->insert([
+            'lector_id' => $fixtures['reader']->id,
+            'ejemplar_id' => $otherCopy->id,
+            'registrado_por_id' => $fixtures['registeredBy']->id,
+            'iniciada_en' => now(),
+            'finalizada_en' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -105,20 +105,20 @@ class ReadingSchemaTest extends TestCase
         $fixtures = $this->fixtures();
 
         $this->insertReading([
-            'reader_user_id' => $fixtures['reader']->id,
-            'book_copy_id' => $fixtures['copy']->id,
+            'lector_id' => $fixtures['reader']->id,
+            'ejemplar_id' => $fixtures['copy']->id,
         ]);
 
         $otherReader = User::factory()->create();
 
         $this->expectException(QueryException::class);
 
-        DB::table('readings')->insert([
-            'reader_user_id' => $otherReader->id,
-            'book_copy_id' => $fixtures['copy']->id,
-            'registered_by_user_id' => $fixtures['registeredBy']->id,
-            'started_at' => now(),
-            'finalized_at' => null,
+        DB::table('lecturas')->insert([
+            'lector_id' => $otherReader->id,
+            'ejemplar_id' => $fixtures['copy']->id,
+            'registrado_por_id' => $fixtures['registeredBy']->id,
+            'iniciada_en' => now(),
+            'finalizada_en' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -129,49 +129,49 @@ class ReadingSchemaTest extends TestCase
         $fixtures = $this->fixtures();
 
         foreach ([1, 2, 3] as $sequence) {
-            DB::table('readings')->insert([
-                'reader_user_id' => $fixtures['reader']->id,
-                'book_copy_id' => $fixtures['copy']->id,
-                'registered_by_user_id' => $fixtures['registeredBy']->id,
-                'started_at' => now()->subDays($sequence),
-                'finalized_at' => now()->subDays($sequence)->addHour(),
+            DB::table('lecturas')->insert([
+                'lector_id' => $fixtures['reader']->id,
+                'ejemplar_id' => $fixtures['copy']->id,
+                'registrado_por_id' => $fixtures['registeredBy']->id,
+                'iniciada_en' => now()->subDays($sequence),
+                'finalizada_en' => now()->subDays($sequence)->addHour(),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
         }
 
-        $this->assertSame(3, DB::table('readings')->count());
+        $this->assertSame(3, DB::table('lecturas')->count());
 
         // Una lectura activa posterior sí se admite porque las anteriores
         // están finalizadas.
-        DB::table('readings')->insert([
-            'reader_user_id' => $fixtures['reader']->id,
-            'book_copy_id' => $fixtures['copy']->id,
-            'registered_by_user_id' => $fixtures['registeredBy']->id,
-            'started_at' => now(),
-            'finalized_at' => null,
+        DB::table('lecturas')->insert([
+            'lector_id' => $fixtures['reader']->id,
+            'ejemplar_id' => $fixtures['copy']->id,
+            'registrado_por_id' => $fixtures['registeredBy']->id,
+            'iniciada_en' => now(),
+            'finalizada_en' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
-        $this->assertSame(4, DB::table('readings')->count());
+        $this->assertSame(4, DB::table('lecturas')->count());
     }
 
     public function test_the_id_and_book_copy_pair_is_unique(): void
     {
-        $unique = collect(Schema::getIndexes('readings'))
-            ->firstWhere('name', 'readings_id_book_copy_unique');
+        $unique = collect(Schema::getIndexes('lecturas'))
+            ->firstWhere('name', 'lecturas_id_ejemplar_unique');
 
-        $this->assertNotNull($unique, 'Falta el índice UNIQUE (id, book_copy_id) que necesita incidents.');
-        $this->assertTrue((bool) $unique['unique'], 'El índice (id, book_copy_id) debe ser único.');
-        $this->assertSame(['id', 'book_copy_id'], array_values($unique['columns']));
+        $this->assertNotNull($unique, 'Falta el índice UNIQUE (id, ejemplar_id) que necesita incidencias.');
+        $this->assertTrue((bool) $unique['unique'], 'El índice (id, ejemplar_id) debe ser único.');
+        $this->assertSame(['id', 'ejemplar_id'], array_values($unique['columns']));
     }
 
     public function test_the_partial_unique_indexes_exist(): void
     {
-        $names = collect(Schema::getIndexes('readings'))->pluck('name')->all();
+        $names = collect(Schema::getIndexes('lecturas'))->pluck('name')->all();
 
-        $this->assertContains('readings_active_reader', $names);
-        $this->assertContains('readings_active_copy', $names);
+        $this->assertContains('lecturas_lector_activa', $names);
+        $this->assertContains('lecturas_ejemplar_activo', $names);
     }
 }

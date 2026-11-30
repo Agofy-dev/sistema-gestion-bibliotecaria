@@ -5,7 +5,7 @@
             <x-page-header
                 eyebrow="Acervo y catálogo"
                 title="Editar autor"
-                :description="'Modifique los datos del autor «'.$author->name.'».'">
+                :description="'Modifique los datos del autor «'.$author->nombre.'».'">
             </x-page-header>
 
             <x-panel>
@@ -15,11 +15,11 @@
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-primary">Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $author->name) }}" class="mt-1 block w-full" required autofocus
-                                aria-describedby="name-error" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
-                            <div id="name-error">
-                                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <label for="nombre" class="block text-xs font-bold uppercase tracking-wider text-primary">Nombre *</label>
+                            <x-text-input id="nombre" name="nombre" type="text" value="{{ old('nombre', $author->nombre) }}" class="mt-1 block w-full" required autofocus
+                                aria-describedby="nombre-error" aria-invalid="{{ $errors->has('nombre') ? 'true' : 'false' }}" />
+                            <div id="nombre-error">
+                                <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                             </div>
                         </div>
                     </div>

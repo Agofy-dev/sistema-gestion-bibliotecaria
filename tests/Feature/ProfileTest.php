@@ -28,10 +28,10 @@ class ProfileTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->patch('/profile', [
-                'name' => 'Test User',
-                'second_name' => 'Middle',
-                'last_name' => 'Doe',
-                'second_last_name' => 'Smith',
+                'primer_nombre' => 'Test User',
+                'segundo_nombre' => 'Middle',
+                'primer_apellido' => 'Doe',
+                'segundo_apellido' => 'Smith',
                 'cedula' => '12345678',
                 'telefono' => '0412-5555555',
                 'email' => 'test@example.com',
@@ -43,8 +43,8 @@ class ProfileTest extends TestCase
 
         $user->refresh();
 
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('Doe', $user->last_name);
+        $this->assertSame('Test User', $user->primer_nombre);
+        $this->assertSame('Doe', $user->primer_apellido);
         $this->assertSame('12345678', $user->cedula);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
@@ -57,8 +57,8 @@ class ProfileTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->patch('/profile', [
-                'name' => 'Test User',
-                'last_name' => $user->last_name,
+                'primer_nombre' => 'Test User',
+                'primer_apellido' => $user->primer_apellido,
                 'cedula' => $user->cedula,
                 'telefono' => $user->telefono,
                 'email' => $user->email,
@@ -86,7 +86,7 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertSoftDeleted('users', ['id' => $user->id]);
+        $this->assertSoftDeleted('usuarios', ['id' => $user->id]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

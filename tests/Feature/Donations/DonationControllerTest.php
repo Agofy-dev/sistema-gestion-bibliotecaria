@@ -29,7 +29,7 @@ class DonationControllerTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -39,11 +39,11 @@ class DonationControllerTest extends TestCase
     private function donationPayload(array $overrides = []): array
     {
         return array_merge([
-            'donor_id' => Donor::factory()->create()->id,
-            'donation_type' => Donation::TYPE_BIBLIOGRAFICA,
-            'received_at' => '2026-11-30',
-            'description' => 'Lote de libros donados.',
-            'observations' => 'Entrega en la recepción.',
+            'donante_id' => Donor::factory()->create()->id,
+            'tipo_donacion' => Donation::TYPE_BIBLIOGRAFICA,
+            'recibida_en' => '2026-11-30',
+            'descripcion' => 'Lote de libros donados.',
+            'observaciones' => 'Entrega en la recepción.',
         ], $overrides);
     }
 
@@ -63,8 +63,8 @@ class DonationControllerTest extends TestCase
             ->patch("/donations/{$donation->id}/decide", ['decision' => Donation::STATUS_ACEPTADA])
             ->assertForbidden();
 
-        $this->assertDatabaseCount('donations', 1);
-        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->fresh()->status);
+        $this->assertDatabaseCount('donaciones', 1);
+        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->fresh()->estado);
     }
 
     public function test_bibliotecario_can_register_a_donation_as_received(): void
@@ -73,17 +73,17 @@ class DonationControllerTest extends TestCase
         $donor = Donor::factory()->create();
 
         $response = $this->actingAs($bibliotecario)
-            ->post('/donations', $this->donationPayload(['donor_id' => $donor->id]));
+            ->post('/donations', $this->donationPayload(['donante_id' => $donor->id]));
 
         $response->assertSessionHasNoErrors()->assertRedirect();
 
         $donation = Donation::firstOrFail();
 
-        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->status);
-        $this->assertSame($bibliotecario->id, $donation->registered_by_user_id);
-        $this->assertSame($donor->id, $donation->donor_id);
-        $this->assertNull($donation->decided_by_user_id);
-        $this->assertNull($donation->decided_at);
+        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->estado);
+        $this->assertSame($bibliotecario->id, $donation->registrado_por_id);
+        $this->assertSame($donor->id, $donation->donante_id);
+        $this->assertNull($donation->decidido_por_id);
+        $this->assertNull($donation->decidida_en);
     }
 
     public function test_bibliotecario_cannot_decide_a_donation(): void
@@ -97,8 +97,8 @@ class DonationControllerTest extends TestCase
             ])
             ->assertForbidden();
 
-        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->fresh()->status);
-        $this->assertNull($donation->fresh()->decided_at);
+        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->fresh()->estado);
+        $this->assertNull($donation->fresh()->decidida_en);
     }
 
     public function test_director_can_accept_a_donation(): void
@@ -109,7 +109,7 @@ class DonationControllerTest extends TestCase
         $response = $this->actingAs($director)
             ->patch("/donations/{$donation->id}/decide", [
                 'decision' => Donation::STATUS_ACEPTADA,
-                'decision_observations' => 'Cumple los criterios.',
+                'observaciones_decision' => 'Cumple los criterios.',
             ]);
 
         $response
@@ -118,10 +118,10 @@ class DonationControllerTest extends TestCase
 
         $donation->refresh();
 
-        $this->assertSame(Donation::STATUS_ACEPTADA, $donation->status);
-        $this->assertSame($director->id, $donation->decided_by_user_id);
-        $this->assertNotNull($donation->decided_at);
-        $this->assertSame('Cumple los criterios.', $donation->decision_observations);
+        $this->assertSame(Donation::STATUS_ACEPTADA, $donation->estado);
+        $this->assertSame($director->id, $donation->decidido_por_id);
+        $this->assertNotNull($donation->decidida_en);
+        $this->assertSame('Cumple los criterios.', $donation->observaciones_decision);
         $this->assertGreaterThan(0, Activity::where('subject_type', Donation::class)->where('subject_id', $donation->id)->count());
     }
 
@@ -134,9 +134,9 @@ class DonationControllerTest extends TestCase
             ->patch("/donations/{$donation->id}/decide", [
                 'decision' => Donation::STATUS_RECHAZADA,
             ])
-            ->assertSessionHasErrors('decision_observations');
+            ->assertSessionHasErrors('observaciones_decision');
 
-        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->fresh()->status);
+        $this->assertSame(Donation::STATUS_RECIBIDA, $donation->fresh()->estado);
     }
 
     public function test_director_can_reject_with_justification(): void
@@ -147,14 +147,14 @@ class DonationControllerTest extends TestCase
         $this->actingAs($director)
             ->patch("/donations/{$donation->id}/decide", [
                 'decision' => Donation::STATUS_RECHAZADA,
-                'decision_observations' => 'Material fuera del alcance institucional.',
+                'observaciones_decision' => 'Material fuera del alcance institucional.',
             ])
             ->assertSessionHasNoErrors();
 
         $donation->refresh();
 
-        $this->assertSame(Donation::STATUS_RECHAZADA, $donation->status);
-        $this->assertSame('Material fuera del alcance institucional.', $donation->decision_observations);
+        $this->assertSame(Donation::STATUS_RECHAZADA, $donation->estado);
+        $this->assertSame('Material fuera del alcance institucional.', $donation->observaciones_decision);
     }
 
     public function test_a_donation_cannot_be_decided_twice(): void
@@ -165,11 +165,11 @@ class DonationControllerTest extends TestCase
         $this->actingAs($director)
             ->patch("/donations/{$donation->id}/decide", [
                 'decision' => Donation::STATUS_RECHAZADA,
-                'decision_observations' => 'Intento de segunda decisión.',
+                'observaciones_decision' => 'Intento de segunda decisión.',
             ])
             ->assertStatus(422);
 
-        $this->assertSame(Donation::STATUS_ACEPTADA, $donation->fresh()->status);
+        $this->assertSame(Donation::STATUS_ACEPTADA, $donation->fresh()->estado);
     }
 
     public function test_the_donation_type_must_be_a_valid_domain_value(): void
@@ -178,11 +178,11 @@ class DonationControllerTest extends TestCase
 
         $this->actingAs($bibliotecario)
             ->post('/donations', $this->donationPayload([
-                'donation_type' => 'ESPECIE',
+                'tipo_donacion' => 'ESPECIE',
             ]))
-            ->assertSessionHasErrors('donation_type');
+            ->assertSessionHasErrors('tipo_donacion');
 
-        $this->assertDatabaseCount('donations', 0);
+        $this->assertDatabaseCount('donaciones', 0);
     }
 
     public function test_monetary_donation_requires_amount_and_currency(): void
@@ -191,12 +191,12 @@ class DonationControllerTest extends TestCase
 
         $this->actingAs($bibliotecario)
             ->post('/donations', $this->donationPayload([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'description' => 'Aporte en efectivo.',
+                'tipo_donacion' => Donation::TYPE_MONETARIA,
+                'descripcion' => 'Aporte en efectivo.',
             ]))
-            ->assertSessionHasErrors(['amount', 'currency']);
+            ->assertSessionHasErrors(['monto', 'moneda']);
 
-        $this->assertDatabaseCount('donations', 0);
+        $this->assertDatabaseCount('donaciones', 0);
     }
 
     public function test_monetary_amount_must_be_positive_and_currency_valid(): void
@@ -205,11 +205,11 @@ class DonationControllerTest extends TestCase
 
         $this->actingAs($bibliotecario)
             ->post('/donations', $this->donationPayload([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'amount' => 0,
-                'currency' => 'PESOS',
+                'tipo_donacion' => Donation::TYPE_MONETARIA,
+                'monto' => 0,
+                'moneda' => 'PESOS',
             ]))
-            ->assertSessionHasErrors(['amount', 'currency']);
+            ->assertSessionHasErrors(['monto', 'moneda']);
     }
 
     public function test_monetary_donation_is_stored_with_amount_and_currency(): void
@@ -218,17 +218,17 @@ class DonationControllerTest extends TestCase
 
         $this->actingAs($bibliotecario)
             ->post('/donations', $this->donationPayload([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'amount' => '1250.75',
-                'currency' => Donation::CURRENCY_DOLARES,
+                'tipo_donacion' => Donation::TYPE_MONETARIA,
+                'monto' => '1250.75',
+                'moneda' => Donation::CURRENCY_DOLARES,
             ]))
             ->assertSessionHasNoErrors();
 
         $donation = Donation::firstOrFail();
 
         $this->assertTrue($donation->isMonetary());
-        $this->assertSame('1250.75', $donation->amount);
-        $this->assertSame(Donation::CURRENCY_DOLARES, $donation->currency);
+        $this->assertSame('1250.75', $donation->monto);
+        $this->assertSame(Donation::CURRENCY_DOLARES, $donation->moneda);
     }
 
     public function test_non_monetary_donation_discards_amount_and_currency(): void
@@ -237,15 +237,15 @@ class DonationControllerTest extends TestCase
 
         $this->actingAs($bibliotecario)
             ->post('/donations', $this->donationPayload([
-                'amount' => 100,
-                'currency' => Donation::CURRENCY_BOLIVARES,
+                'monto' => 100,
+                'moneda' => Donation::CURRENCY_BOLIVARES,
             ]))
             ->assertSessionHasNoErrors();
 
         $donation = Donation::firstOrFail();
 
-        $this->assertNull($donation->amount);
-        $this->assertNull($donation->currency);
+        $this->assertNull($donation->monto);
+        $this->assertNull($donation->moneda);
     }
 
     public function test_bibliotecario_can_view_index_and_create_pages(): void
@@ -277,8 +277,8 @@ class DonationControllerTest extends TestCase
     public function test_director_can_view_the_decision_form_on_a_pending_donation(): void
     {
         $director = $this->createUserWithRole('super_admin');
-        $donor = Donor::factory()->create(['name' => 'Donante Pendiente QA']);
-        $donation = Donation::factory()->create(['donor_id' => $donor->id]);
+        $donor = Donor::factory()->create(['nombre' => 'Donante Pendiente QA']);
+        $donation = Donation::factory()->create(['donante_id' => $donor->id]);
 
         $this->actingAs($director)
             ->get("/donations/{$donation->id}")
@@ -304,27 +304,27 @@ class DonationControllerTest extends TestCase
     {
         $bibliotecario = $this->createUserWithRole('admin');
 
-        $pendingDonor = Donor::factory()->create(['name' => 'Donante Filtro Poesía']);
+        $pendingDonor = Donor::factory()->create(['nombre' => 'Donante Filtro Poesía']);
         $pending = Donation::factory()->create([
-            'donor_id' => $pendingDonor->id,
-            'donation_type' => Donation::TYPE_BIBLIOGRAFICA,
-            'description' => 'Lote de poesía venezolana.',
+            'donante_id' => $pendingDonor->id,
+            'tipo_donacion' => Donation::TYPE_BIBLIOGRAFICA,
+            'descripcion' => 'Lote de poesía venezolana.',
         ]);
 
-        $acceptedDonor = Donor::factory()->create(['name' => 'Donante Filtro Monetario']);
+        $acceptedDonor = Donor::factory()->create(['nombre' => 'Donante Filtro Monetario']);
         $accepted = Donation::factory()->monetary()->accepted()->create([
-            'donor_id' => $acceptedDonor->id,
-            'description' => 'Aporte para nuevas estanterías.',
+            'donante_id' => $acceptedDonor->id,
+            'descripcion' => 'Aporte para nuevas estanterías.',
         ]);
 
         $this->actingAs($bibliotecario)
-            ->get('/donations?status='.Donation::STATUS_RECIBIDA)
+            ->get('/donations?estado='.Donation::STATUS_RECIBIDA)
             ->assertOk()
             ->assertSee('Donante Filtro Poesía')
             ->assertDontSee('Donante Filtro Monetario');
 
         $this->actingAs($bibliotecario)
-            ->get('/donations?donation_type='.Donation::TYPE_MONETARIA)
+            ->get('/donations?tipo_donacion='.Donation::TYPE_MONETARIA)
             ->assertOk()
             ->assertSee('Donante Filtro Monetario')
             ->assertDontSee('Donante Filtro Poesía');
@@ -361,10 +361,10 @@ class DonationControllerTest extends TestCase
     {
         $director = $this->createUserWithRole('super_admin');
         $donation = Donation::factory()->accepted()->create();
-        $book = Book::factory()->create(['title' => 'Obra Donada Única']);
+        $book = Book::factory()->create(['titulo' => 'Obra Donada Única']);
         BookCopy::factory()->fromDonation($donation)->create([
-            'book_id' => $book->id,
-            'barcode' => 'DON-0001',
+            'libro_id' => $book->id,
+            'codigo_barras' => 'DON-0001',
         ]);
 
         $this->actingAs($director)
@@ -388,13 +388,13 @@ class DonationControllerTest extends TestCase
         $deletedDonor->delete();
 
         $this->actingAs($bibliotecario)
-            ->post('/donations', $this->donationPayload(['donor_id' => 999999]))
-            ->assertSessionHasErrors('donor_id');
+            ->post('/donations', $this->donationPayload(['donante_id' => 999999]))
+            ->assertSessionHasErrors('donante_id');
 
         $this->actingAs($bibliotecario)
-            ->post('/donations', $this->donationPayload(['donor_id' => $deletedDonor->id]))
-            ->assertSessionHasErrors('donor_id');
+            ->post('/donations', $this->donationPayload(['donante_id' => $deletedDonor->id]))
+            ->assertSessionHasErrors('donante_id');
 
-        $this->assertDatabaseCount('donations', 0);
+        $this->assertDatabaseCount('donaciones', 0);
     }
 }

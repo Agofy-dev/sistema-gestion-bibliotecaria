@@ -21,15 +21,15 @@ class StoreSanctionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'incident_id' => [
+            'incidencia_id' => [
                 'required',
                 'integer',
-                Rule::exists('incidents', 'id'),
+                Rule::exists('incidencias', 'id'),
             ],
-            'sanction_rule_id' => [
+            'regla_sancion_id' => [
                 'required',
                 'integer',
-                Rule::exists('sanction_rules', 'id'),
+                Rule::exists('reglas_sancion', 'id'),
             ],
         ];
     }
@@ -40,10 +40,10 @@ class StoreSanctionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'incident_id.required' => 'La sanción debe estar asociada a una incidencia.',
-            'incident_id.exists' => 'La incidencia seleccionada no existe.',
-            'sanction_rule_id.required' => 'Debe seleccionar la regla aplicable.',
-            'sanction_rule_id.exists' => 'La regla seleccionada no existe.',
+            'incidencia_id.required' => 'La sanción debe estar asociada a una incidencia.',
+            'incidencia_id.exists' => 'La incidencia seleccionada no existe.',
+            'regla_sancion_id.required' => 'Debe seleccionar la regla aplicable.',
+            'regla_sancion_id.exists' => 'La regla seleccionada no existe.',
         ];
     }
 }

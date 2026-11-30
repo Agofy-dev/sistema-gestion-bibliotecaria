@@ -24,12 +24,12 @@ class InspectionSchemaTest extends TestCase
 
     private function reading(int $readerId, int $registeredById, int $copyId): int
     {
-        return (int) DB::table('readings')->insertGetId([
-            'reader_user_id' => $readerId,
-            'book_copy_id' => $copyId,
-            'registered_by_user_id' => $registeredById,
-            'started_at' => now(),
-            'finalized_at' => null,
+        return (int) DB::table('lecturas')->insertGetId([
+            'lector_id' => $readerId,
+            'ejemplar_id' => $copyId,
+            'registrado_por_id' => $registeredById,
+            'iniciada_en' => now(),
+            'finalizada_en' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -40,13 +40,13 @@ class InspectionSchemaTest extends TestCase
      */
     private function inspection(int $readingId, int $inspectorId, array $overrides = []): int
     {
-        return (int) DB::table('inspections')->insertGetId(array_merge([
-            'reading_id' => $readingId,
-            'inspected_by_user_id' => $inspectorId,
-            'inspected_at' => now(),
-            'result' => 'BUENAS_CONDICIONES',
-            'observations' => null,
-            'corrects_inspection_id' => null,
+        return (int) DB::table('inspecciones')->insertGetId(array_merge([
+            'lectura_id' => $readingId,
+            'inspeccionado_por_id' => $inspectorId,
+            'inspeccionada_en' => now(),
+            'resultado' => 'BUENAS_CONDICIONES',
+            'observaciones' => null,
+            'corrige_inspeccion_id' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
@@ -54,20 +54,20 @@ class InspectionSchemaTest extends TestCase
 
     public function test_inspections_table_has_the_expected_columns(): void
     {
-        $this->assertTrue(Schema::hasTable('inspections'));
+        $this->assertTrue(Schema::hasTable('inspecciones'));
 
         foreach ([
             'id',
-            'reading_id',
-            'inspected_by_user_id',
-            'inspected_at',
-            'result',
-            'observations',
-            'corrects_inspection_id',
+            'lectura_id',
+            'inspeccionado_por_id',
+            'inspeccionada_en',
+            'resultado',
+            'observaciones',
+            'corrige_inspeccion_id',
             'created_at',
             'updated_at',
         ] as $column) {
-            $this->assertTrue(Schema::hasColumn('inspections', $column), "Falta la columna {$column}.");
+            $this->assertTrue(Schema::hasColumn('inspecciones', $column), "Falta la columna {$column}.");
         }
     }
 
@@ -86,7 +86,7 @@ class InspectionSchemaTest extends TestCase
         $this->expectException(QueryException::class);
 
         $this->inspection($secondReading, $inspector->id, [
-            'corrects_inspection_id' => $original,
+            'corrige_inspeccion_id' => $original,
         ]);
     }
 
@@ -100,14 +100,14 @@ class InspectionSchemaTest extends TestCase
         $original = $this->inspection($reading, $inspector->id);
 
         $this->inspection($reading, $inspector->id, [
-            'result' => 'CON_DAÑOS',
-            'corrects_inspection_id' => $original,
+            'resultado' => 'CON_DAÑOS',
+            'corrige_inspeccion_id' => $original,
         ]);
 
         $this->expectException(QueryException::class);
 
         $this->inspection($reading, $inspector->id, [
-            'corrects_inspection_id' => $original,
+            'corrige_inspeccion_id' => $original,
         ]);
     }
 
@@ -121,13 +121,13 @@ class InspectionSchemaTest extends TestCase
         $original = $this->inspection($reading, $inspector->id);
 
         $correction = $this->inspection($reading, $inspector->id, [
-            'result' => 'CON_DAÑOS',
-            'observations' => 'Se detectó humedad en la portada.',
-            'corrects_inspection_id' => $original,
+            'resultado' => 'CON_DAÑOS',
+            'observaciones' => 'Se detectó humedad en la portada.',
+            'corrige_inspeccion_id' => $original,
         ]);
 
-        $this->assertSame(2, DB::table('inspections')->count());
-        $this->assertSame($original, (int) DB::table('inspections')->where('id', $correction)->value('corrects_inspection_id'));
+        $this->assertSame(2, DB::table('inspecciones')->count());
+        $this->assertSame($original, (int) DB::table('inspecciones')->where('id', $correction)->value('corrige_inspeccion_id'));
     }
 
     public function test_the_result_column_rejects_values_outside_the_domain_on_postgresql(): void
@@ -143,6 +143,6 @@ class InspectionSchemaTest extends TestCase
 
         $this->expectException(QueryException::class);
 
-        $this->inspection($reading, $inspector->id, ['result' => 'REGULAR']);
+        $this->inspection($reading, $inspector->id, ['resultado' => 'REGULAR']);
     }
 }

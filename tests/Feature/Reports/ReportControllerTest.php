@@ -37,7 +37,7 @@ class ReportControllerTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -128,12 +128,12 @@ class ReportControllerTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         Reading::factory()->finalized()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ]);
         Donation::factory()->accepted()->create();
         Sanction::factory()->create([
-            'incident_id' => Incident::factory()->sanctioned()->create(['reader_user_id' => $reader->id])->id,
+            'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $reader->id])->id,
         ]);
 
         $formats = [
@@ -241,11 +241,11 @@ class ReportControllerTest extends TestCase
         $reader = User::factory()->create();
 
         Reading::factory()->finalized()->create([
-            'reader_user_id' => $reader->id,
-            'started_at' => now()->subDays(2),
+            'lector_id' => $reader->id,
+            'iniciada_en' => now()->subDays(2),
         ]);
         Reading::factory()->finalized()->create([
-            'started_at' => now()->subDays(40),
+            'iniciada_en' => now()->subDays(40),
         ]);
 
         $response = $this->actingAs($director)->post('/reports/export', [

@@ -31,15 +31,15 @@ class BookServiceTest extends TestCase
         $collection = BookCollection::factory()->create();
 
         $book = $this->service()->createBook([
-            'title' => 'Servicio Libro',
+            'titulo' => 'Servicio Libro',
             'isbn' => '9783333333333',
-            'observations' => 'Creado desde el servicio.',
+            'observaciones' => 'Creado desde el servicio.',
             'authors' => [$author->id],
             'categories' => [$category->id],
             'collections' => [$collection->id],
         ]);
 
-        $this->assertSame('Servicio Libro', $book->title);
+        $this->assertSame('Servicio Libro', $book->titulo);
         $this->assertTrue($book->authors()->whereKey($author->id)->exists());
         $this->assertTrue($book->categories()->whereKey($category->id)->exists());
         $this->assertTrue($book->collections()->whereKey($collection->id)->exists());
@@ -51,7 +51,7 @@ class BookServiceTest extends TestCase
         $book->authors()->attach(Author::factory()->create()->id);
 
         $this->service()->updateBook($book, [
-            'title' => 'Actualizado',
+            'titulo' => 'Actualizado',
             'authors' => [],
             'categories' => [],
             'collections' => [],
@@ -63,8 +63,8 @@ class BookServiceTest extends TestCase
     public function test_filtered_copies_searches_barcode(): void
     {
         $book = Book::factory()->create();
-        BookCopy::factory()->create(['book_id' => $book->id, 'barcode' => 'BC-UNIQUE-1']);
-        BookCopy::factory()->create(['book_id' => $book->id, 'barcode' => 'BC-OTHER-2']);
+        BookCopy::factory()->create(['libro_id' => $book->id, 'codigo_barras' => 'BC-UNIQUE-1']);
+        BookCopy::factory()->create(['libro_id' => $book->id, 'codigo_barras' => 'BC-OTHER-2']);
 
         $this->assertEquals(1, $this->service()->filteredCopies('BC-UNIQUE-1')->count());
     }
@@ -72,8 +72,8 @@ class BookServiceTest extends TestCase
     public function test_filtered_copies_filters_by_operational_status(): void
     {
         $book = Book::factory()->create();
-        BookCopy::factory()->create(['book_id' => $book->id, 'operational_status' => BookCopy::STATUS_ACTIVO]);
-        BookCopy::factory()->create(['book_id' => $book->id, 'operational_status' => BookCopy::STATUS_PERDIDO]);
+        BookCopy::factory()->create(['libro_id' => $book->id, 'estado_operativo' => BookCopy::STATUS_ACTIVO]);
+        BookCopy::factory()->create(['libro_id' => $book->id, 'estado_operativo' => BookCopy::STATUS_PERDIDO]);
 
         $this->assertEquals(
             1,
@@ -102,9 +102,9 @@ class BookServiceTest extends TestCase
     public function test_filtered_query_combines_search_and_collection(): void
     {
         $collection = BookCollection::factory()->create();
-        $matching = Book::factory()->create(['title' => 'Filtro Colección']);
+        $matching = Book::factory()->create(['titulo' => 'Filtro Colección']);
         $matching->collections()->attach($collection->id);
-        Book::factory()->create(['title' => 'Filtro Colección']);
+        Book::factory()->create(['titulo' => 'Filtro Colección']);
 
         $this->assertEquals(
             1,

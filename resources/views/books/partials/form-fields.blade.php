@@ -6,11 +6,11 @@
 
 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
     <div class="md:col-span-2">
-        <label for="title" class="block text-xs font-bold uppercase tracking-wider text-primary">Título *</label>
-        <x-text-input id="title" name="title" type="text" value="{{ old('title', $book?->title) }}" class="mt-1 block w-full" required autofocus
-            aria-describedby="title-error" aria-invalid="{{ $errors->has('title') ? 'true' : 'false' }}" />
-        <div id="title-error">
-            <x-input-error :messages="$errors->get('title')" class="mt-2" />
+        <label for="titulo" class="block text-xs font-bold uppercase tracking-wider text-primary">Título *</label>
+        <x-text-input id="titulo" name="titulo" type="text" value="{{ old('titulo', $book?->titulo) }}" class="mt-1 block w-full" required autofocus
+            aria-describedby="titulo-error" aria-invalid="{{ $errors->has('titulo') ? 'true' : 'false' }}" />
+        <div id="titulo-error">
+            <x-input-error :messages="$errors->get('titulo')" class="mt-2" />
         </div>
     </div>
 
@@ -24,75 +24,75 @@
     </div>
 
     <div>
-        <label for="edition" class="block text-xs font-bold uppercase tracking-wider text-primary">Edición</label>
-        <x-text-input id="edition" name="edition" type="text" value="{{ old('edition', $book?->edition) }}" maxlength="60" class="mt-1 block w-full"
-            aria-describedby="edition-error" aria-invalid="{{ $errors->has('edition') ? 'true' : 'false' }}" />
-        <div id="edition-error">
-            <x-input-error :messages="$errors->get('edition')" class="mt-2" />
+        <label for="edicion" class="block text-xs font-bold uppercase tracking-wider text-primary">Edición</label>
+        <x-text-input id="edicion" name="edicion" type="text" value="{{ old('edicion', $book?->edicion) }}" maxlength="60" class="mt-1 block w-full"
+            aria-describedby="edicion-error" aria-invalid="{{ $errors->has('edicion') ? 'true' : 'false' }}" />
+        <div id="edicion-error">
+            <x-input-error :messages="$errors->get('edicion')" class="mt-2" />
         </div>
     </div>
 
     <div>
-        <label for="publication_city" class="block text-xs font-bold uppercase tracking-wider text-primary">Ciudad de publicación</label>
-        <x-text-input id="publication_city" name="publication_city" type="text" value="{{ old('publication_city', $book?->publication_city) }}" maxlength="100" class="mt-1 block w-full"
-            aria-describedby="publication_city-error" aria-invalid="{{ $errors->has('publication_city') ? 'true' : 'false' }}" />
-        <div id="publication_city-error">
-            <x-input-error :messages="$errors->get('publication_city')" class="mt-2" />
+        <label for="ciudad_publicacion" class="block text-xs font-bold uppercase tracking-wider text-primary">Ciudad de publicación</label>
+        <x-text-input id="ciudad_publicacion" name="ciudad_publicacion" type="text" value="{{ old('ciudad_publicacion', $book?->ciudad_publicacion) }}" maxlength="100" class="mt-1 block w-full"
+            aria-describedby="ciudad_publicacion-error" aria-invalid="{{ $errors->has('ciudad_publicacion') ? 'true' : 'false' }}" />
+        <div id="ciudad_publicacion-error">
+            <x-input-error :messages="$errors->get('ciudad_publicacion')" class="mt-2" />
         </div>
     </div>
 
     <div>
-        <label for="publisher" class="block text-xs font-bold uppercase tracking-wider text-primary">Editorial</label>
-        <x-text-input id="publisher" name="publisher" type="text" value="{{ old('publisher', $book?->publisher) }}" maxlength="150" class="mt-1 block w-full"
-            aria-describedby="publisher-error" aria-invalid="{{ $errors->has('publisher') ? 'true' : 'false' }}" />
-        <div id="publisher-error">
-            <x-input-error :messages="$errors->get('publisher')" class="mt-2" />
+        <label for="editorial" class="block text-xs font-bold uppercase tracking-wider text-primary">Editorial</label>
+        <x-text-input id="editorial" name="editorial" type="text" value="{{ old('editorial', $book?->editorial) }}" maxlength="150" class="mt-1 block w-full"
+            aria-describedby="editorial-error" aria-invalid="{{ $errors->has('editorial') ? 'true' : 'false' }}" />
+        <div id="editorial-error">
+            <x-input-error :messages="$errors->get('editorial')" class="mt-2" />
         </div>
     </div>
 
     <div>
-        <label for="publication_year" class="block text-xs font-bold uppercase tracking-wider text-primary">Año de publicación</label>
-        <x-text-input id="publication_year" name="publication_year" type="number" min="1000" max="{{ now()->year + 1 }}" value="{{ old('publication_year', $book?->publication_year) }}" class="mt-1 block w-full"
-            aria-describedby="publication_year-error" aria-invalid="{{ $errors->has('publication_year') ? 'true' : 'false' }}" />
-        <div id="publication_year-error">
-            <x-input-error :messages="$errors->get('publication_year')" class="mt-2" />
+        <label for="anio_publicacion" class="block text-xs font-bold uppercase tracking-wider text-primary">Año de publicación</label>
+        <x-text-input id="anio_publicacion" name="anio_publicacion" type="number" min="1000" max="{{ now()->year + 1 }}" value="{{ old('anio_publicacion', $book?->anio_publicacion) }}" class="mt-1 block w-full"
+            aria-describedby="anio_publicacion-error" aria-invalid="{{ $errors->has('anio_publicacion') ? 'true' : 'false' }}" />
+        <div id="anio_publicacion-error">
+            <x-input-error :messages="$errors->get('anio_publicacion')" class="mt-2" />
         </div>
     </div>
 
     <div>
-        <label for="page_count" class="block text-xs font-bold uppercase tracking-wider text-primary">Número de páginas</label>
-        <x-text-input id="page_count" name="page_count" type="number" min="1" value="{{ old('page_count', $book?->page_count) }}" class="mt-1 block w-full"
-            aria-describedby="page_count-error" aria-invalid="{{ $errors->has('page_count') ? 'true' : 'false' }}" />
-        <div id="page_count-error">
-            <x-input-error :messages="$errors->get('page_count')" class="mt-2" />
+        <label for="numero_paginas" class="block text-xs font-bold uppercase tracking-wider text-primary">Número de páginas</label>
+        <x-text-input id="numero_paginas" name="numero_paginas" type="number" min="1" value="{{ old('numero_paginas', $book?->numero_paginas) }}" class="mt-1 block w-full"
+            aria-describedby="numero_paginas-error" aria-invalid="{{ $errors->has('numero_paginas') ? 'true' : 'false' }}" />
+        <div id="numero_paginas-error">
+            <x-input-error :messages="$errors->get('numero_paginas')" class="mt-2" />
         </div>
     </div>
 
     <div>
-        <label for="volume" class="block text-xs font-bold uppercase tracking-wider text-primary">Tomo / volumen</label>
-        <x-text-input id="volume" name="volume" type="text" value="{{ old('volume', $book?->volume) }}" maxlength="30" class="mt-1 block w-full"
-            aria-describedby="volume-error" aria-invalid="{{ $errors->has('volume') ? 'true' : 'false' }}" />
-        <div id="volume-error">
-            <x-input-error :messages="$errors->get('volume')" class="mt-2" />
+        <label for="volumen" class="block text-xs font-bold uppercase tracking-wider text-primary">Tomo / volumen</label>
+        <x-text-input id="volumen" name="volumen" type="text" value="{{ old('volumen', $book?->volumen) }}" maxlength="30" class="mt-1 block w-full"
+            aria-describedby="volumen-error" aria-invalid="{{ $errors->has('volumen') ? 'true' : 'false' }}" />
+        <div id="volumen-error">
+            <x-input-error :messages="$errors->get('volumen')" class="mt-2" />
         </div>
     </div>
 
     <div>
-        <label for="dewey_cutter" class="block text-xs font-bold uppercase tracking-wider text-primary">Dewey / Cutter</label>
-        <x-text-input id="dewey_cutter" name="dewey_cutter" type="text" value="{{ old('dewey_cutter', $book?->dewey_cutter) }}" maxlength="40" class="mt-1 block w-full"
-            aria-describedby="dewey_cutter-error" aria-invalid="{{ $errors->has('dewey_cutter') ? 'true' : 'false' }}" />
-        <div id="dewey_cutter-error">
-            <x-input-error :messages="$errors->get('dewey_cutter')" class="mt-2" />
+        <label for="codigo_dewey_cutter" class="block text-xs font-bold uppercase tracking-wider text-primary">Dewey / Cutter</label>
+        <x-text-input id="codigo_dewey_cutter" name="codigo_dewey_cutter" type="text" value="{{ old('codigo_dewey_cutter', $book?->codigo_dewey_cutter) }}" maxlength="40" class="mt-1 block w-full"
+            aria-describedby="codigo_dewey_cutter-error" aria-invalid="{{ $errors->has('codigo_dewey_cutter') ? 'true' : 'false' }}" />
+        <div id="codigo_dewey_cutter-error">
+            <x-input-error :messages="$errors->get('codigo_dewey_cutter')" class="mt-2" />
         </div>
     </div>
 
     <div class="md:col-span-2">
-        <label for="observations" class="block text-xs font-bold uppercase tracking-wider text-primary">Observaciones</label>
-        <textarea id="observations" name="observations" rows="3"
+        <label for="observaciones" class="block text-xs font-bold uppercase tracking-wider text-primary">Observaciones</label>
+        <textarea id="observaciones" name="observaciones" rows="3"
             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-            aria-describedby="observations-error" aria-invalid="{{ $errors->has('observations') ? 'true' : 'false' }}">{{ old('observations', $book?->observations) }}</textarea>
-        <div id="observations-error">
-            <x-input-error :messages="$errors->get('observations')" class="mt-2" />
+            aria-describedby="observaciones-error" aria-invalid="{{ $errors->has('observaciones') ? 'true' : 'false' }}">{{ old('observaciones', $book?->observaciones) }}</textarea>
+        <div id="observaciones-error">
+            <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
         </div>
     </div>
 
@@ -103,7 +103,7 @@
             aria-describedby="authors-error" aria-invalid="{{ $errors->has('authors') || $errors->has('authors.*') ? 'true' : 'false' }}">
             @foreach ($authors as $author)
                 <option value="{{ $author->id }}" {{ in_array($author->id, $currentAuthors) ? 'selected' : '' }}>
-                    {{ $author->name }}
+                    {{ $author->nombre }}
                 </option>
             @endforeach
         </select>
@@ -120,7 +120,7 @@
             aria-describedby="categories-error" aria-invalid="{{ $errors->has('categories') || $errors->has('categories.*') ? 'true' : 'false' }}">
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" {{ in_array($category->id, $currentCategories) ? 'selected' : '' }}>
-                    {{ $category->name }}
+                    {{ $category->nombre }}
                 </option>
             @endforeach
         </select>
@@ -137,7 +137,7 @@
             aria-describedby="collections-error" aria-invalid="{{ $errors->has('collections') || $errors->has('collections.*') ? 'true' : 'false' }}">
             @foreach ($collections as $collection)
                 <option value="{{ $collection->id }}" {{ in_array($collection->id, $currentCollections) ? 'selected' : '' }}>
-                    {{ $collection->name }}
+                    {{ $collection->nombre }}
                 </option>
             @endforeach
         </select>

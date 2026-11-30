@@ -26,11 +26,11 @@
                 </x-slot>
             </x-page-header>
 
-            <x-panel :padded="false" :title="$copy->barcode" :description="'Ejemplar #'.$copy->id.' — '.($copy->book?->title ?? '—')">
+            <x-panel :padded="false" :title="$copy->codigo_barras" :description="'Ejemplar #'.$copy->id.' — '.($copy->book?->titulo ?? '—')">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Obra</dt>
-                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $copy->book?->title ?? '—' }}</dd>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $copy->book?->titulo ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Donación de procedencia</dt>
@@ -44,10 +44,10 @@
                                     @else
                                         Donación #{{ $copy->donation->id }}
                                     @endif
-                                    · {{ $copy->donation->donor?->name ?? '—' }}
+                                    · {{ $copy->donation->donor?->nombre ?? '—' }}
                                 </span>
                                 <span class="block text-xs text-muted">
-                                    {{ $copy->donation->received_at?->format('d/m/Y') }} · {{ $copy->donation->typeLabel() }}
+                                    {{ $copy->donation->recibida_en?->format('d/m/Y') }} · {{ $copy->donation->typeLabel() }}
                                 </span>
                             @else
                                 —
@@ -56,21 +56,21 @@
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código de barras</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $copy->barcode }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $copy->codigo_barras }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Restringido</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$copy->is_restricted ? 'warning' : 'neutral'">
-                                {{ $copy->is_restricted ? 'Sí, uso restringido' : 'No' }}
+                            <x-status-badge :variant="$copy->es_restringido ? 'warning' : 'neutral'">
+                                {{ $copy->es_restringido ? 'Sí, uso restringido' : 'No' }}
                             </x-status-badge>
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado operativo</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$statusVariants[$copy->operational_status] ?? 'neutral'" dot>
-                                {{ $copy->operational_status }}
+                            <x-status-badge :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'" dot>
+                                {{ $copy->estado_operativo }}
                             </x-status-badge>
                         </dd>
                     </div>

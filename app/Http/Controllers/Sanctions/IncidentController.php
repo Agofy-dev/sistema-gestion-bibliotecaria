@@ -32,7 +32,7 @@ class IncidentController extends Controller
 
         $incidents = Incident::query()
             ->with(['reader', 'registeredBy', 'bookCopy.book', 'sanction'])
-            ->when($filters['status'] !== '', fn (Builder $query) => $query->where('status', $filters['status']))
+            ->when($filters['estado'] !== '', fn (Builder $query) => $query->where('estado', $filters['estado']))
             ->when(
                 $filters['reader'] !== '',
                 function (Builder $query) use ($filters): void {
@@ -40,14 +40,14 @@ class IncidentController extends Controller
 
                     $query->whereHas('reader', function (Builder $reader) use ($pattern): void {
                         $reader->where(function (Builder $inner) use ($pattern): void {
-                            foreach (['first_name', 'middle_name', 'first_surname', 'second_surname', 'identification_number'] as $column) {
+                            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $column) {
                                 $inner->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '\\'", [$pattern]);
                             }
                         });
                     });
                 }
             )
-            ->orderByDesc('occurred_at')
+            ->orderByDesc('ocurrida_en')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -60,16 +60,16 @@ class IncidentController extends Controller
         $lectorRoleId = Role::byKey('lector')?->id;
 
         $readers = User::query()
-            ->when($lectorRoleId !== null, fn (Builder $query) => $query->where('role_id', $lectorRoleId))
-            ->where('status', User::STATUS_ACTIVA)
-            ->orderBy('first_surname')
-            ->orderBy('first_name')
+            ->when($lectorRoleId !== null, fn (Builder $query) => $query->where('rol_id', $lectorRoleId))
+            ->where('estado', User::STATUS_ACTIVA)
+            ->orderBy('primer_apellido')
+            ->orderBy('primer_nombre')
             ->limit(200)
             ->get();
 
         $readings = Reading::query()
             ->with(['reader', 'bookCopy.book'])
-            ->orderByDesc('started_at')
+            ->orderByDesc('iniciada_en')
             ->orderByDesc('id')
             ->limit(200)
             ->get();
@@ -92,24 +92,24 @@ class IncidentController extends Controller
 
         $incident = DB::transaction(function () use ($data, $director): Incident {
             $incident = Incident::create([
-                'reader_user_id' => $data['reader_user_id'],
-                'registered_by_user_id' => $director->id,
-                'occurred_at' => $data['occurred_at'],
-                'description' => $data['description'],
-                'observations' => $data['observations'] ?? null,
-                'reading_id' => $data['reading_id'] ?? null,
-                'book_copy_id' => $data['book_copy_id'] ?? null,
-                'status' => Incident::STATUS_PENDIENTE,
+                'lector_id' => $data['lector_id'],
+                'registrado_por_id' => $director->id,
+                'ocurrida_en' => $data['ocurrida_en'],
+                'descripcion' => $data['descripcion'],
+                'observaciones' => $data['observaciones'] ?? null,
+                'lectura_id' => $data['lectura_id'] ?? null,
+                'ejemplar_id' => $data['ejemplar_id'] ?? null,
+                'estado' => Incident::STATUS_PENDIENTE,
             ]);
 
             activity()
                 ->performedOn($incident)
                 ->causedBy($director)
                 ->withProperties([
-                    'reader_user_id' => $incident->reader_user_id,
-                    'occurred_at' => $incident->occurred_at?->toIso8601String(),
-                    'reading_id' => $incident->reading_id,
-                    'book_copy_id' => $incident->book_copy_id,
+                    'lector_id' => $incident->lector_id,
+                    'ocurrida_en' => $incident->ocurrida_en?->toIso8601String(),
+                    'lectura_id' => $incident->lectura_id,
+                    'ejemplar_id' => $incident->ejemplar_id,
                 ])
                 ->log('Incidencia registrada por el Director (RN-11).');
 
@@ -134,7 +134,7 @@ class IncidentController extends Controller
         ]);
 
         $sanctionRules = $incident->isPending()
-            ? \App\Models\SanctionRule::query()->active()->orderBy('severity')->orderBy('conduct')->get()
+            ? \App\Models\SanctionRule::query()->active()->orderBy('gravedad')->orderBy('conducta')->get()
             : collect();
 
         return view('incidents.show', compact('incident', 'sanctionRules'));
@@ -157,7 +157,7 @@ class IncidentController extends Controller
                 ->with('error', 'La incidencia ya tiene una sanción asociada.');
         }
 
-        $incident->update(['status' => Incident::STATUS_SIN_SANCION]);
+        $incident->update(['estado' => Incident::STATUS_SIN_SANCION]);
 
         activity()
             ->performedOn($incident)

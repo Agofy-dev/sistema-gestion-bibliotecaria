@@ -4,7 +4,7 @@
 
             <x-page-header
                 eyebrow="Acervo y catálogo"
-                title="Editar Colección: {{ $collection->name }}"
+                title="Editar Colección: {{ $collection->nombre }}"
                 description="Modifique los datos de la colección bibliográfica registrada.">
             </x-page-header>
 
@@ -15,18 +15,18 @@
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <x-input-label for="name" value="Nombre *" />
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $collection->name) }}" class="mt-1 block w-full" required autofocus />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <x-input-label for="nombre" value="Nombre *" />
+                            <x-text-input id="nombre" name="nombre" type="text" value="{{ old('nombre', $collection->nombre) }}" class="mt-1 block w-full" required autofocus />
+                            <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                         </div>
 
                         <div class="md:col-span-2">
-                            <x-input-label for="description" value="Descripción" />
-                            <textarea id="description" name="description" rows="3"
+                            <x-input-label for="descripcion" value="Descripción" />
+                            <textarea id="descripcion" name="descripcion" rows="3"
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee"
-                                    aria-describedby="description-error" aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}">{{ old('description', $collection->description) }}</textarea>
-                            <div id="description-error">
-                                <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                                    aria-describedby="descripcion-error" aria-invalid="{{ $errors->has('descripcion') ? 'true' : 'false' }}">{{ old('descripcion', $collection->descripcion) }}</textarea>
+                            <div id="descripcion-error">
+                                <x-input-error :messages="$errors->get('descripcion')" class="mt-2" />
                             </div>
                         </div>
                     </div>

@@ -22,7 +22,7 @@ class UserServiceTest extends TestCase
     {
         $role = $this->service()->lectorRole();
 
-        $this->assertEquals('lector', $role->name);
+        $this->assertEquals('lector', $role->nombre);
         $this->assertEquals($role->id, $this->service()->lectorRole()->id);
     }
 

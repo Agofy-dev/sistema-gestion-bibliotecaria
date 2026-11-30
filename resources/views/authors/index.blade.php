@@ -74,7 +74,7 @@
                                         #{{ $author->id }}
                                     </td>
                                     <td class="px-6 py-4 font-semibold text-primary-active">
-                                        {{ $author->name }}
+                                        {{ $author->nombre }}
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">

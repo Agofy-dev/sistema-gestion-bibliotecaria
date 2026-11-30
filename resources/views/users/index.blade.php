@@ -48,7 +48,7 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="font-semibold text-primary-active">
-                                            {{ $user->name }} {{ $user->last_name ?? '' }}
+                                            {{ $user->primer_nombre }} {{ $user->primer_apellido ?? '' }}
                                         </div>
                                         <div class="text-xs text-muted">
                                             {{ $user->email }}
@@ -62,7 +62,7 @@
                                         @php
                                             // Obtiene el texto del rol ya sea un objeto de relación o un string directo.
                                             $roleText = is_object($user->role)
-                                                ? ($user->role->name ?? $user->role->key ?? 'Lector')
+                                                ? ($user->role->nombre ?? $user->role->key ?? 'Lector')
                                                 : ($user->role ?? 'Lector');
 
                                             $roleSlug = strtolower($roleText);

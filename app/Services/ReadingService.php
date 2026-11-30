@@ -40,72 +40,72 @@ class ReadingService
                     ->lockForUpdate()
                     ->first();
 
-                if ($lockedReader === null || $lockedReader->status !== User::STATUS_ACTIVA) {
+                if ($lockedReader === null || $lockedReader->estado !== User::STATUS_ACTIVA) {
                     throw new BusinessRuleException(
-                        'reader_user_id',
+                        'lector_id',
                         'El lector no existe o su cuenta está deshabilitada.'
                     );
                 }
 
                 if ($lockedReader->hasActiveRestriction('read_in_room')) {
                     throw new BusinessRuleException(
-                        'reader_user_id',
+                        'lector_id',
                         'El lector tiene una sanción vigente que restringe la lectura en sala (RF-20).'
                     );
                 }
 
                 if (! $lockedReader->hasPermission('read_in_room')) {
                     throw new BusinessRuleException(
-                        'reader_user_id',
+                        'lector_id',
                         'El lector no tiene habilitada la lectura en sala.'
                     );
                 }
 
                 if ($lockedCopy === null) {
-                    throw new BusinessRuleException('book_copy_id', 'El ejemplar no existe.');
+                    throw new BusinessRuleException('ejemplar_id', 'El ejemplar no existe.');
                 }
 
-                if ($lockedCopy->operational_status !== BookCopy::STATUS_ACTIVO) {
+                if ($lockedCopy->estado_operativo !== BookCopy::STATUS_ACTIVO) {
                     throw new BusinessRuleException(
-                        'book_copy_id',
+                        'ejemplar_id',
                         'El ejemplar no está operativo para lectura en sala.'
                     );
                 }
 
                 if ($this->hasActiveReadingForReader($lockedReader)) {
                     throw new BusinessRuleException(
-                        'reader_user_id',
+                        'lector_id',
                         'El lector ya tiene una lectura en sala activa. Debe finalizarla antes de registrar otra (RN-02).'
                     );
                 }
 
                 if ($this->hasActiveReadingForCopy($lockedCopy)) {
                     throw new BusinessRuleException(
-                        'book_copy_id',
+                        'ejemplar_id',
                         'El ejemplar está siendo usado en otra lectura activa.'
                     );
                 }
 
-                if ($lockedCopy->is_restricted && ! $registeredBy->hasRole('director')) {
+                if ($lockedCopy->es_restringido && ! $registeredBy->hasRole('director')) {
                     abort(403, 'Solo el Director puede registrar lecturas de ejemplares restringidos (RN-06).');
                 }
 
                 $reading = Reading::create([
-                    'reader_user_id' => $lockedReader->id,
-                    'book_copy_id' => $lockedCopy->id,
-                    'registered_by_user_id' => $registeredBy->id,
-                    'started_at' => now(),
-                    'finalized_at' => null,
+                    'lector_id' => $lockedReader->id,
+                    'ejemplar_id' => $lockedCopy->id,
+                    'registrado_por_id' => $registeredBy->id,
+                    'iniciada_en' => now(),
+                    'finalizada_en' => null,
                 ]);
 
-                if ($lockedCopy->is_restricted) {
+                if ($lockedCopy->es_restringido) {
                     activity()
                         ->performedOn($reading)
                         ->causedBy($registeredBy)
                         ->withProperties([
-                            'reader_user_id' => $lockedReader->id,
-                            'book_copy_id' => $lockedCopy->id,
-                            'registered_at' => $reading->started_at?->toIso8601String(),
+                            'lector_id' => $lockedReader->id,
+                            'ejemplar_id' => $lockedCopy->id,
+                            'registered_at' => $reading->iniciada_en?->toIso8601String(),
                             'restricted' => true,
                         ])
                         ->log('Lectura en sala de ejemplar restringido registrada por el Director (RN-07).');
@@ -118,7 +118,7 @@ class ReadingService
             // última defensa de RN-02.
             if ($this->isActiveReadingCollision($exception)) {
                 throw new BusinessRuleException(
-                    'book_copy_id',
+                    'ejemplar_id',
                     'Ya existe una lectura activa para este lector o ejemplar (RN-02).'
                 );
             }
@@ -130,7 +130,7 @@ class ReadingService
     /**
      * Finaliza la lectura con la inspección física obligatoria (RN-04).
      *
-     * @param array{result: string, observations?: string|null} $inspection
+     * @param array{result: string, observaciones?: string|null} $inspection
      */
     public function finalize(Reading $reading, User $actor, array $inspection): Reading
     {
@@ -140,8 +140,8 @@ class ReadingService
         $inspections->inspect(
             $reading,
             $actor,
-            $inspection['result'],
-            $inspection['observations'] ?? null
+            $inspection['resultado'],
+            $inspection['observaciones'] ?? null
         );
 
         return $reading->refresh();
@@ -150,16 +150,16 @@ class ReadingService
     private function hasActiveReadingForReader(User $reader): bool
     {
         return Reading::query()
-            ->where('reader_user_id', $reader->id)
-            ->whereNull('finalized_at')
+            ->where('lector_id', $reader->id)
+            ->whereNull('finalizada_en')
             ->exists();
     }
 
     private function hasActiveReadingForCopy(BookCopy $copy): bool
     {
         return Reading::query()
-            ->where('book_copy_id', $copy->id)
-            ->whereNull('finalized_at')
+            ->where('ejemplar_id', $copy->id)
+            ->whereNull('finalizada_en')
             ->exists();
     }
 
@@ -169,13 +169,13 @@ class ReadingService
         $message = $exception->getMessage();
 
         if (! in_array($sqlState, ['23000', '23505'], true)
-            && ! str_contains($message, 'readings_active_')) {
+            && ! str_contains($message, 'lecturas_')) {
             return false;
         }
 
-        return str_contains($message, 'readings_active_reader')
-            || str_contains($message, 'readings_active_copy')
-            || str_contains($message, 'readings.reader_user_id')
-            || str_contains($message, 'readings.book_copy_id');
+        return str_contains($message, 'lecturas_lector_activa')
+            || str_contains($message, 'lecturas_ejemplar_activo')
+            || str_contains($message, 'lecturas.lector_id')
+            || str_contains($message, 'lecturas.ejemplar_id');
     }
 }

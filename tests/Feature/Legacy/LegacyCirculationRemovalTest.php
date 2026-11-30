@@ -34,7 +34,7 @@ class LegacyCirculationRemovalTest extends TestCase
     private function director(): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey('director')->id,
+            'rol_id' => Role::byKey('director')->id,
         ]);
     }
 

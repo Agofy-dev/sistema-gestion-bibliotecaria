@@ -42,8 +42,8 @@ final class HistoryController extends Controller
             'categoria' => $categoria,
             'categorias' => HistoryService::CATEGORIAS,
             'usuarios' => User::query()
-                ->orderBy('first_surname')
-                ->orderBy('first_name')
+                ->orderBy('primer_apellido')
+                ->orderBy('primer_nombre')
                 ->get(),
             'eventos' => Activity::query()
                 ->whereNotNull('event')

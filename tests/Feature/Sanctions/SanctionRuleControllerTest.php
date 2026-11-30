@@ -38,13 +38,13 @@ class SanctionRuleControllerTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
     private function permissionId(string $name): int
     {
-        return Permission::query()->where('name', $name)->value('id');
+        return Permission::query()->where('codigo', $name)->value('id');
     }
 
     /**
@@ -54,10 +54,10 @@ class SanctionRuleControllerTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'conduct' => 'Hablar en voz alta en la sala',
-            'severity' => SanctionRule::SEVERITY_BAJO,
-            'measure_type' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days' => null,
+            'conducta' => 'Hablar en voz alta en la sala',
+            'gravedad' => SanctionRule::SEVERITY_BAJO,
+            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion' => null,
             'permissions' => [],
         ], $overrides);
     }
@@ -87,22 +87,22 @@ class SanctionRuleControllerTest extends TestCase
         $permissionId = $this->permissionId('read_in_room');
 
         $response = $this->actingAs($director)->post('/sanction-rules', $this->payload([
-            'conduct' => 'Suspensión por reincidencia',
-            'severity' => SanctionRule::SEVERITY_ALTO,
-            'measure_type' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
-            'duration_days' => 30,
+            'conducta' => 'Suspensión por reincidencia',
+            'gravedad' => SanctionRule::SEVERITY_ALTO,
+            'tipo_medida' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'dias_duracion' => 30,
             'permissions' => [$permissionId],
         ]));
 
-        $rule = SanctionRule::query()->where('conduct', 'Suspensión por reincidencia')->firstOrFail();
+        $rule = SanctionRule::query()->where('conducta', 'Suspensión por reincidencia')->firstOrFail();
 
         $response
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('sanction-rules.index'));
 
-        $this->assertTrue($rule->is_active);
-        $this->assertSame(30, $rule->duration_days);
-        $this->assertSame(['read_in_room'], $rule->permissions->pluck('name')->all());
+        $this->assertTrue($rule->activa);
+        $this->assertSame(30, $rule->dias_duracion);
+        $this->assertSame(['read_in_room'], $rule->permissions->pluck('codigo')->all());
     }
 
     public function test_the_duration_is_required_for_temporary_suspension(): void
@@ -110,9 +110,9 @@ class SanctionRuleControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)->post('/sanction-rules', $this->payload([
-            'measure_type' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
-            'duration_days' => null,
-        ]))->assertSessionHasErrors('duration_days');
+            'tipo_medida' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'dias_duracion' => null,
+        ]))->assertSessionHasErrors('dias_duracion');
 
         $this->assertSame(5, SanctionRule::count());
     }
@@ -122,8 +122,8 @@ class SanctionRuleControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)->post('/sanction-rules', $this->payload([
-            'severity' => 'CRITICO',
-        ]))->assertSessionHasErrors('severity');
+            'gravedad' => 'CRITICO',
+        ]))->assertSessionHasErrors('gravedad');
 
         $this->assertSame(5, SanctionRule::count());
     }
@@ -133,8 +133,8 @@ class SanctionRuleControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)->post('/sanction-rules', $this->payload([
-            'measure_type' => 'EXPULSION',
-        ]))->assertSessionHasErrors('measure_type');
+            'tipo_medida' => 'EXPULSION',
+        ]))->assertSessionHasErrors('tipo_medida');
 
         $this->assertSame(5, SanctionRule::count());
     }
@@ -144,13 +144,13 @@ class SanctionRuleControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)->post('/sanction-rules', $this->payload([
-            'conduct' => 'Amonestación sin duración',
-            'measure_type' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days' => 10,
+            'conducta' => 'Amonestación sin duración',
+            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion' => 10,
         ]))->assertSessionHasNoErrors();
 
-        $rule = SanctionRule::query()->where('conduct', 'Amonestación sin duración')->firstOrFail();
-        $this->assertNull($rule->duration_days);
+        $rule = SanctionRule::query()->where('conducta', 'Amonestación sin duración')->firstOrFail();
+        $this->assertNull($rule->dias_duracion);
     }
 
     public function test_a_staff_permission_cannot_be_restricted(): void
@@ -167,7 +167,7 @@ class SanctionRuleControllerTest extends TestCase
     public function test_the_director_sees_index_create_and_edit_views(): void
     {
         $director = $this->userWithRole('director');
-        $rule = SanctionRule::query()->where('is_active', true)->firstOrFail();
+        $rule = SanctionRule::query()->where('activa', true)->firstOrFail();
 
         $this->actingAs($director)->get('/sanction-rules')
             ->assertOk()
@@ -186,22 +186,22 @@ class SanctionRuleControllerTest extends TestCase
     public function test_editing_can_deactivate_a_rule_with_sanctions_without_deleting_it(): void
     {
         $director = $this->userWithRole('director');
-        $rule = SanctionRule::factory()->create(['conduct' => 'Conducta con antecedentes']);
+        $rule = SanctionRule::factory()->create(['conducta' => 'Conducta con antecedentes']);
 
         Sanction::factory()->fromRule($rule)->create([
-            'incident_id' => Incident::factory()->sanctioned()->create()->id,
+            'incidencia_id' => Incident::factory()->sanctioned()->create()->id,
         ]);
 
         $this->assertFalse(Route::has('sanction-rules.destroy'));
 
         $this->actingAs($director)->put(route('sanction-rules.update', $rule), $this->payload([
-            'conduct' => 'Conducta con antecedentes',
-            'is_active' => 0,
+            'conducta' => 'Conducta con antecedentes',
+            'activa' => 0,
         ]))->assertSessionHasNoErrors()->assertRedirect(route('sanction-rules.index'));
 
         $rule->refresh();
 
-        $this->assertFalse($rule->is_active);
+        $this->assertFalse($rule->activa);
         $this->assertSame(1, $rule->sanctions()->count());
         $this->assertSame(6, SanctionRule::query()->count());
     }
@@ -210,7 +210,7 @@ class SanctionRuleControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
 
-        $response = $this->actingAs($director)->get('/sanction-rules?severity=ALTO');
+        $response = $this->actingAs($director)->get('/sanction-rules?gravedad=ALTO');
 
         $response->assertOk();
         $response->assertSee('Reincidencia en daños');

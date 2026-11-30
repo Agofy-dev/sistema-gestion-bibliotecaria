@@ -33,9 +33,9 @@ final class CatalogController extends Controller
         $query = $bookService
             ->filteredQuery(
                 $search,
-                $this->intOrNull($data['author_id'] ?? null),
-                $this->intOrNull($data['category_id'] ?? null),
-                $this->intOrNull($data['collection_id'] ?? null),
+                $this->intOrNull($data['autor_id'] ?? null),
+                $this->intOrNull($data['categoria_libro_id'] ?? null),
+                $this->intOrNull($data['coleccion_libro_id'] ?? null),
             )
             ->with(['authors', 'categories', 'collections'])
             ->withCount('copies');
@@ -47,14 +47,14 @@ final class CatalogController extends Controller
         }
 
         return view('catalog.index', [
-            'books' => $query->orderBy('title')->paginate(12)->withQueryString(),
-            'authors' => Author::query()->orderBy('name')->get(),
-            'categories' => BookCategory::query()->orderBy('name')->get(),
-            'collections' => BookCollection::query()->orderBy('name')->get(),
+            'books' => $query->orderBy('titulo')->paginate(12)->withQueryString(),
+            'authors' => Author::query()->orderBy('nombre')->get(),
+            'categories' => BookCategory::query()->orderBy('nombre')->get(),
+            'collections' => BookCollection::query()->orderBy('nombre')->get(),
             'search' => $search,
-            'authorId' => $this->intOrNull($data['author_id'] ?? null),
-            'categoryId' => $this->intOrNull($data['category_id'] ?? null),
-            'collectionId' => $this->intOrNull($data['collection_id'] ?? null),
+            'authorId' => $this->intOrNull($data['autor_id'] ?? null),
+            'categoryId' => $this->intOrNull($data['categoria_libro_id'] ?? null),
+            'collectionId' => $this->intOrNull($data['coleccion_libro_id'] ?? null),
             'canSeeAvailability' => $canSeeAvailability,
         ]);
     }

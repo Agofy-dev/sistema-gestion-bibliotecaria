@@ -24,9 +24,9 @@ class PermissionControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->director = Role::create(['name' => 'director', 'description' => 'Acceso total']);
-        $this->bibliotecario = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
-        $this->lector = Role::create(['name' => 'lector', 'description' => 'Consulta']);
+        $this->director = Role::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
+        $this->bibliotecario = Role::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
+        $this->lector = Role::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
 
         $codes = [
             'consult_catalog', 'consult_availability', 'consult_institutional_info',
@@ -38,21 +38,21 @@ class PermissionControllerTest extends TestCase
         ];
 
         foreach ($codes as $code) {
-            Permission::create(['name' => $code, 'description' => "Descripción de {$code}"]);
+            Permission::create(['codigo' => $code, 'descripcion' => "Descripción de {$code}"]);
         }
 
         $this->director->permissions()->sync(Permission::pluck('id'));
         $this->bibliotecario->permissions()->sync(
-            Permission::whereIn('name', ['manage_books', 'manage_readings', 'manage_returns'])->pluck('id')
+            Permission::whereIn('codigo', ['manage_books', 'manage_readings', 'manage_returns'])->pluck('id')
         );
         $this->lector->permissions()->sync(
-            Permission::whereIn('name', ['consult_catalog', 'consult_own_status'])->pluck('id')
+            Permission::whereIn('codigo', ['consult_catalog', 'consult_own_status'])->pluck('id')
         );
     }
 
     private function userWithRole(Role $role): User
     {
-        return User::factory()->create(['role_id' => $role->id]);
+        return User::factory()->create(['rol_id' => $role->id]);
     }
 
     public function test_permissions_index_requires_authentication(): void
@@ -95,7 +95,7 @@ class PermissionControllerTest extends TestCase
             ->assertNotFound();
 
         $this->actingAs($this->userWithRole($this->director))
-            ->post('/permissions', ['name' => 'nuevo'])
+            ->post('/permissions', ['nombre' => 'nuevo'])
             ->assertStatus(405);
     }
 }

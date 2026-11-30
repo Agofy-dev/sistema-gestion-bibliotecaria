@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F5-T2 · Contrato de esquema de `sanction_rules` y su pivote.
+ * F5-T2 · Contrato de esquema de `reglas_sancion` y su pivote.
  */
 class SanctionRuleSchemaTest extends TestCase
 {
@@ -23,12 +23,12 @@ class SanctionRuleSchemaTest extends TestCase
      */
     private function createRule(array $overrides = []): int
     {
-        return DB::table('sanction_rules')->insertGetId(array_merge([
-            'conduct' => 'Uso indebido de la sala',
-            'severity' => 'BAJO',
-            'measure_type' => 'AMONESTACION',
-            'duration_days' => null,
-            'is_active' => true,
+        return DB::table('reglas_sancion')->insertGetId(array_merge([
+            'conducta' => 'Uso indebido de la sala',
+            'gravedad' => 'BAJO',
+            'tipo_medida' => 'AMONESTACION',
+            'dias_duracion' => null,
+            'activa' => true,
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
@@ -36,58 +36,58 @@ class SanctionRuleSchemaTest extends TestCase
 
     public function test_sanction_rules_table_has_the_expected_columns(): void
     {
-        $this->assertTrue(Schema::hasTable('sanction_rules'));
+        $this->assertTrue(Schema::hasTable('reglas_sancion'));
 
         foreach ([
             'id',
-            'conduct',
-            'severity',
-            'measure_type',
-            'duration_days',
-            'is_active',
+            'conducta',
+            'gravedad',
+            'tipo_medida',
+            'dias_duracion',
+            'activa',
             'created_at',
             'updated_at',
         ] as $column) {
-            $this->assertTrue(Schema::hasColumn('sanction_rules', $column), "Falta la columna {$column}.");
+            $this->assertTrue(Schema::hasColumn('reglas_sancion', $column), "Falta la columna {$column}.");
         }
 
-        foreach (['amount', 'fine_id', 'status'] as $forbidden) {
-            $this->assertFalse(Schema::hasColumn('sanction_rules', $forbidden), "La columna {$forbidden} no debe existir.");
+        foreach (['monto', 'fine_id', 'estado'] as $forbidden) {
+            $this->assertFalse(Schema::hasColumn('reglas_sancion', $forbidden), "La columna {$forbidden} no debe existir.");
         }
     }
 
     public function test_the_pivot_has_a_composite_primary_key_and_cascades(): void
     {
-        $this->assertTrue(Schema::hasTable('sanction_rule_permissions'));
+        $this->assertTrue(Schema::hasTable('regla_sancion_permiso'));
 
-        $columns = Schema::getColumnListing('sanction_rule_permissions');
-        $this->assertSame(['sanction_rule_id', 'permission_id'], $columns);
+        $columns = Schema::getColumnListing('regla_sancion_permiso');
+        $this->assertSame(['regla_sancion_id', 'permiso_id'], $columns);
 
-        $primary = collect(Schema::getIndexes('sanction_rule_permissions'))
+        $primary = collect(Schema::getIndexes('regla_sancion_permiso'))
             ->first(fn (array $index): bool => (bool) ($index['primary'] ?? false));
 
         $this->assertNotNull($primary, 'Falta la PK compuesta de la pivote.');
-        $this->assertSame(['sanction_rule_id', 'permission_id'], array_values($primary['columns']));
+        $this->assertSame(['regla_sancion_id', 'permiso_id'], array_values($primary['columns']));
 
         $ruleId = $this->createRule();
-        $permissionId = Permission::factory()->create(['name' => 'read_in_room'])->id;
+        $permissionId = Permission::factory()->create(['codigo' => 'read_in_room'])->id;
 
-        DB::table('sanction_rule_permissions')->insert([
-            'sanction_rule_id' => $ruleId,
-            'permission_id' => $permissionId,
+        DB::table('regla_sancion_permiso')->insert([
+            'regla_sancion_id' => $ruleId,
+            'permiso_id' => $permissionId,
         ]);
 
-        DB::table('sanction_rules')->where('id', $ruleId)->delete();
+        DB::table('reglas_sancion')->where('id', $ruleId)->delete();
 
-        $this->assertSame(0, DB::table('sanction_rule_permissions')->count());
+        $this->assertSame(0, DB::table('regla_sancion_permiso')->count());
     }
 
     public function test_a_rule_without_permissions_is_valid(): void
     {
         $this->createRule();
 
-        $this->assertSame(1, DB::table('sanction_rules')->count());
-        $this->assertSame(0, DB::table('sanction_rule_permissions')->count());
+        $this->assertSame(1, DB::table('reglas_sancion')->count());
+        $this->assertSame(0, DB::table('regla_sancion_permiso')->count());
     }
 
     public function test_the_duration_is_only_valid_for_temporary_suspension(): void
@@ -99,8 +99,8 @@ class SanctionRuleSchemaTest extends TestCase
         $this->expectException(QueryException::class);
 
         $this->createRule([
-            'measure_type' => 'SUSPENSION_TEMPORAL',
-            'duration_days' => null,
+            'tipo_medida' => 'SUSPENSION_TEMPORAL',
+            'dias_duracion' => null,
         ]);
     }
 
@@ -113,18 +113,18 @@ class SanctionRuleSchemaTest extends TestCase
         $this->expectException(QueryException::class);
 
         $this->createRule([
-            'measure_type' => 'AMONESTACION',
-            'duration_days' => 10,
+            'tipo_medida' => 'AMONESTACION',
+            'dias_duracion' => 10,
         ]);
     }
 
     public function test_a_valid_temporary_suspension_is_accepted(): void
     {
         $this->createRule([
-            'measure_type' => 'SUSPENSION_TEMPORAL',
-            'duration_days' => 30,
+            'tipo_medida' => 'SUSPENSION_TEMPORAL',
+            'dias_duracion' => 30,
         ]);
 
-        $this->assertSame(1, DB::table('sanction_rules')->count());
+        $this->assertSame(1, DB::table('reglas_sancion')->count());
     }
 }

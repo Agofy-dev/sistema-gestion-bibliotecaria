@@ -16,7 +16,7 @@ class PermissionController extends Controller
     {
         $permissions = Permission::with('roles')
             ->withCount('roles')
-            ->orderBy('name')
+            ->orderBy('codigo')
             ->paginate(15)
             ->withQueryString();
 

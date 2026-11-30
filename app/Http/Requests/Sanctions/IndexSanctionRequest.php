@@ -23,8 +23,8 @@ class IndexSanctionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['nullable', 'string', Rule::in(array_keys(Sanction::STATUSES))],
-            'measure' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
+            'estado' => ['nullable', 'string', Rule::in(array_keys(Sanction::STATUSES))],
+            'medida' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
             'reader' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -35,8 +35,8 @@ class IndexSanctionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.in' => 'El estado de la sanción seleccionado no es válido.',
-            'measure.in' => 'La medida seleccionada no es válida.',
+            'estado.in' => 'El estado de la sanción seleccionado no es válido.',
+            'medida.in' => 'La medida seleccionada no es válida.',
             'reader.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
         ];
     }
@@ -49,8 +49,8 @@ class IndexSanctionRequest extends FormRequest
         $data = $this->validated();
 
         return [
-            'status' => (string) ($data['status'] ?? ''),
-            'measure' => (string) ($data['measure'] ?? ''),
+            'estado' => (string) ($data['status'] ?? ''),
+            'medida' => (string) ($data['measure'] ?? ''),
             'reader' => (string) ($data['reader'] ?? ''),
         ];
     }

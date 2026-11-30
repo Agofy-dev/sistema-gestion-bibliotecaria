@@ -55,7 +55,7 @@ class PostgresIntegrityTest extends TestCase
     public function test_roles_name_rejects_unknown_values(): void
     {
         $this->assertSqlState('23514', function (): void {
-            DB::table('roles')->insert(['name' => 'invitado']);
+            DB::table('roles')->insert(['nombre' => 'invitado']);
         });
     }
 
@@ -64,7 +64,7 @@ class PostgresIntegrityTest extends TestCase
         $user = User::factory()->create();
 
         $this->assertSqlState('23514', function () use ($user): void {
-            DB::table('users')->where('id', $user->id)->update(['status' => 'PENDIENTE']);
+            DB::table('usuarios')->where('id', $user->id)->update(['estado' => 'PENDIENTE']);
         });
     }
 
@@ -73,7 +73,7 @@ class PostgresIntegrityTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         $this->assertSqlState('23514', function () use ($copy): void {
-            DB::table('book_copies')->where('id', $copy->id)->update(['operational_status' => 'EXTRAVIADO']);
+            DB::table('ejemplares')->where('id', $copy->id)->update(['estado_operativo' => 'EXTRAVIADO']);
         });
     }
 
@@ -82,7 +82,7 @@ class PostgresIntegrityTest extends TestCase
         $donation = Donation::factory()->create();
 
         $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['donation_type' => 'ESPECIE']);
+            DB::table('donaciones')->where('id', $donation->id)->update(['tipo_donacion' => 'ESPECIE']);
         });
     }
 
@@ -91,7 +91,7 @@ class PostgresIntegrityTest extends TestCase
         $donation = Donation::factory()->create();
 
         $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['status' => 'REVISION']);
+            DB::table('donaciones')->where('id', $donation->id)->update(['estado' => 'REVISION']);
         });
     }
 
@@ -100,7 +100,7 @@ class PostgresIntegrityTest extends TestCase
         $donation = Donation::factory()->create();
 
         $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['currency' => 'PESOS']);
+            DB::table('donaciones')->where('id', $donation->id)->update(['moneda' => 'PESOS']);
         });
     }
 
@@ -109,10 +109,10 @@ class PostgresIntegrityTest extends TestCase
         $donation = Donation::factory()->create();
 
         $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'amount' => null,
-                'currency' => Donation::CURRENCY_BOLIVARES,
+            DB::table('donaciones')->where('id', $donation->id)->update([
+                'tipo_donacion' => Donation::TYPE_MONETARIA,
+                'monto' => null,
+                'moneda' => Donation::CURRENCY_BOLIVARES,
             ]);
         });
     }
@@ -122,10 +122,10 @@ class PostgresIntegrityTest extends TestCase
         $donation = Donation::factory()->create();
 
         $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'amount' => 100,
-                'currency' => null,
+            DB::table('donaciones')->where('id', $donation->id)->update([
+                'tipo_donacion' => Donation::TYPE_MONETARIA,
+                'monto' => 100,
+                'moneda' => null,
             ]);
         });
     }
@@ -135,7 +135,7 @@ class PostgresIntegrityTest extends TestCase
         $donation = Donation::factory()->create();
 
         $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['amount' => 100]);
+            DB::table('donaciones')->where('id', $donation->id)->update(['monto' => 100]);
         });
     }
 
@@ -144,7 +144,7 @@ class PostgresIntegrityTest extends TestCase
         $inspection = Inspection::factory()->create();
 
         $this->assertSqlState('23514', function () use ($inspection): void {
-            DB::table('inspections')->where('id', $inspection->id)->update(['result' => 'REGULAR']);
+            DB::table('inspecciones')->where('id', $inspection->id)->update(['resultado' => 'REGULAR']);
         });
     }
 
@@ -153,7 +153,7 @@ class PostgresIntegrityTest extends TestCase
         $incident = Incident::factory()->create();
 
         $this->assertSqlState('23514', function () use ($incident): void {
-            DB::table('incidents')->where('id', $incident->id)->update(['status' => 'ARCHIVADA']);
+            DB::table('incidencias')->where('id', $incident->id)->update(['estado' => 'ARCHIVADA']);
         });
     }
 
@@ -162,7 +162,7 @@ class PostgresIntegrityTest extends TestCase
         $rule = SanctionRule::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
-            DB::table('sanction_rules')->where('id', $rule->id)->update(['severity' => 'BAJX']);
+            DB::table('reglas_sancion')->where('id', $rule->id)->update(['gravedad' => 'BAJX']);
         });
     }
 
@@ -171,7 +171,7 @@ class PostgresIntegrityTest extends TestCase
         $rule = SanctionRule::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
-            DB::table('sanction_rules')->where('id', $rule->id)->update(['measure_type' => 'EXPULSION']);
+            DB::table('reglas_sancion')->where('id', $rule->id)->update(['tipo_medida' => 'EXPULSION']);
         });
     }
 
@@ -180,7 +180,7 @@ class PostgresIntegrityTest extends TestCase
         $rule = SanctionRule::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
-            DB::table('sanction_rules')->where('id', $rule->id)->update(['duration_days' => 10]);
+            DB::table('reglas_sancion')->where('id', $rule->id)->update(['dias_duracion' => 10]);
         });
     }
 
@@ -189,7 +189,7 @@ class PostgresIntegrityTest extends TestCase
         $sanction = Sanction::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanctions')->where('id', $sanction->id)->update(['status' => 'ARCHIVADA']);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => 'ARCHIVADA']);
         });
     }
 
@@ -198,7 +198,7 @@ class PostgresIntegrityTest extends TestCase
         $sanction = Sanction::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanctions')->where('id', $sanction->id)->update(['expires_at' => now()->addDays(10)]);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['vence_en' => now()->addDays(10)]);
         });
     }
 
@@ -207,7 +207,7 @@ class PostgresIntegrityTest extends TestCase
         $sanction = Sanction::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanctions')->where('id', $sanction->id)->update(['status' => Sanction::STATUS_CUMPLIDA]);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => Sanction::STATUS_CUMPLIDA]);
         });
     }
 
@@ -217,7 +217,7 @@ class PostgresIntegrityTest extends TestCase
 
         $this->assertSqlState('23505', function () use ($sanction): void {
             Sanction::factory()
-                ->forIncident(Incident::query()->findOrFail($sanction->incident_id))
+                ->forIncident(Incident::query()->findOrFail($sanction->incidencia_id))
                 ->create();
         });
     }
@@ -225,27 +225,27 @@ class PostgresIntegrityTest extends TestCase
     public function test_reading_history_prevents_deletion(): void
     {
         $reading = Reading::factory()->create();
-        Inspection::factory()->create(['reading_id' => $reading->id]);
+        Inspection::factory()->create(['lectura_id' => $reading->id]);
 
         $this->assertSqlState('23503', function () use ($reading): void {
-            DB::table('readings')->where('id', $reading->id)->delete();
+            DB::table('lecturas')->where('id', $reading->id)->delete();
         });
     }
 
     public function test_a_book_with_copies_cannot_be_deleted(): void
     {
         $copy = BookCopy::factory()->create();
-        $book = Book::query()->findOrFail($copy->book_id);
+        $book = Book::query()->findOrFail($copy->libro_id);
 
         $this->assertSqlState('23503', function () use ($book): void {
-            DB::table('books')->where('id', $book->id)->delete();
+            DB::table('libros')->where('id', $book->id)->delete();
         });
     }
 
     public function test_a_role_with_users_cannot_be_deleted(): void
     {
         $user = User::factory()->create();
-        $role = Role::query()->findOrFail($user->role_id);
+        $role = Role::query()->findOrFail($user->rol_id);
 
         $this->assertSqlState('23503', function () use ($role): void {
             DB::table('roles')->where('id', $role->id)->delete();
@@ -255,10 +255,10 @@ class PostgresIntegrityTest extends TestCase
     public function test_a_donor_with_donations_cannot_be_deleted(): void
     {
         $donation = Donation::factory()->create();
-        $donor = Donor::query()->findOrFail($donation->donor_id);
+        $donor = Donor::query()->findOrFail($donation->donante_id);
 
         $this->assertSqlState('23503', function () use ($donor): void {
-            DB::table('donors')->where('id', $donor->id)->delete();
+            DB::table('donantes')->where('id', $donor->id)->delete();
         });
     }
 }

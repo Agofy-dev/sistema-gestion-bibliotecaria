@@ -8,6 +8,14 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Registro público (CU-01).
+ *
+ * Conserva los nombres de campo del formulario Breeze (`name`, `second_name`,
+ * `last_name`, `second_last_name`) porque `Auth/RegisteredUserController` y
+ * `resources/views/auth/register.blade.php` quedan fuera de F1; el modelo
+ * `User` los traduce al esquema español mediante alias transitorios.
+ */
 class RegisterUserRequest extends FormRequest
 {
     /**
@@ -33,9 +41,9 @@ class RegisterUserRequest extends FormRequest
             'second_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'second_last_name' => ['required', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'identification_number')->withoutTrashed()],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('usuarios', 'cedula')->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->withoutTrashed()],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios', 'email')->withoutTrashed()],
             'password' => ['required', 'confirmed', 'min:8'],
         ];
     }

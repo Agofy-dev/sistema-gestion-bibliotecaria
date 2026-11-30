@@ -148,31 +148,31 @@ final class GeneradorReportes
     {
         $query = Reading::query()
             ->with(['reader', 'bookCopy.book', 'registeredBy'])
-            ->orderByDesc('started_at')
+            ->orderByDesc('iniciada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'started_at', $filtros);
+        $this->applyDateRange($query, 'iniciada_en', $filtros);
 
         $estado = $this->stringFilter($filtros, 'estado');
 
         if ($estado === 'active') {
-            $query->whereNull('finalized_at');
+            $query->whereNull('finalizada_en');
         } elseif ($estado === 'finalized') {
-            $query->whereNotNull('finalized_at');
+            $query->whereNotNull('finalizada_en');
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
-            $query->where('reader_user_id', $entidad);
+            $query->where('lector_id', $entidad);
         }
 
         $filas = $query->get()->map(function (Reading $reading): array {
             return [
                 'id' => $reading->id,
                 'lector' => $reading->reader?->full_name ?? '—',
-                'obra' => $reading->bookCopy?->book?->title ?? '—',
+                'obra' => $reading->bookCopy?->book?->titulo ?? '—',
                 'ejemplar' => $reading->bookCopy !== null ? '#'.$reading->bookCopy->id : '—',
-                'inicio' => $this->date($reading->started_at),
-                'fin' => $this->date($reading->finalized_at),
+                'inicio' => $this->date($reading->iniciada_en),
+                'fin' => $this->date($reading->finalizada_en),
                 'estado' => $reading->isActive() ? 'En sala' : 'Finalizada',
                 'registrada_por' => $reading->registeredBy?->full_name ?? '—',
             ];
@@ -204,56 +204,56 @@ final class GeneradorReportes
     {
         $activeReading = Reading::query()
             ->select('id')
-            ->whereColumn('readings.book_copy_id', 'book_copies.id')
-            ->whereNull('finalized_at')
+            ->whereColumn('lecturas.ejemplar_id', 'ejemplares.id')
+            ->whereNull('finalizada_en')
             ->limit(1);
 
         $lastInspection = Inspection::query()
-            ->from('inspections as i')
-            ->select('i.result')
-            ->join('readings as r', 'r.id', '=', 'i.reading_id')
-            ->whereColumn('r.book_copy_id', 'book_copies.id')
+            ->from('inspecciones as i')
+            ->select('i.resultado')
+            ->join('lecturas as r', 'r.id', '=', 'i.lectura_id')
+            ->whereColumn('r.ejemplar_id', 'ejemplares.id')
             ->whereNotExists(function (QueryBuilder $correction): void {
                 $correction->select(DB::raw('1'))
-                    ->from('inspections as c')
-                    ->whereColumn('c.corrects_inspection_id', 'i.id');
+                    ->from('inspecciones as c')
+                    ->whereColumn('c.corrige_inspeccion_id', 'i.id');
             })
-            ->orderByDesc('i.inspected_at')
+            ->orderByDesc('i.inspeccionada_en')
             ->orderByDesc('i.id')
             ->limit(1);
 
         $query = BookCopy::query()
             ->with(['book', 'donation'])
             ->addSelect([
-                'active_reading_id' => $activeReading,
-                'last_inspection_result' => $lastInspection,
+                'lectura_activa_id' => $activeReading,
+                'ultimo_resultado_inspeccion' => $lastInspection,
             ])
-            ->orderBy('book_copies.id');
+            ->orderBy('ejemplares.id');
 
-        $this->applyDateRange($query, 'book_copies.created_at', $filtros);
+        $this->applyDateRange($query, 'ejemplares.created_at', $filtros);
 
         $estado = $this->stringFilter($filtros, 'estado');
 
         if ($estado !== null && array_key_exists($estado, self::INVENTORY_STATUSES)) {
-            $query->where('book_copies.operational_status', $estado);
+            $query->where('ejemplares.estado_operativo', $estado);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
-            $query->where('book_copies.book_id', $entidad);
+            $query->where('ejemplares.libro_id', $entidad);
         }
 
         $filas = $query->get()->map(function (BookCopy $copy): array {
-            $available = $copy->operational_status === BookCopy::STATUS_ACTIVO
-                && $copy->active_reading_id === null
-                && ($copy->last_inspection_result === null
-                    || $copy->last_inspection_result === Inspection::RESULT_BUENAS_CONDICIONES);
+            $available = $copy->estado_operativo === BookCopy::STATUS_ACTIVO
+                && $copy->lectura_activa_id === null
+                && ($copy->ultimo_resultado_inspeccion === null
+                    || $copy->ultimo_resultado_inspeccion === Inspection::RESULT_BUENAS_CONDICIONES);
 
             return [
                 'id' => $copy->id,
-                'obra' => $copy->book?->title ?? '—',
-                'estado' => self::INVENTORY_STATUSES[$copy->operational_status] ?? $copy->operational_status,
-                'restringido' => $copy->is_restricted ? 'Sí' : 'No',
-                'en_sala' => $copy->active_reading_id !== null ? 'Sí' : 'No',
+                'obra' => $copy->book?->titulo ?? '—',
+                'estado' => self::INVENTORY_STATUSES[$copy->estado_operativo] ?? $copy->estado_operativo,
+                'restringido' => $copy->es_restringido ? 'Sí' : 'No',
+                'en_sala' => $copy->lectura_activa_id !== null ? 'Sí' : 'No',
                 'disponible' => $available ? 'Sí' : 'No',
                 'donacion' => $copy->donation !== null ? '#'.$copy->donation->id : '—',
             ];
@@ -284,33 +284,33 @@ final class GeneradorReportes
     {
         $query = Donation::query()
             ->with(['donor', 'decidedBy'])
-            ->orderByDesc('received_at')
+            ->orderByDesc('recibida_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'received_at', $filtros);
+        $this->applyDateRange($query, 'recibida_en', $filtros);
 
         $estado = $this->stringFilter($filtros, 'estado');
 
         if ($estado !== null && array_key_exists($estado, Donation::statuses())) {
-            $query->where('status', $estado);
+            $query->where('estado', $estado);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
-            $query->where('donor_id', $entidad);
+            $query->where('donante_id', $entidad);
         }
 
         $filas = $query->get()->map(function (Donation $donation): array {
             return [
                 'id' => $donation->id,
-                'donante' => $donation->donor?->name ?? '—',
+                'donante' => $donation->donor?->nombre ?? '—',
                 'tipo' => $donation->typeLabel(),
                 'estado' => $donation->statusLabel(),
                 'moneda' => $donation->currencyLabel() ?? '—',
-                'monto' => $donation->amount !== null
-                    ? number_format((float) $donation->amount, 2, ',', '.')
+                'monto' => $donation->monto !== null
+                    ? number_format((float) $donation->monto, 2, ',', '.')
                     : '—',
-                'recibida' => $this->date($donation->received_at),
-                'decidida' => $this->date($donation->decided_at),
+                'recibida' => $this->date($donation->recibida_en),
+                'decidida' => $this->date($donation->decidida_en),
                 'decidida_por' => $donation->decidedBy?->full_name ?? '—',
             ];
         })->all();
@@ -342,20 +342,20 @@ final class GeneradorReportes
     {
         $query = Sanction::query()
             ->with(['incident.reader', 'decidedBy'])
-            ->orderByDesc('applied_at')
+            ->orderByDesc('aplicada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'applied_at', $filtros);
+        $this->applyDateRange($query, 'aplicada_en', $filtros);
 
         $estado = $this->stringFilter($filtros, 'estado');
 
         if ($estado !== null && array_key_exists($estado, Sanction::statuses())) {
-            $query->where('status', $estado);
+            $query->where('estado', $estado);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
             $query->whereHas('incident', function (Builder $incident) use ($entidad): void {
-                $incident->where('reader_user_id', $entidad);
+                $incident->where('lector_id', $entidad);
             });
         }
 
@@ -363,11 +363,11 @@ final class GeneradorReportes
             return [
                 'id' => $sanction->id,
                 'lector' => $sanction->incident?->reader?->full_name ?? '—',
-                'conducta' => $sanction->conduct_snapshot,
+                'conducta' => $sanction->conducta_instantanea,
                 'gravedad' => $sanction->severityLabel(),
                 'medida' => $sanction->measureLabel(),
-                'aplicada' => $this->date($sanction->applied_at),
-                'vence' => $this->date($sanction->expires_at),
+                'aplicada' => $this->date($sanction->aplicada_en),
+                'vence' => $this->date($sanction->vence_en),
                 'estado' => $sanction->statusLabel(),
                 'decidida_por' => $sanction->decidedBy?->full_name ?? '—',
             ];

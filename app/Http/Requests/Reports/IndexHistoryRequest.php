@@ -27,7 +27,7 @@ class IndexHistoryRequest extends FormRequest
             'categoria' => ['nullable', 'string', Rule::in(array_keys(HistoryService::CATEGORIAS))],
             'desde' => ['nullable', 'date'],
             'hasta' => ['nullable', 'date', 'after_or_equal:desde'],
-            'usuario' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'usuario' => ['nullable', 'integer', Rule::exists('usuarios', 'id')],
             'evento' => ['nullable', 'string', 'max:100'],
             'entidad' => ['nullable', 'string', 'max:150'],
         ];

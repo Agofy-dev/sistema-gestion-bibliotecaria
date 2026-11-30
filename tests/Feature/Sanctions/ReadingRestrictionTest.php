@@ -38,16 +38,16 @@ class ReadingRestrictionTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
     private function applySanction(User $reader, User $director, string $permissionName): Sanction
     {
-        $permission = Permission::query()->where('name', $permissionName)->firstOrFail();
+        $permission = Permission::query()->where('codigo', $permissionName)->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
         $incident = Incident::factory()->pendingIncident()->create([
-            'reader_user_id' => $reader->id,
+            'lector_id' => $reader->id,
         ]);
 
         return app(SanctionService::class)->apply($incident, $rule, $director);
@@ -63,9 +63,9 @@ class ReadingRestrictionTest extends TestCase
         $this->applySanction($reader, $director, 'read_in_room');
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
-        ])->assertSessionHasErrors('reader_user_id');
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
+        ])->assertSessionHasErrors('lector_id');
 
         $this->assertSame(0, Reading::count());
     }
@@ -82,8 +82,8 @@ class ReadingRestrictionTest extends TestCase
         app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_LEVANTADA);
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(1, Reading::count());
@@ -98,16 +98,16 @@ class ReadingRestrictionTest extends TestCase
 
         $sanction = $this->applySanction($reader, $director, 'read_in_room');
         $sanction->update([
-            'measure_snapshot' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
-            'duration_days_snapshot' => 30,
-            'expires_at' => now()->subDay(),
+            'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'dias_duracion_instantanea' => 30,
+            'vence_en' => now()->subDay(),
         ]);
 
         app(SanctionService::class)->expireOverdue();
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(1, Reading::count());
@@ -123,8 +123,8 @@ class ReadingRestrictionTest extends TestCase
         $this->applySanction($reader, $director, 'consult_availability');
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(1, Reading::count());

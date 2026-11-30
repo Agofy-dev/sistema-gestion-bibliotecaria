@@ -23,21 +23,21 @@ class StoreBookCopyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'book_id' => ['required', 'integer', Rule::exists('books', 'id')->whereNull('deleted_at')],
-            'donation_id' => [
+            'libro_id' => ['required', 'integer', Rule::exists('libros', 'id')->whereNull('deleted_at')],
+            'donacion_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('donations', 'id')
-                    ->where('donation_type', Donation::TYPE_BIBLIOGRAFICA)
-                    ->where('status', Donation::STATUS_ACEPTADA),
+                Rule::exists('donaciones', 'id')
+                    ->where('tipo_donacion', Donation::TYPE_BIBLIOGRAFICA)
+                    ->where('estado', Donation::STATUS_ACEPTADA),
             ],
-            'is_restricted' => ['sometimes', 'boolean'],
-            'operational_status' => [
+            'es_restringido' => ['sometimes', 'boolean'],
+            'estado_operativo' => [
                 'required',
                 'string',
                 Rule::in([BookCopy::STATUS_ACTIVO, BookCopy::STATUS_PERDIDO, BookCopy::STATUS_DE_BAJA]),
             ],
-            'barcode' => ['required', 'string', 'max:255', Rule::unique('book_copies', 'barcode')->withoutTrashed()],
+            'codigo_barras' => ['required', 'string', 'max:255', Rule::unique('ejemplares', 'codigo_barras')->withoutTrashed()],
         ];
     }
 
@@ -47,16 +47,16 @@ class StoreBookCopyRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'book_id.required' => 'El libro es obligatorio.',
-            'book_id.exists' => 'El libro seleccionado no existe o está inactivo.',
-            'donation_id.integer' => 'La donación seleccionada no es válida.',
-            'donation_id.exists' => 'Solo se puede vincular una donación bibliográfica en estado aceptada.',
-            'is_restricted.boolean' => 'La restricción del ejemplar no es válida.',
-            'operational_status.required' => 'El estado operativo es obligatorio.',
-            'operational_status.in' => 'El estado operativo seleccionado no es válido.',
-            'barcode.required' => 'El código de barras es obligatorio.',
-            'barcode.max' => 'El código de barras no puede exceder los :max caracteres.',
-            'barcode.unique' => 'Ya existe un ejemplar registrado con este código de barras.',
+            'libro_id.required' => 'El libro es obligatorio.',
+            'libro_id.exists' => 'El libro seleccionado no existe o está inactivo.',
+            'donacion_id.integer' => 'La donación seleccionada no es válida.',
+            'donacion_id.exists' => 'Solo se puede vincular una donación bibliográfica en estado aceptada.',
+            'es_restringido.boolean' => 'La restricción del ejemplar no es válida.',
+            'estado_operativo.required' => 'El estado operativo es obligatorio.',
+            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
+            'codigo_barras.required' => 'El código de barras es obligatorio.',
+            'codigo_barras.max' => 'El código de barras no puede exceder los :max caracteres.',
+            'codigo_barras.unique' => 'Ya existe un ejemplar registrado con este código de barras.',
         ];
     }
 }

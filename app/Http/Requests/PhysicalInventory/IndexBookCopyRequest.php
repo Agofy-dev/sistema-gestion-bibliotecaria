@@ -23,12 +23,12 @@ class IndexBookCopyRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'operational_status' => [
+            'estado_operativo' => [
                 'nullable',
                 'string',
                 Rule::in([BookCopy::STATUS_ACTIVO, BookCopy::STATUS_PERDIDO, BookCopy::STATUS_DE_BAJA]),
             ],
-            'is_restricted' => ['nullable', 'boolean'],
+            'es_restringido' => ['nullable', 'boolean'],
         ];
     }
 
@@ -39,8 +39,8 @@ class IndexBookCopyRequest extends FormRequest
     {
         return [
             'search.max' => 'La búsqueda no puede exceder los :max caracteres.',
-            'operational_status.in' => 'El estado operativo seleccionado no es válido.',
-            'is_restricted.boolean' => 'El filtro de restricción no es válido.',
+            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
+            'es_restringido.boolean' => 'El filtro de restricción no es válido.',
         ];
     }
 }

@@ -36,7 +36,7 @@ class IncidentControllerTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -46,10 +46,10 @@ class IncidentControllerTest extends TestCase
     private function payload(User $reader, array $overrides = []): array
     {
         return array_merge([
-            'reader_user_id' => $reader->id,
-            'occurred_at' => now()->format('Y-m-d H:i:s'),
-            'description' => 'El lector rayó la mesa de lectura.',
-            'observations' => null,
+            'lector_id' => $reader->id,
+            'ocurrida_en' => now()->format('Y-m-d H:i:s'),
+            'descripcion' => 'El lector rayó la mesa de lectura.',
+            'observaciones' => null,
         ], $overrides);
     }
 
@@ -86,9 +86,9 @@ class IncidentControllerTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('incidents.show', $incident));
 
-        $this->assertSame(Incident::STATUS_PENDIENTE, $incident->status);
-        $this->assertSame($reader->id, $incident->reader_user_id);
-        $this->assertSame($director->id, $incident->registered_by_user_id);
+        $this->assertSame(Incident::STATUS_PENDIENTE, $incident->estado);
+        $this->assertSame($reader->id, $incident->lector_id);
+        $this->assertSame($director->id, $incident->registrado_por_id);
         $this->assertNull($incident->sanction);
         $this->assertSame(
             1,
@@ -104,7 +104,7 @@ class IncidentControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $incident = Incident::factory()->create([
-            'registered_by_user_id' => $director->id,
+            'registrado_por_id' => $director->id,
         ]);
 
         $this->actingAs($director)->get('/incidents')
@@ -124,7 +124,7 @@ class IncidentControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $incident = Incident::factory()->pendingIncident()->create([
-            'registered_by_user_id' => $director->id,
+            'registrado_por_id' => $director->id,
         ]);
 
         $this->actingAs($director)
@@ -132,8 +132,8 @@ class IncidentControllerTest extends TestCase
             ->assertRedirect(route('incidents.show', $incident))
             ->assertSessionHas('success');
 
-        $this->assertSame(Incident::STATUS_SIN_SANCION, $incident->fresh()->status);
-        $this->assertSame(0, \DB::table('sanctions')->count());
+        $this->assertSame(Incident::STATUS_SIN_SANCION, $incident->fresh()->estado);
+        $this->assertSame(0, \DB::table('sanciones')->count());
     }
 
     public function test_a_sanctioned_incident_cannot_be_dismissed(): void
@@ -146,7 +146,7 @@ class IncidentControllerTest extends TestCase
             ->assertRedirect(route('incidents.show', $incident))
             ->assertSessionHas('error');
 
-        $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->status);
+        $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->estado);
     }
 
     public function test_an_incoherent_reading_and_copy_pair_is_rejected(): void
@@ -157,15 +157,15 @@ class IncidentControllerTest extends TestCase
         $otherCopy = BookCopy::factory()->create();
 
         $reading = Reading::factory()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
-            'registered_by_user_id' => $director->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
+            'registrado_por_id' => $director->id,
         ]);
 
         $this->actingAs($director)->post('/incidents', $this->payload($reader, [
-            'reading_id' => $reading->id,
-            'book_copy_id' => $otherCopy->id,
-        ]))->assertSessionHasErrors('book_copy_id');
+            'lectura_id' => $reading->id,
+            'ejemplar_id' => $otherCopy->id,
+        ]))->assertSessionHasErrors('ejemplar_id');
 
         $this->assertSame(0, Incident::count());
     }
@@ -178,15 +178,15 @@ class IncidentControllerTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         $reading = Reading::factory()->create([
-            'reader_user_id' => $otherReader->id,
-            'book_copy_id' => $copy->id,
-            'registered_by_user_id' => $director->id,
+            'lector_id' => $otherReader->id,
+            'ejemplar_id' => $copy->id,
+            'registrado_por_id' => $director->id,
         ]);
 
         $this->actingAs($director)->post('/incidents', $this->payload($reader, [
-            'reading_id' => $reading->id,
-            'book_copy_id' => $copy->id,
-        ]))->assertSessionHasErrors('reading_id');
+            'lectura_id' => $reading->id,
+            'ejemplar_id' => $copy->id,
+        ]))->assertSessionHasErrors('lectura_id');
 
         $this->assertSame(0, Incident::count());
     }
@@ -198,7 +198,7 @@ class IncidentControllerTest extends TestCase
 
         $this->actingAs($director)
             ->post('/incidents', $this->payload($librarian))
-            ->assertSessionHasErrors('reader_user_id');
+            ->assertSessionHasErrors('lector_id');
 
         $this->assertSame(0, Incident::count());
     }
@@ -210,9 +210,9 @@ class IncidentControllerTest extends TestCase
 
         $this->actingAs($director)
             ->post('/incidents', $this->payload($reader, [
-                'occurred_at' => now()->addDay()->format('Y-m-d H:i:s'),
+                'ocurrida_en' => now()->addDay()->format('Y-m-d H:i:s'),
             ]))
-            ->assertSessionHasErrors('occurred_at');
+            ->assertSessionHasErrors('ocurrida_en');
 
         $this->assertSame(0, Incident::count());
     }
@@ -227,7 +227,7 @@ class IncidentControllerTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $incident = Incident::firstOrFail();
-        $this->assertNull($incident->reading_id);
-        $this->assertNull($incident->book_copy_id);
+        $this->assertNull($incident->lectura_id);
+        $this->assertNull($incident->ejemplar_id);
     }
 }

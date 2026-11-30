@@ -14,45 +14,45 @@
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <x-input-label for="donor_type" value="Tipo de donante *" />
-                            <select id="donor_type" name="donor_type" required
+                            <x-input-label for="tipo_donante" value="Tipo de donante *" />
+                            <select id="tipo_donante" name="tipo_donante" required
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                aria-describedby="donor_type-error" aria-invalid="{{ $errors->has('donor_type') ? 'true' : 'false' }}">
+                                aria-describedby="tipo_donante-error" aria-invalid="{{ $errors->has('tipo_donante') ? 'true' : 'false' }}">
                                 @foreach ($donorTypes as $key => $label)
-                                    <option value="{{ $key }}" @selected(old('donor_type', \App\Models\Donor::TYPE_PERSONA_NATURAL) === $key)>
+                                    <option value="{{ $key }}" @selected(old('tipo_donante', \App\Models\Donor::TYPE_PERSONA_NATURAL) === $key)>
                                         {{ $label }}
                                     </option>
                                 @endforeach
                             </select>
-                            <div id="donor_type-error">
-                                <x-input-error :messages="$errors->get('donor_type')" class="mt-2" />
+                            <div id="tipo_donante-error">
+                                <x-input-error :messages="$errors->get('tipo_donante')" class="mt-2" />
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="name" value="Nombre o razón social *" />
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus
-                                aria-describedby="name-error" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
-                            <div id="name-error">
-                                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <x-input-label for="nombre" value="Nombre o razón social *" />
+                            <x-text-input id="nombre" name="nombre" type="text" value="{{ old('nombre') }}" class="mt-1 block w-full" required autofocus
+                                aria-describedby="nombre-error" aria-invalid="{{ $errors->has('nombre') ? 'true' : 'false' }}" />
+                            <div id="nombre-error">
+                                <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="phone" value="Teléfono" />
-                            <x-text-input id="phone" name="phone" type="tel" value="{{ old('phone') }}" class="mt-1 block w-full"
-                                placeholder="04xx-xxx-xx-xx" aria-describedby="phone-error" aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}" />
-                            <div id="phone-error">
-                                <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+                            <x-input-label for="telefono" value="Teléfono" />
+                            <x-text-input id="telefono" name="telefono" type="tel" value="{{ old('telefono') }}" class="mt-1 block w-full"
+                                placeholder="04xx-xxx-xx-xx" aria-describedby="telefono-error" aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}" />
+                            <div id="telefono-error">
+                                <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="email" value="Correo electrónico" />
-                            <x-text-input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-1 block w-full"
-                                aria-describedby="email-error" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" />
-                            <div id="email-error">
-                                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                            <x-input-label for="correo" value="Correo electrónico" />
+                            <x-text-input id="correo" name="correo" type="email" value="{{ old('correo') }}" class="mt-1 block w-full"
+                                aria-describedby="correo-error" aria-invalid="{{ $errors->has('correo') ? 'true' : 'false' }}" />
+                            <div id="correo-error">
+                                <x-input-error :messages="$errors->get('correo')" class="mt-2" />
                             </div>
                         </div>
                     </div>

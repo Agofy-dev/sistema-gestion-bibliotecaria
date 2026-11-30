@@ -21,15 +21,15 @@ class StoreReadingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reader_user_id' => [
+            'lector_id' => [
                 'required',
                 'integer',
-                Rule::exists('users', 'id')->whereNull('deleted_at'),
+                Rule::exists('usuarios', 'id')->whereNull('deleted_at'),
             ],
-            'book_copy_id' => [
+            'ejemplar_id' => [
                 'required',
                 'integer',
-                Rule::exists('book_copies', 'id')->whereNull('deleted_at'),
+                Rule::exists('ejemplares', 'id')->whereNull('deleted_at'),
             ],
         ];
     }
@@ -40,10 +40,10 @@ class StoreReadingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reader_user_id.required' => 'Debe seleccionar un lector.',
-            'reader_user_id.exists' => 'El lector seleccionado no existe o fue dado de baja.',
-            'book_copy_id.required' => 'Debe seleccionar un ejemplar.',
-            'book_copy_id.exists' => 'El ejemplar seleccionado no existe o fue dado de baja.',
+            'lector_id.required' => 'Debe seleccionar un lector.',
+            'lector_id.exists' => 'El lector seleccionado no existe o fue dado de baja.',
+            'ejemplar_id.required' => 'Debe seleccionar un ejemplar.',
+            'ejemplar_id.exists' => 'El ejemplar seleccionado no existe o fue dado de baja.',
         ];
     }
 }

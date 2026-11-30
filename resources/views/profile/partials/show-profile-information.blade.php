@@ -12,22 +12,22 @@
     <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
         <div class="bg-paper border border-line rounded-lg p-3 shadow-sm">
             <dt class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Primer Nombre') }}</dt>
-            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->name }}</dd>
+            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->primer_nombre }}</dd>
         </div>
 
         <div class="bg-paper border border-line rounded-lg p-3 shadow-sm">
             <dt class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Segundo Nombre') }}</dt>
-            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->second_name ?: '—' }}</dd>
+            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->segundo_nombre ?: '—' }}</dd>
         </div>
 
         <div class="bg-paper border border-line rounded-lg p-3 shadow-sm">
             <dt class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Primer Apellido') }}</dt>
-            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->last_name }}</dd>
+            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->primer_apellido }}</dd>
         </div>
 
         <div class="bg-paper border border-line rounded-lg p-3 shadow-sm">
             <dt class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Segundo Apellido') }}</dt>
-            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->second_last_name ?: '—' }}</dd>
+            <dd class="mt-1 text-sm font-medium text-ink">{{ $user->segundo_apellido ?: '—' }}</dd>
         </div>
 
         <div class="bg-paper border border-line rounded-lg p-3 shadow-sm">

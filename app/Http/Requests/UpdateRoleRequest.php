@@ -20,9 +20,9 @@ class UpdateRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'description' => ['required', 'string', 'max:255'],
+            'descripcion' => ['required', 'string', 'max:255'],
             'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['integer', 'exists:permissions,id'],
+            'permissions.*' => ['integer', 'exists:permisos,id'],
         ];
     }
 
@@ -32,8 +32,8 @@ class UpdateRoleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'description.required' => 'La descripción es obligatoria.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
+            'descripcion.required' => 'La descripción es obligatoria.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
             'permissions.array' => 'Los permisos deben ser un arreglo.',
             'permissions.*.exists' => 'Uno o más permisos seleccionados no son válidos.',
         ];

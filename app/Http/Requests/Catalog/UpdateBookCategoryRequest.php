@@ -21,13 +21,13 @@ class UpdateBookCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [
+            'nombre' => [
                 'required',
                 'string',
                 'max:80',
-                Rule::unique('book_categories', 'name')->ignore($this->route('book_category'))->withoutTrashed(),
+                Rule::unique('categorias_libro', 'nombre')->ignore($this->route('book_category'))->withoutTrashed(),
             ],
-            'description' => ['nullable', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -37,10 +37,10 @@ class UpdateBookCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre de la categoría es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'name.unique' => 'Ya existe una categoría registrada con este nombre.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
+            'nombre.required' => 'El nombre de la categoría es obligatorio.',
+            'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'nombre.unique' => 'Ya existe una categoría registrada con este nombre.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
         ];
     }
 }

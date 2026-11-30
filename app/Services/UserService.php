@@ -12,9 +12,9 @@ class UserService
     public function lectorRole(): Role
     {
         return Role::firstOrCreate(
-            ['name' => 'lector'],
+            ['nombre' => 'lector'],
             [
-                'description' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
+                'descripcion' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
             ]
         );
     }
@@ -38,15 +38,15 @@ class UserService
     public function createUser(array $validated, int $roleId): User
     {
         return User::create([
-            'name' => $validated['name'],
-            'second_name' => $validated['second_name'] ?? '',
-            'last_name' => $validated['last_name'],
-            'second_last_name' => $validated['second_last_name'] ?? '',
+            'primer_nombre' => $validated['primer_nombre'],
+            'segundo_nombre' => $validated['segundo_nombre'] ?? '',
+            'primer_apellido' => $validated['primer_apellido'],
+            'segundo_apellido' => $validated['segundo_apellido'] ?? '',
             'cedula' => $validated['cedula'],
             'telefono' => $validated['telefono'] ?? null,
             'email' => $validated['email'],
             'password' => $validated['password'],
-            'role_id' => $roleId,
+            'rol_id' => $roleId,
         ]);
     }
 
@@ -56,14 +56,14 @@ class UserService
     public function updateUser(User $user, array $validated, int $roleId, mixed $plainPassword = null): User
     {
         $data = [
-            'name' => $validated['name'],
-            'second_name' => $validated['second_name'] ?? '',
-            'last_name' => $validated['last_name'],
-            'second_last_name' => $validated['second_last_name'] ?? '',
+            'primer_nombre' => $validated['primer_nombre'],
+            'segundo_nombre' => $validated['segundo_nombre'] ?? '',
+            'primer_apellido' => $validated['primer_apellido'],
+            'segundo_apellido' => $validated['segundo_apellido'] ?? '',
             'cedula' => $validated['cedula'],
             'telefono' => $validated['telefono'] ?? null,
             'email' => $validated['email'],
-            'role_id' => $roleId,
+            'rol_id' => $roleId,
         ];
 
         if ($plainPassword !== null && $plainPassword !== '') {

@@ -1,7 +1,7 @@
 <x-app-layout>
     @php
         $searchValue = $search ?? request('search');
-        $selectedType = $donorType ?? request('donor_type');
+        $selectedType = $donorType ?? request('tipo_donante');
         $types = $donorTypes ?? \App\Models\Donor::types();
         $hasFilters = ($searchValue !== '' && $searchValue !== null) || $selectedType;
     @endphp
@@ -56,7 +56,7 @@
                     </div>
                     <div>
                         <label for="donors-type" class="sr-only">Filtrar por tipo de donante</label>
-                        <select id="donors-type" name="donor_type"
+                        <select id="donors-type" name="tipo_donante"
                             class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                             <option value="">Todos los tipos de donante</option>
                             @foreach ($types as $key => $label)
@@ -87,16 +87,16 @@
                                         #{{ $donor->id }}
                                     </td>
                                     <td class="px-6 py-4 font-semibold text-ink">
-                                        {{ $donor->name }}
+                                        {{ $donor->nombre }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :variant="$donor->donor_type === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
-                                            {{ $types[$donor->donor_type] ?? $donor->donor_type }}
+                                        <x-status-badge :variant="$donor->tipo_donante === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
+                                            {{ $types[$donor->tipo_donante] ?? $donor->tipo_donante }}
                                         </x-status-badge>
                                     </td>
                                     <td class="px-6 py-4 text-muted">
-                                        <span class="block">{{ $donor->phone ?: '—' }}</span>
-                                        <span class="block text-xs">{{ $donor->email ?: '—' }}</span>
+                                        <span class="block">{{ $donor->telefono ?: '—' }}</span>
+                                        <span class="block text-xs">{{ $donor->correo ?: '—' }}</span>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">

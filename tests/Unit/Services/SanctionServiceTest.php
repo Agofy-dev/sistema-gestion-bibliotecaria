@@ -44,50 +44,50 @@ class SanctionServiceTest extends TestCase
 
     public function test_apply_copies_the_rule_snapshot_and_permissions(): void
     {
-        $permission = Permission::query()->where('name', 'read_in_room')->firstOrFail();
+        $permission = Permission::query()->where('codigo', 'read_in_room')->firstOrFail();
         $rule = SanctionRule::factory()
             ->suspension(30)
             ->restricting($permission)
-            ->create(['conduct' => 'Reincidencia en daños']);
+            ->create(['conducta' => 'Reincidencia en daños']);
         $incident = $this->pendingIncident();
 
         $sanction = $this->service->apply($incident, $rule, $this->director());
 
-        $this->assertSame(Sanction::STATUS_VIGENTE, $sanction->status);
-        $this->assertSame('Reincidencia en daños', $sanction->conduct_snapshot);
-        $this->assertSame(SanctionRule::SEVERITY_ALTO, $sanction->severity_snapshot);
-        $this->assertSame(SanctionRule::MEASURE_SUSPENSION_TEMPORAL, $sanction->measure_snapshot);
-        $this->assertSame(30, $sanction->duration_days_snapshot);
-        $this->assertNotNull($sanction->expires_at);
-        $this->assertSame(['read_in_room'], $sanction->permissions->pluck('name')->all());
-        $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->status);
+        $this->assertSame(Sanction::STATUS_VIGENTE, $sanction->estado);
+        $this->assertSame('Reincidencia en daños', $sanction->conducta_instantanea);
+        $this->assertSame(SanctionRule::SEVERITY_ALTO, $sanction->gravedad_instantanea);
+        $this->assertSame(SanctionRule::MEASURE_SUSPENSION_TEMPORAL, $sanction->medida_instantanea);
+        $this->assertSame(30, $sanction->dias_duracion_instantanea);
+        $this->assertNotNull($sanction->vence_en);
+        $this->assertSame(['read_in_room'], $sanction->permissions->pluck('codigo')->all());
+        $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->estado);
     }
 
     public function test_expires_at_is_null_for_non_temporary_measures(): void
     {
         $rule = SanctionRule::factory()->create([
-            'measure_type' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days' => null,
+            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion' => null,
         ]);
 
         $sanction = $this->service->apply($this->pendingIncident(), $rule, $this->director());
 
-        $this->assertNull($sanction->expires_at);
-        $this->assertNull($sanction->duration_days_snapshot);
+        $this->assertNull($sanction->vence_en);
+        $this->assertNull($sanction->dias_duracion_instantanea);
     }
 
     public function test_the_snapshot_does_not_change_when_the_rule_changes(): void
     {
-        $rule = SanctionRule::factory()->create(['conduct' => 'Conducta original']);
+        $rule = SanctionRule::factory()->create(['conducta' => 'Conducta original']);
         $sanction = $this->service->apply($this->pendingIncident(), $rule, $this->director());
 
-        $rule->update(['conduct' => 'Conducta modificada', 'severity' => SanctionRule::SEVERITY_ALTO]);
+        $rule->update(['conducta' => 'Conducta modificada', 'gravedad' => SanctionRule::SEVERITY_ALTO]);
 
         $sanction->refresh();
 
-        $this->assertSame('Conducta original', $sanction->conduct_snapshot);
-        $this->assertSame(SanctionRule::SEVERITY_BAJO, $sanction->severity_snapshot);
-        $this->assertSame('Conducta modificada', $rule->fresh()->conduct);
+        $this->assertSame('Conducta original', $sanction->conducta_instantanea);
+        $this->assertSame(SanctionRule::SEVERITY_BAJO, $sanction->gravedad_instantanea);
+        $this->assertSame('Conducta modificada', $rule->fresh()->conducta);
     }
 
     public function test_an_incident_cannot_be_sanctioned_twice(): void
@@ -131,9 +131,9 @@ class SanctionServiceTest extends TestCase
 
         $closed = $this->service->close($sanction, $director, Sanction::STATUS_LEVANTADA);
 
-        $this->assertSame(Sanction::STATUS_LEVANTADA, $closed->status);
-        $this->assertNotNull($closed->closed_at);
-        $this->assertSame($director->id, $closed->closed_by_user_id);
+        $this->assertSame(Sanction::STATUS_LEVANTADA, $closed->estado);
+        $this->assertNotNull($closed->cerrada_en);
+        $this->assertSame($director->id, $closed->cerrado_por_id);
     }
 
     public function test_completing_a_non_temporary_sanction_seals_the_closure(): void
@@ -141,14 +141,14 @@ class SanctionServiceTest extends TestCase
         $director = $this->director();
         $sanction = $this->service->apply(
             $this->pendingIncident(),
-            SanctionRule::factory()->create(['measure_type' => SanctionRule::MEASURE_REPOSICION_EJEMPLAR]),
+            SanctionRule::factory()->create(['tipo_medida' => SanctionRule::MEASURE_REPOSICION_EJEMPLAR]),
             $director
         );
 
         $closed = $this->service->close($sanction, $director, Sanction::STATUS_CUMPLIDA);
 
-        $this->assertSame(Sanction::STATUS_CUMPLIDA, $closed->status);
-        $this->assertNotNull($closed->closed_at);
+        $this->assertSame(Sanction::STATUS_CUMPLIDA, $closed->estado);
+        $this->assertNotNull($closed->cerrada_en);
     }
 
     public function test_a_blocking_sanction_cannot_be_completed(): void
@@ -156,7 +156,7 @@ class SanctionServiceTest extends TestCase
         $director = $this->director();
         $sanction = $this->service->apply(
             $this->pendingIncident(),
-            SanctionRule::factory()->create(['measure_type' => SanctionRule::MEASURE_BLOQUEO_DEFINITIVO]),
+            SanctionRule::factory()->create(['tipo_medida' => SanctionRule::MEASURE_BLOQUEO_DEFINITIVO]),
             $director
         );
 
@@ -175,9 +175,9 @@ class SanctionServiceTest extends TestCase
         $sanction->refresh();
 
         $this->assertSame(1, $updated);
-        $this->assertSame(Sanction::STATUS_CUMPLIDA, $sanction->status);
-        $this->assertNull($sanction->closed_at);
-        $this->assertNull($sanction->closed_by_user_id);
+        $this->assertSame(Sanction::STATUS_CUMPLIDA, $sanction->estado);
+        $this->assertNull($sanction->cerrada_en);
+        $this->assertNull($sanction->cerrado_por_id);
     }
 
     public function test_expiring_ignores_sanctions_that_are_not_overdue(): void

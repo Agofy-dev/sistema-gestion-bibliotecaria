@@ -31,7 +31,7 @@ class ReadingControllerTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -50,8 +50,8 @@ class ReadingControllerTest extends TestCase
         $this->actingAs($lector)->get('/readings')->assertForbidden();
         $this->actingAs($lector)->get('/readings/create')->assertForbidden();
         $this->actingAs($lector)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ])->assertForbidden();
 
         $this->assertSame(0, Reading::count());
@@ -64,8 +64,8 @@ class ReadingControllerTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         $response = $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
         ]);
 
         $reading = Reading::firstOrFail();
@@ -74,9 +74,9 @@ class ReadingControllerTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('readings.show', $reading));
 
-        $this->assertSame($reader->id, $reading->reader_user_id);
-        $this->assertSame($copy->id, $reading->book_copy_id);
-        $this->assertSame($librarian->id, $reading->registered_by_user_id);
+        $this->assertSame($reader->id, $reading->lector_id);
+        $this->assertSame($copy->id, $reading->ejemplar_id);
+        $this->assertSame($librarian->id, $reading->registrado_por_id);
         $this->assertTrue($reading->isActive());
     }
 
@@ -86,14 +86,14 @@ class ReadingControllerTest extends TestCase
         $reader = $this->userWithRole('lector');
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => BookCopy::factory()->create()->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => BookCopy::factory()->create()->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => BookCopy::factory()->create()->id,
-        ])->assertSessionHasErrors('reader_user_id');
+            'lector_id' => $reader->id,
+            'ejemplar_id' => BookCopy::factory()->create()->id,
+        ])->assertSessionHasErrors('lector_id');
 
         $this->assertSame(1, Reading::count());
     }
@@ -104,14 +104,14 @@ class ReadingControllerTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $this->userWithRole('lector')->id,
-            'book_copy_id' => $copy->id,
+            'lector_id' => $this->userWithRole('lector')->id,
+            'ejemplar_id' => $copy->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $this->userWithRole('lector')->id,
-            'book_copy_id' => $copy->id,
-        ])->assertSessionHasErrors('book_copy_id');
+            'lector_id' => $this->userWithRole('lector')->id,
+            'ejemplar_id' => $copy->id,
+        ])->assertSessionHasErrors('ejemplar_id');
 
         $this->assertSame(1, Reading::count());
     }
@@ -121,8 +121,8 @@ class ReadingControllerTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
 
         $this->actingAs($librarian)->post('/readings', [
-            'reader_user_id' => $this->userWithRole('lector')->id,
-            'book_copy_id' => BookCopy::factory()->restricted()->create()->id,
+            'lector_id' => $this->userWithRole('lector')->id,
+            'ejemplar_id' => BookCopy::factory()->restricted()->create()->id,
         ])->assertForbidden();
 
         $this->assertSame(0, Reading::count());
@@ -133,8 +133,8 @@ class ReadingControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $response = $this->actingAs($director)->post('/readings', [
-            'reader_user_id' => $this->userWithRole('lector')->id,
-            'book_copy_id' => BookCopy::factory()->restricted()->create()->id,
+            'lector_id' => $this->userWithRole('lector')->id,
+            'ejemplar_id' => BookCopy::factory()->restricted()->create()->id,
         ]);
 
         $response->assertSessionHasNoErrors()->assertRedirect();
@@ -147,8 +147,8 @@ class ReadingControllerTest extends TestCase
         $reading = Reading::factory()->create();
 
         $response = $this->actingAs($librarian)->patch("/readings/{$reading->id}/finalize", [
-            'result' => Inspection::RESULT_CON_DANOS,
-            'observations' => 'Cubierta deteriorada.',
+            'resultado' => Inspection::RESULT_CON_DANOS,
+            'observaciones' => 'Cubierta deteriorada.',
         ]);
 
         $response->assertSessionHasNoErrors()->assertRedirect(route('readings.show', $reading));
@@ -157,7 +157,7 @@ class ReadingControllerTest extends TestCase
 
         $this->assertFalse($reading->isActive());
         $this->assertSame(1, $reading->inspections()->count());
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $reading->inspections()->first()->result);
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $reading->inspections()->first()->resultado);
     }
 
     public function test_finalizing_requires_an_inspection_result(): void
@@ -167,7 +167,7 @@ class ReadingControllerTest extends TestCase
 
         $this->actingAs($librarian)
             ->patch("/readings/{$reading->id}/finalize", [])
-            ->assertSessionHasErrors('result');
+            ->assertSessionHasErrors('resultado');
 
         $this->assertTrue($reading->refresh()->isActive());
     }
@@ -178,7 +178,7 @@ class ReadingControllerTest extends TestCase
         $reading = Reading::factory()->create();
 
         $this->actingAs($lector)
-            ->patch("/readings/{$reading->id}/finalize", ['result' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
             ->assertForbidden();
 
         $this->assertTrue($reading->refresh()->isActive());
@@ -192,7 +192,7 @@ class ReadingControllerTest extends TestCase
             ->create();
 
         $this->actingAs($librarian)
-            ->patch("/readings/{$reading->id}/finalize", ['result' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
             ->assertForbidden();
 
         $this->assertTrue($reading->refresh()->isActive());
@@ -202,19 +202,19 @@ class ReadingControllerTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
 
         $response = $this->actingAs($librarian)->patch("/inspections/{$original->id}/correct", [
-            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
-            'observations' => 'El daño era superficial.',
+            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+            'observaciones' => 'El daño era superficial.',
         ]);
 
         $response->assertSessionHasNoErrors()->assertRedirect(route('readings.show', $reading));
 
-        $this->assertDatabaseHas('inspections', [
-            'reading_id' => $reading->id,
-            'corrects_inspection_id' => $original->id,
-            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
+        $this->assertDatabaseHas('inspecciones', [
+            'lectura_id' => $reading->id,
+            'corrige_inspeccion_id' => $original->id,
+            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
         ]);
     }
 
@@ -222,15 +222,15 @@ class ReadingControllerTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
 
         $this->actingAs($librarian)
-            ->patch("/inspections/{$original->id}/correct", ['result' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->patch("/inspections/{$original->id}/correct", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
             ->assertRedirect();
 
         $this->actingAs($librarian)
-            ->patch("/inspections/{$original->id}/correct", ['result' => Inspection::RESULT_BUENAS_CONDICIONES])
-            ->assertSessionHasErrors('result');
+            ->patch("/inspections/{$original->id}/correct", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->assertSessionHasErrors('resultado');
 
         $this->assertSame(2, Inspection::count());
     }
@@ -239,10 +239,10 @@ class ReadingControllerTest extends TestCase
     {
         $lector = $this->userWithRole('lector');
         $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->create(['lectura_id' => $reading->id]);
 
         $this->actingAs($lector)
-            ->patch("/inspections/{$original->id}/correct", ['result' => Inspection::RESULT_CON_DANOS])
+            ->patch("/inspections/{$original->id}/correct", ['resultado' => Inspection::RESULT_CON_DANOS])
             ->assertForbidden();
 
         $this->assertSame(1, Inspection::count());

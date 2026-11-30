@@ -37,8 +37,8 @@ class SanctionController extends Controller
 
         $sanctions = Sanction::query()
             ->with(['incident.reader', 'rule', 'decidedBy', 'permissions'])
-            ->when($filters['status'] !== '', fn (Builder $query) => $query->where('status', $filters['status']))
-            ->when($filters['measure'] !== '', fn (Builder $query) => $query->where('measure_snapshot', $filters['measure']))
+            ->when($filters['estado'] !== '', fn (Builder $query) => $query->where('estado', $filters['estado']))
+            ->when($filters['medida'] !== '', fn (Builder $query) => $query->where('medida_instantanea', $filters['medida']))
             ->when(
                 $filters['reader'] !== '',
                 function (Builder $query) use ($filters): void {
@@ -46,14 +46,14 @@ class SanctionController extends Controller
 
                     $query->whereHas('incident.reader', function (Builder $reader) use ($pattern): void {
                         $reader->where(function (Builder $inner) use ($pattern): void {
-                            foreach (['first_name', 'middle_name', 'first_surname', 'second_surname', 'identification_number'] as $column) {
+                            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $column) {
                                 $inner->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '\\'", [$pattern]);
                             }
                         });
                     });
                 }
             )
-            ->orderByDesc('applied_at')
+            ->orderByDesc('aplicada_en')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -81,9 +81,9 @@ class SanctionController extends Controller
         $data = $request->validated();
 
         /** @var Incident $incident */
-        $incident = Incident::query()->findOrFail($data['incident_id']);
+        $incident = Incident::query()->findOrFail($data['incidencia_id']);
         /** @var SanctionRule $rule */
-        $rule = SanctionRule::query()->findOrFail($data['sanction_rule_id']);
+        $rule = SanctionRule::query()->findOrFail($data['regla_sancion_id']);
         /** @var User $director */
         $director = $request->user();
 

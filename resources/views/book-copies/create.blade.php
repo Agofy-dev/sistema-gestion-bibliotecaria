@@ -14,71 +14,71 @@
 
                     <div class="space-y-4">
                         <div>
-                            <x-input-label for="book_id" value="Obra *" />
-                            <select id="book_id" name="book_id" required
+                            <x-input-label for="libro_id" value="Obra *" />
+                            <select id="libro_id" name="libro_id" required
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                aria-describedby="book_id-error" aria-invalid="{{ $errors->has('book_id') ? 'true' : 'false' }}">
+                                aria-describedby="libro_id-error" aria-invalid="{{ $errors->has('libro_id') ? 'true' : 'false' }}">
                                 <option value="">Seleccione una obra</option>
                                 @foreach ($books as $book)
-                                    <option value="{{ $book->id }}" @selected(old('book_id') == $book->id)>
-                                        {{ $book->title }} {{ $book->isbn ? '('.$book->isbn.')' : '' }}
+                                    <option value="{{ $book->id }}" @selected(old('libro_id') == $book->id)>
+                                        {{ $book->titulo }} {{ $book->isbn ? '('.$book->isbn.')' : '' }}
                                     </option>
                                 @endforeach
                             </select>
-                            <div id="book_id-error">
-                                <x-input-error :messages="$errors->get('book_id')" class="mt-2" />
+                            <div id="libro_id-error">
+                                <x-input-error :messages="$errors->get('libro_id')" class="mt-2" />
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="donation_id" value="Donación de procedencia" />
-                            <select id="donation_id" name="donation_id"
+                            <x-input-label for="donacion_id" value="Donación de procedencia" />
+                            <select id="donacion_id" name="donacion_id"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                aria-describedby="donation_id-help donation_id-error" aria-invalid="{{ $errors->has('donation_id') ? 'true' : 'false' }}">
+                                aria-describedby="donacion_id-help donacion_id-error" aria-invalid="{{ $errors->has('donacion_id') ? 'true' : 'false' }}">
                                 <option value="">Sin donación asociada</option>
                                 @foreach ($donations as $donation)
-                                    <option value="{{ $donation->id }}" @selected(old('donation_id') == $donation->id)>
-                                        #{{ $donation->id }} · {{ $donation->donor?->name ?? '—' }} · {{ $donation->received_at?->format('d/m/Y') }}
+                                    <option value="{{ $donation->id }}" @selected(old('donacion_id') == $donation->id)>
+                                        #{{ $donation->id }} · {{ $donation->donor?->nombre ?? '—' }} · {{ $donation->recibida_en?->format('d/m/Y') }}
                                     </option>
                                 @endforeach
                             </select>
-                            <p id="donation_id-help" class="mt-1 text-xs text-muted">
+                            <p id="donacion_id-help" class="mt-1 text-xs text-muted">
                                 Solo se listan donaciones bibliográficas aceptadas (RF-12).
                             </p>
-                            <div id="donation_id-error">
-                                <x-input-error :messages="$errors->get('donation_id')" class="mt-2" />
+                            <div id="donacion_id-error">
+                                <x-input-error :messages="$errors->get('donacion_id')" class="mt-2" />
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="barcode" value="Código de barras *" />
-                            <x-text-input id="barcode" name="barcode" type="text" value="{{ old('barcode') }}" class="mt-1 block w-full" required
-                                aria-describedby="barcode-error" aria-invalid="{{ $errors->has('barcode') ? 'true' : 'false' }}" />
-                            <div id="barcode-error">
-                                <x-input-error :messages="$errors->get('barcode')" class="mt-2" />
+                            <x-input-label for="codigo_barras" value="Código de barras *" />
+                            <x-text-input id="codigo_barras" name="codigo_barras" type="text" value="{{ old('codigo_barras') }}" class="mt-1 block w-full" required
+                                aria-describedby="codigo_barras-error" aria-invalid="{{ $errors->has('codigo_barras') ? 'true' : 'false' }}" />
+                            <div id="codigo_barras-error">
+                                <x-input-error :messages="$errors->get('codigo_barras')" class="mt-2" />
                             </div>
                         </div>
 
                         <div>
-                            <x-input-label for="operational_status" value="Estado operativo *" />
-                            <select id="operational_status" name="operational_status" required
+                            <x-input-label for="estado_operativo" value="Estado operativo *" />
+                            <select id="estado_operativo" name="estado_operativo" required
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                aria-describedby="operational_status-error" aria-invalid="{{ $errors->has('operational_status') ? 'true' : 'false' }}">
+                                aria-describedby="estado_operativo-error" aria-invalid="{{ $errors->has('estado_operativo') ? 'true' : 'false' }}">
                                 @foreach ([\App\Models\BookCopy::STATUS_ACTIVO, \App\Models\BookCopy::STATUS_PERDIDO, \App\Models\BookCopy::STATUS_DE_BAJA] as $status)
-                                    <option value="{{ $status }}" @selected(old('operational_status', \App\Models\BookCopy::STATUS_ACTIVO) === $status)>
+                                    <option value="{{ $status }}" @selected(old('estado_operativo', \App\Models\BookCopy::STATUS_ACTIVO) === $status)>
                                         {{ $status }}
                                     </option>
                                 @endforeach
                             </select>
-                            <div id="operational_status-error">
-                                <x-input-error :messages="$errors->get('operational_status')" class="mt-2" />
+                            <div id="estado_operativo-error">
+                                <x-input-error :messages="$errors->get('estado_operativo')" class="mt-2" />
                             </div>
                         </div>
 
-                        <label for="is_restricted" class="flex items-start gap-3 rounded-md border border-line bg-surface-muted/60 p-4">
-                            <input id="is_restricted" name="is_restricted" type="checkbox" value="1"
+                        <label for="es_restringido" class="flex items-start gap-3 rounded-md border border-line bg-surface-muted/60 p-4">
+                            <input id="es_restringido" name="es_restringido" type="checkbox" value="1"
                                 class="mt-0.5 rounded border-line-strong text-coffee focus:ring-coffee"
-                                @checked(old('is_restricted'))>
+                                @checked(old('es_restringido'))>
                             <span>
                                 <span class="block text-sm font-semibold text-ink">Ejemplar restringido</span>
                                 <span class="block text-xs text-muted">Patrimonial: solo el Director puede operarlo.</span>

@@ -31,19 +31,19 @@ class SanctionRuleController extends Controller
         $rules = SanctionRule::query()
             ->with('permissions')
             ->withCount('sanctions')
-            ->when($filters['severity'] !== '', fn (Builder $query) => $query->where('severity', $filters['severity']))
-            ->when($filters['measure'] !== '', fn (Builder $query) => $query->where('measure_type', $filters['measure']))
+            ->when($filters['gravedad'] !== '', fn (Builder $query) => $query->where('gravedad', $filters['gravedad']))
+            ->when($filters['tipo_medida'] !== '', fn (Builder $query) => $query->where('tipo_medida', $filters['tipo_medida']))
             ->when(
-                $filters['state'] === 'activa',
-                fn (Builder $query) => $query->where('is_active', true)
+                $filters['estado'] === 'activa',
+                fn (Builder $query) => $query->where('activa', true)
             )
             ->when(
-                $filters['state'] === 'inactiva',
-                fn (Builder $query) => $query->where('is_active', false)
+                $filters['estado'] === 'inactiva',
+                fn (Builder $query) => $query->where('activa', false)
             )
-            ->orderByDesc('is_active')
-            ->orderBy('severity')
-            ->orderBy('conduct')
+            ->orderByDesc('activa')
+            ->orderBy('gravedad')
+            ->orderBy('conducta')
             ->paginate(15)
             ->withQueryString();
 
@@ -63,11 +63,11 @@ class SanctionRuleController extends Controller
 
         $rule = DB::transaction(function () use ($data): SanctionRule {
             $rule = SanctionRule::create([
-                'conduct' => $data['conduct'],
-                'severity' => $data['severity'],
-                'measure_type' => $data['measure_type'],
-                'duration_days' => $data['duration_days'],
-                'is_active' => true,
+                'conducta' => $data['conducta'],
+                'gravedad' => $data['gravedad'],
+                'tipo_medida' => $data['tipo_medida'],
+                'dias_duracion' => $data['dias_duracion'],
+                'activa' => true,
             ]);
 
             $rule->permissions()->sync($data['permissions']);
@@ -76,11 +76,11 @@ class SanctionRuleController extends Controller
                 ->performedOn($rule)
                 ->causedBy(request()->user())
                 ->withProperties([
-                    'conduct' => $rule->conduct,
-                    'severity' => $rule->severity,
-                    'measure_type' => $rule->measure_type,
-                    'duration_days' => $rule->duration_days,
-                    'permissions' => $rule->permissions()->pluck('name')->all(),
+                    'conducta' => $rule->conducta,
+                    'gravedad' => $rule->gravedad,
+                    'tipo_medida' => $rule->tipo_medida,
+                    'dias_duracion' => $rule->dias_duracion,
+                    'permissions' => $rule->permissions()->pluck('codigo')->all(),
                 ])
                 ->log('Regla de sanción creada por el Director (RF-21).');
 
@@ -89,7 +89,7 @@ class SanctionRuleController extends Controller
 
         return redirect()
             ->route('sanction-rules.index')
-            ->with('success', "Regla «{$rule->conduct}» registrada.");
+            ->with('success', "Regla «{$rule->conducta}» registrada.");
     }
 
     public function edit(SanctionRule $sanctionRule): View
@@ -109,20 +109,20 @@ class SanctionRuleController extends Controller
             $sanctionRule->loadMissing('permissions');
 
             $before = [
-                'conduct' => $sanctionRule->conduct,
-                'severity' => $sanctionRule->severity,
-                'measure_type' => $sanctionRule->measure_type,
-                'duration_days' => $sanctionRule->duration_days,
-                'is_active' => $sanctionRule->is_active,
-                'permissions' => $sanctionRule->permissions->pluck('name')->all(),
+                'conducta' => $sanctionRule->conducta,
+                'gravedad' => $sanctionRule->gravedad,
+                'tipo_medida' => $sanctionRule->tipo_medida,
+                'dias_duracion' => $sanctionRule->dias_duracion,
+                'activa' => $sanctionRule->activa,
+                'permissions' => $sanctionRule->permissions->pluck('codigo')->all(),
             ];
 
             $sanctionRule->update([
-                'conduct' => $data['conduct'],
-                'severity' => $data['severity'],
-                'measure_type' => $data['measure_type'],
-                'duration_days' => $data['duration_days'],
-                'is_active' => $data['is_active'],
+                'conducta' => $data['conducta'],
+                'gravedad' => $data['gravedad'],
+                'tipo_medida' => $data['tipo_medida'],
+                'dias_duracion' => $data['dias_duracion'],
+                'activa' => $data['activa'],
             ]);
 
             $sanctionRule->permissions()->sync($data['permissions']);
@@ -135,12 +135,12 @@ class SanctionRuleController extends Controller
                 ->withProperties([
                     'old' => $before,
                     'new' => [
-                        'conduct' => $sanctionRule->conduct,
-                        'severity' => $sanctionRule->severity,
-                        'measure_type' => $sanctionRule->measure_type,
-                        'duration_days' => $sanctionRule->duration_days,
-                        'is_active' => $sanctionRule->is_active,
-                        'permissions' => $sanctionRule->permissions->pluck('name')->all(),
+                        'conducta' => $sanctionRule->conducta,
+                        'gravedad' => $sanctionRule->gravedad,
+                        'tipo_medida' => $sanctionRule->tipo_medida,
+                        'dias_duracion' => $sanctionRule->dias_duracion,
+                        'activa' => $sanctionRule->activa,
+                        'permissions' => $sanctionRule->permissions->pluck('codigo')->all(),
                     ],
                 ])
                 ->log('Regla de sanción actualizada por el Director (RF-21).');
@@ -148,7 +148,7 @@ class SanctionRuleController extends Controller
 
         return redirect()
             ->route('sanction-rules.index')
-            ->with('success', "Regla «{$sanctionRule->conduct}» actualizada.");
+            ->with('success', "Regla «{$sanctionRule->conducta}» actualizada.");
     }
 
     /**
@@ -157,8 +157,8 @@ class SanctionRuleController extends Controller
     private function lectorPermissions(): \Illuminate\Database\Eloquent\Collection
     {
         return Permission::query()
-            ->whereIn('name', Permission::LECTOR_PERMISSIONS)
-            ->orderBy('name')
+            ->whereIn('codigo', Permission::LECTOR_PERMISSIONS)
+            ->orderBy('codigo')
             ->get();
     }
 }

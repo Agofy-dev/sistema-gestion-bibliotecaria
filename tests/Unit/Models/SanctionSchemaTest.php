@@ -21,12 +21,12 @@ class SanctionSchemaTest extends TestCase
 
     private function createRuleId(): int
     {
-        return DB::table('sanction_rules')->insertGetId([
-            'conduct' => 'Dañar un ejemplar',
-            'severity' => 'MEDIO',
-            'measure_type' => 'AMONESTACION',
-            'duration_days' => null,
-            'is_active' => true,
+        return DB::table('reglas_sancion')->insertGetId([
+            'conducta' => 'Dañar un ejemplar',
+            'gravedad' => 'MEDIO',
+            'tipo_medida' => 'AMONESTACION',
+            'dias_duracion' => null,
+            'activa' => true,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -34,15 +34,15 @@ class SanctionSchemaTest extends TestCase
 
     private function createIncidentId(?int $readerId = null): int
     {
-        return DB::table('incidents')->insertGetId([
-            'reader_user_id' => $readerId ?? User::factory()->create()->id,
-            'registered_by_user_id' => User::factory()->create()->id,
-            'occurred_at' => now(),
-            'description' => 'Hecho registrado por el Director.',
-            'observations' => null,
-            'reading_id' => null,
-            'book_copy_id' => null,
-            'status' => 'PENDIENTE',
+        return DB::table('incidencias')->insertGetId([
+            'lector_id' => $readerId ?? User::factory()->create()->id,
+            'registrado_por_id' => User::factory()->create()->id,
+            'ocurrida_en' => now(),
+            'descripcion' => 'Hecho registrado por el Director.',
+            'observaciones' => null,
+            'lectura_id' => null,
+            'ejemplar_id' => null,
+            'estado' => 'PENDIENTE',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -53,19 +53,19 @@ class SanctionSchemaTest extends TestCase
      */
     private function createSanction(array $overrides = []): int
     {
-        return DB::table('sanctions')->insertGetId(array_merge([
-            'incident_id' => $this->createIncidentId(),
-            'sanction_rule_id' => $this->createRuleId(),
-            'decided_by_user_id' => User::factory()->create()->id,
-            'applied_at' => now(),
-            'status' => 'VIGENTE',
-            'expires_at' => null,
-            'closed_at' => null,
-            'closed_by_user_id' => null,
-            'conduct_snapshot' => 'Dañar un ejemplar',
-            'severity_snapshot' => 'MEDIO',
-            'measure_snapshot' => 'AMONESTACION',
-            'duration_days_snapshot' => null,
+        return DB::table('sanciones')->insertGetId(array_merge([
+            'incidencia_id' => $this->createIncidentId(),
+            'regla_sancion_id' => $this->createRuleId(),
+            'decidido_por_id' => User::factory()->create()->id,
+            'aplicada_en' => now(),
+            'estado' => 'VIGENTE',
+            'vence_en' => null,
+            'cerrada_en' => null,
+            'cerrado_por_id' => null,
+            'conducta_instantanea' => 'Dañar un ejemplar',
+            'gravedad_instantanea' => 'MEDIO',
+            'medida_instantanea' => 'AMONESTACION',
+            'dias_duracion_instantanea' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
@@ -73,54 +73,54 @@ class SanctionSchemaTest extends TestCase
 
     public function test_sanctions_table_has_the_expected_columns(): void
     {
-        $this->assertTrue(Schema::hasTable('sanctions'));
+        $this->assertTrue(Schema::hasTable('sanciones'));
 
         foreach ([
             'id',
-            'incident_id',
-            'sanction_rule_id',
-            'decided_by_user_id',
-            'applied_at',
-            'status',
-            'expires_at',
-            'closed_at',
-            'closed_by_user_id',
-            'conduct_snapshot',
-            'severity_snapshot',
-            'measure_snapshot',
-            'duration_days_snapshot',
+            'incidencia_id',
+            'regla_sancion_id',
+            'decidido_por_id',
+            'aplicada_en',
+            'estado',
+            'vence_en',
+            'cerrada_en',
+            'cerrado_por_id',
+            'conducta_instantanea',
+            'gravedad_instantanea',
+            'medida_instantanea',
+            'dias_duracion_instantanea',
             'created_at',
             'updated_at',
         ] as $column) {
-            $this->assertTrue(Schema::hasColumn('sanctions', $column), "Falta la columna {$column}.");
+            $this->assertTrue(Schema::hasColumn('sanciones', $column), "Falta la columna {$column}.");
         }
 
-        foreach (['amount', 'paid', 'fine_id'] as $forbidden) {
-            $this->assertFalse(Schema::hasColumn('sanctions', $forbidden), "La columna {$forbidden} no debe existir.");
+        foreach (['monto', 'paid', 'fine_id'] as $forbidden) {
+            $this->assertFalse(Schema::hasColumn('sanciones', $forbidden), "La columna {$forbidden} no debe existir.");
         }
     }
 
     public function test_the_pivot_has_a_composite_primary_key(): void
     {
-        $this->assertTrue(Schema::hasTable('sanction_permissions'));
+        $this->assertTrue(Schema::hasTable('sancion_permiso'));
 
-        $primary = collect(Schema::getIndexes('sanction_permissions'))
+        $primary = collect(Schema::getIndexes('sancion_permiso'))
             ->first(fn (array $index): bool => (bool) ($index['primary'] ?? false));
 
         $this->assertNotNull($primary);
-        $this->assertSame(['sanction_id', 'permission_id'], array_values($primary['columns']));
+        $this->assertSame(['sancion_id', 'permiso_id'], array_values($primary['columns']));
 
         $sanctionId = $this->createSanction();
-        $permissionId = Permission::factory()->create(['name' => 'read_in_room'])->id;
+        $permissionId = Permission::factory()->create(['codigo' => 'read_in_room'])->id;
 
-        DB::table('sanction_permissions')->insert([
-            'sanction_id' => $sanctionId,
-            'permission_id' => $permissionId,
+        DB::table('sancion_permiso')->insert([
+            'sancion_id' => $sanctionId,
+            'permiso_id' => $permissionId,
         ]);
 
-        DB::table('sanctions')->where('id', $sanctionId)->delete();
+        DB::table('sanciones')->where('id', $sanctionId)->delete();
 
-        $this->assertSame(0, DB::table('sanction_permissions')->count());
+        $this->assertSame(0, DB::table('sancion_permiso')->count());
     }
 
     public function test_a_second_sanction_for_the_same_incident_is_rejected(): void
@@ -128,29 +128,29 @@ class SanctionSchemaTest extends TestCase
         $incidentId = $this->createIncidentId();
 
         $this->createSanction([
-            'incident_id' => $incidentId,
-            'status' => 'VIGENTE',
+            'incidencia_id' => $incidentId,
+            'estado' => 'VIGENTE',
         ]);
 
         $this->expectException(QueryException::class);
 
         $this->createSanction([
-            'incident_id' => $incidentId,
-            'status' => 'VIGENTE',
+            'incidencia_id' => $incidentId,
+            'estado' => 'VIGENTE',
         ]);
     }
 
     public function test_expires_at_is_only_allowed_for_temporary_suspension(): void
     {
         if (DB::getDriverName() !== 'pgsql') {
-            $this->markTestSkipped('El CHECK de `expires_at` solo existe en PostgreSQL.');
+            $this->markTestSkipped('El CHECK de `vence_en` solo existe en PostgreSQL.');
         }
 
         $this->expectException(QueryException::class);
 
         $this->createSanction([
-            'measure_snapshot' => 'AMONESTACION',
-            'expires_at' => now()->addDays(30),
+            'medida_instantanea' => 'AMONESTACION',
+            'vence_en' => now()->addDays(30),
         ]);
     }
 
@@ -163,34 +163,34 @@ class SanctionSchemaTest extends TestCase
         $this->expectException(QueryException::class);
 
         $this->createSanction([
-            'status' => 'LEVANTADA',
-            'closed_at' => null,
-            'closed_by_user_id' => null,
+            'estado' => 'LEVANTADA',
+            'cerrada_en' => null,
+            'cerrado_por_id' => null,
         ]);
     }
 
     public function test_a_manually_closed_sanction_with_the_seal_is_valid(): void
     {
         $sanctionId = $this->createSanction([
-            'status' => 'CUMPLIDA',
-            'closed_at' => now(),
-            'closed_by_user_id' => User::factory()->create()->id,
+            'estado' => 'CUMPLIDA',
+            'cerrada_en' => now(),
+            'cerrado_por_id' => User::factory()->create()->id,
         ]);
 
-        $this->assertSame('CUMPLIDA', DB::table('sanctions')->where('id', $sanctionId)->value('status'));
+        $this->assertSame('CUMPLIDA', DB::table('sanciones')->where('id', $sanctionId)->value('estado'));
     }
 
     public function test_an_expired_temporary_suspension_can_close_without_the_seal(): void
     {
         $sanctionId = $this->createSanction([
-            'status' => 'CUMPLIDA',
-            'measure_snapshot' => 'SUSPENSION_TEMPORAL',
-            'duration_days_snapshot' => 30,
-            'expires_at' => now()->subDay(),
-            'closed_at' => null,
-            'closed_by_user_id' => null,
+            'estado' => 'CUMPLIDA',
+            'medida_instantanea' => 'SUSPENSION_TEMPORAL',
+            'dias_duracion_instantanea' => 30,
+            'vence_en' => now()->subDay(),
+            'cerrada_en' => null,
+            'cerrado_por_id' => null,
         ]);
 
-        $this->assertNull(DB::table('sanctions')->where('id', $sanctionId)->value('closed_at'));
+        $this->assertNull(DB::table('sanciones')->where('id', $sanctionId)->value('cerrada_en'));
     }
 }

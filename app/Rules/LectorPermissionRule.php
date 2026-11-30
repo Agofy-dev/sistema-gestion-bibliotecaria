@@ -27,7 +27,7 @@ class LectorPermissionRule implements ValidationRule
 
         $isLector = Permission::query()
             ->whereKey((int) $value)
-            ->whereIn('name', Permission::LECTOR_PERMISSIONS)
+            ->whereIn('codigo', Permission::LECTOR_PERMISSIONS)
             ->exists();
 
         if (! $isLector) {

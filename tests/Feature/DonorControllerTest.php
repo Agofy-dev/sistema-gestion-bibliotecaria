@@ -24,7 +24,7 @@ class DonorControllerTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -43,12 +43,12 @@ class DonorControllerTest extends TestCase
 
         $this->actingAs($lector)
             ->post('/donors', [
-                'donor_type' => Donor::TYPE_PERSONA_NATURAL,
-                'name' => 'Donante Inválido',
+                'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
+                'nombre' => 'Donante Inválido',
             ])
             ->assertForbidden();
 
-        $this->assertDatabaseCount('donors', 0);
+        $this->assertDatabaseCount('donantes', 0);
     }
 
     public function test_admin_can_view_the_donors_index(): void
@@ -68,10 +68,10 @@ class DonorControllerTest extends TestCase
 
         $response = $this->actingAs($superAdmin)
             ->post('/donors', [
-                'donor_type' => Donor::TYPE_PERSONA_JURIDICA,
-                'name' => 'Fundación Biblioteca',
-                'phone' => '0412-555-0101',
-                'email' => 'contacto@fundacion.test',
+                'tipo_donante' => Donor::TYPE_PERSONA_JURIDICA,
+                'nombre' => 'Fundación Biblioteca',
+                'telefono' => '0412-555-0101',
+                'correo' => 'contacto@fundacion.test',
             ]);
 
         $response
@@ -79,11 +79,11 @@ class DonorControllerTest extends TestCase
             ->assertRedirect('/donors')
             ->assertSessionHas('success', 'Donante creado exitosamente.');
 
-        $this->assertDatabaseHas('donors', [
-            'donor_type' => Donor::TYPE_PERSONA_JURIDICA,
-            'name' => 'Fundación Biblioteca',
-            'phone' => '0412-555-0101',
-            'email' => 'contacto@fundacion.test',
+        $this->assertDatabaseHas('donantes', [
+            'tipo_donante' => Donor::TYPE_PERSONA_JURIDICA,
+            'nombre' => 'Fundación Biblioteca',
+            'telefono' => '0412-555-0101',
+            'correo' => 'contacto@fundacion.test',
         ]);
     }
 
@@ -93,9 +93,9 @@ class DonorControllerTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/donors', [])
-            ->assertSessionHasErrors(['name', 'donor_type']);
+            ->assertSessionHasErrors(['nombre', 'tipo_donante']);
 
-        $this->assertDatabaseCount('donors', 0);
+        $this->assertDatabaseCount('donantes', 0);
     }
 
     public function test_donor_type_must_be_valid(): void
@@ -104,10 +104,10 @@ class DonorControllerTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/donors', [
-                'donor_type' => 'EMPRESA',
-                'name' => 'Donante con tipo inválido',
+                'tipo_donante' => 'EMPRESA',
+                'nombre' => 'Donante con tipo inválido',
             ])
-            ->assertSessionHasErrors('donor_type');
+            ->assertSessionHasErrors('tipo_donante');
     }
 
     public function test_email_must_be_valid_when_present(): void
@@ -116,28 +116,28 @@ class DonorControllerTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/donors', [
-                'donor_type' => Donor::TYPE_PERSONA_NATURAL,
-                'name' => 'Donante con correo inválido',
-                'email' => 'no-es-un-correo',
+                'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
+                'nombre' => 'Donante con correo inválido',
+                'correo' => 'no-es-un-correo',
             ])
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('correo');
     }
 
     public function test_admin_can_update_a_donor(): void
     {
         $donor = Donor::factory()->create([
-            'donor_type' => Donor::TYPE_PERSONA_NATURAL,
-            'phone' => null,
-            'email' => null,
+            'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
+            'telefono' => null,
+            'correo' => null,
         ]);
         $admin = $this->createUserWithRole('admin');
 
         $response = $this->actingAs($admin)
             ->put("/donors/{$donor->id}", [
-                'donor_type' => Donor::TYPE_PERSONA_JURIDICA,
-                'name' => 'Donante Actualizado',
-                'phone' => '0424-111-2233',
-                'email' => 'nuevo@donante.test',
+                'tipo_donante' => Donor::TYPE_PERSONA_JURIDICA,
+                'nombre' => 'Donante Actualizado',
+                'telefono' => '0424-111-2233',
+                'correo' => 'nuevo@donante.test',
             ]);
 
         $response
@@ -147,10 +147,10 @@ class DonorControllerTest extends TestCase
 
         $donor->refresh();
 
-        $this->assertSame('Donante Actualizado', $donor->name);
-        $this->assertSame(Donor::TYPE_PERSONA_JURIDICA, $donor->donor_type);
-        $this->assertSame('0424-111-2233', $donor->phone);
-        $this->assertSame('nuevo@donante.test', $donor->email);
+        $this->assertSame('Donante Actualizado', $donor->nombre);
+        $this->assertSame(Donor::TYPE_PERSONA_JURIDICA, $donor->tipo_donante);
+        $this->assertSame('0424-111-2233', $donor->telefono);
+        $this->assertSame('nuevo@donante.test', $donor->correo);
     }
 
     public function test_admin_can_delete_a_donor_with_soft_delete(): void
@@ -171,9 +171,9 @@ class DonorControllerTest extends TestCase
     public function test_admin_can_view_a_donor(): void
     {
         $donor = Donor::factory()->create([
-            'name' => 'Donante Visible',
-            'phone' => '0416-000-1122',
-            'email' => 'visible@donante.test',
+            'nombre' => 'Donante Visible',
+            'telefono' => '0416-000-1122',
+            'correo' => 'visible@donante.test',
         ]);
         $admin = $this->createUserWithRole('admin');
 
@@ -199,10 +199,10 @@ class DonorControllerTest extends TestCase
     public function test_index_supports_search_filter(): void
     {
         Donor::factory()->create([
-            'name' => 'Fundación Lectura',
-            'email' => 'lectura@fundacion.test',
+            'nombre' => 'Fundación Lectura',
+            'correo' => 'lectura@fundacion.test',
         ]);
-        Donor::factory()->create(['name' => 'Editorial Horizonte']);
+        Donor::factory()->create(['nombre' => 'Editorial Horizonte']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -214,12 +214,12 @@ class DonorControllerTest extends TestCase
 
     public function test_index_supports_donor_type_filter(): void
     {
-        Donor::factory()->juridica()->create(['name' => 'Fundación Jurídica']);
-        Donor::factory()->natural()->create(['name' => 'Donante Natural']);
+        Donor::factory()->juridica()->create(['nombre' => 'Fundación Jurídica']);
+        Donor::factory()->natural()->create(['nombre' => 'Donante Natural']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/donors?donor_type='.Donor::TYPE_PERSONA_JURIDICA)
+            ->get('/donors?tipo_donante='.Donor::TYPE_PERSONA_JURIDICA)
             ->assertOk()
             ->assertSee('Fundación Jurídica')
             ->assertDontSee('Donante Natural');

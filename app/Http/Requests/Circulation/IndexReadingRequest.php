@@ -22,7 +22,7 @@ class IndexReadingRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'state' => ['nullable', 'string', Rule::in(['activa', 'finalizada'])],
+            'estado' => ['nullable', 'string', Rule::in(['activa', 'finalizada'])],
             'reader' => ['nullable', 'string', 'max:255'],
             'book' => ['nullable', 'string', 'max:255'],
         ];
@@ -35,7 +35,7 @@ class IndexReadingRequest extends FormRequest
     {
         return [
             'search.max' => 'La búsqueda no puede exceder los :max caracteres.',
-            'state.in' => 'El estado de la lectura seleccionado no es válido.',
+            'estado.in' => 'El estado de la lectura seleccionado no es válido.',
             'reader.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
             'book.max' => 'La búsqueda de obra no puede exceder los :max caracteres.',
         ];

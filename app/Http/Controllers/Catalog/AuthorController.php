@@ -97,7 +97,7 @@ class AuthorController extends Controller
         $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
         return $query->where(function (Builder $inner) use ($pattern): void {
-            $inner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern]);
+            $inner->whereRaw("LOWER(nombre) LIKE ? ESCAPE '\\'", [$pattern]);
         });
     }
 }

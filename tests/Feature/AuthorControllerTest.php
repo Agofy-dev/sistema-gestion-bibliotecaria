@@ -23,9 +23,9 @@ class AuthorControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['name' => 'director', 'description' => 'Acceso total']);
-        $this->adminRole = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
-        $this->lectorRole = Role::create(['name' => 'lector', 'description' => 'Consulta']);
+        $this->superAdminRole = Role::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
+        $this->adminRole = Role::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
+        $this->lectorRole = Role::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
 
         $this->seedPermissions();
     }
@@ -49,18 +49,18 @@ class AuthorControllerTest extends TestCase
         ]);
 
         foreach ($director as $code) {
-            Permission::firstOrCreate(['name' => $code], ['description' => $code]);
+            Permission::firstOrCreate(['codigo' => $code], ['descripcion' => $code]);
         }
 
-        $this->superAdminRole->permissions()->sync(Permission::whereIn('name', $director)->pluck('id'));
-        $this->adminRole->permissions()->sync(Permission::whereIn('name', $bibliotecario)->pluck('id'));
-        $this->lectorRole->permissions()->sync(Permission::whereIn('name', $lector)->pluck('id'));
+        $this->superAdminRole->permissions()->sync(Permission::whereIn('codigo', $director)->pluck('id'));
+        $this->adminRole->permissions()->sync(Permission::whereIn('codigo', $bibliotecario)->pluck('id'));
+        $this->lectorRole->permissions()->sync(Permission::whereIn('codigo', $lector)->pluck('id'));
     }
 
 
     private function userWithRole(Role $role): User
     {
-        return User::factory()->create(['role_id' => $role->id]);
+        return User::factory()->create(['rol_id' => $role->id]);
     }
 
     public function test_authors_index_requires_authentication(): void
@@ -97,58 +97,58 @@ class AuthorControllerTest extends TestCase
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/authors', [
-                'name' => 'Gabriel García Márquez',
+                'nombre' => 'Gabriel García Márquez',
             ])
             ->assertRedirect('/authors')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('authors', ['name' => 'Gabriel García Márquez']);
+        $this->assertDatabaseHas('autores', ['nombre' => 'Gabriel García Márquez']);
     }
 
     public function test_super_admin_can_update_an_author(): void
     {
-        $author = Author::create(['name' => 'Autor']);
+        $author = Author::create(['nombre' => 'Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->put("/authors/{$author->id}", [
-                'name' => 'Autor Actualizado',
+                'nombre' => 'Autor Actualizado',
             ])
             ->assertRedirect('/authors')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('authors', ['id' => $author->id, 'name' => 'Autor Actualizado']);
+        $this->assertDatabaseHas('autores', ['id' => $author->id, 'nombre' => 'Autor Actualizado']);
     }
 
     public function test_super_admin_can_soft_delete_an_author(): void
     {
-        $author = Author::create(['name' => 'Autor']);
+        $author = Author::create(['nombre' => 'Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->delete("/authors/{$author->id}")
             ->assertRedirect('/authors')
             ->assertSessionHas('success');
 
-        $this->assertSoftDeleted('authors', ['id' => $author->id]);
+        $this->assertSoftDeleted('autores', ['id' => $author->id]);
     }
 
     public function test_author_name_must_be_unique_on_store(): void
     {
-        Author::create(['name' => 'Autor Existente']);
+        Author::create(['nombre' => 'Autor Existente']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/authors', [
-                'name' => 'Autor Existente',
+                'nombre' => 'Autor Existente',
             ])
-            ->assertSessionHasErrors('name');
+            ->assertSessionHasErrors('nombre');
     }
 
     public function test_update_ignores_own_name(): void
     {
-        $author = Author::create(['name' => 'Autor']);
+        $author = Author::create(['nombre' => 'Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->put("/authors/{$author->id}", [
-                'name' => 'Autor',
+                'nombre' => 'Autor',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/authors');
@@ -156,7 +156,7 @@ class AuthorControllerTest extends TestCase
 
     public function test_super_admin_can_view_an_author(): void
     {
-        $author = Author::create(['name' => 'Autor Visible']);
+        $author = Author::create(['nombre' => 'Autor Visible']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->get("/authors/{$author->id}")
@@ -166,7 +166,7 @@ class AuthorControllerTest extends TestCase
 
     public function test_show_returns_404_for_soft_deleted_author(): void
     {
-        $author = Author::create(['name' => 'Autor Borrado']);
+        $author = Author::create(['nombre' => 'Autor Borrado']);
         $author->delete();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
@@ -176,8 +176,8 @@ class AuthorControllerTest extends TestCase
 
     public function test_index_supports_search_filter(): void
     {
-        Author::create(['name' => 'Gabriel García Márquez']);
-        Author::create(['name' => 'Otro Autor']);
+        Author::create(['nombre' => 'Gabriel García Márquez']);
+        Author::create(['nombre' => 'Otro Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->get('/authors?search='.urlencode('garcía'))

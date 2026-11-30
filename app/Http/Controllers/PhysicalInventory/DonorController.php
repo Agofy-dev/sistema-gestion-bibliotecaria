@@ -21,7 +21,7 @@ class DonorController extends Controller
     public function index(IndexDonorRequest $request): View
     {
         $search = trim((string) ($request->validated('search') ?? ''));
-        $donorType = (string) ($request->validated('donor_type') ?? '');
+        $donorType = (string) ($request->validated('tipo_donante') ?? '');
 
         $donors = Donor::query()
             ->search($search)

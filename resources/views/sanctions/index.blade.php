@@ -1,7 +1,7 @@
 <x-app-layout>
     @php
-        $statusValue = $filters['status'] ?? '';
-        $measureValue = $filters['measure'] ?? '';
+        $statusValue = $filters['estado'] ?? '';
+        $measureValue = $filters['medida'] ?? '';
         $readerValue = $filters['reader'] ?? '';
         $hasFilters = $statusValue !== '' || $measureValue !== '' || $readerValue !== '';
     @endphp
@@ -36,7 +36,7 @@
                         </div>
                         <div>
                             <label for="sanctions-measure" class="sr-only">Filtrar por medida</label>
-                            <select id="sanctions-measure" name="measure"
+                            <select id="sanctions-measure" name="medida"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las medidas</option>
                                 @foreach (\App\Models\SanctionRule::measures() as $value => $label)
@@ -46,7 +46,7 @@
                         </div>
                         <div>
                             <label for="sanctions-status" class="sr-only">Filtrar por estado</label>
-                            <select id="sanctions-status" name="status"
+                            <select id="sanctions-status" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los estados</option>
                                 @foreach (\App\Models\Sanction::statuses() as $value => $label)
@@ -101,22 +101,22 @@
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-semibold text-ink">{{ $sanction->incident?->reader?->full_name ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $sanction->incident?->reader?->identification_number ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $sanction->incident?->reader?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">
-                                            <div class="text-sm text-ink">{{ $sanction->conduct_snapshot }}</div>
-                                            <div class="text-xs text-muted">Incidencia #{{ $sanction->incident_id }}</div>
+                                            <div class="text-sm text-ink">{{ $sanction->conducta_instantanea }}</div>
+                                            <div class="text-xs text-muted">Incidencia #{{ $sanction->incidencia_id }}</div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
                                             {{ $sanction->measureLabel() }}
-                                            @if ($sanction->duration_days_snapshot !== null)
-                                                <span class="text-muted">· {{ $sanction->duration_days_snapshot }} días</span>
+                                            @if ($sanction->dias_duracion_instantanea !== null)
+                                                <span class="text-muted">· {{ $sanction->dias_duracion_instantanea }} días</span>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-4 text-sm text-ink">{{ $sanction->applied_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                        <td class="px-6 py-4 text-sm text-ink">{{ $sanction->aplicada_en?->format('d/m/Y H:i') ?? '—' }}</td>
                                         <td class="px-6 py-4">
                                             @php
-                                                $variant = match ($sanction->status) {
+                                                $variant = match ($sanction->estado) {
                                                     \App\Models\Sanction::STATUS_VIGENTE => 'danger',
                                                     \App\Models\Sanction::STATUS_LEVANTADA => 'warning',
                                                     default => 'success',

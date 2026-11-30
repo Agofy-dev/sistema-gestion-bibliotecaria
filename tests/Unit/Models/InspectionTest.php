@@ -31,7 +31,7 @@ class InspectionTest extends TestCase
     public function test_valid_scope_excludes_corrected_inspections(): void
     {
         $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->create(['lectura_id' => $reading->id]);
         $correction = Inspection::factory()->correcting($original)->create();
 
         $validIds = Inspection::valid()->pluck('id')->all();
@@ -45,7 +45,7 @@ class InspectionTest extends TestCase
     public function test_originals_scope_excludes_corrections(): void
     {
         $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->create(['lectura_id' => $reading->id]);
         $correction = Inspection::factory()->correcting($original)->create();
 
         $originalIds = Inspection::originals()->pluck('id')->all();
@@ -62,11 +62,11 @@ class InspectionTest extends TestCase
         $reading = Reading::factory()->finalized()->create();
 
         $original = Inspection::factory()->create([
-            'reading_id' => $reading->id,
-            'inspected_by_user_id' => $inspector->id,
+            'lectura_id' => $reading->id,
+            'inspeccionado_por_id' => $inspector->id,
         ]);
         $correction = Inspection::factory()->correcting($original)->create([
-            'inspected_by_user_id' => $inspector->id,
+            'inspeccionado_por_id' => $inspector->id,
         ]);
 
         $this->assertTrue($original->reading->is($reading));

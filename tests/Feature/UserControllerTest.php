@@ -22,9 +22,9 @@ class UserControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['name' => 'director', 'description' => 'Acceso total']);
-        $this->adminRole = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
-        $this->lectorRole = Role::create(['name' => 'lector', 'description' => 'Consulta']);
+        $this->superAdminRole = Role::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
+        $this->adminRole = Role::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
+        $this->lectorRole = Role::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
 
         $this->seedPermissions();
     }
@@ -48,18 +48,18 @@ class UserControllerTest extends TestCase
         ]);
 
         foreach ($director as $code) {
-            Permission::firstOrCreate(['name' => $code], ['description' => $code]);
+            Permission::firstOrCreate(['codigo' => $code], ['descripcion' => $code]);
         }
 
-        $this->superAdminRole->permissions()->sync(Permission::whereIn('name', $director)->pluck('id'));
-        $this->adminRole->permissions()->sync(Permission::whereIn('name', $bibliotecario)->pluck('id'));
-        $this->lectorRole->permissions()->sync(Permission::whereIn('name', $lector)->pluck('id'));
+        $this->superAdminRole->permissions()->sync(Permission::whereIn('codigo', $director)->pluck('id'));
+        $this->adminRole->permissions()->sync(Permission::whereIn('codigo', $bibliotecario)->pluck('id'));
+        $this->lectorRole->permissions()->sync(Permission::whereIn('codigo', $lector)->pluck('id'));
     }
 
 
     private function userWithRole(Role $role): User
     {
-        return User::factory()->create(['role_id' => $role->id]);
+        return User::factory()->create(['rol_id' => $role->id]);
     }
 
     public function test_users_index_requires_authentication(): void
@@ -89,24 +89,24 @@ class UserControllerTest extends TestCase
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/users', [
-                'name' => 'Nuevo',
-                'second_name' => 'Usuario',
-                'last_name' => 'Ejemplo',
-                'second_last_name' => 'Prueba',
+                'primer_nombre' => 'Nuevo',
+                'segundo_nombre' => 'Usuario',
+                'primer_apellido' => 'Ejemplo',
+                'segundo_apellido' => 'Prueba',
                 'cedula' => '99999999',
                 'telefono' => '0414-5555555',
                 'email' => 'nuevo@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'role_id' => $this->lectorRole->id,
+                'rol_id' => $this->lectorRole->id,
             ])
             ->assertRedirect('/users')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas('usuarios', [
             'email' => 'nuevo@example.com',
-            'identification_number' => '99999999',
-            'role_id' => $this->lectorRole->id,
+            'cedula' => '99999999',
+            'rol_id' => $this->lectorRole->id,
         ]);
     }
 
@@ -114,13 +114,13 @@ class UserControllerTest extends TestCase
     {
         $this->actingAs($this->userWithRole($this->adminRole))
             ->post('/users', [
-                'name' => 'Nuevo',
-                'last_name' => 'Ejemplo',
+                'primer_nombre' => 'Nuevo',
+                'primer_apellido' => 'Ejemplo',
                 'cedula' => '88888888',
                 'email' => 'nuevo2@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'role_id' => $this->lectorRole->id,
+                'rol_id' => $this->lectorRole->id,
             ])
             ->assertForbidden();
     }
@@ -131,13 +131,13 @@ class UserControllerTest extends TestCase
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/users', [
-                'name' => 'Nuevo',
-                'last_name' => 'Ejemplo',
+                'primer_nombre' => 'Nuevo',
+                'primer_apellido' => 'Ejemplo',
                 'cedula' => $this->superAdminRole->users()->first()->cedula,
                 'email' => 'nuevo3@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'role_id' => $this->lectorRole->id,
+                'rol_id' => $this->lectorRole->id,
             ])
             ->assertSessionHasErrors('cedula');
     }
@@ -148,17 +148,17 @@ class UserControllerTest extends TestCase
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->put("/users/{$target->id}", [
-                'name' => 'Modificado',
-                'last_name' => $target->last_name,
+                'primer_nombre' => 'Modificado',
+                'primer_apellido' => $target->primer_apellido,
                 'cedula' => $target->cedula,
                 'telefono' => $target->telefono,
                 'email' => $target->email,
-                'role_id' => $this->adminRole->id,
+                'rol_id' => $this->adminRole->id,
             ])
             ->assertRedirect('/users')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('users', ['id' => $target->id, 'first_name' => 'Modificado', 'role_id' => $this->adminRole->id]);
+        $this->assertDatabaseHas('usuarios', ['id' => $target->id, 'primer_nombre' => 'Modificado', 'rol_id' => $this->adminRole->id]);
     }
 
     public function test_super_admin_can_soft_delete_a_user(): void
@@ -170,7 +170,7 @@ class UserControllerTest extends TestCase
             ->assertRedirect('/users')
             ->assertSessionHas('success');
 
-        $this->assertSoftDeleted('users', ['id' => $target->id]);
+        $this->assertSoftDeleted('usuarios', ['id' => $target->id]);
     }
 
     public function test_bibliotecario_cannot_update_users(): void
@@ -179,20 +179,20 @@ class UserControllerTest extends TestCase
 
         $this->actingAs($this->userWithRole($this->adminRole))
             ->put("/users/{$target->id}", [
-                'name' => 'Intento',
-                'last_name' => $target->last_name,
+                'primer_nombre' => 'Intento',
+                'primer_apellido' => $target->primer_apellido,
                 'cedula' => $target->cedula,
                 'email' => $target->email,
-                'role_id' => $this->superAdminRole->id,
+                'rol_id' => $this->superAdminRole->id,
             ])
             ->assertForbidden();
 
-        $this->assertDatabaseHas('users', ['id' => $target->id, 'role_id' => $this->lectorRole->id]);
+        $this->assertDatabaseHas('usuarios', ['id' => $target->id, 'rol_id' => $this->lectorRole->id]);
     }
 
     public function test_users_index_paginates_fifteen_records_per_page(): void
     {
-        \App\Models\User::factory()->count(16)->create(['role_id' => $this->lectorRole->id]);
+        \App\Models\User::factory()->count(16)->create(['rol_id' => $this->lectorRole->id]);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->get('/users')
@@ -206,13 +206,13 @@ class UserControllerTest extends TestCase
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->post('/users', [
-                'name' => 'Hash',
-                'last_name' => 'Prueba',
+                'primer_nombre' => 'Hash',
+                'primer_apellido' => 'Prueba',
                 'cedula' => 'V-77777777',
                 'email' => 'hash@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'role_id' => $this->lectorRole->id,
+                'rol_id' => $this->lectorRole->id,
             ])
             ->assertRedirect('/users');
 
@@ -227,11 +227,11 @@ class UserControllerTest extends TestCase
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
             ->put("/users/{$target->id}", [
-                'name' => 'SinClave',
-                'last_name' => $target->last_name,
+                'primer_nombre' => 'SinClave',
+                'primer_apellido' => $target->primer_apellido,
                 'cedula' => $target->cedula,
                 'email' => $target->email,
-                'role_id' => $this->lectorRole->id,
+                'rol_id' => $this->lectorRole->id,
             ])
             ->assertRedirect('/users');
 

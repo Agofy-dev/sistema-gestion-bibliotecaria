@@ -30,11 +30,11 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'second_name' => ['nullable', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'second_last_name' => ['nullable', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'identification_number')->ignore($this->user()->id)->withoutTrashed()],
+            'primer_nombre' => ['required', 'string', 'max:255'],
+            'segundo_nombre' => ['nullable', 'string', 'max:255'],
+            'primer_apellido' => ['required', 'string', 'max:255'],
+            'segundo_apellido' => ['nullable', 'string', 'max:255'],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('usuarios', 'cedula')->ignore($this->user()->id)->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
         ];
@@ -48,10 +48,10 @@ class ProfileUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'last_name.required' => 'El apellido es obligatorio.',
-            'last_name.max' => 'El apellido no puede exceder los :max caracteres.',
+            'primer_nombre.required' => 'El nombre es obligatorio.',
+            'primer_nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'primer_apellido.required' => 'El apellido es obligatorio.',
+            'primer_apellido.max' => 'El apellido no puede exceder los :max caracteres.',
             'cedula.required' => 'La cedula es obligatoria.',
             'cedula.max' => 'La cedula no puede exceder los :max caracteres.',
             'cedula.unique' => 'Ya existe un usuario registrado con esta cedula.',

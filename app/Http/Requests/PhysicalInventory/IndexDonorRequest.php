@@ -23,7 +23,7 @@ class IndexDonorRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'donor_type' => ['nullable', 'string', Rule::in(array_keys(Donor::types()))],
+            'tipo_donante' => ['nullable', 'string', Rule::in(array_keys(Donor::types()))],
         ];
     }
 
@@ -34,7 +34,7 @@ class IndexDonorRequest extends FormRequest
     {
         return [
             'search.max' => 'La búsqueda no puede exceder los :max caracteres.',
-            'donor_type.in' => 'El tipo de donante seleccionado no es válido.',
+            'tipo_donante.in' => 'El tipo de donante seleccionado no es válido.',
         ];
     }
 }

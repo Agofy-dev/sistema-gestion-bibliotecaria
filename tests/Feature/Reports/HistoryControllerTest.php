@@ -33,7 +33,7 @@ class HistoryControllerTest extends TestCase
     private function userWithRole(string $roleKey): User
     {
         return User::factory()->create([
-            'role_id' => Role::byKey($roleKey)->id,
+            'rol_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -73,7 +73,7 @@ class HistoryControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $user = User::factory()->create();
-        $user->update(['role_id' => Role::byKey('director')->id]);
+        $user->update(['rol_id' => Role::byKey('director')->id]);
 
         $this->assertDatabaseHas('activity_log', [
             'subject_type' => User::class,
@@ -140,10 +140,10 @@ class HistoryControllerTest extends TestCase
         $director = $this->userWithRole('director');
         $reader = User::factory()->create();
         $reading = Reading::factory()->finalized()->create([
-            'reader_user_id' => $reader->id,
-            'finalized_at' => now()->subDay(),
+            'lector_id' => $reader->id,
+            'finalizada_en' => now()->subDay(),
         ]);
-        Incident::factory()->create(['reader_user_id' => $reader->id]);
+        Incident::factory()->create(['lector_id' => $reader->id]);
 
         $this->actingAs($director)
             ->get('/history?categoria=readings&usuario='.$reader->id)

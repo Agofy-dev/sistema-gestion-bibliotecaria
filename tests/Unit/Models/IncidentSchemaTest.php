@@ -17,7 +17,7 @@ use Tests\TestCase;
  * F5-T1 · Contrato de esquema de `incidents`.
  *
  * La coherencia entre lectura y ejemplar se exige en el motor mediante la FK
- * compuesta `(reading_id, book_copy_id)`; la incidencia sin lectura es válida.
+ * compuesta `(lectura_id, ejemplar_id)`; la incidencia sin lectura es válida.
  */
 class IncidentSchemaTest extends TestCase
 {
@@ -30,14 +30,14 @@ class IncidentSchemaTest extends TestCase
     private function incidentAttributes(array $overrides = []): array
     {
         return array_merge([
-            'reader_user_id' => User::factory()->create()->id,
-            'registered_by_user_id' => User::factory()->create()->id,
-            'occurred_at' => now(),
-            'description' => 'Hecho registrado por el Director.',
-            'observations' => null,
-            'reading_id' => null,
-            'book_copy_id' => null,
-            'status' => 'PENDIENTE',
+            'lector_id' => User::factory()->create()->id,
+            'registrado_por_id' => User::factory()->create()->id,
+            'ocurrida_en' => now(),
+            'descripcion' => 'Hecho registrado por el Director.',
+            'observaciones' => null,
+            'lectura_id' => null,
+            'ejemplar_id' => null,
+            'estado' => 'PENDIENTE',
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides);
@@ -45,35 +45,35 @@ class IncidentSchemaTest extends TestCase
 
     public function test_incidents_table_has_the_expected_columns(): void
     {
-        $this->assertTrue(Schema::hasTable('incidents'));
+        $this->assertTrue(Schema::hasTable('incidencias'));
 
         foreach ([
             'id',
-            'reader_user_id',
-            'registered_by_user_id',
-            'occurred_at',
-            'description',
-            'observations',
-            'reading_id',
-            'book_copy_id',
-            'status',
+            'lector_id',
+            'registrado_por_id',
+            'ocurrida_en',
+            'descripcion',
+            'observaciones',
+            'lectura_id',
+            'ejemplar_id',
+            'estado',
             'created_at',
             'updated_at',
         ] as $column) {
-            $this->assertTrue(Schema::hasColumn('incidents', $column), "Falta la columna {$column}.");
+            $this->assertTrue(Schema::hasColumn('incidencias', $column), "Falta la columna {$column}.");
         }
 
-        foreach (['sanction_id', 'severity', 'measure_type', 'amount'] as $forbidden) {
-            $this->assertFalse(Schema::hasColumn('incidents', $forbidden), "La columna {$forbidden} no debe existir.");
+        foreach (['sancion_id', 'gravedad', 'tipo_medida', 'monto'] as $forbidden) {
+            $this->assertFalse(Schema::hasColumn('incidencias', $forbidden), "La columna {$forbidden} no debe existir.");
         }
     }
 
     public function test_an_incident_without_reading_or_copy_is_valid(): void
     {
-        DB::table('incidents')->insert($this->incidentAttributes());
+        DB::table('incidencias')->insert($this->incidentAttributes());
 
-        $this->assertSame(1, DB::table('incidents')->count());
-        $this->assertSame('PENDIENTE', DB::table('incidents')->value('status'));
+        $this->assertSame(1, DB::table('incidencias')->count());
+        $this->assertSame('PENDIENTE', DB::table('incidencias')->value('estado'));
     }
 
     public function test_an_incoherent_reading_and_copy_pair_is_rejected(): void
@@ -84,18 +84,18 @@ class IncidentSchemaTest extends TestCase
         $otherCopy = BookCopy::factory()->create();
 
         $reading = Reading::factory()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $readingCopy->id,
-            'registered_by_user_id' => $director->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $readingCopy->id,
+            'registrado_por_id' => $director->id,
         ]);
 
         $this->expectException(QueryException::class);
 
-        DB::table('incidents')->insert($this->incidentAttributes([
-            'reader_user_id' => $reader->id,
-            'registered_by_user_id' => $director->id,
-            'reading_id' => $reading->id,
-            'book_copy_id' => $otherCopy->id,
+        DB::table('incidencias')->insert($this->incidentAttributes([
+            'lector_id' => $reader->id,
+            'registrado_por_id' => $director->id,
+            'lectura_id' => $reading->id,
+            'ejemplar_id' => $otherCopy->id,
         ]));
     }
 
@@ -106,18 +106,18 @@ class IncidentSchemaTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         $reading = Reading::factory()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
-            'registered_by_user_id' => $director->id,
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $copy->id,
+            'registrado_por_id' => $director->id,
         ]);
 
-        DB::table('incidents')->insert($this->incidentAttributes([
-            'reader_user_id' => $reader->id,
-            'registered_by_user_id' => $director->id,
-            'reading_id' => $reading->id,
-            'book_copy_id' => $copy->id,
+        DB::table('incidencias')->insert($this->incidentAttributes([
+            'lector_id' => $reader->id,
+            'registrado_por_id' => $director->id,
+            'lectura_id' => $reading->id,
+            'ejemplar_id' => $copy->id,
         ]));
 
-        $this->assertSame(1, DB::table('incidents')->count());
+        $this->assertSame(1, DB::table('incidencias')->count());
     }
 }

@@ -26,13 +26,13 @@
             </x-page-header>
 
             <x-panel
-                :title="$book->title"
+                :title="$book->titulo"
                 :description="'Libro #'.$book->id.' · '.$book->copies_count.' '.($book->copies_count === 1 ? 'ejemplar registrado' : 'ejemplares registrados')"
                 :padded="false">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Título</dt>
-                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $book->title }}</dd>
+                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $book->titulo }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">ISBN</dt>
@@ -40,54 +40,54 @@
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Edición</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->edition ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->edicion ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Publicación</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->publication_city ?? '—' }}
-                            @if ($book->publisher)
-                                · {{ $book->publisher }}
+                            {{ $book->ciudad_publicacion ?? '—' }}
+                            @if ($book->editorial)
+                                · {{ $book->editorial }}
                             @endif
-                            @if ($book->publication_year)
-                                · {{ $book->publication_year }}
+                            @if ($book->anio_publicacion)
+                                · {{ $book->anio_publicacion }}
                             @endif
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Páginas / Tomo</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->page_count ?? '—' }}
-                            @if ($book->volume)
-                                · {{ $book->volume }}
+                            {{ $book->numero_paginas ?? '—' }}
+                            @if ($book->volumen)
+                                · {{ $book->volumen }}
                             @endif
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Dewey / Cutter</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->dewey_cutter ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->codigo_dewey_cutter ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Autores</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->authors->isNotEmpty() ? $book->authors->pluck('name')->join(', ') : '—' }}
+                            {{ $book->authors->isNotEmpty() ? $book->authors->pluck('nombre')->join(', ') : '—' }}
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Categorías</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->categories->isNotEmpty() ? $book->categories->pluck('name')->join(', ') : '—' }}
+                            {{ $book->categories->isNotEmpty() ? $book->categories->pluck('nombre')->join(', ') : '—' }}
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Colecciones</dt>
                         <dd class="text-sm text-ink sm:col-span-2">
-                            {{ $book->collections->isNotEmpty() ? $book->collections->pluck('name')->join(', ') : '—' }}
+                            {{ $book->collections->isNotEmpty() ? $book->collections->pluck('nombre')->join(', ') : '—' }}
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Observaciones</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->observations ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->observaciones ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>
@@ -119,16 +119,16 @@
                                         #{{ $copy->id }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-coffee">
-                                        {{ $copy->barcode }}
+                                        {{ $copy->codigo_barras }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :variant="$copy->is_restricted ? 'warning' : 'neutral'">
-                                            {{ $copy->is_restricted ? 'Sí' : 'No' }}
+                                        <x-status-badge :variant="$copy->es_restringido ? 'warning' : 'neutral'">
+                                            {{ $copy->es_restringido ? 'Sí' : 'No' }}
                                         </x-status-badge>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :variant="$statusVariants[$copy->operational_status] ?? 'neutral'">
-                                            {{ $copy->operational_status }}
+                                        <x-status-badge :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'">
+                                            {{ $copy->estado_operativo }}
                                         </x-status-badge>
                                     </td>
                                 </tr>

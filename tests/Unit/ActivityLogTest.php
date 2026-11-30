@@ -15,13 +15,13 @@ class ActivityLogTest extends TestCase
 
     public function test_user_update_writes_dirty_attributes_only(): void
     {
-        $user = User::factory()->create(['first_name' => 'Original']);
+        $user = User::factory()->create(['primer_nombre' => 'Original']);
 
-        $user->update(['first_name' => 'Modificado']);
+        $user->update(['primer_nombre' => 'Modificado']);
 
         $log = Activity::where('subject_type', User::class)->where('subject_id', $user->id)->latest()->first();
         $this->assertNotNull($log);
-        $this->assertArrayHasKey('first_name', $log->properties['attributes'] ?? []);
+        $this->assertArrayHasKey('primer_nombre', $log->properties['attributes'] ?? []);
         $this->assertArrayNotHasKey('password', $log->properties['attributes'] ?? []);
     }
 

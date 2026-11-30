@@ -351,12 +351,12 @@
                 </span>
             @else
                 <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment font-serif font-bold shrink-0">
-                    {{ substr(auth()->user()->name ?? 'A', 0, 1) }}
+                    {{ substr(auth()->user()->primer_nombre ?? 'A', 0, 1) }}
                 </span>
             @endif
             <span class="flex-1 min-w-0">
-                <span class="block text-sm font-bold text-ink truncate">{{ auth()->user()->name }}</span>
-                <span class="block text-xs text-muted truncate">{{ auth()->user()->role?->name ?? '—' }}</span>
+                <span class="block text-sm font-bold text-ink truncate">{{ auth()->user()->primer_nombre }}</span>
+                <span class="block text-xs text-muted truncate">{{ auth()->user()->role?->nombre ?? '—' }}</span>
             </span>
             <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                 @csrf

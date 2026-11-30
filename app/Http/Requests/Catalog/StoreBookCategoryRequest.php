@@ -21,8 +21,8 @@ class StoreBookCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:80', Rule::unique('book_categories', 'name')->withoutTrashed()],
-            'description' => ['nullable', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:80', Rule::unique('categorias_libro', 'nombre')->withoutTrashed()],
+            'descripcion' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -32,10 +32,10 @@ class StoreBookCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre de la categoría es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'name.unique' => 'Ya existe una categoría registrada con este nombre.',
-            'description.max' => 'La descripción no puede exceder los :max caracteres.',
+            'nombre.required' => 'El nombre de la categoría es obligatorio.',
+            'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'nombre.unique' => 'Ya existe una categoría registrada con este nombre.',
+            'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
         ];
     }
 }

@@ -25,7 +25,7 @@
                 title="Detalle de la donación"
                 :description="'Donación #'.$donation->id.' · '.$donation->typeLabel()">
                 <x-slot name="actions">
-                    <x-status-badge :variant="$statusVariants[$donation->status] ?? 'neutral'" dot>
+                    <x-status-badge :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
                         {{ $donation->statusLabel() }}
                     </x-status-badge>
                     <a href="{{ route('donations.index') }}"
@@ -42,10 +42,10 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Donante</dt>
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
-                                    {{ $donation->donor?->name ?? '—' }}
+                                    {{ $donation->donor?->nombre ?? '—' }}
                                     @if ($donation->donor)
                                         <span class="block text-xs font-normal text-muted">
-                                            {{ \App\Models\Donor::types()[$donation->donor->donor_type] ?? $donation->donor->donor_type }}
+                                            {{ \App\Models\Donor::types()[$donation->donor->tipo_donante] ?? $donation->donor->tipo_donante }}
                                         </span>
                                     @endif
                                 </dd>
@@ -56,21 +56,21 @@
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Fecha de recepción</dt>
-                                <dd class="text-sm text-ink sm:col-span-2">{{ $donation->received_at?->format('d/m/Y') ?? '—' }}</dd>
+                                <dd class="text-sm text-ink sm:col-span-2">{{ $donation->recibida_en?->format('d/m/Y') ?? '—' }}</dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
-                                <dd class="whitespace-pre-line text-sm text-ink sm:col-span-2">{{ $donation->description }}</dd>
+                                <dd class="whitespace-pre-line text-sm text-ink sm:col-span-2">{{ $donation->descripcion }}</dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Observaciones</dt>
-                                <dd class="whitespace-pre-line text-sm text-muted sm:col-span-2">{{ $donation->observations ?: '—' }}</dd>
+                                <dd class="whitespace-pre-line text-sm text-muted sm:col-span-2">{{ $donation->observaciones ?: '—' }}</dd>
                             </div>
                             @if ($donation->isMonetary())
                                 <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Importe</dt>
                                     <dd class="text-sm font-semibold text-ink sm:col-span-2">
-                                        {{ number_format((float) $donation->amount, 2, ',', '.') }}
+                                        {{ number_format((float) $donation->monto, 2, ',', '.') }}
                                         {{ $donation->currencyLabel() }}
                                     </dd>
                                 </div>
@@ -105,9 +105,9 @@
                                         @foreach ($bookCopies as $copy)
                                             <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
                                                 <td class="px-4 py-3 font-semibold text-coffee">#{{ $copy->id }}</td>
-                                                <td class="px-4 py-3">{{ $copy->book?->title ?? '—' }}</td>
+                                                <td class="px-4 py-3">{{ $copy->book?->titulo ?? '—' }}</td>
                                                 <td class="px-4 py-3">
-                                                    <x-status-badge variant="neutral">{{ $copy->operational_status }}</x-status-badge>
+                                                    <x-status-badge variant="neutral">{{ $copy->estado_operativo }}</x-status-badge>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -146,16 +146,16 @@
 
                                     <div>
                                         <x-input-label for="decision_observations" value="Justificación / observaciones" />
-                                        <textarea id="decision_observations" name="decision_observations" rows="3"
+                                        <textarea id="decision_observations" name="observaciones_decision" rows="3"
                                             x-bind:required="decision === '{{ \App\Models\Donation::STATUS_RECHAZADA }}'"
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee"
                                             placeholder="Obligatoria al rechazar la donación..."
-                                            aria-describedby="decision_observations-error" aria-invalid="{{ $errors->has('decision_observations') ? 'true' : 'false' }}">{{ old('decision_observations') }}</textarea>
+                                            aria-describedby="observaciones_decision-error" aria-invalid="{{ $errors->has('observaciones_decision') ? 'true' : 'false' }}">{{ old('observaciones_decision') }}</textarea>
                                         <p x-show="decision === '{{ \App\Models\Donation::STATUS_RECHAZADA }}'" x-cloak class="mt-1 text-xs font-semibold text-danger">
                                             El rechazo exige una justificación.
                                         </p>
-                                        <div id="decision_observations-error">
-                                            <x-input-error :messages="$errors->get('decision_observations')" class="mt-2" />
+                                        <div id="observaciones_decision-error">
+                                            <x-input-error :messages="$errors->get('observaciones_decision')" class="mt-2" />
                                         </div>
                                     </div>
 
@@ -172,7 +172,7 @@
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Resultado</dt>
                                     <dd class="mt-1">
-                                        <x-status-badge :variant="$statusVariants[$donation->status] ?? 'neutral'" dot>
+                                        <x-status-badge :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
                                             {{ $donation->statusLabel() }}
                                         </x-status-badge>
                                     </dd>
@@ -183,7 +183,7 @@
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Fecha de decisión</dt>
-                                    <dd class="mt-1 text-sm text-ink">{{ $donation->decided_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                                    <dd class="mt-1 text-sm text-ink">{{ $donation->decidida_en?->format('d/m/Y H:i') ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Justificación</dt>

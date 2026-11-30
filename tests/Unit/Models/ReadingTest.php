@@ -47,7 +47,7 @@ class ReadingTest extends TestCase
         $reading = Reading::factory()
             ->forReader($reader)
             ->forCopy($copy)
-            ->create(['registered_by_user_id' => $librarian->id]);
+            ->create(['registrado_por_id' => $librarian->id]);
 
         $this->assertTrue($reading->reader->is($reader));
         $this->assertTrue($reading->registeredBy->is($librarian));
@@ -59,10 +59,10 @@ class ReadingTest extends TestCase
     {
         $reading = Reading::factory()->finalized()->create();
 
-        $original = Inspection::factory()->withDamage()->create(['reading_id' => $reading->id]);
+        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
         $correction = Inspection::factory()
             ->correcting($original)
-            ->create(['result' => Inspection::RESULT_BUENAS_CONDICIONES]);
+            ->create(['resultado' => Inspection::RESULT_BUENAS_CONDICIONES]);
 
         $valid = $reading->validInspection();
 

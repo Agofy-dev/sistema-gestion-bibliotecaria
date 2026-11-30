@@ -16,7 +16,7 @@
                 $isSuperAdmin = $user->hasRole('super_admin');
                 $isAdmin = $user->hasRole('admin');
                 $isLector = $user->hasRole('lector');
-                $roleName = $user->role?->name ?? 'Sin rol asignado';
+                $roleName = $user->role?->nombre ?? 'Sin rol asignado';
                 $roleShortName = $isSuperAdmin ? 'Director' : ($isAdmin ? 'Bibliotecario' : ($isLector ? 'Lector' : $roleName));
 
                 $roleBadgeClasses = $isSuperAdmin
@@ -204,7 +204,7 @@
                             </div>
 
                             <h1 id="welcome-title" class="mt-6 font-serif text-2xl font-bold leading-tight text-ink sm:text-3xl xl:text-4xl">
-                                Le damos la bienvenida, {{ $user->name }}
+                                Le damos la bienvenida, {{ $user->primer_nombre }}
                             </h1>
                             <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
                                 {{ $welcomeCopy }}

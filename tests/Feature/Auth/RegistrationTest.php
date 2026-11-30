@@ -52,9 +52,9 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $this->assertDatabaseHas('users', ['email' => 'lector.nuevo@example.com']);
+        $this->assertDatabaseHas('usuarios', ['email' => 'lector.nuevo@example.com']);
         $user = \App\Models\User::where('email', 'lector.nuevo@example.com')->first();
-        $this->assertEquals('lector', $user->role->name);
+        $this->assertEquals('lector', $user->role->nombre);
     }
 
     public function test_registration_rejects_duplicate_cedula(): void

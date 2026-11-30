@@ -18,16 +18,16 @@
                 </x-slot>
             </x-page-header>
 
-            <x-panel :padded="false" :title="$collection->name"
+            <x-panel :padded="false" :title="$collection->nombre"
                      :description="'Colección #'.$collection->id.' · '.$collection->books_count.' '.($collection->books_count === 1 ? 'libro asociado' : 'libros asociados')">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
-                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $collection->name }}</dd>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $collection->nombre }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $collection->description ?? '—' }}</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $collection->descripcion ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>
@@ -57,7 +57,7 @@
                                         #{{ $book->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $book->title }}
+                                        {{ $book->titulo }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
                                         {{ $book->isbn ?? '—' }}

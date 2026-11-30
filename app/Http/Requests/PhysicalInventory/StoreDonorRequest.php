@@ -25,10 +25,10 @@ class StoreDonorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'donor_type' => ['required', 'string', Rule::in(array_keys(Donor::types()))],
-            'name' => ['required', 'string', 'max:200'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'tipo_donante' => ['required', 'string', Rule::in(array_keys(Donor::types()))],
+            'nombre' => ['required', 'string', 'max:200'],
+            'telefono' => ['nullable', 'string', 'max:30'],
+            'correo' => ['nullable', 'email', 'max:255'],
         ];
     }
 
@@ -38,13 +38,13 @@ class StoreDonorRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'donor_type.required' => 'El tipo de donante es obligatorio.',
-            'donor_type.in' => 'El tipo de donante seleccionado no es válido.',
-            'name.required' => 'El nombre del donante es obligatorio.',
-            'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'phone.max' => 'El teléfono no puede exceder los :max caracteres.',
-            'email.email' => 'El correo electrónico no tiene un formato válido.',
-            'email.max' => 'El correo electrónico no puede exceder los :max caracteres.',
+            'tipo_donante.required' => 'El tipo de donante es obligatorio.',
+            'tipo_donante.in' => 'El tipo de donante seleccionado no es válido.',
+            'nombre.required' => 'El nombre del donante es obligatorio.',
+            'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
+            'telefono.max' => 'El teléfono no puede exceder los :max caracteres.',
+            'correo.email' => 'El correo electrónico no tiene un formato válido.',
+            'correo.max' => 'El correo electrónico no puede exceder los :max caracteres.',
         ];
     }
 }

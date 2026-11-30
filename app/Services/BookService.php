@@ -28,7 +28,7 @@ class BookService
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
             $query->where(function (Builder $inner) use ($pattern): void {
-                $inner->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern])
+                $inner->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
                     ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
             });
         }
@@ -56,19 +56,19 @@ class BookService
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
             $query->where(function (Builder $inner) use ($pattern): void {
-                $inner->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern])
+                $inner->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern])
                     ->orWhereHas('book', function (Builder $bookQuery) use ($pattern): void {
-                        $bookQuery->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern]);
+                        $bookQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
                     });
             });
         }
 
         if ($operationalStatus !== null && $operationalStatus !== '') {
-            $query->where('operational_status', $operationalStatus);
+            $query->where('estado_operativo', $operationalStatus);
         }
 
         if ($restricted !== null) {
-            $query->where('is_restricted', $restricted);
+            $query->where('es_restringido', $restricted);
         }
 
         return $query;
@@ -116,29 +116,29 @@ class BookService
     {
         $activeReading = Reading::query()
             ->select('id')
-            ->whereColumn('readings.book_copy_id', 'book_copies.id')
-            ->whereNull('finalized_at')
+            ->whereColumn('lecturas.ejemplar_id', 'ejemplares.id')
+            ->whereNull('finalizada_en')
             ->limit(1);
 
         $lastInspection = Inspection::query()
-            ->from('inspections as i')
-            ->select('i.result')
-            ->join('readings as r', 'r.id', '=', 'i.reading_id')
-            ->whereColumn('r.book_copy_id', 'book_copies.id')
+            ->from('inspecciones as i')
+            ->select('i.resultado')
+            ->join('lecturas as r', 'r.id', '=', 'i.lectura_id')
+            ->whereColumn('r.ejemplar_id', 'ejemplares.id')
             ->whereNotExists(function (QueryBuilder $correction): void {
                 $correction->select(DB::raw('1'))
-                    ->from('inspections as c')
-                    ->whereColumn('c.corrects_inspection_id', 'i.id');
+                    ->from('inspecciones as c')
+                    ->whereColumn('c.corrige_inspeccion_id', 'i.id');
             })
-            ->orderByDesc('i.inspected_at')
+            ->orderByDesc('i.inspeccionada_en')
             ->orderByDesc('i.id')
             ->limit(1);
 
         return BookCopy::query()
-            ->where('book_id', $book->getKey())
+            ->where('libro_id', $book->getKey())
             ->addSelect([
-                'active_reading_id' => $activeReading,
-                'last_inspection_result' => $lastInspection,
+                'lectura_activa_id' => $activeReading,
+                'ultimo_resultado_inspeccion' => $lastInspection,
             ])
             ->orderBy('id')
             ->get();

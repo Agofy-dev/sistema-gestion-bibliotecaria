@@ -39,11 +39,11 @@ class ActiveRestrictionsTest extends TestCase
 
     private function sanctionRestricting(User $reader, string $permissionName): Sanction
     {
-        $permission = Permission::query()->where('name', $permissionName)->firstOrFail();
+        $permission = Permission::query()->where('codigo', $permissionName)->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
 
         $incident = Incident::factory()->pendingIncident()->create([
-            'reader_user_id' => $reader->id,
+            'lector_id' => $reader->id,
         ]);
 
         return app(SanctionService::class)->apply($incident, $rule, User::factory()->create());
@@ -99,9 +99,9 @@ class ActiveRestrictionsTest extends TestCase
         $sanction = $this->sanctionRestricting($reader, 'read_in_room');
 
         $sanction->update([
-            'measure_snapshot' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
-            'duration_days_snapshot' => 30,
-            'expires_at' => now()->subDay(),
+            'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'dias_duracion_instantanea' => 30,
+            'vence_en' => now()->subDay(),
         ]);
 
         app(SanctionService::class)->expireOverdue();

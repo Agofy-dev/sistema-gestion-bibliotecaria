@@ -67,15 +67,15 @@
 
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
-                                <x-input-label for="reader_user_id" value="Lector *" />
-                                <select id="reader_user_id" name="reader_user_id" required
+                                <x-input-label for="lector_id" value="Lector *" />
+                                <select id="lector_id" name="lector_id" required
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                    aria-describedby="reader_user_id-error" aria-invalid="{{ $errors->has('reader_user_id') ? 'true' : 'false' }}">
+                                    aria-describedby="lector_id-error" aria-invalid="{{ $errors->has('lector_id') ? 'true' : 'false' }}">
                                     <option value="">Seleccione un lector</option>
                                     @foreach ($readers as $reader)
                                         @php($restricted = in_array($reader->id, $restrictedReaderIds ?? [], true))
-                                        <option value="{{ $reader->id }}" @selected(old('reader_user_id') == $reader->id) @disabled($restricted)>
-                                            {{ $reader->full_name }} — {{ $reader->identification_number }}{{ $restricted ? ' · RESTRINGIDO por sanción' : '' }}
+                                        <option value="{{ $reader->id }}" @selected(old('lector_id') == $reader->id) @disabled($restricted)>
+                                            {{ $reader->full_name }} — {{ $reader->cedula }}{{ $restricted ? ' · RESTRINGIDO por sanción' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -84,25 +84,25 @@
                                         Los lectores marcados como RESTRINGIDO tienen una sanción vigente que les retira la lectura en sala (RF-20).
                                     </p>
                                 @endif
-                                <div id="reader_user_id-error">
-                                    <x-input-error :messages="$errors->get('reader_user_id')" class="mt-2" />
+                                <div id="lector_id-error">
+                                    <x-input-error :messages="$errors->get('lector_id')" class="mt-2" />
                                 </div>
                             </div>
 
                             <div>
-                                <x-input-label for="book_copy_id" value="Ejemplar *" />
-                                <select id="book_copy_id" name="book_copy_id" required
+                                <x-input-label for="ejemplar_id" value="Ejemplar *" />
+                                <select id="ejemplar_id" name="ejemplar_id" required
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                    aria-describedby="book_copy_id-error" aria-invalid="{{ $errors->has('book_copy_id') ? 'true' : 'false' }}">
+                                    aria-describedby="ejemplar_id-error" aria-invalid="{{ $errors->has('ejemplar_id') ? 'true' : 'false' }}">
                                     <option value="">Seleccione un ejemplar</option>
                                     @foreach ($copies as $copy)
-                                        <option value="{{ $copy->id }}" @selected(old('book_copy_id') == $copy->id)>
-                                            {{ $copy->book?->title ?? 'Obra eliminada' }} — {{ $copy->barcode }}{{ $copy->is_restricted ? ' (restringido)' : '' }}
+                                        <option value="{{ $copy->id }}" @selected(old('ejemplar_id') == $copy->id)>
+                                            {{ $copy->book?->titulo ?? 'Obra eliminada' }} — {{ $copy->codigo_barras }}{{ $copy->es_restringido ? ' (restringido)' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
-                                <div id="book_copy_id-error">
-                                    <x-input-error :messages="$errors->get('book_copy_id')" class="mt-2" />
+                                <div id="ejemplar_id-error">
+                                    <x-input-error :messages="$errors->get('ejemplar_id')" class="mt-2" />
                                 </div>
                             </div>
                         </div>
