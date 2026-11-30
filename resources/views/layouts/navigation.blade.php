@@ -1,8 +1,8 @@
 {{-- Barra superior del shell autenticado. Comparte el estado Alpine `sidebarOpen` con layouts/app y layouts/sidebar. --}}
 <nav aria-label="Navegación del usuario" class="bg-parchment border-b border-line sticky top-0 z-10">
     <div class="mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex min-w-0 items-center gap-2">
+        <div class="flex h-16 items-center justify-between gap-4">
+            <div class="flex min-w-0 flex-1 items-center gap-3">
                 <!-- Hamburguesa: abre el drawer del sidebar en móvil -->
                 <button
                     type="button"
@@ -23,10 +23,36 @@
                    class="lg:hidden flex min-w-0 items-center gap-2 rounded-lg font-serif font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                     <x-institutional-brand compact :show-affiliation="false" class="min-w-0" />
                 </a>
+
+                {{-- Miga de pan integrada en la topbar; en móvil se oculta para no saturar la barra. --}}
+                @if (count($breadcrumbTrail ?? []) > 1)
+                    <nav aria-label="Migas de pan" class="hidden min-w-0 items-center lg:flex">
+                        <ol class="flex min-w-0 items-center gap-2 overflow-hidden text-xs text-muted">
+                            @foreach ($breadcrumbTrail as $breadcrumb)
+                                <li class="flex min-w-0 items-center gap-2 {{ $loop->last ? 'shrink' : 'shrink-0' }}">
+                                    @if ($breadcrumb['url'])
+                                        <a href="{{ $breadcrumb['url'] }}"
+                                           class="whitespace-nowrap rounded-sm transition hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                            {{ $breadcrumb['label'] }}
+                                        </a>
+                                    @else
+                                        <span aria-current="page" class="truncate font-semibold text-ink">{{ $breadcrumb['label'] }}</span>
+                                    @endif
+
+                                    @unless ($loop->last)
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    @endunless
+                                </li>
+                            @endforeach
+                        </ol>
+                    </nav>
+                @endif
             </div>
 
             <!-- Menú de cuenta -->
-            <div class="flex min-w-0 items-center justify-end ms-2 sm:ms-6">
+            <div class="flex shrink-0 items-center justify-end ms-2 sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
