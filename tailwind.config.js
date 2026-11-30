@@ -9,14 +9,14 @@ import forms from '@tailwindcss/forms';
  *   sage                    #A4AD8D   sage green
  *   carbon / ink            #0A0A0A   primary text
  *   stone / line            #D9D0C6   warm stone
- *   stone-soft              #DDD5CD   stone lightened 10% toward white
+ *   stone-soft              #faf7ef   light neutral account/panel surface
  *
  * Neutral paper surfaces are retained only for readable operational layouts.
  * Semantic aliases (coffee, primary, ink, muted, line) keep existing Blade
  * classes stable while the whole interface consumes the official palette.
  *
  *   paper          #f7f5f0   neutral page canvas
- *   parchment      #faf6ee   neutral elevated surface
+ *   parchment      #faf7ef   light elevated surface
  *   guest-parchment #D9D0C6  institutional stone surface
  *   ink            #0A0A0A   primary text and headings
  *   muted          #295458   secondary text and metadata
@@ -44,7 +44,7 @@ export default {
         extend: {
             colors: {
                 paper: '#f7f5f0',
-                parchment: '#faf6ee',
+                parchment: '#faf7ef',
                 'guest-parchment': '#D9D0C6',
                 ink: '#0A0A0A',
                 muted: '#295458',
@@ -64,7 +64,7 @@ export default {
                 sage: '#A4AD8D',
                 carbon: '#0A0A0A',
                 stone: '#D9D0C6',
-                'stone-soft': '#DDD5CD',
+                'stone-soft': '#faf7ef',
                 success: {
                     DEFAULT: '#2d5227',
                     soft: '#e7f0e3',

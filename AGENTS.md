@@ -67,9 +67,9 @@ ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
 | Official sage (active outlines, strong borders) | `#A4AD8D` |
 | Official carbon (primary text and headings) | `#0A0A0A` |
 | Official warm stone (secondary surfaces, borders) | `#D9D0C6` |
-| Lightened account/panel stone | `#DDD5CD` |
+| Light neutral account/panel surface | `#faf7ef` |
 | Neutral page canvas | `#f7f5f0` |
-| Neutral elevated surface | `#faf6ee` |
+| Light elevated surface | `#faf7ef` |
 | Input surface | `#ffffff` |
 | Success | badge `#e7f0e3`/`#2d5227`/border `#b8d8b0` |
 | Warning | badge `#fef3c7`/`#78350f`/border `#f59e0b` |
