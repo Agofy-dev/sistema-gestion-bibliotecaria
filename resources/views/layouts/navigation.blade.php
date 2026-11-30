@@ -11,7 +11,7 @@
                     :aria-expanded="sidebarOpen ? 'true' : 'false'"
                     :aria-label="sidebarOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
                     aria-controls="app-sidebar"
-                    class="lg:hidden inline-flex shrink-0 items-center justify-center p-2 rounded-md text-muted hover:text-ink hover:bg-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment transition duration-150 ease-in-out"
+                    class="lg:hidden inline-flex shrink-0 items-center justify-center p-2 rounded-md text-muted hover:text-ink hover:bg-surface-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment transition duration-150 ease-in-out"
                 >
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />

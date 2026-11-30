@@ -15,7 +15,7 @@
 ])
 
 <div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center px-6 py-12 text-center']) }}>
-    <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-guest-parchment">
+    <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface-muted">
         @isset($icon)
             {{ $icon }}
         @else

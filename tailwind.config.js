@@ -9,6 +9,7 @@ import forms from '@tailwindcss/forms';
  *   sage                    #d0cfca   muted institutional neutral
  *   carbon / ink            #0A0A0A   primary text
  *   stone / line            #D9D0C6   warm stone
+ *   surface-muted           #ede9dc   muted interactive/table background
  *   stone-soft              #faf7ef   light neutral account/panel surface
  *
  * Neutral paper surfaces are retained only for readable operational layouts.
@@ -64,6 +65,7 @@ export default {
                 sage: '#d0cfca',
                 carbon: '#0A0A0A',
                 stone: '#D9D0C6',
+                'surface-muted': '#ede9dc',
                 'stone-soft': '#faf7ef',
                 success: {
                     DEFAULT: '#2d5227',

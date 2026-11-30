@@ -27,14 +27,14 @@
         <!-- Scripts y Estilos (Vite) -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-ink bg-stone">
+    <body class="font-sans antialiased text-ink bg-surface-muted">
         <!-- Fondo con la Fachada de la Casa Ramos Sucre -->
         <div class="min-h-screen flex flex-col justify-center items-center bg-cover bg-center bg-no-repeat p-4"
             style="background-image: url('{{ asset('images/optimized/fachada-casa-ramos-sucre.webp') }}');">
 
             <main class="w-full max-w-[420px]">
                 <!-- Tarjeta Principal (pergamino uniforme con el logotipo institucional) -->
-                <div class="bg-guest-parchment rounded-2xl shadow-2xl p-6 sm:p-7 border border-line">
+                <div class="bg-surface-muted rounded-2xl shadow-2xl p-6 sm:p-7 border border-line">
 
                     <!-- LOCKUP INSTITUCIONAL (escudo, logotipo, nombre y sede en un solo bloque) -->
                     <a href="{{ url('/') }}"

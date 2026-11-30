@@ -8,7 +8,7 @@
                 description="Información registrada de la colección bibliográfica.">
                 <x-slot name="actions">
                     <a href="{{ route('book-collections.index') }}"
-                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                         Volver
                     </a>
                     <a href="{{ route('book-collections.edit', $collection) }}"
@@ -53,7 +53,7 @@
             <x-panel :padded="false" title="Libros asociados" :description="$collection->books_count.' '.($collection->books_count === 1 ? 'libro' : 'libros')">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
-                        <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase tracking-wider text-primary">
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase tracking-wider text-primary">
                             <tr>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Título</th>
@@ -63,7 +63,7 @@
                         </thead>
                         <tbody class="divide-y divide-line">
                             @forelse ($books as $book)
-                                <tr class="transition-colors duration-150 hover:bg-guest-parchment/60">
+                                <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
                                     <td class="px-4 py-3 font-bold text-coffee">
                                         #{{ $book->id }}
                                     </td>

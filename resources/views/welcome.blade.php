@@ -46,7 +46,7 @@
                         </a>
                     @else
                         <a href="{{ route('login') }}"
-                            class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-ink transition hover:border-coffee hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment sm:px-4 sm:text-xs">
+                            class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-ink transition hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment sm:px-4 sm:text-xs">
                             Iniciar sesión
                         </a>
 
@@ -117,7 +117,7 @@
 
                             @if (Route::has('register'))
                                 <a href="{{ route('register') }}"
-                                    class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment/80 px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink transition hover:border-coffee hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                    class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment/80 px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink transition hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                                     Crear cuenta
                                 </a>
                             @endif
@@ -178,7 +178,7 @@
 
                 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <article class="rounded-xl border border-line bg-parchment p-6 shadow-sm">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-guest-parchment text-coffee ring-1 ring-line">
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"></path>
                             </svg>
@@ -191,7 +191,7 @@
                     </article>
 
                     <article class="rounded-xl border border-line bg-parchment p-6 shadow-sm">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-guest-parchment text-coffee ring-1 ring-line">
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
@@ -204,7 +204,7 @@
                     </article>
 
                     <article class="rounded-xl border border-line bg-parchment p-6 shadow-sm sm:col-span-2 lg:col-span-1">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-guest-parchment text-coffee ring-1 ring-line">
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 16.5a12.083 12.083 0 01-9 4 12.083 12.083 0 01-9-4 12.083 12.083 0 012.84-5.922L12 14z"></path>

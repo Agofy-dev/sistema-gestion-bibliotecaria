@@ -40,7 +40,7 @@
                         </button>
                         @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
                             <a href="{{ route('book-copies.index') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
                         @endif
@@ -51,7 +51,7 @@
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
-                        <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase tracking-wider text-primary">
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase tracking-wider text-primary">
                             <tr>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Libro</th>
@@ -64,7 +64,7 @@
                         </thead>
                         <tbody class="divide-y divide-line">
                             @forelse ($copies as $copy)
-                                <tr class="transition-colors duration-150 hover:bg-guest-parchment/60">
+                                <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
                                     <td class="px-4 py-3 font-bold text-coffee">
                                         #{{ $copy->id }}
                                     </td>

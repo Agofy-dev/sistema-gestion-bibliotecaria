@@ -61,7 +61,7 @@
 
                 {{-- Encabezado de página opcional (pergamino cálido) --}}
                 @if (isset($header))
-                    <header class="bg-guest-parchment border-b border-line shadow-sm">
+                    <header class="bg-surface-muted border-b border-line shadow-sm">
                         <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 font-serif text-ink">
                             {{ $header }}
                         </div>

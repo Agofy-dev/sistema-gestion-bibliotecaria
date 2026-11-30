@@ -46,7 +46,7 @@
                     </div>
 
                     {{-- Nota informativa --}}
-                    <div class="rounded-md border border-line bg-guest-parchment p-4">
+                    <div class="rounded-md border border-line bg-surface-muted p-4">
                         <div class="flex items-start gap-3">
                             <svg class="mt-0.5 h-5 w-5 shrink-0 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -61,7 +61,7 @@
                     {{-- Botones --}}
                     <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('permissions.index') }}"
-                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 

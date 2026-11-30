@@ -8,7 +8,7 @@
 @if ($paginator->hasPages())
     @php
         $base = 'inline-flex items-center gap-1.5 border text-sm font-medium leading-5 transition ease-in-out duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment';
-        $enabled = 'border-line-strong bg-parchment text-coffee hover:border-coffee hover:bg-guest-parchment hover:text-ink';
+        $enabled = 'border-line-strong bg-parchment text-coffee hover:border-coffee hover:bg-surface-muted hover:text-ink';
         $disabled = 'border-line bg-paper text-muted cursor-not-allowed opacity-60';
     @endphp
 

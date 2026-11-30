@@ -62,7 +62,7 @@
                         }">
                         <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
                             <h2 class="text-base font-bold text-ink">Permisos del Rol</h2>
-                            <span class="rounded-full border border-line bg-guest-parchment px-3 py-1 text-xs font-semibold text-coffee"
+                            <span class="rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-semibold text-coffee"
                                 aria-live="polite"
                                 x-text="selectedCount + ' permiso(s) seleccionado(s)'"></span>
                         </div>
@@ -85,7 +85,7 @@
                                 </div>
                                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     @foreach ($modulePermissions as $permission)
-                                        <label class="flex cursor-pointer items-center gap-3 rounded-md border border-line-strong bg-paper p-3 transition hover:bg-guest-parchment">
+                                        <label class="flex cursor-pointer items-center gap-3 rounded-md border border-line-strong bg-paper p-3 transition hover:bg-surface-muted">
                                             <input type="checkbox" name="permissions[]" value="{{ $permission->id }}"
                                                 class="permission-checkbox rounded border-line-strong text-coffee focus:ring-coffee"
                                                 {{ in_array($permission->id, old('permissions', $role->permissions->pluck('id')->all())) ? 'checked' : '' }}
@@ -105,7 +105,7 @@
                     {{-- Botones --}}
                     <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('roles.index') }}"
-                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 

@@ -56,7 +56,7 @@
                                 Filtrar
                             </button>
                             <a href="{{ route('fines.index') }}"
-                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-semibold uppercase tracking-widest text-coffee shadow-sm transition ease-in-out duration-150 hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-semibold uppercase tracking-widest text-coffee shadow-sm transition ease-in-out duration-150 hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
                         </div>
@@ -73,7 +73,7 @@
                         @if(request()->filled('search') || request()->filled('tipo') || request()->filled('status'))
                             <x-slot:action>
                                 <a href="{{ route('fines.index') }}"
-                                    class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-semibold uppercase tracking-widest text-coffee shadow-sm transition hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                                    class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-semibold uppercase tracking-widest text-coffee shadow-sm transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                     Limpiar filtros
                                 </a>
                             </x-slot:action>
@@ -85,7 +85,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm text-ink">
                             <caption class="sr-only">Listado de sanciones registradas en la biblioteca</caption>
-                            <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
+                            <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                                 <tr>
                                     <th scope="col" class="px-6 py-4">ID</th>
                                     <th scope="col" class="px-6 py-4">Usuario</th>
@@ -151,7 +151,7 @@
                                                 @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'update'))
                                                     <form action="{{ route('fines.waive', $fine) }}" method="POST" onsubmit="return confirm('¿Confirmar condonación?');" class="inline-flex">
                                                         @csrf
-                                                        <button type="submit" class="inline-flex items-center justify-center rounded-md border border-line-strong bg-paper px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary shadow-sm transition hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                                                        <button type="submit" class="inline-flex items-center justify-center rounded-md border border-line-strong bg-paper px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary shadow-sm transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                                                             Condonar
                                                         </button>
                                                     </form>

@@ -20,7 +20,7 @@
 
 <section {{ $attributes->merge(['class' => 'overflow-hidden rounded-lg border border-line bg-parchment shadow-sm']) }}>
     @if ($title || $description || isset($actions))
-        <div class="flex flex-col gap-2 border-b border-line bg-guest-parchment px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-2 border-b border-line bg-surface-muted px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
                 @if ($title)
                     <h2 class="font-serif text-lg font-bold text-ink">
@@ -48,7 +48,7 @@
     </div>
 
     @isset($footer)
-        <div class="border-t border-line bg-guest-parchment px-6 py-4">
+        <div class="border-t border-line bg-surface-muted px-6 py-4">
             {{ $footer }}
         </div>
     @endisset

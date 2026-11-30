@@ -47,7 +47,7 @@
                         </button>
                         @if ($hasFilters)
                             <a href="{{ route('authors.index') }}"
-                                class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                                 Limpiar
                             </a>
                         @endif
@@ -60,7 +60,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
                         <caption class="sr-only">Listado de autores registrados en el catálogo</caption>
-                        <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
                                 <th scope="col" class="px-6 py-4">Nombre</th>

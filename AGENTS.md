@@ -58,7 +58,7 @@ ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
 - Respect existing layouts: `layouts/app.blade.php` (authenticated) and `layouts/guest.blade.php` (login/register).
 - Sidebar fijo en `layouts/sidebar.blade.php` (`w-64`, 4 acordeones Alpine con `x-show`+`x-transition`: Circulación, Acervo y Catálogo, Infraestructura, Administración; Inicio y Perfil son enlaces directos). Topbar delgada en `navigation.blade.php` (hamburger móvil + dropdown usuario accesible); role-conditional links con los mismos gates `hasPermission`; activo tipo 'pill' vía `request()->routeIs()`.
 - Iconography: inline Heroicons SVGs (24×24 stroke style).
-- The palette is centralized as semantic Tailwind v3 tokens in `tailwind.config.js` (`paper`, `parchment`, `guest-parchment`, `stone-soft`, `ink`, `muted`, `coffee`, `primary`, `line`, `input`, `placeholder`, `success`, `warning`, `danger`, `info`). Prefer tokens over arbitrary hex; the canonical values remain below.
+- The palette is centralized as semantic Tailwind v3 tokens in `tailwind.config.js` (`paper`, `parchment`, `guest-parchment`, `surface-muted`, `stone-soft`, `ink`, `muted`, `coffee`, `primary`, `line`, `input`, `placeholder`, `success`, `warning`, `danger`, `info`). Prefer tokens over arbitrary hex; the canonical values remain below.
 
 ### 4. Visual Identity (official institutional palette — do NOT break it)
 | Usage | Hex |
@@ -66,7 +66,8 @@ ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
 | Official deep teal (links, focus, primary actions) | `#295458` |
 | Official sage (active outlines, strong borders) | `#d0cfca` |
 | Official carbon (primary text and headings) | `#0A0A0A` |
-| Official warm stone (secondary surfaces, borders) | `#D9D0C6` |
+| Official warm stone (borders and non-background accents) | `#D9D0C6` |
+| Muted interactive/table background | `#ede9dc` |
 | Light neutral account/panel surface | `#faf7ef` |
 | Neutral page canvas | `#f7f5f0` |
 | Light elevated surface | `#faf7ef` |

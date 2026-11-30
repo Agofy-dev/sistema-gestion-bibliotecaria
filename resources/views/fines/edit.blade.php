@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-end space-x-4 border-t border-line pt-4">
-                        <a href="{{ route('fines.show', $fine) }}" class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Cancelar</a>
+                        <a href="{{ route('fines.show', $fine) }}" class="rounded-md border border-line-strong bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Cancelar</a>
                         <button type="submit" class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover active:bg-primary-active focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Actualizar Sanción</button>
                     </div>
                 </form>

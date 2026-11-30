@@ -141,7 +141,7 @@
                         @if($transaction->status === \App\Models\Transaction::STATUS_ACTIVA && auth()->user()->hasPermission('transactions','update'))
                             <button @click="openDialog('showCancel', $refs.cancelDialog, $event)" type="button"
                                 aria-haspopup="dialog"
-                                class="inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-parchment px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-coffee shadow-sm transition duration-150 ease-in-out hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                                class="inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-parchment px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-coffee shadow-sm transition duration-150 ease-in-out hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Cancelar
                             </button>
                         @endif
@@ -173,7 +173,7 @@
                                 <div class="mt-6 flex justify-end gap-3">
                                     <button @click="closeDialog('showCancel')" type="button"
                                         aria-label="Cerrar el diálogo de cancelación"
-                                        class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Cerrar</button>
+                                        class="rounded-md border border-line-strong bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Cerrar</button>
                                     <form method="POST" action="{{ route('transactions.cancel', $transaction) }}">
                                         @csrf @method('PATCH')
                                         <button type="submit" class="rounded-md bg-primary px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Confirmar Cancelación</button>
@@ -201,7 +201,7 @@
                                 <div class="mt-6 flex justify-end gap-3">
                                     <button @click="closeDialog('showDelete')" type="button"
                                         aria-label="Cerrar el diálogo de eliminación"
-                                        class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Cerrar</button>
+                                        class="rounded-md border border-line-strong bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Cerrar</button>
                                     <form method="POST" action="{{ route('transactions.destroy', $transaction) }}">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="rounded-md bg-red-800 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-red-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Eliminar</button>
@@ -341,7 +341,7 @@
                 @else
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm text-ink">
-                            <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
+                            <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                                 <tr>
                                     <th scope="col" class="px-6 py-4">Ejemplar</th>
                                     <th scope="col" class="px-6 py-4">Libro</th>

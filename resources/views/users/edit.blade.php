@@ -102,7 +102,7 @@
                                 <label for="role_display" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario</label>
                                 <input type="text" id="role_display" disabled value="{{ $user->role->name ?? 'Lector' }}"
                                     aria-describedby="role-help"
-                                    class="mt-1 block w-full cursor-not-allowed rounded-md border-line-strong bg-guest-parchment text-sm text-muted shadow-sm" />
+                                    class="mt-1 block w-full cursor-not-allowed rounded-md border-line-strong bg-surface-muted text-sm text-muted shadow-sm" />
                                 <p id="role-help" class="mt-1 text-xs text-muted">La modificación de roles está restringida exclusivamente al SuperAdmin.</p>
                             </div>
                         @endif
@@ -127,7 +127,7 @@
                     {{-- Botones --}}
                     <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('users.index') }}"
-                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 

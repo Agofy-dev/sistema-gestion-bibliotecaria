@@ -89,7 +89,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
                         <caption class="sr-only">Ejemplares físicos asociados a este libro</caption>
-                        <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
                                 <th scope="col" class="px-6 py-4">Cota</th>

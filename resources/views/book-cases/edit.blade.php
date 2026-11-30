@@ -61,7 +61,7 @@
                     <!-- Botones -->
                     <div class="flex items-center justify-end space-x-4 border-t border-line pt-4">
                         <a href="{{ route('book-cases.index') }}"
-                            class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                            class="rounded-md border border-line-strong bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                             Cancelar
                         </a>
 

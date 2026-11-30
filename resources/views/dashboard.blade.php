@@ -22,7 +22,7 @@
                 $roleBadgeClasses = $isSuperAdmin
                     ? 'border-[#f59e0b] bg-[#fef3c7] text-[#78350f]'
                     : ($isAdmin
-                        ? 'border-line-strong bg-stone text-primary'
+                        ? 'border-line-strong bg-surface-muted text-primary'
                         : 'border-line-strong bg-parchment text-coffee');
 
                 if ($isSuperAdmin) {
@@ -225,7 +225,7 @@
 
                                 @if ($primaryAction['url'] !== route('profile.edit'))
                                     <a href="{{ route('profile.edit') }}"
-                                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-3 text-xs font-bold uppercase tracking-widest text-coffee transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-3 text-xs font-bold uppercase tracking-widest text-coffee transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                                         Mi perfil
                                     </a>
                                 @endif
@@ -298,9 +298,9 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($modules as $module)
                         <a href="{{ $module['url'] }}"
-                           class="group flex flex-col justify-between rounded-xl border border-line bg-parchment p-5 shadow-sm transition duration-150 hover:border-line-strong hover:bg-guest-parchment hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+                           class="group flex flex-col justify-between rounded-xl border border-line bg-parchment p-5 shadow-sm transition duration-150 hover:border-line-strong hover:bg-surface-muted hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
                             <div>
-                                <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-guest-parchment text-coffee transition duration-150 group-hover:border-line-strong group-hover:bg-parchment">
+                                <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-muted text-coffee transition duration-150 group-hover:border-line-strong group-hover:bg-parchment">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $module['icon'] }}" />
                                     </svg>
@@ -334,7 +334,7 @@
             </section>
 
             {{-- Memoria institucional --}}
-            <section aria-labelledby="heritage-title" class="overflow-hidden rounded-2xl border border-line bg-guest-parchment shadow-sm">
+            <section aria-labelledby="heritage-title" class="overflow-hidden rounded-2xl border border-line bg-surface-muted shadow-sm">
                 <div class="grid gap-6 p-6 sm:p-8 md:grid-cols-[190px_minmax(0,1fr)] md:items-center lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
                     <figure class="mx-auto w-full max-w-[220px] md:mx-0">
                         <div class="rounded-sm border border-line-strong bg-parchment p-2 shadow-sm">

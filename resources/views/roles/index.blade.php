@@ -31,7 +31,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
                         <caption class="sr-only">Listado de roles del sistema y sus permisos asignados</caption>
-                        <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
                                 <th scope="col" class="px-6 py-4">Rol</th>
