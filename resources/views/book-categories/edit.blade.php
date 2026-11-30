@@ -6,13 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Editar Categoría: {{ $category->name }}"
                 description="Modifique los datos de la categoría bibliográfica registrada.">
-                <x-slot name="breadcrumb">
-                    <a href="{{ route('book-categories.index') }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Categorías</a>
-                    <span aria-hidden="true"> / </span>
-                    <a href="{{ route('book-categories.show', $category) }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">#{{ $category->id }}</a>
-                    <span aria-hidden="true"> / </span>
-                    <span class="text-coffee">Editar</span>
-                </x-slot>
             </x-page-header>
 
             <x-panel>

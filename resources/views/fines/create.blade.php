@@ -6,11 +6,6 @@
                 eyebrow="Circulación"
                 title="Crear Nueva Sanción"
                 description="Registre una multa o suspensión para un lector.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('fines.index') }}" class="transition hover:text-coffee">Sanciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Nueva</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

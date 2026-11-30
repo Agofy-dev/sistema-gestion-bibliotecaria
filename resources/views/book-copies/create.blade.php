@@ -6,11 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Crear Nuevo Ejemplar"
                 description="Complete los campos para registrar un ejemplar físico.">
-                <x-slot name="breadcrumb">
-                    <a href="{{ route('book-copies.index') }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Ejemplares</a>
-                    <span aria-hidden="true"> / </span>
-                    <span class="text-coffee">Nuevo</span>
-                </x-slot>
             </x-page-header>
 
             <x-panel>

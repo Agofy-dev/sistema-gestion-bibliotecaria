@@ -6,13 +6,6 @@
                 eyebrow="Infraestructura"
                 title="Editar Estante: {{ $case->name }}"
                 description="Modifique los datos del estante registrado.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('book-cases.index') }}" class="transition hover:text-coffee">Estantes</a>
-                    <span aria-hidden="true"> / </span>
-                    <a href="{{ route('book-cases.show', $case) }}" class="transition hover:text-coffee">{{ $case->name }}</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Editar</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

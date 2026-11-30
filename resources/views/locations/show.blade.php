@@ -6,11 +6,6 @@
                 eyebrow="Infraestructura"
                 title="Detalle de la Ubicación"
                 description="Información registrada de la ubicación en la biblioteca.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('locations.index') }}" class="transition hover:text-coffee">Ubicaciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>{{ $location->name }}</span>
-                </x-slot:breadcrumb>
 
                 <x-slot:actions>
                     <x-action-link :href="route('locations.index')" variant="view">Volver</x-action-link>

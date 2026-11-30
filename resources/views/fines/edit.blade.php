@@ -6,13 +6,6 @@
                 eyebrow="Circulación"
                 title="Editar Sanción #{{ $fine->id }}"
                 description="Modifique los datos de la sanción registrada.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('fines.index') }}" class="transition hover:text-coffee">Sanciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <a href="{{ route('fines.show', $fine) }}" class="transition hover:text-coffee">#{{ $fine->id }}</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Editar</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

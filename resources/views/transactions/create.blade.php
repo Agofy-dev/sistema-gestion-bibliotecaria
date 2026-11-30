@@ -6,11 +6,6 @@
                 eyebrow="Circulación"
                 title="Registrar Transacción"
                 description="Complete los campos requeridos para registrar una nueva transacción de circulación.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('transactions.index') }}" class="transition hover:text-coffee">Transacciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Registrar</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

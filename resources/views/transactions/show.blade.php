@@ -23,11 +23,6 @@
                 eyebrow="Circulación"
                 title="Detalle de la Transacción"
                 description="Información registrada de la transacción en la biblioteca.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('transactions.index') }}" class="transition hover:text-coffee">Transacciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>{{ $transaction->code }}</span>
-                </x-slot:breadcrumb>
 
                 <x-slot:actions>
                     <div

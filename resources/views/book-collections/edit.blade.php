@@ -6,13 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Editar Colección: {{ $collection->name }}"
                 description="Modifique los datos de la colección bibliográfica registrada.">
-                <x-slot name="breadcrumb">
-                    <a href="{{ route('book-collections.index') }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Colecciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <a href="{{ route('book-collections.show', $collection) }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">#{{ $collection->id }}</a>
-                    <span aria-hidden="true"> / </span>
-                    <span class="text-coffee">Editar</span>
-                </x-slot>
             </x-page-header>
 
             <x-panel>

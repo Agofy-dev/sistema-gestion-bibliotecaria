@@ -16,15 +16,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Detalle del libro"
                 description="Información registrada del libro en la biblioteca.">
-                @slot('breadcrumb')
-                    <a href="{{ route('books.index') }}"
-                        class="inline-flex items-center gap-1.5 text-muted transition-colors duration-150 hover:text-coffee">
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                        Volver al catálogo de libros
-                    </a>
-                @endslot
 
                 @if (Auth::user()->hasPermission('books', 'update'))
                     @slot('actions')

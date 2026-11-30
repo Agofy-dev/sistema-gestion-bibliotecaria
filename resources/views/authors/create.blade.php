@@ -6,15 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Registrar un autor"
                 description="Complete los campos requeridos para registrar un nuevo autor en la plataforma.">
-                @slot('breadcrumb')
-                    <a href="{{ route('authors.index') }}"
-                        class="inline-flex items-center gap-1.5 text-muted transition-colors duration-150 hover:text-coffee">
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                        Volver al directorio de autores
-                    </a>
-                @endslot
             </x-page-header>
 
             <x-panel>

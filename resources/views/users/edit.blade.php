@@ -6,15 +6,6 @@
                 eyebrow="Administración"
                 title="Editar Usuario: {{ $user->name }} {{ $user->last_name }}"
                 description="Modifique los datos personales, de contacto y credenciales del usuario.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('users.index') }}"
-                        class="inline-flex items-center gap-1.5 text-muted transition-colors duration-150 hover:text-coffee">
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                        Volver al listado de usuarios
-                    </a>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

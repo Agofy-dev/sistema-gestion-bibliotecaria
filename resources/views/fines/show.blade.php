@@ -24,11 +24,6 @@
                 eyebrow="Circulación"
                 title="Detalle de la Sanción"
                 description="Ficha #{{ $fine->id }} — {{ $tipoLabel }} — {{ $statusLabel }}">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('fines.index') }}" class="transition hover:text-coffee">Sanciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>#{{ $fine->id }}</span>
-                </x-slot:breadcrumb>
 
                 <x-slot:actions>
                     <x-action-link :href="route('fines.index')" variant="view">Volver</x-action-link>

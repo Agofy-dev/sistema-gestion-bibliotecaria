@@ -86,6 +86,27 @@ class AppLayout extends Component
     ];
 
     /**
+     * Módulos agrupados por la sección visible en el sidebar.
+     *
+     * @var array<string, array{section: string, index: string, label: string}>
+     */
+    private const BREADCRUMB_MODULES = [
+        'books.' => ['section' => 'Acervo y catálogo', 'index' => 'books.index', 'label' => 'Libros'],
+        'authors.' => ['section' => 'Acervo y catálogo', 'index' => 'authors.index', 'label' => 'Autores'],
+        'book-copies.' => ['section' => 'Acervo y catálogo', 'index' => 'book-copies.index', 'label' => 'Ejemplares'],
+        'book-categories.' => ['section' => 'Acervo y catálogo', 'index' => 'book-categories.index', 'label' => 'Categorías'],
+        'book-collections.' => ['section' => 'Acervo y catálogo', 'index' => 'book-collections.index', 'label' => 'Colecciones'],
+        'transactions.' => ['section' => 'Circulación', 'index' => 'transactions.index', 'label' => 'Transacciones'],
+        'fines.' => ['section' => 'Circulación', 'index' => 'fines.index', 'label' => 'Sanciones'],
+        'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
+        'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],
+        'users.' => ['section' => 'Administración', 'index' => 'users.index', 'label' => 'Usuarios'],
+        'roles.' => ['section' => 'Administración', 'index' => 'roles.index', 'label' => 'Roles'],
+        'permissions.' => ['section' => 'Administración', 'index' => 'permissions.index', 'label' => 'Permisos'],
+        'donors.' => ['section' => 'Administración', 'index' => 'donors.index', 'label' => 'Donantes'],
+    ];
+
+    /**
      * Título explícito opcional; si se omite se resuelve por ruta.
      */
     public function __construct(public ?string $title = null)
@@ -109,10 +130,57 @@ class AppLayout extends Component
     }
 
     /**
+     * Miga de pan global del shell autenticado.
+     *
+     * @return array<int, array{label: string, url: string|null}>
+     */
+    public function breadcrumbs(): array
+    {
+        $routeName = request()->route()?->getName();
+        $trail = [
+            ['label' => 'Inicio', 'url' => $routeName === 'dashboard' ? null : route('dashboard')],
+        ];
+
+        if ($routeName === 'dashboard') {
+            return $trail;
+        }
+
+        if ($routeName === 'profile.edit') {
+            $trail[] = ['label' => 'Perfil', 'url' => null];
+
+            return $trail;
+        }
+
+        foreach (self::BREADCRUMB_MODULES as $prefix => $module) {
+            if ($routeName === null || ! str_starts_with($routeName, $prefix)) {
+                continue;
+            }
+
+            $trail[] = ['label' => $module['section'], 'url' => null];
+            $isIndex = $routeName === $module['index'];
+            $trail[] = [
+                'label' => $module['label'],
+                'url' => $isIndex ? null : route($module['index']),
+            ];
+
+            if (! $isIndex && isset(self::PAGE_TITLES[$routeName])) {
+                $trail[] = ['label' => self::PAGE_TITLES[$routeName], 'url' => null];
+            }
+
+            return $trail;
+        }
+
+        return $trail;
+    }
+
+    /**
      * Get the view / contents that represents the component.
      */
     public function render(): View
     {
-        return view('layouts.app', ['pageTitle' => $this->pageTitle()]);
+        return view('layouts.app', [
+            'pageTitle' => $this->pageTitle(),
+            'breadcrumbTrail' => $this->breadcrumbs(),
+        ]);
     }
 }

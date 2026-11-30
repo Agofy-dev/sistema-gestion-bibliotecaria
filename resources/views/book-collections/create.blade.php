@@ -6,11 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Crear Nueva Colección"
                 description="Complete los campos requeridos para registrar una nueva colección bibliográfica en la plataforma.">
-                <x-slot name="breadcrumb">
-                    <a href="{{ route('book-collections.index') }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Colecciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span class="text-coffee">Nueva</span>
-                </x-slot>
             </x-page-header>
 
             <x-panel>

@@ -6,13 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Editar Ejemplar: {{ $copy->barcode }}"
                 description="Modifique los datos de un ejemplar físico.">
-                <x-slot name="breadcrumb">
-                    <a href="{{ route('book-copies.index') }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Ejemplares</a>
-                    <span aria-hidden="true"> / </span>
-                    <a href="{{ route('book-copies.show', $copy) }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">#{{ $copy->id }}</a>
-                    <span aria-hidden="true"> / </span>
-                    <span class="text-coffee">Editar</span>
-                </x-slot>
             </x-page-header>
 
             <x-panel>

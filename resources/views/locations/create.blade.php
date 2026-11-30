@@ -6,11 +6,6 @@
                 eyebrow="Infraestructura"
                 title="Crear Nueva Ubicación"
                 description="Complete los campos requeridos para registrar una nueva ubicación en la plataforma.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('locations.index') }}" class="transition hover:text-coffee">Ubicaciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Nueva</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

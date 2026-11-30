@@ -6,13 +6,6 @@
                 eyebrow="Infraestructura"
                 title="Editar Ubicación: {{ $location->name }}"
                 description="Modifique los datos de la ubicación registrada.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('locations.index') }}" class="transition hover:text-coffee">Ubicaciones</a>
-                    <span aria-hidden="true"> / </span>
-                    <a href="{{ route('locations.show', $location) }}" class="transition hover:text-coffee">{{ $location->name }}</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Editar</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">

@@ -59,6 +59,34 @@
             <div class="lg:pl-64 min-h-screen flex flex-col">
                 @include('layouts.navigation')
 
+                {{-- Miga de pan global: una única fuente para todo el shell autenticado. --}}
+                @if (count($breadcrumbTrail ?? []) > 1)
+                    <nav aria-label="Migas de pan" class="border-b border-line bg-parchment">
+                        <div class="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+                            <ol class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                                @foreach ($breadcrumbTrail as $breadcrumb)
+                                    <li class="flex items-center gap-2">
+                                        @if ($breadcrumb['url'])
+                                            <a href="{{ $breadcrumb['url'] }}"
+                                               class="rounded-sm transition hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                                {{ $breadcrumb['label'] }}
+                                            </a>
+                                        @else
+                                            <span aria-current="page" class="font-semibold text-ink">{{ $breadcrumb['label'] }}</span>
+                                        @endif
+
+                                        @unless ($loop->last)
+                                            <svg class="h-3.5 w-3.5 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        @endunless
+                                    </li>
+                                @endforeach
+                            </ol>
+                        </div>
+                    </nav>
+                @endif
+
                 {{-- Encabezado de página opcional (pergamino cálido) --}}
                 @if (isset($header))
                     <header class="bg-guest-parchment border-b border-line shadow-sm">

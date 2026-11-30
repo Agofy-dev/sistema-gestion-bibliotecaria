@@ -6,11 +6,6 @@
                 eyebrow="Acervo y catálogo"
                 title="Detalle del Ejemplar"
                 description="Información registrada del ejemplar físico.">
-                <x-slot name="breadcrumb">
-                    <a href="{{ route('book-copies.index') }}" class="transition-colors duration-150 hover:text-coffee focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">Ejemplares</a>
-                    <span aria-hidden="true"> / </span>
-                    <span class="text-coffee">#{{ $copy->id }}</span>
-                </x-slot>
                 <x-slot name="actions">
                     <a href="{{ route('book-copies.index') }}"
                        class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">

@@ -6,11 +6,6 @@
                 eyebrow="Infraestructura"
                 title="Detalle del Estante"
                 description="Información registrada del estante en la biblioteca.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('book-cases.index') }}" class="transition hover:text-coffee">Estantes</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>{{ $case->name }}</span>
-                </x-slot:breadcrumb>
 
                 <x-slot:actions>
                     <x-action-link :href="route('book-cases.index')" variant="view">Volver</x-action-link>

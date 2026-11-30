@@ -6,11 +6,6 @@
                 eyebrow="Infraestructura"
                 title="Crear Nuevo Estante"
                 description="Complete los campos requeridos para registrar un nuevo estante en la plataforma.">
-                <x-slot:breadcrumb>
-                    <a href="{{ route('book-cases.index') }}" class="transition hover:text-coffee">Estantes</a>
-                    <span aria-hidden="true"> / </span>
-                    <span>Nuevo</span>
-                </x-slot:breadcrumb>
             </x-page-header>
 
             <x-panel :padded="false" class="p-6 sm:p-8">
