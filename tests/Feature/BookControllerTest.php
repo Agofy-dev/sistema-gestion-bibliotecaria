@@ -286,7 +286,7 @@ class BookControllerTest extends TestCase
         Book::factory()->create(['titulo' => 'Crónica Ajena', 'estado' => Book::STATUS_DISPONIBLE]);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books?search=crónica&author_id={$author->id}")
+            ->get("/books?search=".urlencode('crónica')."&author_id={$author->id}")
             ->assertOk()
             ->assertSee('Crónica del Autor')
             ->assertDontSee('Crónica Ajena');

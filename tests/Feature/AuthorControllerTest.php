@@ -206,7 +206,7 @@ class AuthorControllerTest extends TestCase
         Author::create(['name' => 'Otro Autor', 'code' => 'AUT-OTR', 'status' => true]);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/authors?search=garcía')
+            ->get('/authors?search='.urlencode('garcía'))
             ->assertOk()
             ->assertSee('Gabriel García Márquez')
             ->assertDontSee('Otro Autor');
