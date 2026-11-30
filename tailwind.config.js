@@ -9,6 +9,7 @@ import forms from '@tailwindcss/forms';
  *   sage                    #A4AD8D   sage green
  *   carbon / ink            #0A0A0A   primary text
  *   stone / line            #D9D0C6   warm stone
+ *   stone-soft              #DDD5CD   stone lightened 10% toward white
  *
  * Neutral paper surfaces are retained only for readable operational layouts.
  * Semantic aliases (coffee, primary, ink, muted, line) keep existing Blade
@@ -63,6 +64,7 @@ export default {
                 sage: '#A4AD8D',
                 carbon: '#0A0A0A',
                 stone: '#D9D0C6',
+                'stone-soft': '#DDD5CD',
                 success: {
                     DEFAULT: '#2d5227',
                     soft: '#e7f0e3',

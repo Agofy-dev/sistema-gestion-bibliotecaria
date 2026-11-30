@@ -251,7 +251,7 @@
                     </div>
 
                     {{-- Ficha de la cuenta --}}
-                    <aside class="rounded-xl border border-line-strong bg-guest-parchment p-5 sm:p-6">
+                    <aside class="rounded-xl border border-line-strong bg-stone-soft p-5 sm:p-6">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h2 class="font-serif text-lg font-bold text-ink">Su cuenta</h2>
                             <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider {{ $roleBadgeClasses }}">
