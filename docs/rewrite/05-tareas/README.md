@@ -122,7 +122,7 @@ Detalle: [../informes/hardening-pre-f4.md](../informes/hardening-pre-f4.md)
 
 Detalle: [fase-4-lecturas-e-inspecciones.md](fase-4-lecturas-e-inspecciones.md)
 
-- [~] **F4-T1** · Crear `readings` con índices únicos parciales — deps: G2, F1-T5 · @agente 2026-11-30
+- [x] **F4-T1** · Crear `readings` con índices únicos parciales — deps: G2, F1-T5 · `0eec210`
 - [ ] **F4-T2** · Crear `inspections` con corrección única y FK compuesta — deps: F4-T1
 - [ ] **F4-T3** · Modelos `Reading`/`Inspection` y vista `v_book_copy_status` — deps: F4-T1, F4-T2
 - [ ] **F4-T4** · `ReadingService`: registrar y finalizar (RN-02/03/05/06) — deps: F4-T3

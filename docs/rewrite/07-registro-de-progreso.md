@@ -58,6 +58,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | H1 | RF-12: ejemplares ↔ donaciones aceptadas | agente | `a9de26d` | selector en create/edit, `Rule::exists` restringido, procedencia en ficha; 6 tests nuevos |
 | 2026-11-30 | H2 | Auditoría de donaciones del legado | agente | `2fe7402` | comando `donations:audit-legacy`, export CSV y `--fail-on-findings`; 4 tests |
 | 2026-11-30 | H3 | Playwright visual final P0 | agente | `c4acd35` | 361 comprobaciones, 0 fallos; 4 hex tokenizados; 3 títulos alineados; capturas versionadas |
+| 2026-11-30 | F4-T1 | Completada | agente | `0eec210` | `readings` con 3 FK RESTRICT, UNIQUE (id, book_copy_id) e índices parciales; verificado en SQLite y PostgreSQL; 388/388 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
