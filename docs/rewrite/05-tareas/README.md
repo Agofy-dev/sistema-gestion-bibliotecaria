@@ -104,7 +104,7 @@ Detalle: [fase-3-donaciones.md](fase-3-donaciones.md)
 
 - [x] **F3-T1** · Migración de `donors` — deps: G2 · `1002532`
 - [x] **F3-T2** · Crear `donations` — deps: F3-T1 · `0475e71`
-- [~] **F3-T3** · Modelos `Donor` y `Donation` — deps: F3-T1, F3-T2 · @agente 2026-11-30
+- [x] **F3-T3** · Modelos `Donor` y `Donation` — deps: F3-T1, F3-T2 · `a66c0e5`
 - [ ] **F3-T4** · `DonationController`, requests y rutas — deps: F3-T3, F1-T5
 - [ ] **F3-T5** · Vistas de donaciones y entrada en sidebar — deps: F3-T4
 - [ ] **F3-T6** · FK `book_copies.donation_id` y backfill desde `transactions` — deps: F3-T2, F2-T4
