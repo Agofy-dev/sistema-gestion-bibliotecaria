@@ -157,7 +157,7 @@ Detalle: [fase-6-reportes-historial-y-lector.md](fase-6-reportes-historial-y-lec
 - [x] **F6-T1** · Contratos `GeneradorReportes` / `FormateadorReporte` + PDF/Excel — deps: G5 · `4f55166`
 - [x] **F6-T2** · `ReportController`, rutas y vistas — deps: F6-T1 · `fe0e415`
 - [x] **F6-T3** · CU-19: historial consultable sobre `activity_log` — deps: G5 · `bf147e8`
-- [ ] **F6-T4** · CU-07: estado del lector en el perfil — deps: G5
+- [~] **F6-T4** · CU-07: estado del lector en el perfil — deps: G5 · @agente 2026-11-30
 - [ ] **F6-T5** · CU-04/05: catálogo y disponibilidad para el Lector — deps: F2-T7, F1-T5
 - [ ] **F6-T6** · Tests y verificación Playwright de las pantallas nuevas — deps: F6-T2…F6-T5
 
