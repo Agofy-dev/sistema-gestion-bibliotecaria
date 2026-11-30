@@ -34,8 +34,8 @@
             'dot' => 'bg-[#1e40af]',
         ],
         'neutral' => [
-            'badge' => 'border-[#d1d5db] bg-[#f3f4f6] text-[#4b5563]',
-            'dot' => 'bg-[#4b5563]',
+            'badge' => 'border-line-strong bg-parchment text-ink',
+            'dot' => 'bg-coffee',
         ],
     ];
 
