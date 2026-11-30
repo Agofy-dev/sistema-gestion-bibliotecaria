@@ -13,11 +13,11 @@
 | Fecha | 2026-11-29 |
 | Fase en curso | F0 (decisiones) |
 | Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F0-T1 |
-| Tareas cerradas | 2 / 56 |
+| Última tarea cerrada | F0-T2 |
+| Tareas cerradas | 3 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
 | Suite de tests | 328/328, 859 aserciones (baseline) |
-| Próxima tarea habilitada | F0-T2 |
+| Próxima tarea habilitada | F1-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -33,6 +33,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | — | P0 cerrada y docs reconciliadas | dueño | `docs(rewrite): reconciliar paleta oficial y P0` | UI `4100c93`; paleta teal/sage/carbon/stone; sidebar 4 acordeones; breadcrumbs |
 | 2026-11-29 | P0 | UI integrada en `develop` | dueño | `784c8d2` | Merge de `faa05e2`; neutrales finales `sage #d0cfca`, `parchment/stone-soft #faf7ef`, `surface-muted #ede9dc`; 328/328 tests |
 | 2026-11-29 | F0-T1 | Línea base sellada | dueño | `b2eb273` | Tag `legacy-lending`; `schema-legacy.sql` (SQLite, 438 líneas); 328/328 tests |
+| 2026-11-29 | F0-T2 | ADR de alcance aprobado | dueño | `ADR-0001` | D1 conservar soft deletes; D2 barcode+portada, sin teléfono; D4 migrate:fresh |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
@@ -54,14 +55,14 @@ Si la tarea se bloquea:
 
 | ID | Decisión | Estado | Documento |
 |---|---|---|---|
-| D1 | Soft deletes | Pendiente (F0-T2) | `adr/0001-alcance-del-rewrite.md` |
-| D2 | Extensiones (`barcode`, `telefono`, `imagen_portada`) | Pendiente (F0-T2) | ídem |
-| D3 | Naming inglés | Pendiente (F0-T2) | ídem |
-| D4 | Estrategia de datos | Pendiente (F0-T2) | ídem |
-| D5 | Sidebar de Donaciones/Reportes | Pendiente (F0-T2) | ídem |
-| D6 | Cobertura de `manage_books`/`manage_categories` | Pendiente (F0-T2) | ídem |
-| D7 | Roles fijos (sin CRUD de roles) | Pendiente (F0-T2) | ídem |
-| D8 | Verificación de correo | Pendiente (F0-T2) | ídem |
+| D1 | Soft deletes | Aprobada | `adr/0001-alcance-del-rewrite.md` |
+| D2 | Extensiones (`barcode`, `telefono`, `imagen_portada`) | Aprobada | ídem |
+| D3 | Naming inglés | Aprobada | ídem |
+| D4 | Estrategia de datos | Aprobada | ídem |
+| D5 | Sidebar de Donaciones/Reportes | Aprobada | ídem |
+| D6 | Cobertura de `manage_books`/`manage_categories` | Aprobada | ídem |
+| D7 | Roles fijos (sin CRUD de roles) | Aprobada | ídem |
+| D8 | Verificación de correo | Aprobada | ídem |
 | D9 | Paleta institucional oficial (teal/sage/carbon/stone) | Aprobada (neutrales ajustados por 0003) | `adr/0002-paleta-institucional-oficial.md` |
 | D10 | Neutrales definitivos (sage `#d0cfca`, parchment/stone-soft `#faf7ef`, surface-muted `#ede9dc`) | Aprobada | `adr/0003-neutrales-definitivos.md` |
 

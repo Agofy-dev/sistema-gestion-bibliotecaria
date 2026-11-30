@@ -1,6 +1,6 @@
 # ADR-0001 · Alcance y decisiones del rewrite
 
-- **Estado:** propuesto (requiere aprobación del dueño en F0-T2)
+- **Estado:** aprobado (2026-11-29)
 - **Fecha:** 2026-11-29
 - **Decisores:** dueño del proyecto
 - **Contexto:** el código implementa un modelo de préstamo circulante; los
@@ -15,7 +15,8 @@
 - (a) Eliminar `deleted_at` de todas las tablas para calcar el ER.
 - (b) Conservarlos como extensión documentada.
 
-**Decisión propuesta:** **(b)**, conservar `deleted_at` en entidades de negocio.
+**Decisión:** **(b)**, conservar `deleted_at` en entidades de negocio.
+Aprobado por el dueño el 2026-11-29.
 
 **Consecuencias**
 - El esquema difiere del ER en una columna por tabla; se declara en la lista
@@ -32,13 +33,10 @@
 - (b) Mantener las tres como extensiones.
 - (c) Mantener solo las que el dueño apruebe.
 
-**Decisión propuesta:** **(c)**. Recomendación técnica:
-- `book_copies.barcode`: **mantener** si la institución usa lector de código de
-  barras; el RF v1.5.4 lo elimina, así que debe quedar como extensión explícita.
-- `users.telefono`: **eliminar** (no está en el modelo; el contacto del donante
-  sí tiene teléfono).
-- `books.imagen_portada`: **mantener** como extensión de UI, sin impacto en
-  reglas.
+**Decisión:** **(c)**, aprobada por el dueño el 2026-11-29:
+- `book_copies.barcode`: **se mantiene** como extensión operativa.
+- `users.telefono`: **se elimina** (no está en el modelo).
+- `books.imagen_portada`: **se mantiene** como extensión de UI.
 
 **Consecuencias**
 - Cada extensión aprobada se agrega a la lista blanca de F7-T6 y a `01`.
@@ -48,8 +46,9 @@
 
 ## D3 · Naming
 
-**Decisión propuesta:** inglés `snake_case` en base de datos y clases; español
+**Decisión:** inglés `snake_case` en base de datos y clases; español
 solo en UI y mensajes (ver [03 §3](../03-arquitectura-y-convenciones.md#3-política-de-nombres)).
+Aprobada por el dueño el 2026-11-29.
 
 **Consecuencias**
 - Renames masivos en F1/F2.
@@ -65,19 +64,19 @@ solo en UI y mensajes (ver [03 §3](../03-arquitectura-y-convenciones.md#3-polí
 - (b) Backfill completo.
 - (c) Híbrido: catálogo sí, circulación no.
 
-**Decisión propuesta:** **(a)** en desarrollo, con migraciones reversibles y
-backfill documentado para producción.
+**Decisión:** **(a)** en desarrollo, con migraciones reversibles y backfill
+documentado para producción. El dueño confirmó el 2026-11-29 que **todos los
+datos actuales son descartables**.
 
 **Consecuencias**
-- Se pierden datos de prueba de `transactions`/`fines`; el dueño debe confirmar
-  que no hay datos reales.
+- Se pueden usar `migrate:fresh --seed` para validar cada fase.
 - F4-T8 y F5-T9 igualmente escriben el mapeo, por si producción los necesita.
 
 ---
 
 ## D5 · Ubicación en el sidebar
 
-**Decisión propuesta:**
+**Decisión (aprobada):**
 - **Donaciones** dentro de *Circulación*.
 - **Lecturas** reemplaza a *Transacciones* en *Circulación*.
 - **Sanciones** (incidencias, sanciones, reglas) dentro de *Circulación*.
@@ -92,7 +91,7 @@ backfill documentado para producción.
 
 ## D6 · Cobertura de permisos
 
-**Decisión propuesta:**
+**Decisión (aprobada):**
 - `manage_books` cubre obras **y autores**.
 - `manage_categories` cubre categorías **y colecciones**.
 - `manage_incidents_sanctions` cubre incidencias y sanciones.
@@ -106,7 +105,7 @@ backfill documentado para producción.
 
 ## D7 · Roles fijos
 
-**Decisión propuesta:** no se crean ni eliminan roles; solo se edita su
+**Decisión (aprobada):** no se crean ni eliminan roles; solo se edita su
 descripción y se asignan permisos (RF-16).
 
 **Consecuencias**
@@ -117,7 +116,7 @@ descripción y se asignan permisos (RF-16).
 
 ## D8 · Verificación de correo
 
-**Decisión propuesta:** se conserva la columna y el flujo de Breeze, pero el
+**Decisión (aprobada):** se conserva la columna y el flujo de Breeze, pero el
 registro no exige verificación para operar (el RF no la pide).
 
 **Consecuencias**
@@ -128,16 +127,18 @@ registro no exige verificación para operar (el RF no la pide).
 
 ## Aprobación
 
-- [ ] D1 aprobada
-- [ ] D2 aprobada
-- [ ] D3 aprobada
-- [ ] D4 aprobada
-- [ ] D5 aprobada
-- [ ] D6 aprobada
-- [ ] D7 aprobada
-- [ ] D8 aprobada
+- [x] D1 aprobada
+- [x] D2 aprobada
+- [x] D3 aprobada
+- [x] D4 aprobada
+- [x] D5 aprobada
+- [x] D6 aprobada
+- [x] D7 aprobada
+- [x] D8 aprobada
 
-**Firma / comentario del dueño:** ______________________
+**Firma / comentario del dueño:** aprobado en el hilo de trabajo el
+2026-11-29 (D1 conservar soft deletes; D2 barcode + portada sí, teléfono no;
+D4 datos descartables).
 
-Al aprobar, cambiar el estado a `aprobado` y actualizar
+Estado cambiado a `aprobado`; registrar en
 [`07-registro-de-progreso.md`](../07-registro-de-progreso.md).

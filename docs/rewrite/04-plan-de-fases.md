@@ -86,11 +86,11 @@ humana: 4–6 semanas si se revisa a diario.
 - [ ] Playwright visual final sobre los neutrales definitivos.
 
 ### G0 — Línea base
-- [ ] Tag `legacy-lending` creado y pusheado.
-- [ ] Snapshot del esquema actual guardado (por ejemplo, `pg_dump --schema-only`).
-- [ ] Suite actual ejecutada y su resultado registrado (aunque falle).
-- [ ] ADR con las 5 decisiones de F0-T2 aprobado por el dueño.
-- [ ] Diagramas y normativa versionados en `docs/`.
+- [x] Tag `legacy-lending` creado en `b2eb273` (push pendiente de autorización).
+- [x] Snapshot del esquema actual guardado en `docs/rewrite/informes/schema-legacy.sql`.
+- [x] Suite actual ejecutada y registrada: 328/328.
+- [x] ADR-0001 con D1–D8 aprobado por el dueño.
+- [x] Diagramas y normativa versionados en `docs/`.
 
 ### G1 — RBAC
 - [ ] 3 roles (`lector`, `bibliotecario`, `director`) y 19 permisos sembrados.
