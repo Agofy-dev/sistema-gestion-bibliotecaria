@@ -197,7 +197,7 @@
                                      width="256"
                                      height="264"
                                      decoding="async"
-                                     class="h-14 w-auto sm:h-16">
+                                     class="h-14 w-14 rounded-full border border-line-strong object-cover sm:h-16 sm:w-16">
                                 <span class="hidden h-12 w-px bg-line-strong sm:block" aria-hidden="true"></span>
                                 <span class="min-w-0">
                                     <span class="block text-[11px] font-bold uppercase tracking-[0.18em] text-muted">Biblioteca Literaria</span>
