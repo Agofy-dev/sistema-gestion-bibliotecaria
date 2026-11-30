@@ -68,6 +68,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F4-T8 | Completada | agente | `fc5ef0b` | Comando idempotente de migración, `FineService`, legado retirado; PostgreSQL 3 lecturas/3 inspecciones y 404 en /transactions |
 | 2026-11-30 | F4-T9 | Completada | agente | `850ebc2` | 11 tests RN-02…RN-07; retirada la última lectura de transacciones en sanciones; 428/428 |
 | 2026-11-30 | F4 | Fase cerrada / G4 | agente | `fase-4-cierre.md` | G4 APROBADO CON OBSERVACIONES: PostgreSQL 17.12 432/432, vista y constraints verificados, Playwright sin errores; deuda RN-04 (devolución inmediata) y archivo legado F5/F7 |
+| 2026-11-30 | G4 | Revalidación PostgreSQL sobre HEAD `695653e` | agente | `09-postgres-de-verificacion.md` | 52 migraciones en `ramo_sucre` y `ramo_sucre_test`; suite 432/432 (1274 aserciones); 5/5 constraints directos; guía de conexión documentada para futuras sesiones |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

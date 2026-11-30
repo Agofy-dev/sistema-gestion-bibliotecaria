@@ -2,7 +2,7 @@
 
 > **Audiencia:** agentes de IA (y humanos) que van a ejecutar la convergencia del
 > código actual hacia los diagramas y la normativa vigente del sistema.
-> **Estado:** planificación cerrada, implementación no iniciada.
+> **Estado:** implementación en curso (F4 cerrada; siguiente F5).
 > **Fecha de este corpus:** 29 de noviembre de 2026.
 > **Dueño del proyecto:** persona que spawnea los agentes. Este README es el
 > punto de entrada obligatorio de cada sesión.
@@ -76,7 +76,8 @@ preguntar. No inventar reglas de negocio.
 | [05-tareas/fase-0…7](05-tareas/) | Detalle, archivos y criterios de aceptación por tarea | Al ejecutar la fase |
 | [06-prompts-para-el-humano.md](06-prompts-para-el-humano.md) | Prompts copiables para spawnear agentes y revisores | **Solo el dueño del proyecto** |
 | [07-registro-de-progreso.md](07-registro-de-progreso.md) | Bitácora append-only de tareas, commits e incidencias | Al cerrar cada tarea |
-- [08-linea-base-ui.md](08-linea-base-ui.md) | **P0:** paleta oficial, sidebar de 4 acordeones, breadcrumbs, tokens y componentes para módulos nuevos | **Antes de F1 y de cualquier vista nueva** |
+| [08-linea-base-ui.md](08-linea-base-ui.md) | **P0:** paleta oficial, sidebar de 4 acordeones, breadcrumbs, tokens y componentes para módulos nuevos | **Antes de F1 y de cualquier vista nueva** |
+| [09-postgres-de-verificacion.md](09-postgres-de-verificacion.md) | Instancia PostgreSQL 17.12 del tailnet: conexión, migraciones, constraints y suite | **Antes de cerrar toda tarea o fase con BD** |
 | [adr/](adr/README.md) | Decisiones de alcance y desviaciones aprobadas | Antes de F1 y ante cualquier cambio de alcance |
 | [informes/](informes/README.md) | Formato y archivo de los informes de ejecución | Al cerrar cada tarea |
 | [normativa/README.md](normativa/README.md) | Procedencia y versiones de RF, RN, RNF y diccionario | Cuando haya dudas de negocio |
@@ -110,7 +111,7 @@ Ver [`08`](08-linea-base-ui.md).
 | 1 | Identidad, roles y 19 permisos | 7 | 7 | RBAC nuevo verde y sin referencias al viejo |
 | 2 | Catálogo alineado al ER | 8 | 8 | Tablas de catálogo con las columnas del diccionario |
 | 3 | Donantes y donaciones | 7 | 7 | CU-14 operable de punta a punta |
-| 4 | Lecturas e inspecciones | 9 | 0 | RN-01…RN-06 demostradas con tests |
+| 4 | Lecturas e inspecciones | 9 | 9 | RN-01…RN-06 demostradas con tests |
 | 5 | Incidencias y sanciones | 10 | 0 | RN-10/RN-11 demostradas con tests |
 | 6 | Reportes, historial y lector | 6 | 0 | CU-04/05/07/18/19 operables |
 | 7 | Limpieza y cierre | 6 | 0 | Auditoría contra diccionario sin diferencias |
@@ -135,7 +136,9 @@ agentes, el cuello de botella es la revisión humana entre fases.
 6. **No editar migraciones ya aplicadas.** Toda evolución es una migración
    nueva y aditiva; los `down()` deben ser reversibles.
 7. **PostgreSQL en desarrollo, SQLite `:memory:` en tests.** Vistas, índices
-   parciales y `CHECK` deben tener guarda por driver o test específico.
+   parciales y `CHECK` deben tener guarda por driver o test específico. La
+   verificación real se hace en la instancia del tailnet descrita en
+   [`09-postgres-de-verificacion.md`](09-postgres-de-verificacion.md).
 8. **Tailwind v3 por PostCSS.** No migrar a v4, no tocar `@tailwindcss/vite`,
    no cambiar el pipeline.
 9. **Paleta institucional oficial intacta** (teal `#295458`, sage `#d0cfca`,

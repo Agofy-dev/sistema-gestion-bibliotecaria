@@ -42,6 +42,9 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 
 Última actualización: 2026-11-30 (F4 cerrada, G4 aprobado con observaciones; PostgreSQL 17.12 verificado).
 
+> Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
+> [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
+
 ---
 
 ## 2. Protocolo de reclamo

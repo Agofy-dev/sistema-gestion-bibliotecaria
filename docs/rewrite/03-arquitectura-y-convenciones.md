@@ -15,7 +15,7 @@
 | Estilos | Tailwind CSS **v3** vía PostCSS | `resources/css/`, `tailwind.config.js` |
 | JS | Alpine.js 3 | `resources/js/` |
 | Build | Vite 8 | `vite.config.js` |
-| BD dev | PostgreSQL 18 | `config/database.php` |
+| BD dev | PostgreSQL 17.12 (contenedor `ramo-sucre-postgres` en `clementine`; ver [`09`](09-postgres-de-verificacion.md)) | `config/database.php` |
 | BD tests | SQLite `:memory:` | `phpunit.xml` |
 | RBAC | `roles`, `permissions`, `role_permissions` + middleware | `app/Http/Middleware/` |
 | Auditoría | `spatie/laravel-activitylog` | `config/activitylog.php` |
@@ -318,6 +318,10 @@ Ejemplo y checklist completo:
    - RN-10: bibliotecario aplicando sanción → 403.
    - RN-11: incidencia sin sanción → estado `SIN_SANCION`.
 8. Comando de verificación: `php artisan test --compact`.
+9. La suite SQLite no ejecuta vistas, `CHECK` ni índices parciales de
+   PostgreSQL: antes de cerrar una tarea o fase con BD, correr la suite contra
+   la instancia del tailnet siguiendo
+   [`09-postgres-de-verificacion.md`](09-postgres-de-verificacion.md).
 
 ---
 
