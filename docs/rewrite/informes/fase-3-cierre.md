@@ -4,7 +4,7 @@
 - **Agente:** opencode (DeepSeek V4.1 Flash)
 - **Rama:** `rewrite/f3-donaciones`
 - **Base:** `develop` @ `fc0c850`
-- **Gate:** **G3 — APROBADO CON OBSERVACIONES**
+- **Gate:** **G3 — APROBADO**
 - **Tareas:** 7/7 (`F3-T1` … `F3-T7`)
 
 ---
@@ -17,10 +17,10 @@ commits propios, por lo que se avanzó a `develop` @ `fc0c850` antes de tocar
 código. El handoff P0/F0/F1/F2 y los marcadores de UI se verificaron en esa
 base. Suite inicial: **336/336**, 897 aserciones.
 
-> Desviación de entorno: el host no tiene binarios de PostgreSQL
-> (`psql`/`postgres`) y el `.env` local apunta a SQLite. La verificación de
-> desarrollo se hizo sobre SQLite; los tests siguen usando SQLite `:memory:`
-> según `phpunit.xml`.
+> Entorno: la verificación inicial se hizo sobre SQLite. Después se montó un
+> PostgreSQL 17.12 temporal en `clementine` y se repitieron migraciones,
+> constraints, backfill y la suite completa. Detalle:
+> [`F3-verificacion-postgresql.md`](F3-verificacion-postgresql.md).
 
 ---
 
@@ -133,16 +133,35 @@ comprobaciones y **0 errores de consola**:
 | `php artisan route:list` | OK, 110 rutas |
 | `npm run build` | OK (Vite 8, Tailwind v3) |
 | `php artisan view:clear` | OK |
+| `vendor/bin/phpunit -c <config-pgsql>` | **372/372**, 1048 aserciones (PostgreSQL 17.12) |
+
+### 3.7 PostgreSQL 17.12
+
+**APROBADO.** Contenedor `ramo-sucre-postgres` en `clementine`
+(`postgres:17-alpine`, `100.99.153.61:55432`, bases `ramo_sucre` y
+`ramo_sucre_test`).
+
+- `migrate:fresh --seed` completo: 31 migraciones + seeders.
+- CHECK/FK inspeccionados en `pg_constraint` / `pg_indexes`.
+- 10/10 pruebas de constraints con SQLSTATE esperado.
+- Backfill F3-T6 verificado en PostgreSQL (incluida idempotencia).
+- Suite completa PostgreSQL: **372/372**, 1048 aserciones.
+
+Se corrigieron dos incompatibilidades reales detectadas por PostgreSQL:
+
+1. Migración F1: `status = 1` sobre una columna boolean (`42883`).
+2. Consultas legadas a `users.name`, `users.cedula` y
+   `permissions.module/action`, ocultas en SQLite por la interpretación de
+   identificadores entre comillas como literales.
+
+Detalle y evidencia: [`F3-verificacion-postgresql.md`](F3-verificacion-postgresql.md).
 
 ---
 
-## 4. Observaciones del gate
+## 4. Observaciones y deuda del gate
 
-1. **PostgreSQL no ejecutado localmente.** Los `CHECK` de `donors` y
-   `donations` están implementados con guarda `pgsql`, pero el host no tiene
-   servidor PostgreSQL. Antes de mergear, ejecutar
-   `php artisan migrate:fresh --seed` sobre PostgreSQL y confirmar los
-   constraints.
+1. **PostgreSQL — RESUELTA.** Verificado en PostgreSQL 17.12 (ver §3.7):
+   migraciones, CHECK/FK, backfill y suite completa.
 2. **RF-12 sin formulario de vínculo.** Solo una donación `BIBLIOGRAFICA` en
    estado `ACEPTADA` puede originar ejemplares. La FK y la relación existen,
    pero el formulario de ejemplares aún no permite elegir donación; la regla
@@ -164,12 +183,14 @@ comprobaciones y **0 errores de consola**:
 
 - Validación RF-12 al incorporar ejemplares desde una donación (F4 o tarea
   específica del catálogo).
-- Cobertura PostgreSQL real de los CHECK (pre-merge).
-- Revisión humana de las capturas Playwright y aprobación del gate.
+- Auditar en producción las transacciones `donacion` sin `donor_id` que no
+  pudieron mapearse.
+- Revisión humana de las capturas Playwright y del gate.
 
 ---
 
 ## 6. Siguiente fase habilitada
 
-**F4 — Lecturas e inspecciones** (`F4-T1`), sin ejecutarla en esta sesión.
-La rama queda limpia y lista para revisión; no se mergeó a `develop`.
+**F4 — Lecturas e inspecciones** (`F4-T1`). El gate G3 queda aprobado y F4
+está desbloqueada; no se ejecutó en esta sesión. La rama queda limpia y lista
+para revisión; no se mergeó a `develop`.

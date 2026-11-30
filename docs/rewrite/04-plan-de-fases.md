@@ -120,8 +120,10 @@ humana: 4–6 semanas si se revisa a diario.
 - [x] CU-14 demostrado de punta a punta.
 - [x] Tests verdes (372/372, 1048 aserciones).
 
-> **Estado:** G3 aprobado con observaciones el 2026-11-30. Evidencia en
-> [`informes/fase-3-cierre.md`](informes/fase-3-cierre.md).
+> **Estado:** G3 **aprobado** el 2026-11-30 tras la verificación en
+> PostgreSQL 17.12 (Clementine). Evidencia en
+> [`informes/fase-3-cierre.md`](informes/fase-3-cierre.md) y
+> [`informes/F3-verificacion-postgresql.md`](informes/F3-verificacion-postgresql.md).
 
 ### G4 — Lecturas e inspecciones
 - [ ] `transactions`, `transaction_details`, `loans` y `reservations` **sin uso**

@@ -40,7 +40,7 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F7 | 6 | 0 |
 | **Total** | **56** | **25** |
 
-Última actualización: 2026-11-30 (F3 cerrada, G3 aprobado con observaciones).
+Última actualización: 2026-11-30 (F3 cerrada, G3 aprobado; PostgreSQL 17.12 verificado).
 
 ---
 
