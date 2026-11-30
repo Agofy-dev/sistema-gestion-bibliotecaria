@@ -103,6 +103,12 @@ class BookCopy extends Model
             return null;
         }
 
+        $status = $this->viewStatus();
+
+        if ($status !== null) {
+            return $status->physical_condition;
+        }
+
         if (! $this->conditionResolved) {
             $this->condition = $this->latestValidInspectionResult();
             $this->conditionResolved = true;
@@ -120,6 +126,12 @@ class BookCopy extends Model
             return false;
         }
 
+        $status = $this->viewStatus();
+
+        if ($status !== null) {
+            return (bool) $status->has_active_reading;
+        }
+
         if ($this->activeReadingResolved === null) {
             $this->activeReadingResolved = $this->readings()
                 ->whereNull('finalized_at')
@@ -131,6 +143,12 @@ class BookCopy extends Model
 
     public function isAvailable(): bool
     {
+        $status = $this->viewStatus();
+
+        if ($status !== null) {
+            return (bool) $status->is_available;
+        }
+
         $condition = $this->physical_condition;
 
         return $this->operational_status === self::STATUS_ACTIVO
@@ -143,11 +161,40 @@ class BookCopy extends Model
         return $this->isAvailable();
     }
 
+    /**
+     * Fila de `v_book_copy_status` cuando el motor es PostgreSQL.
+     *
+     * Las pantallas de ejemplar leen la disponibilidad y la condición desde la
+     * vista; en SQLite (tests) se usan las consultas equivalentes.
+     */
+    private function viewStatus(): ?object
+    {
+        if ($this->viewStatusResolved) {
+            return $this->viewStatusRow;
+        }
+
+        $this->viewStatusResolved = true;
+
+        if (DB::getDriverName() !== 'pgsql' || ! $this->exists) {
+            return null;
+        }
+
+        $this->viewStatusRow = DB::table('v_book_copy_status')
+            ->where('book_copy_id', $this->getKey())
+            ->first();
+
+        return $this->viewStatusRow;
+    }
+
     private ?string $condition = null;
 
     private bool $conditionResolved = false;
 
     private ?bool $activeReadingResolved = null;
+
+    private bool $viewStatusResolved = false;
+
+    private ?object $viewStatusRow = null;
 
     private function latestValidInspectionResult(): ?string
     {
