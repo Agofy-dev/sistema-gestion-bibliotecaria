@@ -144,7 +144,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T5 · Modelos y relaciones del catálogo
 
-- **Estado:** `[ ]` · **Depende de:** F2-T1…F2-T4
+- **Estado:** `[x]` · **Depende de:** F2-T1…F2-T4
 
 **Alcance**
 
@@ -168,7 +168,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T6 · Controladores, Form Requests y vistas
 
-- **Estado:** `[ ]` · **Depende de:** F2-T5
+- **Estado:** `[x]` · **Depende de:** F2-T5
 
 **Alcance**
 

@@ -13,11 +13,11 @@
 | Fecha | 2026-11-29 |
 | Fase en curso | F0 (decisiones) |
 | Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F2-T4 |
-| Tareas cerradas | 14 / 56 |
+| Última tarea cerrada | F2-T6 |
+| Tareas cerradas | 16 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
 | Suite de tests | 320/320, 840 aserciones (F1); F2 en curso |
-| Próxima tarea habilitada | F2-T5 |
+| Próxima tarea habilitada | F2-T7 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -41,6 +41,8 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F2-T2 | Referencias y pivotes alineados | agente | `56d3771` | sin code/status/disable; description; pivotes con PK compuesta; 13 tests |
 | 2026-11-29 | F2-T3 | Colecciones N:M | agente | `06ad531` | pivote + backfill verificado; columna retirada; 14 tests |
 | 2026-11-29 | F2-T4 | `book_copies` alineado al ER | agente | `e5653cd` | is_restricted + operational_status; backfill verificado; circulación legada adaptada |
+| 2026-11-29 | F2-T5 | Modelos y relaciones consolidados | agente | `b931ab6` | constantes y casts; `CatalogSeeder` solo local/testing; 32 tests de modelos |
+| 2026-11-29 | F2-T6 | Controladores, requests y vistas del catálogo | agente | `f65d887` | formularios y filtros al ER; Playwright 17 rutas OK; suite pendiente en T8 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
