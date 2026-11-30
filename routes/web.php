@@ -5,6 +5,8 @@ use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
 use App\Http\Controllers\Circulation\FineController;
+use App\Http\Controllers\Circulation\InspectionController;
+use App\Http\Controllers\Circulation\ReadingController;
 use App\Http\Controllers\Circulation\TransactionController;
 use App\Http\Controllers\Donations\DonationController;
 use App\Http\Controllers\PhysicalInventory\BookCaseController;
@@ -97,6 +99,26 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('books/{book}', [BookController::class, 'destroy'])
         ->middleware('check_permission:manage_books')
         ->name('books.destroy');
+
+    // Readings (lectura en sala) - permisos de un solo argumento
+    Route::get('readings', [ReadingController::class, 'index'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readings.index');
+    Route::get('readings/create', [ReadingController::class, 'create'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readings.create');
+    Route::post('readings', [ReadingController::class, 'store'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readings.store');
+    Route::get('readings/{reading}', [ReadingController::class, 'show'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readings.show');
+    Route::patch('readings/{reading}/finalize', [ReadingController::class, 'finalize'])
+        ->middleware('check_permission:manage_returns')
+        ->name('readings.finalize');
+    Route::patch('inspections/{inspection}/correct', [InspectionController::class, 'correct'])
+        ->middleware('check_permission:manage_returns')
+        ->name('inspections.correct');
 
     // Transactions (circulación) - permisos granulares
     Route::get('transactions', [TransactionController::class, 'index'])
