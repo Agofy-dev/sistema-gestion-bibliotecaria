@@ -88,7 +88,7 @@
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Transacción</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $fine->transaction?->code ?? '—' }} @if($fine->transaction) <a href="{{ route('transactions.show', $fine->transaction) }}" class="font-semibold text-coffee underline transition hover:no-underline">Ver</a> @endif</dd>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $fine->transaction?->code ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Suspensión hasta</dt>

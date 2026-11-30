@@ -10,13 +10,13 @@ use App\Http\Requests\Fines\StoreFineRequest;
 use App\Http\Requests\Fines\UpdateFineRequest;
 use App\Models\Fine;
 use App\Models\User;
-use App\Services\LoanService;
+use App\Services\FineService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class FineController extends Controller
 {
-    public function __construct(private LoanService $loans)
+    public function __construct(private FineService $fines)
     {
     }
     public function index(IndexFineRequest $request): View
@@ -48,7 +48,7 @@ class FineController extends Controller
         $validated = $request->validated();
         $validated['created_by'] = auth()->id();
 
-        $fine = $this->loans->createFine($validated);
+        $fine = $this->fines->create($validated);
 
         return redirect()->route('fines.show', $fine)->with('success', 'Sanción registrada exitosamente.');
     }
@@ -71,28 +71,28 @@ class FineController extends Controller
 
     public function update(UpdateFineRequest $request, Fine $fine): RedirectResponse
     {
-        $this->loans->updateFine($fine, $request->validated());
+        $this->fines->update($fine, $request->validated());
 
         return redirect()->route('fines.show', $fine)->with('success', 'Sanción actualizada correctamente.');
     }
 
     public function destroy(Fine $fine): RedirectResponse
     {
-        $this->loans->deleteFine($fine);
+        $this->fines->delete($fine);
 
         return redirect()->route('fines.index')->with('success', 'Sanción eliminada correctamente.');
     }
 
     public function pay(Fine $fine): RedirectResponse
     {
-        $this->loans->payFine($fine);
+        $this->fines->pay($fine);
 
         return redirect()->route('fines.show', $fine)->with('success', 'Sanción marcada como pagada.');
     }
 
     public function waive(Fine $fine): RedirectResponse
     {
-        $this->loans->waiveFine($fine);
+        $this->fines->waive($fine);
 
         return redirect()->route('fines.show', $fine)->with('success', 'Sanción condonada exitosamente.');
     }
