@@ -114,7 +114,7 @@ class ReadingServiceTest extends TestCase
 
     public function test_a_reader_without_read_in_room_permission_is_rejected(): void
     {
-        $role = Role::create(['name' => 'visitante', 'description' => 'Sin lectura en sala.']);
+        $role = Role::byKey('lector');
         $role->permissions()->sync(Permission::where('name', 'consult_catalog')->pluck('id'));
 
         $reader = User::factory()->create(['role_id' => $role->id]);

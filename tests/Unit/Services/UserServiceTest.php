@@ -41,7 +41,7 @@ class UserServiceTest extends TestCase
 
     public function test_sync_role_permissions(): void
     {
-        $role = Role::factory()->create();
+        $role = $this->service()->lectorRole();
         $perm = \App\Models\Permission::factory()->create();
 
         $this->service()->syncRolePermissions($role, [$perm->id]);
