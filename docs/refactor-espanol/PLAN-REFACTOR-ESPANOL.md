@@ -403,36 +403,38 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 
 ## 6. Plan detallado por fases
 
-### F0 — Decisión, glosario y baseline (5 tareas)
+### F0 — Decisión, glosario y baseline (5 tareas) — ✅ cerrada 2026-11-30
 
-- [ ] **F0-T1 — Congelar y sincronizar la base.**
+> Commits: `f48f4bc` (baseline), `218c4ef` (ADR-0004), `195af6d` (política/docs), `f5f7490` (glosario), `435201f` (guard). Baseline: 520 tests, 485 pasan, 35 omitidos, 0 fallos; guard inicial 7.608 hallazgos (esperado).
+
+- [x] **F0-T1 — Congelar y sincronizar la base.**
   - Crear la rama `refactor/espanol` desde `6d58d06`.
   - Tag `pre-espanol`.
   - Confirmar que la PR #4 no se mueve durante la ejecución (o rebasar si se mergea).
   - Ejecutar baseline: tests, build, `route:list`, E2E.
   - **Criterio:** baseline documentado; árbol limpio.
 
-- [ ] **F0-T2 — ADR-0004 "Idioma del código: español".**
+- [x] **F0-T2 — ADR-0004 "Idioma del código: español".**
   - Crear `docs/rewrite/adr/0004-idioma-espanol.md`.
   - Derogar ADR-0001 D3 y `docs/rewrite/03 §3`.
   - Declarar el diagrama de clases v4.7 como fuente de nombres.
   - Declarar la excepción de framework/Breeze/Laravel.
   - **Criterio:** ADR aprobado; referencias cruzadas actualizadas.
 
-- [ ] **F0-T3 — Actualizar la documentación normativa.**
+- [x] **F0-T3 — Actualizar la documentación normativa.**
   - `AGENTS.md`: política de idioma, estado real del rewrite (lecturas/sanciones/reportes), deuda técnica.
   - `docs/rewrite/03-arquitectura-y-convenciones.md`: reemplazar la tabla de nombres.
   - `docs/rewrite/00-contexto-y-fuentes.md`: invertir el glosario ES→EN a EN→ES y cambiar "la BD usa inglés".
   - `README.md` y `DOCUMENTACION_ARQUITECTURA.md` si mencionan el naming inglés.
   - **Criterio:** no queda ninguna regla vigente que exija inglés.
 
-- [ ] **F0-T4 — Glosario completo.**
+- [x] **F0-T4 — Glosario completo.**
   - Crear `docs/refactor-espanol/GLOSARIO.md` con 21 tablas, 143 columnas, 19 permisos, 15 modelos, 31 controladores, 42 requests, 15 servicios, 101 rutas, 92 vistas, middleware, excepciones, comandos y componentes.
   - Revisar falsos amigos: `BookCopy` → `Ejemplar` (no `CopiaLibro`), `Fine` → `Sancion` (no `Multa`), `Loan` → `Lectura` (no `Prestamo`), `Transaction` legado → `Transaccion` (solo si sobrevive; no sobrevive).
   - Aprobar el glosario con el dueño.
   - **Criterio:** cada identificador tiene un destino único.
 
-- [ ] **F0-T5 — Guard de idioma y allowlist.**
+- [x] **F0-T5 — Guard de idioma y allowlist.**
   - Crear `scripts/verificar-idioma.php` (o comando `php artisan idioma:verificar`).
   - Lista negra: términos ingleses de dominio (`book`, `author`, `reading`, `sanction`, `donor`, `loan`, `fine`, `user`, `role`, `permission`).
   - Lista blanca: framework, Breeze, `vendor/`, `config/`, `lang/en/`, migraciones de framework, columnas de Laravel.
