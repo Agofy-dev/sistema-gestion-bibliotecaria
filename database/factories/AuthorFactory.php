@@ -19,18 +19,6 @@ class AuthorFactory extends Factory
     {
         return [
             'name' => fake()->unique()->name(),
-            'code' => fake()->unique()->bothify('AUTH-####'),
-            'status' => true,
         ];
-    }
-
-    /**
-     * Indicate that the author is inactive.
-     */
-    public function inactive(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => false,
-        ]);
     }
 }

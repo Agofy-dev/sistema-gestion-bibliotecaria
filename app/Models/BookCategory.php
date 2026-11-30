@@ -15,16 +15,8 @@ class BookCategory extends Model
 
     protected $fillable = [
         'name',
-        'code',
-        'status',
+        'description',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'status' => 'boolean',
-        ];
-    }
 
     public function books(): BelongsToMany
     {

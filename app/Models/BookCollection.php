@@ -15,18 +15,8 @@ class BookCollection extends Model
 
     protected $fillable = [
         'name',
-        'code',
-        'status',
-        'disable',
+        'description',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'status' => 'boolean',
-            'disable' => 'boolean',
-        ];
-    }
 
     public function books(): HasMany
     {
