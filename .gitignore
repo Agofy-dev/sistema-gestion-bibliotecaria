@@ -21,6 +21,8 @@
 /scripts/.auth-state.json
 /storage/*.key
 /storage/pail
+/test-results/
+/playwright-report/
 /vendor
 _ide_helper.php
 Homestead.json
