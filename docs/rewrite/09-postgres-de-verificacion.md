@@ -125,6 +125,7 @@ ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre
 | 2026-11-30 | Revalidación F4 sobre HEAD `695653e` | `migrate:fresh --seed` en `ramo_sucre` y `ramo_sucre_test`; suite **432/432**; 5/5 constraints: únicos parciales de lector/ejemplar, FK compuesta de corrección, corrección doble y `CHECK` de resultado |
 | 2026-11-30 | F6 completa (G6) | `migrate:fresh --seed` en `ramo_sucre_test` (52 migraciones, sin cambios de esquema en F6); suite **528/528**, 1846 aserciones, 1 risky, 0 fallos (772 s); los 9 tests `@group pgsql` se ejecutaron |
 | 2026-11-30 | F7 completa (G7) | `migrate:fresh --seed` en `ramo_sucre` y `ramo_sucre_test`; 21 tablas + 3 vistas + 15 `CHECK`; suite **520/520**, 2077 aserciones, 0 omitidos, 0 risky (796 s); `SchemaAlignmentTest` 9/9 |
+| 2026-11-30 | E2E de casos de uso (post-cierre) | Servidor `:8001` sobre `ramo_sucre`; **26/26** escenarios E2E (21 CU + CU-A01) en PostgreSQL 17.12; disponibilidad y restricciones desde las vistas reales (ver [`informes/e2e-casos-de-uso.md`](informes/e2e-casos-de-uso.md)) |
 
 ---
 
