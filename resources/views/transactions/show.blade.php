@@ -30,48 +30,188 @@
                 </x-slot:breadcrumb>
 
                 <x-slot:actions>
-                    <div class="flex flex-wrap items-center gap-2" x-data="{ showCancel: false, showDelete: false }">
+                    <div
+                        class="flex flex-wrap items-center gap-2"
+                        x-data="{
+                            showCancel: false,
+                            showDelete: false,
+                            trigger: null,
+                            backgroundHidden: [],
+                            focusableElements(root) {
+                                const selector = 'a[href], button:not([disabled]), input:not([type=\'hidden\']):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\'-1\'])';
+                                return [...root.querySelectorAll(selector)]
+                                    .filter(el => ! el.hasAttribute('disabled') && el.getClientRects().length > 0);
+                            },
+                            trapFocus(event, dialog) {
+                                if (! dialog || event.key !== 'Tab') {
+                                    return;
+                                }
+
+                                const items = this.focusableElements(dialog);
+                                if (items.length === 0) {
+                                    event.preventDefault();
+                                    dialog.focus();
+                                    return;
+                                }
+
+                                const first = items[0];
+                                const last = items[items.length - 1];
+                                const active = document.activeElement;
+
+                                if (event.shiftKey && (active === first || active === dialog || ! dialog.contains(active))) {
+                                    event.preventDefault();
+                                    last.focus();
+                                } else if (! event.shiftKey && (active === last || active === dialog || ! dialog.contains(active))) {
+                                    event.preventDefault();
+                                    first.focus();
+                                }
+                            },
+                            hideBackground(dialog) {
+                                if (this.backgroundHidden.length > 0) {
+                                    return;
+                                }
+
+                                let node = dialog;
+                                while (node && node.parentElement && node !== document.body) {
+                                    const parent = node.parentElement;
+                                    [...parent.children].forEach(sibling => {
+                                        if (sibling === node || ['SCRIPT', 'STYLE', 'LINK', 'META'].includes(sibling.tagName)) {
+                                            return;
+                                        }
+                                        if (sibling.hasAttribute('aria-hidden') || sibling.hasAttribute('inert')) {
+                                            return;
+                                        }
+
+                                        sibling.setAttribute('aria-hidden', 'true');
+                                        sibling.setAttribute('inert', '');
+                                        this.backgroundHidden.push(sibling);
+                                    });
+                                    node = parent;
+                                }
+                            },
+                            restoreBackground() {
+                                this.backgroundHidden.forEach(element => {
+                                    element.removeAttribute('aria-hidden');
+                                    element.removeAttribute('inert');
+                                });
+                                this.backgroundHidden = [];
+                            },
+                            focusDialog(dialog) {
+                                let attempts = 3;
+                                const attempt = () => {
+                                    dialog.focus();
+
+                                    if (! dialog.contains(document.activeElement) && attempts > 0) {
+                                        attempts -= 1;
+                                        window.requestAnimationFrame(attempt);
+                                    }
+                                };
+
+                                attempt();
+                            },
+                            openDialog(state, dialog, event) {
+                                if (! dialog) {
+                                    return;
+                                }
+
+                                this.trigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : document.activeElement;
+                                this[state] = true;
+                                document.body.classList.add('overflow-y-hidden');
+
+                                setTimeout(() => {
+                                    this.focusDialog(dialog);
+                                    this.hideBackground(dialog);
+                                }, 0);
+                            },
+                            closeDialog(state) {
+                                this[state] = false;
+
+                                if (this.showCancel || this.showDelete) {
+                                    return;
+                                }
+
+                                document.body.classList.remove('overflow-y-hidden');
+                                this.restoreBackground();
+
+                                const target = this.trigger;
+                                this.trigger = null;
+
+                                if (target && target.isConnected) {
+                                    setTimeout(() => target.focus(), 0);
+                                }
+                            }
+                        }"
+                        @keydown.escape.window="showCancel ? closeDialog('showCancel') : (showDelete ? closeDialog('showDelete') : null)"
+                        @keydown.window="if ((showCancel || showDelete) && $event.key === 'Tab') { trapFocus($event, showCancel ? $refs.cancelDialog : $refs.deleteDialog) }">
                         <x-action-link :href="route('transactions.index')" variant="view">Volver</x-action-link>
 
                         @if($transaction->status === \App\Models\Transaction::STATUS_ACTIVA && auth()->user()->hasPermission('transactions','update'))
-                            <button @click="showCancel = true" type="button"
+                            <button @click="openDialog('showCancel', $refs.cancelDialog, $event)" type="button"
+                                aria-haspopup="dialog"
                                 class="inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-parchment px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-coffee shadow-sm transition duration-150 ease-in-out hover:bg-guest-parchment focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Cancelar
                             </button>
                         @endif
 
                         @if(auth()->user()->hasPermission('transactions','delete'))
-                            <button @click="showDelete = true" type="button"
+                            <button @click="openDialog('showDelete', $refs.deleteDialog, $event)" type="button"
+                                aria-haspopup="dialog"
                                 class="inline-flex items-center justify-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-red-800 shadow-sm transition duration-150 ease-in-out hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 focus-visible:ring-offset-2">
                                 Eliminar
                             </button>
                         @endif
 
                         <!-- Modal Cancelar -->
-                        <div x-show="showCancel" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" @click.self="showCancel=false">
-                            <div class="w-full max-w-md rounded-lg border border-line bg-parchment p-6 shadow-lg">
-                                <h2 class="font-serif text-lg font-bold text-ink">Cancelar transacción</h2>
-                                <p class="mt-2 text-sm text-muted">¿Confirma cancelar {{ $transaction->code }}? Se liberarán los ejemplares prestados.</p>
+                        <div
+                            x-show="showCancel"
+                            x-cloak
+                            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                            @click.self="closeDialog('showCancel')">
+                            <div
+                                x-ref="cancelDialog"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="cancel-transaction-title"
+                                aria-describedby="cancel-transaction-description"
+                                tabindex="-1"
+                                class="w-full max-w-md rounded-lg border border-line bg-parchment p-6 shadow-lg focus:outline-none">
+                                <h2 id="cancel-transaction-title" class="font-serif text-lg font-bold text-ink">Cancelar transacción</h2>
+                                <p id="cancel-transaction-description" class="mt-2 text-sm text-muted">¿Confirma cancelar {{ $transaction->code }}? Se liberarán los ejemplares prestados.</p>
                                 <div class="mt-6 flex justify-end gap-3">
-                                    <button @click="showCancel=false" type="button" class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line">Cerrar</button>
+                                    <button @click="closeDialog('showCancel')" type="button"
+                                        aria-label="Cerrar el diálogo de cancelación"
+                                        class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Cerrar</button>
                                     <form method="POST" action="{{ route('transactions.cancel', $transaction) }}">
                                         @csrf @method('PATCH')
-                                        <button type="submit" class="rounded-md bg-primary px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover">Confirmar Cancelación</button>
+                                        <button type="submit" class="rounded-md bg-primary px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Confirmar Cancelación</button>
                                     </form>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Modal Eliminar -->
-                        <div x-show="showDelete" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" @click.self="showDelete=false">
-                            <div class="w-full max-w-md rounded-lg border border-line bg-parchment p-6 shadow-lg">
-                                <h2 class="font-serif text-lg font-bold text-ink">Eliminar transacción</h2>
-                                <p class="mt-2 text-sm text-red-800">Esta acción archivará la transacción (borrado lógico). ¿Continuar?</p>
+                        <div
+                            x-show="showDelete"
+                            x-cloak
+                            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                            @click.self="closeDialog('showDelete')">
+                            <div
+                                x-ref="deleteDialog"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="delete-transaction-title"
+                                aria-describedby="delete-transaction-description"
+                                tabindex="-1"
+                                class="w-full max-w-md rounded-lg border border-line bg-parchment p-6 shadow-lg focus:outline-none">
+                                <h2 id="delete-transaction-title" class="font-serif text-lg font-bold text-ink">Eliminar transacción</h2>
+                                <p id="delete-transaction-description" class="mt-2 text-sm text-red-800">Esta acción archivará la transacción (borrado lógico). ¿Continuar?</p>
                                 <div class="mt-6 flex justify-end gap-3">
-                                    <button @click="showDelete=false" type="button" class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line">Cerrar</button>
+                                    <button @click="closeDialog('showDelete')" type="button"
+                                        aria-label="Cerrar el diálogo de eliminación"
+                                        class="rounded-md border border-line-strong bg-guest-parchment px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Cerrar</button>
                                     <form method="POST" action="{{ route('transactions.destroy', $transaction) }}">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="rounded-md bg-red-800 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-red-900">Eliminar</button>
+                                        <button type="submit" class="rounded-md bg-red-800 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-red-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">Eliminar</button>
                                     </form>
                                 </div>
                             </div>
