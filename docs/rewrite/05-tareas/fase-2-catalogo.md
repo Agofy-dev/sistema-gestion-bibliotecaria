@@ -116,7 +116,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T4 · Migración de `book_copies`
 
-- **Estado:** `[ ]` · **Depende de:** F2-T1
+- **Estado:** `[x]` · **Depende de:** F2-T1
 - **Objetivo:** ejemplar del ER, sin ubicación física.
 
 **Alcance**

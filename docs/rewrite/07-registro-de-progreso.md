@@ -13,11 +13,11 @@
 | Fecha | 2026-11-29 |
 | Fase en curso | F0 (decisiones) |
 | Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F2-T3 |
-| Tareas cerradas | 13 / 56 |
+| Última tarea cerrada | F2-T4 |
+| Tareas cerradas | 14 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
 | Suite de tests | 320/320, 840 aserciones (F1); F2 en curso |
-| Próxima tarea habilitada | F2-T4 |
+| Próxima tarea habilitada | F2-T5 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -40,6 +40,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F2-T1 | `books` alineado al ER | agente | `9d2cb46` | renames, 7 columnas nuevas, ISBN 13 nullable, sin stock/estado; 9 tests de modelo |
 | 2026-11-29 | F2-T2 | Referencias y pivotes alineados | agente | `56d3771` | sin code/status/disable; description; pivotes con PK compuesta; 13 tests |
 | 2026-11-29 | F2-T3 | Colecciones N:M | agente | `06ad531` | pivote + backfill verificado; columna retirada; 14 tests |
+| 2026-11-29 | F2-T4 | `book_copies` alineado al ER | agente | `e5653cd` | is_restricted + operational_status; backfill verificado; circulación legada adaptada |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
