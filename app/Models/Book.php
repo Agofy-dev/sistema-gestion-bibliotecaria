@@ -15,25 +15,25 @@ class Book extends Model
 {
     use HasFactory, SoftDeletes;
 
-    public const STATUS_DISPONIBLE = 'disponible';
-    public const STATUS_PRESTADO = 'prestado';
-    public const STATUS_RESERVADO = 'reservado';
-    public const STATUS_INACTIVO = 'inactivo';
-
     protected $fillable = [
-        'book_collection_id',
-        'titulo',
+        'title',
+        'edition',
+        'publication_city',
+        'publisher',
+        'publication_year',
+        'page_count',
+        'volume',
         'isbn',
-        'descripcion',
+        'observations',
+        'dewey_cutter',
         'imagen_portada',
-        'stock',
-        'estado',
     ];
 
     protected function casts(): array
     {
         return [
-            'stock' => 'integer',
+            'publication_year' => 'integer',
+            'page_count' => 'integer',
         ];
     }
 

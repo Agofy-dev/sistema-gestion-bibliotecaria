@@ -21,7 +21,7 @@ class BookService
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
             $query->where(function (Builder $inner) use ($pattern): void {
-                $inner->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
+                $inner->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern])
                     ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
             });
         }
@@ -55,7 +55,7 @@ class BookService
             $inner->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereHas('book', function (Builder $bookQuery) use ($pattern): void {
-                    $bookQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
+                    $bookQuery->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
         });
     }

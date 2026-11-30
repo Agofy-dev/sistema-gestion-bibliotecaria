@@ -9,26 +9,88 @@ use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookCollection;
 use App\Models\BookCopy;
+use App\Services\BookService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class BookTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_status_constants(): void
+    public function test_book_can_be_created_without_isbn(): void
     {
-        $this->assertEquals('disponible', Book::STATUS_DISPONIBLE);
-        $this->assertEquals('prestado', Book::STATUS_PRESTADO);
-        $this->assertEquals('reservado', Book::STATUS_RESERVADO);
-        $this->assertEquals('inactivo', Book::STATUS_INACTIVO);
+        $book = Book::create([
+            'title' => 'Obra sin ISBN',
+            'observations' => 'Ficha incompleta.',
+        ]);
+
+        $this->assertNull($book->isbn);
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
+            'title' => 'Obra sin ISBN',
+            'isbn' => null,
+        ]);
     }
 
-    public function test_stock_casts_to_integer(): void
+    public function test_book_persists_the_bibliographic_fields(): void
     {
-        $book = Book::factory()->create(['stock' => '7']);
+        $book = Book::create([
+            'title' => 'Rayuela',
+            'edition' => '2a edición',
+            'publication_city' => 'Cumaná',
+            'publisher' => 'Editorial Institucional',
+            'publication_year' => '1963',
+            'page_count' => '736',
+            'volume' => 'Tomo I',
+            'isbn' => '9780307474728',
+            'observations' => 'Primera impresión.',
+            'dewey_cutter' => '863.6 C828',
+            'imagen_portada' => 'portadas/rayuela.webp',
+        ]);
 
-        $this->assertSame(7, $book->refresh()->stock);
+        $book->refresh();
+
+        $this->assertSame('Rayuela', $book->title);
+        $this->assertSame('2a edición', $book->edition);
+        $this->assertSame('Cumaná', $book->publication_city);
+        $this->assertSame('Editorial Institucional', $book->publisher);
+        $this->assertSame(1963, $book->publication_year);
+        $this->assertSame(736, $book->page_count);
+        $this->assertSame('Tomo I', $book->volume);
+        $this->assertSame('9780307474728', $book->isbn);
+        $this->assertSame('Primera impresión.', $book->observations);
+        $this->assertSame('863.6 C828', $book->dewey_cutter);
+        $this->assertSame('portadas/rayuela.webp', $book->imagen_portada);
+    }
+
+    public function test_books_table_matches_the_target_columns(): void
+    {
+        $columns = DB::getSchemaBuilder()->getColumnListing('books');
+
+        $this->assertEqualsCanonicalizing([
+            'id',
+            'book_collection_id',
+            'title',
+            'edition',
+            'publication_city',
+            'publisher',
+            'publication_year',
+            'page_count',
+            'volume',
+            'isbn',
+            'observations',
+            'dewey_cutter',
+            'imagen_portada',
+            'created_at',
+            'updated_at',
+            'deleted_at',
+        ], $columns);
+
+        $this->assertNotContains('titulo', $columns);
+        $this->assertNotContains('descripcion', $columns);
+        $this->assertNotContains('stock', $columns);
+        $this->assertNotContains('estado', $columns);
     }
 
     public function test_belongs_to_many_authors(): void
@@ -52,7 +114,8 @@ class BookTest extends TestCase
     public function test_belongs_to_collection_with_trashed(): void
     {
         $collection = BookCollection::factory()->create();
-        $book = Book::factory()->create(['book_collection_id' => $collection->id]);
+        $book = Book::factory()->create();
+        DB::table('books')->where('id', $book->id)->update(['book_collection_id' => $collection->id]);
         $collection->delete();
 
         $this->assertNotNull($book->refresh()->collection);
@@ -64,7 +127,7 @@ class BookTest extends TestCase
         $book = Book::factory()->create();
         BookCopy::factory()->create(['book_id' => $book->id]);
 
-        $this->assertCount(1, $book->copies);
+        $this->assertCount(1, $book->fresh()->copies);
     }
 
     public function test_soft_deletes_book(): void
@@ -76,13 +139,13 @@ class BookTest extends TestCase
         $this->assertNull(Book::find($book->id));
     }
 
-    public function test_filtered_query_searches_titulo_and_isbn(): void
+    public function test_filtered_query_searches_title_and_isbn(): void
     {
-        $service = app(\App\Services\BookService::class);
-        Book::factory()->create(['titulo' => 'Rayuela Única', 'isbn' => '978-1111111111']);
-        Book::factory()->create(['titulo' => 'Otro Título', 'isbn' => '978-2222222222']);
+        $service = app(BookService::class);
+        Book::factory()->create(['title' => 'Rayuela Única', 'isbn' => '9781111111111']);
+        Book::factory()->create(['title' => 'Otro Título', 'isbn' => '9782222222222']);
 
         $this->assertEquals(1, $service->filteredQuery('rayuela')->count());
-        $this->assertEquals(1, $service->filteredQuery('978-2222222222')->count());
+        $this->assertEquals(1, $service->filteredQuery('9782222222222')->count());
     }
 }
