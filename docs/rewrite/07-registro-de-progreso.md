@@ -13,11 +13,11 @@
 | Fecha | 2026-11-30 |
 | Fase en curso | F3 en curso (T1 cerrada) |
 | Rama activa | `rewrite/f3-donaciones` |
-| Última tarea cerrada | F3-T3 |
-| Tareas cerradas | 21 / 56 |
+| Última tarea cerrada | F3-T4 |
+| Tareas cerradas | 22 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 349/349, 957 aserciones (F3-T3) |
-| Próxima tarea habilitada | F3-T4 |
+| Suite de tests | 361/361, 1004 aserciones (F3-T4) |
+| Próxima tarea habilitada | F3-T5 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -49,6 +49,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F3-T1 | Completada | agente | `1002532` | `donor_type`/`phone`/`email`; retirados `status`/`disable`; CHECK pgsql; 339/339 tests |
 | 2026-11-30 | F3-T2 | Completada | agente | `0475e71` | Tabla `donations` con FKs, 4 CHECK pgsql y regla monetaria; 339/339 tests |
 | 2026-11-30 | F3-T3 | Completada | agente | `a66c0e5` | `Donation` con constantes/casts/scopes, relaciones y factories; 349/349 tests |
+| 2026-11-30 | F3-T4 | Completada | agente | `bd9d4be` | 5 rutas CU-14, permisos separados, `DonationService` y 12 tests; 361/361 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
