@@ -156,12 +156,17 @@ humana: 4–6 semanas si se revisa a diario.
 > FK de `legacy_fines` hacia `transactions`/`loans` se resuelven en F7-T2.
 
 ### G6 — Reportes, historial y lector
-- [ ] `GeneradorReportes` + `FormateadorPdf` + `FormateadorExcel`.
-- [ ] Reportes solo para Director (`manage_reports`).
-- [ ] Historial consultable (CU-19) con `consult_history`.
-- [ ] Perfil del Lector con estado, sanciones y lecturas (CU-07).
-- [ ] Lector ve catálogo y disponibilidad (CU-04/05).
-- [ ] Verificación Playwright de las 5 pantallas nuevas.
+- [x] `GeneradorReportes` + `FormateadorPdf` + `FormateadorExcel`.
+- [x] Reportes solo para Director (`manage_reports`).
+- [x] Historial consultable (CU-19) con `consult_history`.
+- [x] Perfil del Lector con estado, sanciones y lecturas (CU-07).
+- [x] Lector ve catálogo y disponibilidad (CU-04/05).
+- [x] Verificación Playwright de las 5 pantallas nuevas.
+
+> **Estado:** G6 **aprobado con observaciones** el 2026-11-30. Evidencia en
+> [`informes/fase-6-cierre.md`](informes/fase-6-cierre.md). Observaciones: la
+> validación de formularios Blade usa 302 + errores de sesión en lugar de 422;
+> los datos de demostración de Playwright no están versionados.
 
 ### G7 — Cierre
 - [ ] Comparación automática esquema ↔ diccionario sin diferencias no

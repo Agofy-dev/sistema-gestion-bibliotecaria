@@ -191,8 +191,11 @@ final class GeneradorReportes
 
 ## Gate G6
 
-- [ ] `GeneradorReportes` + PDF/Excel operativos.
-- [ ] CU-18 y CU-19 solo para Director.
-- [ ] CU-07 con aislamiento por usuario.
-- [ ] CU-04/05 operables por el Lector.
-- [ ] Suite y Playwright verdes.
+- [x] `GeneradorReportes` + PDF/Excel operativos.
+- [x] CU-18 y CU-19 solo para Director.
+- [x] CU-07 con aislamiento por usuario.
+- [x] CU-04/05 operables por el Lector.
+- [x] Suite y Playwright verdes.
+
+> **Estado:** G6 aprobado con observaciones el 2026-11-30. Evidencia en
+> [`../informes/fase-6-cierre.md`](../informes/fase-6-cierre.md).
