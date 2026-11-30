@@ -139,7 +139,7 @@ Detalle: [fase-4-lecturas-e-inspecciones.md](fase-4-lecturas-e-inspecciones.md)
 
 Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 
-- [~] **F5-T1** · Crear `incidents` — deps: G4 · @agente 2026-11-30
+- [x] **F5-T1** · Crear `incidents` — deps: G4 · `e4cef73`
 - [ ] **F5-T2** · Crear `sanction_rules` y `sanction_rule_permissions` — deps: G4
 - [ ] **F5-T3** · Crear `sanctions` y `sanction_permissions` — deps: F5-T1, F5-T2
 - [ ] **F5-T4** · Modelos de sanciones y `SanctionRuleSeeder` — deps: F5-T1…F5-T3
