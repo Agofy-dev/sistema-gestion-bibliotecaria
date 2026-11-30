@@ -1,6 +1,6 @@
-<x-guest-layout>
+<x-guest-layout title="Confirmar contraseña">
     <div class="mb-5 text-center">
-        <h1 class="font-serif text-xl font-bold text-[#373222]">Confirmar contraseña</h1>
+        <h1 class="font-serif text-xl font-bold text-ink">Confirmar contraseña</h1>
         <p class="mt-1 text-sm text-muted">Esta es un área segura del sistema. Confirma tu contraseña para continuar.</p>
     </div>
 

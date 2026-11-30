@@ -1,6 +1,6 @@
-<x-guest-layout>
+<x-guest-layout title="Recuperar contraseña">
     <div class="mb-5 text-center">
-        <h1 class="font-serif text-xl font-bold text-[#373222]">Recuperar contraseña</h1>
+        <h1 class="font-serif text-xl font-bold text-ink">Recuperar contraseña</h1>
         <p class="mt-1 text-sm text-muted">Te enviaremos un enlace para crear una nueva contraseña.</p>
     </div>
 
@@ -39,7 +39,7 @@
             </x-primary-button>
 
             <div class="text-right">
-                <a class="rounded-md text-sm font-medium text-[#5c3e21] underline hover:text-[#373222] focus:outline-none focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-2" href="{{ route('login') }}">
+                <a class="rounded-md text-sm font-medium text-coffee underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-coffee focus:ring-offset-2" href="{{ route('login') }}">
                     {{ __('Volver al inicio de sesión') }}
                 </a>
             </div>

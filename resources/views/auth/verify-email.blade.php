@@ -1,10 +1,10 @@
-<x-guest-layout>
+<x-guest-layout title="Verificar correo electrónico">
     <div class="mb-5 text-center">
-        <h1 class="font-serif text-xl font-bold text-[#373222]">Verifica tu correo electrónico</h1>
+        <h1 class="font-serif text-xl font-bold text-ink">Verifica tu correo electrónico</h1>
         <p class="mt-1 text-sm text-muted">Solo falta un paso para activar tu cuenta.</p>
     </div>
 
-    <div class="mb-4 text-sm leading-relaxed text-[#373222]">
+    <div class="mb-4 text-sm leading-relaxed text-ink">
         {{ __('Gracias por registrarte. Antes de comenzar, verifica tu dirección de correo electrónico haciendo clic en el enlace que acabamos de enviarte. Si no recibiste el correo, con gusto te enviaremos otro.') }}
     </div>
 
@@ -26,7 +26,7 @@
         <form method="POST" action="{{ route('logout') }}" class="text-right">
             @csrf
 
-            <button type="submit" class="rounded-md text-sm font-medium text-[#5c3e21] underline hover:text-[#373222] focus:outline-none focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-2">
+            <button type="submit" class="rounded-md text-sm font-medium text-coffee underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-coffee focus:ring-offset-2">
                 {{ __('Cerrar sesión') }}
             </button>
         </form>

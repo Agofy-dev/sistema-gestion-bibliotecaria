@@ -1,6 +1,6 @@
-<x-guest-layout>
+<x-guest-layout title="Crear cuenta">
     <div class="mb-5 text-center">
-        <h1 class="font-serif text-xl font-bold text-[#373222]">Crear cuenta</h1>
+        <h1 class="font-serif text-xl font-bold text-ink">Crear cuenta</h1>
         <p class="mt-1 text-sm text-muted">Registra tus datos para solicitar el acceso a la biblioteca.</p>
     </div>
 
@@ -199,7 +199,7 @@
             </x-primary-button>
 
             <div class="text-right">
-                <a class="rounded-md text-sm font-medium text-[#5c3e21] underline hover:text-[#373222] focus:outline-none focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-2" href="{{ route('login') }}">
+                <a class="rounded-md text-sm font-medium text-coffee underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-coffee focus:ring-offset-2" href="{{ route('login') }}">
                     {{ __('¿Ya tienes cuenta? Inicia sesión') }}
                 </a>
             </div>

@@ -1,67 +1,56 @@
+@props(['title' => null])
+
+@php
+    // APP_NAME sigue en "Laravel" en el entorno local; el nombre institucional es la fuente de verdad
+    // para el título del documento mientras no se ajuste la configuración.
+    $institutionalName = 'Biblioteca Literaria Casa Ramos Sucre';
+    $pageTitle = $title ? $title.' · '.$institutionalName : $institutionalName;
+@endphp
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="description" content="Acceso al sistema de gestión de la Biblioteca Literaria Casa Ramos Sucre, casa natal del escritor José Antonio Ramos Sucre en Cumaná, Venezuela.">
 
-        <title>{{ config('app.name', 'Biblioteca Casa Ramos Sucre') }}</title>
+        <title>{{ $pageTitle }}</title>
+
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
         <!-- Fuentes -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|playfair-display:600,700&display=swap" rel="stylesheet" />
 
         <!-- Scripts y Estilos (Vite) -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-[#2c2825] bg-[#c3b8a4]">
+    <body class="font-sans antialiased text-ink bg-[#c3b8a4]">
         <!-- Fondo con la Fachada de la Casa Ramos Sucre -->
         <div class="min-h-screen flex flex-col justify-center items-center bg-cover bg-center bg-no-repeat p-4"
             style="background-image: url('{{ asset('images/layout-sin-marca-de-agua.png') }}');">
 
-            <!-- Tarjeta Principal (Fondo #f3edd9 uniforme con el logo) -->
-            <div class="w-full max-w-[420px] bg-[#f3edd9] rounded-2xl shadow-2xl p-6 sm:p-7 border border-[#e2d6be]">
-                
-                <!-- ENCABEZADO INSTITUCIONAL -->
-                <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#e2d6be]">
-                    <!-- Escudo UDO -->
-                    <img src="{{ asset('images/Escudo-UDO.png') }}" 
-                        alt="Escudo UDO" 
-                        class="h-12 w-auto object-contain mix-blend-multiply">
+            <main class="w-full max-w-[420px]">
+                <!-- Tarjeta Principal (pergamino uniforme con el logotipo institucional) -->
+                <div class="bg-guest-parchment rounded-2xl shadow-2xl p-6 sm:p-7 border border-line">
 
-                    <!-- Logo Casa Ramos Sucre (Fusionado perfectamente con el fondo) -->
-                    <div class="flex justify-center items-center px-1 flex-1">
-                        <a href="{{ url('/') }}" title="Volver al inicio" class="inline-block transition-transform hover:scale-105">
-                            <img src="{{ asset('images/LOGO-CASA-RAMOS-SUCRE.png') }}" alt="Casa Ramos Sucre" class="h-16 w-auto">
-                        </a>
+                    <!-- LOCKUP INSTITUCIONAL (escudo, logotipo, nombre y sede en un solo bloque) -->
+                    <a href="{{ url('/') }}"
+                        class="block rounded-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-guest-parchment"
+                        title="Volver al inicio"
+                        aria-label="Inicio de la Biblioteca Literaria Casa Ramos Sucre">
+                        <x-institutional-brand />
+                    </a>
+
+                    <!-- CONTENIDO DINÁMICO (LOGIN / REGISTRO / RECUPERACIÓN) -->
+                    <div class="mt-5 border-t border-line pt-5">
+                        {{ $slot }}
                     </div>
 
-                    <!-- Retrato Ramos Sucre -->
-                    <img src="{{ asset('images/Fotografia-Ramos-Sucre.jpg') }}" 
-                        alt="José Antonio Ramos Sucre" 
-                        class="h-12 w-10 object-cover rounded border border-[#c8bead] shadow-xs">
                 </div>
-
-                <!-- TEXTO DE BIENVENIDA -->
-                <div class="text-center mb-4 mt-1">
-                    <h2 class="font-serif font-bold text-xs sm:text-sm uppercase tracking-widest text-[#4a4237]">
-                        Biblioteca Literaria Casa Ramos Sucre
-                    </h2>
-                </div>
-
-                <!-- CONTENIDO DINÁMICO (LOGIN / REGISTRO) -->
-                <div>
-                    {{ $slot }}
-                </div>
-
-                <!-- DIRECCIÓN PIE DE PÁGINA -->
-                <div class="mt-6 pt-3 border-t border-[#e2d6be] text-center">
-                    <p class="text-xs text-[#5c3e21] font-semibold text-center mt-4">
-                        Casa Ramos Sucre, Calle Sucre, Nº 29. Frente a la Iglesia Santa Inés.
-                    </p>
-                </div>
-
-            </div>
+            </main>
         </div>
     </body>
 </html>

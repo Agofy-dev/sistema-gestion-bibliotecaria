@@ -1,6 +1,6 @@
-<x-guest-layout>
+<x-guest-layout title="Iniciar sesión">
     <div class="mb-5 text-center">
-        <h1 class="font-serif text-xl font-bold text-[#373222]">Iniciar sesión</h1>
+        <h1 class="font-serif text-xl font-bold text-ink">Iniciar sesión</h1>
         <p class="mt-1 text-sm text-muted">Ingresa tus credenciales para acceder al sistema.</p>
     </div>
 
@@ -52,12 +52,12 @@
 
         <!-- Recordarme -->
         <div class="mt-4">
-            <label for="remember_me" class="inline-flex items-center gap-2 text-sm text-[#5c3e21]">
+            <label for="remember_me" class="inline-flex items-center gap-2 text-sm text-coffee">
                 <input
                     id="remember_me"
                     type="checkbox"
                     name="remember"
-                    class="rounded border-[#d1c9b8] bg-[#fcfbfa] text-[#4a432e] shadow-sm focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-0"
+                    class="rounded border-line-strong bg-parchment text-primary shadow-sm focus:ring-2 focus:ring-coffee focus:ring-offset-0"
                 >
                 <span>{{ __('Recordarme') }}</span>
             </label>
@@ -71,7 +71,7 @@
 
             @if (Route::has('password.request'))
                 <div class="text-right">
-                    <a class="rounded-md text-sm font-medium text-[#5c3e21] underline hover:text-[#373222] focus:outline-none focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-2" href="{{ route('password.request') }}">
+                    <a class="rounded-md text-sm font-medium text-coffee underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-coffee focus:ring-offset-2" href="{{ route('password.request') }}">
                         {{ __('¿Olvidaste tu contraseña?') }}
                     </a>
                 </div>
