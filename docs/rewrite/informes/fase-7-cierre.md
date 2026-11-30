@@ -4,7 +4,7 @@
 - **Rama:** `rewrite/f7-cierre` (sin merge a `develop`)
 - **Fase:** F7 · Limpieza y cierre
 - **Tareas:** F7-T1…F7-T6 (6/6)
-- **Gate:** G7
+- **Gate:** G7 — **APROBADO CON OBSERVACIONES** (deuda no bloqueante en §7)
 
 ## 1. Tareas completadas
 
