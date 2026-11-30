@@ -1,37 +1,43 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-paper py-10">
+        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <div class="bg-[#faf6ee] p-8 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div class="mb-6 border-b border-[#e2dcce] pb-4">
-                    <h2 class="text-2xl font-bold text-[#373222] font-serif">
-                        Crear Nuevo Libro
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Complete los campos requeridos para registrar un nuevo libro en la plataforma.
-                    </p>
-                </div>
+            <x-page-header
+                eyebrow="Acervo y catálogo"
+                title="Registrar un libro"
+                description="Complete los campos requeridos para registrar un nuevo libro en la plataforma.">
+                @slot('breadcrumb')
+                    <a href="{{ route('books.index') }}"
+                        class="inline-flex items-center gap-1.5 text-muted transition-colors duration-150 hover:text-coffee">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Volver al catálogo de libros
+                    </a>
+                @endslot
+            </x-page-header>
 
+            <x-panel>
                 <form method="POST" action="{{ route('books.store') }}" class="space-y-6">
                     @csrf
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div class="md:col-span-2">
-                            <label for="titulo" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Título *</label>
+                            <label for="titulo" class="block text-xs font-bold uppercase tracking-wider text-primary">Título *</label>
                             <x-text-input id="titulo" name="titulo" type="text" value="{{ old('titulo') }}" class="mt-1 block w-full" required autofocus />
                             <x-input-error :messages="$errors->get('titulo')" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="isbn" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">ISBN *</label>
+                            <label for="isbn" class="block text-xs font-bold uppercase tracking-wider text-primary">ISBN *</label>
                             <x-text-input id="isbn" name="isbn" type="text" value="{{ old('isbn') }}" class="mt-1 block w-full" required />
                             <x-input-error :messages="$errors->get('isbn')" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="book_collection_id" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Colección</label>
+                            <label for="book_collection_id" class="block text-xs font-bold uppercase tracking-wider text-primary">Colección</label>
                             <select id="book_collection_id" name="book_collection_id"
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                                class="mt-1 block w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Sin colección</option>
                                 @foreach ($collections as $collection)
                                     <option value="{{ $collection->id }}" {{ old('book_collection_id') == $collection->id ? 'selected' : '' }}>
@@ -43,16 +49,16 @@
                         </div>
 
                         <div class="md:col-span-2">
-                            <label for="descripcion" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Descripción</label>
+                            <label for="descripcion" class="block text-xs font-bold uppercase tracking-wider text-primary">Descripción</label>
                             <textarea id="descripcion" name="descripcion" rows="3"
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">{{ old('descripcion') }}</textarea>
+                                class="mt-1 block w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">{{ old('descripcion') }}</textarea>
                             <x-input-error :messages="$errors->get('descripcion')" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="authors" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Autores</label>
+                            <label for="authors" class="block text-xs font-bold uppercase tracking-wider text-primary">Autores</label>
                             <select id="authors" name="authors[]" multiple
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                                class="mt-1 block w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 @foreach ($authors as $author)
                                     <option value="{{ $author->id }}" {{ in_array($author->id, old('authors', [])) ? 'selected' : '' }}>
                                         {{ $author->name }}
@@ -63,9 +69,9 @@
                         </div>
 
                         <div>
-                            <label for="categories" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Categorías</label>
+                            <label for="categories" class="block text-xs font-bold uppercase tracking-wider text-primary">Categorías</label>
                             <select id="categories" name="categories[]" multiple
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                                class="mt-1 block w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}" {{ in_array($category->id, old('categories', [])) ? 'selected' : '' }}>
                                         {{ $category->name }}
@@ -76,15 +82,15 @@
                         </div>
 
                         <div>
-                            <label for="stock" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Stock *</label>
+                            <label for="stock" class="block text-xs font-bold uppercase tracking-wider text-primary">Stock *</label>
                             <x-text-input id="stock" name="stock" type="number" min="0" value="{{ old('stock', 0) }}" class="mt-1 block w-full" required />
                             <x-input-error :messages="$errors->get('stock')" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="estado" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Estado *</label>
+                            <label for="estado" class="block text-xs font-bold uppercase tracking-wider text-primary">Estado *</label>
                             <select id="estado" name="estado" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                                class="mt-1 block w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="disponible" {{ old('estado', 'disponible') == 'disponible' ? 'selected' : '' }}>Disponible</option>
                                 <option value="prestado" {{ old('estado') == 'prestado' ? 'selected' : '' }}>Prestado</option>
                                 <option value="reservado" {{ old('estado') == 'reservado' ? 'selected' : '' }}>Reservado</option>
@@ -94,26 +100,26 @@
                         </div>
 
                         <div class="md:col-span-2">
-                            <label for="imagen_portada" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Imagen de portada (URL o ruta)</label>
+                            <label for="imagen_portada" class="block text-xs font-bold uppercase tracking-wider text-primary">Imagen de portada (URL o ruta)</label>
                             <x-text-input id="imagen_portada" name="imagen_portada" type="text" value="{{ old('imagen_portada') }}" class="mt-1 block w-full" />
                             <x-input-error :messages="$errors->get('imagen_portada')" class="mt-2" />
                         </div>
                     </div>
 
-                    <!-- Botones -->
-                    <div class="flex items-center justify-end space-x-4 pt-4 border-t border-[#e2dcce]">
+                    {{-- Botones --}}
+                    <div class="flex items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('books.index') }}"
-                            class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 
                         <button type="submit"
-                                class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">
-                            Guardar Libro
+                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                            Guardar libro
                         </button>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
         </div>
     </div>

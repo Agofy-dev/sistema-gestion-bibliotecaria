@@ -1,6 +1,25 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    @php
+        $searchValue = $search ?? request('search');
+        $selectedAuthor = $authorId ?? request('author_id');
+        $selectedCategory = $categoryId ?? request('category_id');
+        $selectedEstado = $estado ?? request('estado');
+
+        $hasFilters = ($searchValue !== '' && $searchValue !== null)
+            || $selectedAuthor
+            || $selectedCategory
+            || $selectedEstado;
+
+        $estadoVariants = [
+            'disponible' => 'success',
+            'prestado' => 'warning',
+            'reservado' => 'info',
+            'inactivo' => 'neutral',
+        ];
+    @endphp
+
+    <div class="min-h-screen bg-paper py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
                 <x-alert type="success" :message="session('success')" />
@@ -10,85 +29,91 @@
                 <x-alert type="error" :message="session('error')" />
             @endif
 
-            <!-- Encabezado de la página -->
-            <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div>
-                    <h2 class="text-2xl font-bold text-[#373222] tracking-wide">
-                        Gestión de Libros
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Administre el catálogo de libros registrados en la biblioteca.
-                    </p>
-                </div>
-
-                <div class="mt-4 sm:mt-0">
-                    @if(Auth::user()->hasPermission('books', 'create'))
+            {{-- Encabezado de la página --}}
+            <x-page-header
+                eyebrow="Acervo y catálogo"
+                title="Gestión de libros"
+                description="Administre el catálogo de libros registrados en la biblioteca.">
+                @if (Auth::user()->hasPermission('books', 'create'))
+                    @slot('actions')
                         <a href="{{ route('books.create') }}"
-                            class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
-                            <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            class="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
-                            Nuevo Libro
+                            Nuevo libro
                         </a>
-                    @endif
-                </div>
-            </div>
+                    @endslot
+                @endif
+            </x-page-header>
 
-            <!-- Buscador y Filtros de Libros -->
-            <div class="bg-white p-4 rounded-lg shadow-sm border border-[#e2dcce]">
+            {{-- Buscador y filtros --}}
+            <x-panel :padded="false" class="p-4">
                 <form action="{{ route('books.index') }}" method="GET" class="flex flex-col gap-3">
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Buscar por título o ISBN..."
-                            class="flex-1 rounded-md border-[#d1c9b8] shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-sm text-[#373222] placeholder-[#7c735a]" />
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <label for="books-search" class="sr-only">Buscar libros</label>
+                        <input type="text" id="books-search" name="search" value="{{ $searchValue }}"
+                            placeholder="Buscar por título o ISBN..."
+                            class="flex-1 rounded-md border-line-strong bg-white text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                         <div class="flex gap-2">
                             <button type="submit"
-                                class="inline-flex items-center px-4 py-2 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
+                                class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                                 Buscar
                             </button>
-                            @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null || ($authorId ?? request('author_id')) || ($categoryId ?? request('category_id')) || ($estado ?? request('estado')))
+                            @if ($hasFilters)
                                 <a href="{{ route('books.index') }}"
-                                    class="inline-flex items-center px-4 py-2 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
+                                    class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                                     Limpiar
                                 </a>
                             @endif
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select name="author_id"
-                            class="rounded-md border-[#d1c9b8] shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-sm text-[#373222] bg-[#fcfbfa]">
-                            <option value="">Todos los autores</option>
-                            @foreach ($authors as $author)
-                                <option value="{{ $author->id }}" @selected(($authorId ?? request('author_id')) == $author->id)>
-                                    {{ $author->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <select name="category_id"
-                            class="rounded-md border-[#d1c9b8] shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-sm text-[#373222] bg-[#fcfbfa]">
-                            <option value="">Todas las categorías</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @selected(($categoryId ?? request('category_id')) == $category->id)>
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <select name="estado"
-                            class="rounded-md border-[#d1c9b8] shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-sm text-[#373222] bg-[#fcfbfa]">
-                            <option value="">Todos los estados</option>
-                            <option value="disponible" @selected(($estado ?? request('estado')) == 'disponible')>Disponible</option>
-                            <option value="prestado" @selected(($estado ?? request('estado')) == 'prestado')>Prestado</option>
-                            <option value="reservado" @selected(($estado ?? request('estado')) == 'reservado')>Reservado</option>
-                            <option value="inactivo" @selected(($estado ?? request('estado')) == 'inactivo')>Inactivo</option>
-                        </select>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
+                            <label for="books-author" class="sr-only">Filtrar por autor</label>
+                            <select id="books-author" name="author_id"
+                                class="w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                <option value="">Todos los autores</option>
+                                @foreach ($authors as $author)
+                                    <option value="{{ $author->id }}" @selected($selectedAuthor == $author->id)>
+                                        {{ $author->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="books-category" class="sr-only">Filtrar por categoría</label>
+                            <select id="books-category" name="category_id"
+                                class="w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                <option value="">Todas las categorías</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" @selected($selectedCategory == $category->id)>
+                                        {{ $category->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="books-estado" class="sr-only">Filtrar por estado</label>
+                            <select id="books-estado" name="estado"
+                                class="w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                <option value="">Todos los estados</option>
+                                <option value="disponible" @selected($selectedEstado == 'disponible')>Disponible</option>
+                                <option value="prestado" @selected($selectedEstado == 'prestado')>Prestado</option>
+                                <option value="reservado" @selected($selectedEstado == 'reservado')>Reservado</option>
+                                <option value="inactivo" @selected($selectedEstado == 'inactivo')>Inactivo</option>
+                            </select>
+                        </div>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
-            <!-- Tabla de Libros -->
-            <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
+            {{-- Tabla de libros --}}
+            <x-panel :padded="false">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left text-[#373222]">
-                        <thead class="text-xs uppercase bg-[#e3ded1] text-[#4a432e] font-bold border-b border-[#d1c9b8]">
+                    <table class="w-full text-left text-sm text-ink">
+                        <caption class="sr-only">Listado de libros registrados en el catálogo</caption>
+                        <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
                                 <th scope="col" class="px-6 py-4">Título</th>
@@ -98,75 +123,69 @@
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#eee9de]">
+                        <tbody class="divide-y divide-line">
                             @forelse ($books as $book)
-                                <tr class="hover:bg-[#faf8f5] transition duration-150">
-                                    <td class="px-6 py-4 font-bold text-[#5c3e21]">
+                                <tr class="transition duration-150 hover:bg-paper">
+                                    <td class="px-6 py-4 font-bold text-coffee">
                                         #{{ $book->id }}
                                     </td>
-                                    <td class="px-6 py-4 font-semibold text-[#2c281d]">
+                                    <td class="px-6 py-4 font-semibold text-primary-active">
                                         {{ $book->titulo }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-[#5c3e21]">
+                                    <td class="px-6 py-4 text-sm text-coffee">
                                         {{ $book->isbn }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-[#373222]">
+                                    <td class="px-6 py-4 text-sm text-ink">
                                         {{ $book->stock }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        @if ($book->estado === 'disponible')
-                                            <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
-                                                Disponible
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#7f1d1d] bg-[#fde8e8] border border-[#f5b5b5] rounded-full shadow-sm">
-                                                {{ ucfirst($book->estado) }}
-                                            </span>
-                                        @endif
+                                        <x-status-badge :variant="$estadoVariants[$book->estado] ?? 'neutral'">
+                                            {{ ucfirst($book->estado) }}
+                                        </x-status-badge>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
-                                        <div class="flex justify-center items-center space-x-3">
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-wrap items-center justify-center gap-2">
                                             @if(Auth::user()->hasPermission('books', 'read'))
-                                                <a href="{{ route('books.show', $book) }}"
-                                                    class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
+                                                <x-action-link :href="route('books.show', $book)">
                                                     Ver
-                                                </a>
-                                            @endif
-
-                                            @if(Auth::user()->hasPermission('books', 'read') && Auth::user()->hasPermission('books', 'update'))
-                                                <span class="text-[#d1c9b8]">|</span>
+                                                </x-action-link>
                                             @endif
 
                                             @if(Auth::user()->hasPermission('books', 'update'))
-                                                <a href="{{ route('books.edit', $book) }}"
-                                                    class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
+                                                <x-action-link :href="route('books.edit', $book)" variant="edit">
                                                     Editar
-                                                </a>
-                                            @endif
-
-                                            @if(Auth::user()->hasPermission('books', 'update') && Auth::user()->hasPermission('books', 'delete'))
-                                                <span class="text-[#d1c9b8]">|</span>
+                                                </x-action-link>
                                             @endif
 
                                             @if(Auth::user()->hasPermission('books', 'delete'))
-                                                <form action="{{ route('books.destroy', $book) }}" method="POST" onsubmit="return confirm('¿Está seguro de eliminar este libro?');" class="inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="text-red-700 hover:text-red-900 font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
-                                                        Eliminar
-                                                    </button>
-                                                </form>
+                                                <x-action-link :href="route('books.destroy', $book)" variant="delete"
+                                                    method="DELETE" confirm="¿Está seguro de eliminar este libro?">
+                                                    Eliminar
+                                                </x-action-link>
                                             @endif
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-8 text-center text-[#7c735a]">
-                                        @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null || ($authorId ?? request('author_id')) || ($categoryId ?? request('category_id')) || ($estado ?? request('estado')))
-                                            No se encontraron libros para los filtros aplicados.
+                                    <td colspan="6" class="px-6 py-4">
+                                        @if ($hasFilters)
+                                            <x-empty-state
+                                                title="Sin resultados"
+                                                description="No se encontraron libros para los filtros aplicados. Ajuste la búsqueda o límpiela para ver todo el catálogo." />
                                         @else
-                                            No se encontraron libros registrados en la base de datos.
+                                            <x-empty-state
+                                                title="Aún no hay libros registrados"
+                                                description="No se encontraron libros registrados en la base de datos.">
+                                                @if (Auth::user()->hasPermission('books', 'create'))
+                                                    @slot('action')
+                                                        <a href="{{ route('books.create') }}"
+                                                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                                                            Registrar el primer libro
+                                                        </a>
+                                                    @endslot
+                                                @endif
+                                            </x-empty-state>
                                         @endif
                                     </td>
                                 </tr>
@@ -174,12 +193,12 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </x-panel>
 
-            <!-- Paginación -->
-            <div class="bg-white px-6 py-4 rounded-lg shadow-sm border border-[#e2dcce]">
+            {{-- Paginación --}}
+            <x-panel :padded="false" class="px-6 py-4">
                 {{ $books->links() }}
-            </div>
+            </x-panel>
 
         </div>
     </div>
