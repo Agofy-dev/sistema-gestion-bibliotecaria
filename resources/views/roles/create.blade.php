@@ -1,108 +1,120 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <div class="bg-[#faf6ee] p-8 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div class="mb-6 border-b border-[#e2dcce] pb-4">
-                    <h2 class="text-2xl font-bold text-[#373222] font-serif">
-                        Crear Nuevo Rol
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Defina el rol y seleccione los permisos que tendrá asignado.
-                    </p>
-                </div>
+            <x-page-header
+                eyebrow="Administración"
+                title="Crear Nuevo Rol"
+                description="Defina el rol y seleccione los permisos que tendrá asignado.">
+            </x-page-header>
 
+            <x-panel :padded="false" class="p-6 sm:p-8">
                 <form method="POST" action="{{ route('roles.store') }}" class="space-y-6">
                     @csrf
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="key" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Clave (Key) *</label>
-                            <x-text-input id="key" name="key" type="text" value="{{ old('key') }}" class="mt-1 block w-full" required autofocus placeholder="ej: encargado_catalogo" />
-                            <p class="text-xs text-[#7c735a] mt-1">Identificador interno del sistema. Ejemplo: <code>encargado_catalogo</code>. Sin espacios ni caracteres especiales.</p>
-                            <x-input-error :messages="$errors->get('key')" class="mt-2" />
+                            <label for="key" class="block text-xs font-bold uppercase tracking-wider text-coffee">Clave (Key) *</label>
+                            <x-text-input id="key" name="key" type="text" value="{{ old('key') }}" class="mt-1 block w-full" required autofocus placeholder="ej: encargado_catalogo"
+                                :aria-describedby="$errors->has('key') ? 'key-help key-error' : 'key-help'"
+                                aria-invalid="{{ $errors->has('key') ? 'true' : 'false' }}" />
+                            <p id="key-help" class="mt-1 text-xs text-muted">Identificador interno del sistema. Ejemplo: <code>encargado_catalogo</code>. Sin espacios ni caracteres especiales.</p>
+                            <x-input-error :messages="$errors->get('key')" name="key" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required placeholder="ej: Encargado de Catálogo" />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Nombre *</label>
+                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required placeholder="ej: Encargado de Catálogo"
+                                :aria-describedby="$errors->has('name') ? 'name-error' : null"
+                                aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
                         </div>
 
                         <div class="md:col-span-2">
-                            <label for="description" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Descripción *</label>
-                            <x-text-input id="description" name="description" type="text" value="{{ old('description') }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                            <label for="description" class="block text-xs font-bold uppercase tracking-wider text-coffee">Descripción *</label>
+                            <x-text-input id="description" name="description" type="text" value="{{ old('description') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('description') ? 'description-error' : null"
+                                aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('description')" name="description" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="status" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Estado *</label>
+                            <label for="status" class="block text-xs font-bold uppercase tracking-wider text-coffee">Estado *</label>
                             <select id="status" name="status" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                                <option value="1" {{ old('status', '1') == '1' ? 'selected' : '' }}>Activo</option>
-                                <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Inactivo</option>
+                                @if ($errors->has('status')) aria-describedby="status-error" @endif
+                                aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}"
+                                class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
+                                <option value="1" {{ (string) old('status', '1') === '1' ? 'selected' : '' }}>Activo</option>
+                                <option value="0" {{ (string) old('status') === '0' ? 'selected' : '' }}>Inactivo</option>
                             </select>
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('status')" name="status" class="mt-2" />
                         </div>
                     </div>
 
-                    <!-- Permisos -->
-                    <div class="border-t border-[#e2dcce] pt-6" x-data="{ selectedCount: 0, updateCount() { this.selectedCount = document.querySelectorAll('input[name=\"permissions\"]:checked').length; } }">
-                        <div class="flex items-center justify-between mb-1">
-                            <h3 class="text-base font-bold text-[#373222]">Permisos del Rol</h3>
-                            <span class="text-xs font-semibold text-[#5c3e21] bg-[#f3edd9] px-3 py-1 rounded-full border border-[#e2dcce]" x-text="selectedCount + ' permiso(s) seleccionado(s)'"></span>
+                    {{-- Permisos --}}
+                    <div class="border-t border-line pt-6"
+                        x-data="{
+                            selectedCount: {{ count((array) old('permissions', [])) }},
+                            updateCount() {
+                                this.selectedCount = document.querySelectorAll('.permission-checkbox:checked').length;
+                            }
+                        }">
+                        <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base font-bold text-ink">Permisos del Rol</h2>
+                            <span class="rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-semibold text-coffee"
+                                aria-live="polite"
+                                x-text="selectedCount + ' permiso(s) seleccionado(s)'"></span>
                         </div>
-                        <p class="text-xs text-[#6b634b] mt-1 mb-4">Marque o desmarque los permisos de este rol. Use los toggles de módulo para seleccionar todos de una vez.</p>
+                        <p class="mb-4 mt-1 text-xs text-muted">Marque o desmarque los permisos de este rol. Use los toggles de módulo para seleccionar todos de una vez.</p>
 
                         @forelse ($permissions as $module => $modulePermissions)
-                            <div class="mb-4">
-                                <div class="flex items-center justify-between mb-2">
-                                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#5c3e21]">{{ $module }}</h4>
-                                    <label class="flex items-center space-x-2 cursor-pointer">
-                                        <input type="checkbox" 
-                                            class="rounded border-[#d1c9b8] text-[#5c3e21] focus:ring-[#5c3e21]"
-                                            onchange="
-                                                const moduleCheckboxes = document.querySelectorAll('input[data-module=\'{{ $module }}\']');
-                                                moduleCheckboxes.forEach(cb => { cb.checked = this.checked; });
-                                                $el.closest('[x-data]').__x.$data.updateCount();
+                            <div class="permission-module mb-4">
+                                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-coffee">{{ $module }}</h3>
+                                    <label class="flex cursor-pointer items-center gap-2">
+                                        <input type="checkbox"
+                                            class="rounded border-line-strong text-coffee focus:ring-coffee"
+                                            x-on:change="
+                                                const moduleCheckboxes = $el.closest('.permission-module').querySelectorAll('.permission-checkbox');
+                                                moduleCheckboxes.forEach((checkbox) => { checkbox.checked = $event.target.checked; });
+                                                updateCount();
                                             ">
-                                        <span class="text-xs text-[#7c735a] font-medium">Seleccionar todos</span>
+                                        <span class="text-xs font-medium text-muted">Seleccionar todos</span>
                                     </label>
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     @foreach ($modulePermissions as $permission)
-                                        <label class="flex items-center space-x-3 p-3 rounded-md border border-[#d1c9b8] bg-white hover:bg-[#f7f5f0] transition cursor-pointer">
+                                        <label class="flex cursor-pointer items-center gap-3 rounded-md border border-line-strong bg-paper p-3 transition hover:bg-surface-muted">
                                             <input type="checkbox" name="permissions[]" value="{{ $permission->id }}"
-                                                data-module="{{ $module }}"
-                                                class="rounded border-[#d1c9b8] text-[#5c3e21] focus:ring-[#5c3e21]"
+                                                class="permission-checkbox rounded border-line-strong text-coffee focus:ring-coffee"
                                                 {{ in_array($permission->id, old('permissions', [])) ? 'checked' : '' }}
-                                                onchange="$el.closest('[x-data]').__x.$data.updateCount()">
-                                            <span class="text-sm text-[#373222]">{{ $permission->name }}</span>
+                                                x-on:change="updateCount()">
+                                            <span class="text-sm text-ink">{{ $permission->name }}</span>
                                         </label>
                                     @endforeach
                                 </div>
                             </div>
                         @empty
-                            <p class="text-sm text-[#7c735a]">Aún no existen permisos registrados. Cree permisos antes de asignarlos a un rol.</p>
+                            <p class="text-sm text-muted">Aún no existen permisos registrados. Cree permisos antes de asignarlos a un rol.</p>
                         @endforelse
 
-                        <x-input-error :messages="$errors->get('permissions')" class="mt-2" />
+                        <x-input-error :messages="$errors->get('permissions')" name="permissions" class="mt-2" />
                     </div>
 
-                    <!-- Botones -->
-                    <div class="flex items-center justify-end space-x-4 pt-4 border-t border-[#e2dcce]">
+                    {{-- Botones --}}
+                    <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('roles.index') }}"
-                            class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 
                         <button type="submit"
-                                class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">
+                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                             Guardar Rol
                         </button>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
         </div>
     </div>

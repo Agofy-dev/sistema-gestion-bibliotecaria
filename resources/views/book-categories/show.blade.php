@@ -1,73 +1,53 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <!-- Encabezado de la página -->
-            <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div>
-                    <h2 class="text-2xl font-bold text-[#373222] tracking-wide font-serif">
-                        Detalle de la Categoría
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Información registrada de la categoría bibliográfica.
-                    </p>
-                </div>
-
-                <div class="mt-4 sm:mt-0 flex gap-2">
+            <x-page-header
+                eyebrow="Acervo y catálogo"
+                title="Detalle de la Categoría"
+                description="Información registrada de la categoría bibliográfica.">
+                <x-slot name="actions">
                     <a href="{{ route('book-categories.index') }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
+                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                         Volver
                     </a>
                     <a href="{{ route('book-categories.edit', $category) }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
+                       class="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                         Editar
                     </a>
-                </div>
-            </div>
+                </x-slot>
+            </x-page-header>
 
-            <!-- Ficha de la Categoría -->
-            <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#e2dcce] bg-[#faf6ee]">
-                    <h3 class="text-lg font-bold text-[#373222] font-serif">
-                        {{ $category->name }}
-                    </h3>
-                    <p class="text-sm text-[#7c735a]">
-                        Categoría #{{ $category->id }}
-                    </p>
-                </div>
-                <dl class="divide-y divide-[#eee9de]">
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Nombre</dt>
-                        <dd class="sm:col-span-2 text-sm font-semibold text-[#2c281d]">{{ $category->name }}</dd>
+            <x-panel :padded="false" :title="$category->name" :description="'Categoría #'.$category->id">
+                <dl class="divide-y divide-line">
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $category->name }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Código</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#5c3e21]">{{ $category->code }}</dd>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $category->code }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Estado</dt>
-                        <dd class="sm:col-span-2">
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">
                             @if ($category->status)
-                                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
-                                    Activo
-                                </span>
+                                <x-status-badge variant="success" dot>Activo</x-status-badge>
                             @else
-                                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#7f1d1d] bg-[#fde8e8] border border-[#f5b5b5] rounded-full shadow-sm">
-                                    Inactivo
-                                </span>
+                                <x-status-badge variant="neutral" dot>Inactivo</x-status-badge>
                             @endif
                         </dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Registrada</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#7c735a]">{{ $category->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>
+                        <dd class="text-sm text-muted sm:col-span-2">{{ $category->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Actualizada</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#7c735a]">{{ $category->updated_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Actualizada</dt>
+                        <dd class="text-sm text-muted sm:col-span-2">{{ $category->updated_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
                 </dl>
-            </div>
+            </x-panel>
 
         </div>
     </div>
