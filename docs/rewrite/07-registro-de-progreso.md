@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F4 cerrada (siguiente: F5) |
-| Rama activa | `rewrite/f4-lecturas` |
-| Última tarea cerrada | F4-T9 |
-| Tareas cerradas | 34 / 56 |
+| Fase en curso | F5 cerrada (siguiente: F6) |
+| Rama activa | `rewrite/f5-sanciones` |
+| Última tarea cerrada | F5-T10 |
+| Tareas cerradas | 44 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 428/428 SQLite · 432/432 PostgreSQL 17.12 (F4) |
-| Próxima tarea habilitada | F5-T1 |
+| Suite de tests | 480/480 SQLite · 480/480 PostgreSQL 17.12 (F5) |
+| Próxima tarea habilitada | F6-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -78,6 +78,8 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F5-T7 | Completada | agente | `34e0e4b` | `SanctionService` apply/close/expire, 4 rutas, comando `sanctions:expire` diario y vistas con snapshots; Playwright aplicar→levantar; 20 tests |
 | 2026-11-30 | F5-T8 | Completada | agente | `26f458c` | Vista `v_active_restrictions`, `User::activeRestrictions/effectivePermissions`, `hasPermission` resta restricciones y `ReadingService` bloquea con mensaje específico; UI marca RESTRINGIDO; 12 tests |
 | 2026-11-30 | F5-T9 | Completada | agente | `20458ba` | Rename a `legacy_fines` con conteo conservado (2→2 en PostgreSQL); retirados modelo, controlador, requests, resource, servicio, factory, vistas, rutas y tests; dashboard apunta a `sanctions.index`; `/fines` 404 |
+| 2026-11-30 | F5-T10 | Completada | agente | `0723ff1` | 9 casos de aceptación RN-10/RN-11 por HTTP y servicio; suite 480/480 en SQLite y PostgreSQL |
+| 2026-11-30 | F5 | Fase cerrada / G5 | agente | `fase-5-cierre.md` | G5 APROBADO CON OBSERVACIONES: 5 tablas + 5 CHECK + PK compuestas, Director exclusivo, RN-10/11 verdes, `fines` archivada y restricciones efectivas; deuda: catálogo provisional y FK legadas F7-T2 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

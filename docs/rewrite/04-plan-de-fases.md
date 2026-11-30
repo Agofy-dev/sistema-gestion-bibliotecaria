@@ -142,13 +142,18 @@ humana: 4–6 semanas si se revisa a diario.
 > institucional y las tablas legadas quedan dormidas hasta F5-T9/F7-T2.
 
 ### G5 — Incidencias y sanciones
-- [ ] `incidents`, `sanction_rules`, `sanctions` y pivotes creados.
-- [ ] Solo el Director registra incidencias/sanciones.
-- [ ] Incidencia sin sanción queda `SIN_SANCION`.
-- [ ] Sanción guarda snapshots y cierra con `closed_at`/`closed_by_user_id`.
-- [ ] Permisos restringidos por sanción vigente se aplican al Lector.
-- [ ] `fines` archivada como `legacy_fines` (o migrada).
-- [ ] Tests RN-10/RN-11 verdes.
+- [x] `incidents`, `sanction_rules`, `sanctions` y pivotes creados.
+- [x] Solo el Director registra incidencias/sanciones.
+- [x] Incidencia sin sanción queda `SIN_SANCION`.
+- [x] Sanción guarda snapshots y cierra con `closed_at`/`closed_by_user_id`.
+- [x] Permisos restringidos por sanción vigente se aplican al Lector.
+- [x] `fines` archivada como `legacy_fines` (o migrada).
+- [x] Tests RN-10/RN-11 verdes.
+
+> **Estado:** G5 **aprobado con observaciones** el 2026-11-30. Evidencia en
+> [`informes/fase-5-cierre.md`](informes/fase-5-cierre.md). Observaciones: el
+> catálogo inicial de reglas es técnico y requiere validación institucional; las
+> FK de `legacy_fines` hacia `transactions`/`loans` se resuelven en F7-T2.
 
 ### G6 — Reportes, historial y lector
 - [ ] `GeneradorReportes` + `FormateadorPdf` + `FormateadorExcel`.
