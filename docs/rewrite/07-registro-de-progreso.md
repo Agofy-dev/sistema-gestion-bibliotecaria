@@ -12,7 +12,7 @@
 |---|---|
 | Fecha | 2026-11-30 |
 | Fase en curso | F5 cerrada (siguiente: F6) |
-| Rama activa | `rewrite/f5-sanciones` |
+| Rama activa | `develop` (F5 mergeada) |
 | Última tarea cerrada | F5-T10 |
 | Tareas cerradas | 44 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
@@ -80,6 +80,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F5-T9 | Completada | agente | `20458ba` | Rename a `legacy_fines` con conteo conservado (2→2 en PostgreSQL); retirados modelo, controlador, requests, resource, servicio, factory, vistas, rutas y tests; dashboard apunta a `sanctions.index`; `/fines` 404 |
 | 2026-11-30 | F5-T10 | Completada | agente | `0723ff1` | 9 casos de aceptación RN-10/RN-11 por HTTP y servicio; suite 480/480 en SQLite y PostgreSQL |
 | 2026-11-30 | F5 | Fase cerrada / G5 | agente | `fase-5-cierre.md` | G5 APROBADO CON OBSERVACIONES: 5 tablas + 5 CHECK + PK compuestas, Director exclusivo, RN-10/11 verdes, `fines` archivada y restricciones efectivas; deuda: catálogo provisional y FK legadas F7-T2 |
+| 2026-11-30 | F5 | Mergeada en `develop` | dueño | `f40f4d7` | `--no-ff` de `rewrite/f5-sanciones` (31 commits); verificado en `develop`: 480 tests (471 pasan, 9 skip, 1 risky), 114 rutas, `legacy_fines` presente y `fines` ausente |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

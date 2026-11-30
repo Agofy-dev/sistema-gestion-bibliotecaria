@@ -87,6 +87,9 @@ v_active_restrictions → reader_user_id, sanction_id, permission_id, permission
 
 - Rama `rewrite/f5-sanciones` limpia (`git status` sin cambios salvo el
   directorio de referencia visual del dueño, no versionado).
-- **No** se ha mergeado a `develop`; queda para revisión del dueño.
+- **Mergeada en `develop`** con `--no-ff` el 2026-11-30 (`f40f4d7`), autorizado
+  por el dueño. Verificación posterior en `develop`: 480 tests (471 pasan,
+  9 omitidos, 1 risky), 114 rutas, `legacy_fines` presente y `fines` ausente.
+- No se ha publicado en `origin/develop`.
 - Siguiente fase habilitada: **F6 — Reportes, historial y lector** (no
   ejecutada).
