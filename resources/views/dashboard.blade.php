@@ -22,7 +22,7 @@
                 $roleBadgeClasses = $isSuperAdmin
                     ? 'border-[#f59e0b] bg-[#fef3c7] text-[#78350f]'
                     : ($isAdmin
-                        ? 'border-line-strong bg-[#e3ded1] text-primary'
+                        ? 'border-line-strong bg-stone text-primary'
                         : 'border-line-strong bg-parchment text-coffee');
 
                 if ($isSuperAdmin) {

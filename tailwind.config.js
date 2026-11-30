@@ -2,32 +2,33 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 /**
- * Semantic design tokens (identidad "papel envejecido" de la Casa Ramos Sucre).
- * Los nombres son de uso, no de color: permiten cambiar el tono sin tocar las vistas.
+ * Institutional design tokens for Casa Ramos Sucre.
  *
- *   paper          #f7f5f0   fondo principal de página
- *   parchment      #faf6ee   tarjetas, navbar, superficies elevadas
- *   guest-parchment #f3edd9  pergamino de layouts invitado (login/registro)
- *   ink            #373222   texto primario y titulares
- *   muted          #6b634b   texto secundario, metadatos, placeholders
- *   coffee         #5c3e21   enlaces, foco y acentos marrón café
- *   primary        #4a432e   botón primario
- *   primary-hover  #373222   botón primario :hover
- *   primary-active #2c281d   botón primario :active
- *   line           #e2dcce   bordes de tarjetas, separadores suaves
- *   line-strong    #d1c9b8   bordes de inputs y tablas
- *   input          #fcfbfa   superficie de campos de formulario
- *   placeholder    #a39a83   texto de ayuda dentro de los campos
+ * Official brand palette:
+ *   institutional / coffee  #295458   deep teal
+ *   sage                    #A4AD8D   sage green
+ *   carbon / ink            #0A0A0A   primary text
+ *   stone / line            #D9D0C6   warm stone
  *
- * Estados semánticos (cada uno expone DEFAULT = texto/señal, soft = fondo,
- * line = borde, dot = punto indicador):
+ * Neutral paper surfaces are retained only for readable operational layouts.
+ * Semantic aliases (coffee, primary, ink, muted, line) keep existing Blade
+ * classes stable while the whole interface consumes the official palette.
  *
- *   success        #2d5227 / #e7f0e3 / #b8d8b0
- *   warning        #78350f / #fef3c7 / #f59e0b (dot #d97706)
- *   danger         #7f1d1d / #fde8e8 / #f5b5b5
- *                  + solid #dc2626, solid-hover #ef4444, solid-active #b91c1c
- *                    para botones destructivos
- *   info           #1e40af / #dbeafe / #93c5fd
+ *   paper          #f7f5f0   neutral page canvas
+ *   parchment      #faf6ee   neutral elevated surface
+ *   guest-parchment #D9D0C6  institutional stone surface
+ *   ink            #0A0A0A   primary text and headings
+ *   muted          #295458   secondary text and metadata
+ *   coffee         #295458   links, focus and institutional accents
+ *   primary        #295458   primary action
+ *   primary-hover  #0A0A0A   primary action hover
+ *   primary-active #0A0A0A   primary action active
+ *   line           #D9D0C6   borders and separators
+ *   line-strong    #A4AD8D   inputs, tables and active outlines
+ *   input          #ffffff   form control surface
+ *   placeholder    #295458   accessible placeholder text
+ *
+ * States retain their existing semantic colors.
  *
  * @type {import('tailwindcss').Config}
  */
@@ -43,21 +44,25 @@ export default {
             colors: {
                 paper: '#f7f5f0',
                 parchment: '#faf6ee',
-                'guest-parchment': '#f3edd9',
-                ink: '#373222',
-                muted: '#6b634b',
-                coffee: '#5c3e21',
+                'guest-parchment': '#D9D0C6',
+                ink: '#0A0A0A',
+                muted: '#295458',
+                coffee: '#295458',
                 primary: {
-                    DEFAULT: '#4a432e',
-                    hover: '#373222',
-                    active: '#2c281d',
+                    DEFAULT: '#295458',
+                    hover: '#0A0A0A',
+                    active: '#0A0A0A',
                 },
                 line: {
-                    DEFAULT: '#e2dcce',
-                    strong: '#d1c9b8',
+                    DEFAULT: '#D9D0C6',
+                    strong: '#A4AD8D',
                 },
-                input: '#fcfbfa',
-                placeholder: '#a39a83',
+                input: '#ffffff',
+                placeholder: '#295458',
+                institutional: '#295458',
+                sage: '#A4AD8D',
+                carbon: '#0A0A0A',
+                stone: '#D9D0C6',
                 success: {
                     DEFAULT: '#2d5227',
                     soft: '#e7f0e3',

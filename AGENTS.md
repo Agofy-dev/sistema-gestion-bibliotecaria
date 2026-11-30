@@ -60,21 +60,23 @@ ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
 - Iconography: inline Heroicons SVGs (24×24 stroke style).
 - The palette is centralized as semantic Tailwind v3 tokens in `tailwind.config.js` (`paper`, `parchment`, `guest-parchment`, `ink`, `muted`, `coffee`, `primary`, `line`, `input`, `placeholder`, `success`, `warning`, `danger`, `info`). Prefer tokens over arbitrary hex; the canonical values remain below.
 
-### 4. Visual Identity ("aged paper" sepia palette — do NOT break it)
+### 4. Visual Identity (official institutional palette — do NOT break it)
 | Usage | Hex |
 |---|---|
-| Main page background | `#f7f5f0` |
-| Cards/navbar | `#faf6ee`, `#f3edd9` (guest parchment) |
-| Coffee-brown accent (links, focus) | `#5c3e21` |
-| Primary button | `#4a432e` → hover `#373222` → active `#2c281d` |
-| Primary/secondary text | `#373222` / `#6b634b` |
-| Card borders / table-input borders | `#e2dcce` / `#d1c9b8` |
-| Input surface / placeholder | `#fcfbfa` / `#a39a83` |
+| Official deep teal (links, focus, primary actions) | `#295458` |
+| Official sage (active outlines, strong borders) | `#A4AD8D` |
+| Official carbon (primary text and headings) | `#0A0A0A` |
+| Official warm stone (secondary surfaces, borders) | `#D9D0C6` |
+| Neutral page canvas | `#f7f5f0` |
+| Neutral elevated surface | `#faf6ee` |
+| Input surface | `#ffffff` |
 | Success | badge `#e7f0e3`/`#2d5227`/border `#b8d8b0` |
 | Warning | badge `#fef3c7`/`#78350f`/border `#f59e0b` |
 | Danger | badge `#fde8e8`/`#7f1d1d` or red Tailwind buttons |
 | Info | badge `#dbeafe`/`#1e40af`/border `#93c5fd` |
 | SuperAdmin badge | gold `#fef3c7` / `#78350f` / border `#f59e0b` ⭐ |
+
+The semantic tokens `institutional`, `sage`, `carbon` and `stone` expose the official colors directly. Existing aliases (`coffee`, `primary`, `ink`, `muted`, `line`, `guest-parchment`) are mapped to the same official palette so older views remain consistent.
 
 Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Display**
 (600/700, serif headings via `font-serif` class). No dark mode.
