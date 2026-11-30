@@ -42,7 +42,7 @@ class BookCategoryTest extends TestCase
         $this->actingAs($lector)
             ->post('/book-categories', [
                 'name' => 'Categoría Inválida',
-                'code' => 'CAT-9999',
+                'description' => 'Sin permiso.',
             ])
             ->assertForbidden();
 
@@ -67,8 +67,7 @@ class BookCategoryTest extends TestCase
         $response = $this->actingAs($superAdmin)
             ->post('/book-categories', [
                 'name' => 'Novela Histórica',
-                'code' => 'CAT-0001',
-                'status' => 1,
+                'description' => 'Narrativa histórica.',
             ]);
 
         $response
@@ -78,44 +77,37 @@ class BookCategoryTest extends TestCase
 
         $this->assertDatabaseHas('book_categories', [
             'name' => 'Novela Histórica',
-            'code' => 'CAT-0001',
-            'status' => true,
+            'description' => 'Narrativa histórica.',
         ]);
     }
 
-    public function test_name_and_code_are_required_on_creation(): void
+    public function test_name_is_required_on_creation(): void
     {
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-categories', [])
-            ->assertSessionHasErrors(['name', 'code']);
+            ->assertSessionHasErrors(['name']);
 
         $this->assertDatabaseCount('book_categories', 0);
     }
 
-    public function test_code_must_be_unique_ignoring_soft_deleted_records(): void
+    public function test_name_must_be_unique_ignoring_soft_deleted_records(): void
     {
-        BookCategory::factory()->create(['code' => 'CAT-0001']);
-        BookCategory::factory()->create(['code' => 'CAT-0002'])->delete();
+        BookCategory::factory()->create(['name' => 'Categoría Activa']);
+        BookCategory::factory()->create(['name' => 'Categoría Borrada'])->delete();
 
         $admin = $this->createUserWithRole('admin');
 
-        // Un código activo duplicado falla...
         $this->actingAs($admin)
             ->post('/book-categories', [
-                'name' => 'Categoría Duplicada',
-                'code' => 'CAT-0001',
-                'status' => 1,
+                'name' => 'Categoría Activa',
             ])
-            ->assertSessionHasErrors('code');
+            ->assertSessionHasErrors('name');
 
-        // ...pero el código de un registro eliminado (soft delete) puede reutilizarse.
         $this->actingAs($admin)
             ->post('/book-categories', [
-                'name' => 'Categoría Reutilizada',
-                'code' => 'CAT-0002',
-                'status' => 1,
+                'name' => 'Categoría Borrada',
             ])
             ->assertSessionHasNoErrors();
     }
@@ -128,8 +120,7 @@ class BookCategoryTest extends TestCase
         $response = $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
                 'name' => 'Categoría Actualizada',
-                'code' => $category->code,
-                'status' => 0,
+                'description' => $category->description,
             ]);
 
         $response
@@ -138,32 +129,25 @@ class BookCategoryTest extends TestCase
             ->assertSessionHas('success', 'Categoría actualizada correctamente.');
 
         $this->assertSame('Categoría Actualizada', $category->refresh()->name);
-        $this->assertFalse($category->refresh()->status);
     }
 
-    public function test_update_validates_code_against_other_records(): void
+    public function test_update_validates_name_against_other_records(): void
     {
-        $other = BookCategory::factory()->create(['code' => 'CAT-1111']);
-        $category = BookCategory::factory()->create(['code' => 'CAT-2222']);
+        $other = BookCategory::factory()->create(['name' => 'Categoría Ajena']);
+        $category = BookCategory::factory()->create(['name' => 'Categoría Propia']);
         $admin = $this->createUserWithRole('admin');
 
-        // Mantener su propio código es válido...
         $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
-                'name' => $category->name,
-                'code' => 'CAT-2222',
-                'status' => 1,
+                'name' => 'Categoría Propia',
             ])
             ->assertSessionHasNoErrors();
 
-        // ...pero apropiarse del código ajeno no lo es.
         $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
                 'name' => $other->name,
-                'code' => 'CAT-1111',
-                'status' => 1,
             ])
-            ->assertSessionHasErrors('code');
+            ->assertSessionHasErrors('name');
     }
 
     public function test_admin_can_delete_a_category_with_soft_delete(): void
@@ -183,14 +167,12 @@ class BookCategoryTest extends TestCase
 
     public function test_name_must_be_unique_on_creation(): void
     {
-        BookCategory::factory()->create(['name' => 'Novela Única', 'code' => 'CAT-0001']);
+        BookCategory::factory()->create(['name' => 'Novela Única']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-categories', [
                 'name' => 'Novela Única',
-                'code' => 'CAT-0002',
-                'status' => 1,
             ])
             ->assertSessionHasErrors('name');
     }
@@ -203,22 +185,23 @@ class BookCategoryTest extends TestCase
         $this->actingAs($admin)
             ->put("/book-categories/{$category->id}", [
                 'name' => 'Nombre Propio',
-                'code' => $category->code,
-                'status' => 1,
             ])
             ->assertSessionHasNoErrors();
     }
 
     public function test_admin_can_view_a_category(): void
     {
-        $category = BookCategory::factory()->create(['name' => 'Categoría Visible']);
+        $category = BookCategory::factory()->create([
+            'name' => 'Categoría Visible',
+            'description' => 'Descripción visible de la categoría.',
+        ]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->get("/book-categories/{$category->id}")
             ->assertOk()
             ->assertSee('Categoría Visible')
-            ->assertSee($category->code);
+            ->assertSee('Descripción visible de la categoría.');
     }
 
     public function test_show_returns_404_for_soft_deleted_category(): void
@@ -234,8 +217,8 @@ class BookCategoryTest extends TestCase
 
     public function test_index_supports_search_filter(): void
     {
-        BookCategory::factory()->create(['name' => 'Novela Histórica', 'code' => 'CAT-HIS']);
-        BookCategory::factory()->create(['name' => 'Poesía Moderna', 'code' => 'CAT-POE']);
+        BookCategory::factory()->create(['name' => 'Novela Histórica']);
+        BookCategory::factory()->create(['name' => 'Poesía Moderna']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
