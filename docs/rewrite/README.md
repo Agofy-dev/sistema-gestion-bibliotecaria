@@ -109,7 +109,7 @@ Ver [`08`](08-linea-base-ui.md).
 | 0 | Decisiones y línea base | 3 | 3 | ADR firmado + tag `legacy-lending` |
 | 1 | Identidad, roles y 19 permisos | 7 | 7 | RBAC nuevo verde y sin referencias al viejo |
 | 2 | Catálogo alineado al ER | 8 | 8 | Tablas de catálogo con las columnas del diccionario |
-| 3 | Donantes y donaciones | 7 | 0 | CU-14 operable de punta a punta |
+| 3 | Donantes y donaciones | 7 | 7 | CU-14 operable de punta a punta |
 | 4 | Lecturas e inspecciones | 9 | 0 | RN-01…RN-06 demostradas con tests |
 | 5 | Incidencias y sanciones | 10 | 0 | RN-10/RN-11 demostradas con tests |
 | 6 | Reportes, historial y lector | 6 | 0 | CU-04/05/07/18/19 operables |

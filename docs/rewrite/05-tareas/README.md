@@ -33,14 +33,14 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F0 | 3 | 3 |
 | F1 | 7 | 7 |
 | F2 | 8 | 8 |
-| F3 | 7 | 0 |
+| F3 | 7 | 7 |
 | F4 | 9 | 0 |
 | F5 | 10 | 0 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **18** |
+| **Total** | **56** | **25** |
 
-Última actualización: 2026-11-29 (F2 cerrada, G2 aprobado con observaciones).
+Última actualización: 2026-11-30 (F3 cerrada, G3 aprobado con observaciones).
 
 ---
 

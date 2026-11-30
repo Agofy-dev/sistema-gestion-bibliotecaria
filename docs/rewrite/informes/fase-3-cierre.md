@@ -1,0 +1,175 @@
+# Fase 3 · Donantes y donaciones — Cierre y gate G3
+
+- **Fecha:** 2026-11-30
+- **Agente:** opencode (DeepSeek V4.1 Flash)
+- **Rama:** `rewrite/f3-donaciones`
+- **Base:** `develop` @ `fc0c850`
+- **Gate:** **G3 — APROBADO CON OBSERVACIONES**
+- **Tareas:** 7/7 (`F3-T1` … `F3-T7`)
+
+---
+
+## 1. Punto de partida
+
+El worktree de la fase se creó sobre una punta antigua de `develop`
+(`44c286d`, 92 commits por detrás). La rama `rewrite/f3-donaciones` no tenía
+commits propios, por lo que se avanzó a `develop` @ `fc0c850` antes de tocar
+código. El handoff P0/F0/F1/F2 y los marcadores de UI se verificaron en esa
+base. Suite inicial: **336/336**, 897 aserciones.
+
+> Desviación de entorno: el host no tiene binarios de PostgreSQL
+> (`psql`/`postgres`) y el `.env` local apunta a SQLite. La verificación de
+> desarrollo se hizo sobre SQLite; los tests siguen usando SQLite `:memory:`
+> según `phpunit.xml`.
+
+---
+
+## 2. Tareas cerradas
+
+| Tarea | Resultado | Commit de código |
+|---|---|---|
+| F3-T1 | `donors` alineada al ER (`donor_type/phone/email`, sin `status`/`disable`, CHECK pgsql) | `1002532` |
+| F3-T2 | Tabla `donations` con FKs, índices y CHECK de dominio/moneda | `0475e71` |
+| F3-T3 | Modelos `Donor`/`Donation`, scopes, casts, auditoría y factories | `a66c0e5` |
+| F3-T4 | `DonationController`, requests, 5 rutas y `DonationService` | `bd9d4be` |
+| F3-T5 | Vistas `donations.*`, sidebar Circulación y títulos/breadcrumbs | `8bc3fc7` |
+| F3-T6 | FK `book_copies.donation_id`, relación y backfill idempotente | `bac0d2d` |
+| F3-T7 | Tests de CU-14, permisos, filtros, vistas y vínculo | `812f218` |
+
+Commits de documentación asociados: `3ab21cb`, `85b297d`, `b196bf4`,
+`c40cf9a`, `a9d93a8`, `334b83a`, `aef1a52`, `b49b315`, `8d1f78f`, `6852f37`,
+`ca5e3ed`, `caf9d60`, `d37d8bb`, `d940d1e` y el commit de cierre de fase.
+
+---
+
+## 3. Gate G3 — verificación criterio por criterio
+
+### 3.1 `donors` con `donor_type/phone/email`
+
+**APROBADO.** Migración `2026_12_02_000001_align_donors_to_er.php`.
+
+- Columnas verificadas por `PRAGMA table_info(donors)`:
+  `donor_type varchar NOT NULL`, `phone varchar NULL`, `email varchar NULL`,
+  `name`, timestamps y `deleted_at`.
+- `status` y `disable` ya no existen.
+- `CHECK donors_donor_type_check` en PostgreSQL; validación equivalente en
+  `StoreDonorRequest`/`UpdateDonorRequest` para SQLite.
+- Backfill de filas existentes como `PERSONA_NATURAL`.
+- Tests: `DonorControllerTest` (15), `DonorTest`.
+
+### 3.2 `donations` con flujo `RECIBIDA → ACEPTADA/RECHAZADA`
+
+**APROBADO.** Migración `2026_12_02_000002_create_donations_table.php`.
+
+- Columnas verificadas: `donor_id`, `registered_by_user_id`,
+  `donation_type`, `received_at`, `description`, `observations`, `amount`,
+  `currency`, `status`, `decided_by_user_id`, `decided_at`,
+  `decision_observations`, timestamps.
+- FKs verificadas por `PRAGMA foreign_key_list(donations)`:
+  `donor_id → donors`, `registered_by_user_id → users`,
+  `decided_by_user_id → users ON DELETE SET NULL`.
+- `DonationService::decide()` exige estado `RECIBIDA`, bloquea la fila y
+  sella `decided_*`; una segunda decisión devuelve 422.
+- Estados y tipos cerrados por constantes y CHECK en PostgreSQL.
+- Tests: `DonationControllerTest`, `DonationTest`.
+
+### 3.3 `register_donations` (bibliotecario) y `decide_donations` (director)
+
+**APROBADO.** `routes/web.php`:
+
+```
+GET    /donations                  donations.index    check_permission:register_donations
+GET    /donations/create           donations.create   check_permission:register_donations
+POST   /donations                  donations.store    check_permission:register_donations
+GET    /donations/{donation}       donations.show     check_permission:register_donations
+PATCH  /donations/{donation}/decide donations.decide  check_permission:decide_donations
+```
+
+- `grep -rn "check_permission:[a-z_]*," routes/` → sin resultados (forma de un
+  solo permiso).
+- Bibliotecario: registra y consulta; recibe **403** al decidir.
+- Lector: **403** en índice, alta, creación y detalle.
+- Director: hereda `register_donations` y decide.
+- Cobertura en `DonationControllerTest`.
+
+### 3.4 `book_copies.donation_id` con FK y backfill
+
+**APROBADO.** Migración `2026_12_02_000003_add_donation_id_to_book_copies.php`.
+
+- FK verificada: `book_copies.donation_id → donations.id ON DELETE SET NULL`.
+- Backfill probado con fixture legado:
+  - `TRX-LEGACY-DON-1` (con donante) → donación `ACEPTADA`; `LEG-1` y `LEG-2`
+    enlazados.
+  - `TRX-LEGACY-DON-2` (sin donante) → no mapeable; `LEG-3` queda `NULL`.
+- Rollback + nuevo `up()`: sin duplicar donaciones (backfill idempotente).
+- La tabla `donations` y las transacciones originales se conservan en `down()`.
+- Filas no mapeables documentadas: **1** en el fixture (donante nulo). En
+  producción debe auditarse el mismo caso.
+
+### 3.5 CU-14 demostrado de punta a punta
+
+**APROBADO.** Playwright (Chromium) con Director + Bibliotecario, **17/17**
+comprobaciones y **0 errores de consola**:
+
+- Crear donante desde `/donors/create`.
+- Sidebar **Donaciones** visible para ambos roles.
+- `h1` de índice, creación y detalle coincide con `PAGE_TITLES`.
+- Bloque monetario oculto/visible según el tipo (Alpine).
+- Registrar donación → `Recibida`.
+- Director ve el formulario de decisión; justificación obligatoria al rechazar.
+- Rechazo registrado y visible con su justificación.
+- Bibliotecario no ve el formulario de decisión y sí el aviso de pendiente.
+- Índice sin overflow horizontal a 390 px.
+
+### 3.6 Tests verdes
+
+**APROBADO.**
+
+| Comando | Resultado |
+|---|---|
+| `php artisan test --compact` | **372/372**, 1048 aserciones, 1 risky preexistente |
+| `php artisan test --filter="DonationControllerTest\|DonationTest"` | **29/29**, 128 aserciones |
+| `php artisan migrate:fresh --seed` | OK |
+| `php artisan route:list` | OK, 110 rutas |
+| `npm run build` | OK (Vite 8, Tailwind v3) |
+| `php artisan view:clear` | OK |
+
+---
+
+## 4. Observaciones del gate
+
+1. **PostgreSQL no ejecutado localmente.** Los `CHECK` de `donors` y
+   `donations` están implementados con guarda `pgsql`, pero el host no tiene
+   servidor PostgreSQL. Antes de mergear, ejecutar
+   `php artisan migrate:fresh --seed` sobre PostgreSQL y confirmar los
+   constraints.
+2. **RF-12 sin formulario de vínculo.** Solo una donación `BIBLIOGRAFICA` en
+   estado `ACEPTADA` puede originar ejemplares. La FK y la relación existen,
+   pero el formulario de ejemplares aún no permite elegir donación; la regla
+   deberá validarse cuando se exponga ese campo.
+3. **Backfill con donante nulo.** Las transacciones `donacion` sin `donor_id`
+   no pueden convertirse en donaciones (`donor_id` NOT NULL). Quedan sin
+   vínculo y deben auditarse en producción.
+4. **`deleted_at` en `donors`.** Se conserva por ADR-0001 D1; es una excepción
+   documentada frente al diccionario.
+5. **Default de `donor_type` en SQLite.** PostgreSQL retira el default tras el
+   backfill; SQLite lo mantiene porque no permite quitarlo sin reconstruir la
+   tabla. No afecta la aplicación.
+6. **Playwright visual final de P0** sigue pendiente como deuda global, no de
+   F3.
+
+---
+
+## 5. Deuda residual
+
+- Validación RF-12 al incorporar ejemplares desde una donación (F4 o tarea
+  específica del catálogo).
+- Cobertura PostgreSQL real de los CHECK (pre-merge).
+- Revisión humana de las capturas Playwright y aprobación del gate.
+
+---
+
+## 6. Siguiente fase habilitada
+
+**F4 — Lecturas e inspecciones** (`F4-T1`), sin ejecutarla en esta sesión.
+La rama queda limpia y lista para revisión; no se mergeó a `develop`.

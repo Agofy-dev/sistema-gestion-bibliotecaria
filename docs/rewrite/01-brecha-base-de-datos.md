@@ -114,12 +114,15 @@ Leyenda: ✅ alineada · 🟡 existe, estructura distinta · ❌ ausente · ➕ 
 - Actual: no existe; la relación es 1:N por `books.book_collection_id`.
 - Acción: crear pivote, **backfill** desde `books.book_collection_id`, eliminar la columna y cambiar `Book::collection()` a `belongsToMany`.
 
-#### `book_copies` 🟡 → **F2-T4** (+ FK de donación en **F3-T6**)
+#### `book_copies` ✅ → **F2-T4** + **F3-T6**
 - Objetivo: `id`, `book_id NOT NULL`, `is_restricted BOOL NOT NULL`, `donation_id NULL`, `operational_status VARCHAR(10)` (`ACTIVO|PERDIDO|DE_BAJA`), timestamps.
 - Actual: `id`, `book_id`, `book_case_id`, `cota`, `barcode UNIQUE`, `shelf_level`, `condition`, `status BOOL`, `disable BOOL`, timestamps, `deleted_at`.
 - Falta: `is_restricted`, `donation_id`, `operational_status`.
 - Sobra: `book_case_id`, `cota`, `barcode`, `shelf_level`, `condition`, `status`, `disable`, `deleted_at`.
 - Cambia: la condición física y la disponibilidad **dejan de almacenarse**; se derivan de `v_book_copy_status`.
+- **Estado F3 (2026-11-30):** `donation_id` existe con FK
+  `ON DELETE SET NULL` y backfill desde `transactions`; los ejemplares
+  documentan su donación de procedencia.
 - **Estado F2 (2026-11-29):** `BookCopy::available()` solo filtra
   `operational_status = 'ACTIVO'`; la vista `v_book_copy_status` y la
   condición física derivada de inspecciones quedan **pendientes para F4-T3**.
@@ -132,28 +135,31 @@ Leyenda: ✅ alineada · 🟡 existe, estructura distinta · ❌ ausente · ➕ 
 | `authors` | ✅ | `deleted_at` (D1); sin `code`/`status` |
 | `book_categories` | ✅ | `deleted_at` (D1); sin `code`/`status` |
 | `book_collections` | ✅ | `deleted_at` (D1); sin `code`/`status`/`disable` |
-| `book_copies` | ✅ (sin `donation_id` aún) | `barcode` (D2), `deleted_at` (D1); `donation_id` llega en **F3-T6**; sin `cota`/`shelf_level`/`condition`/`status`/`disable`/`book_case_id` |
+| `book_copies` | ✅ (con `donation_id` desde F3-T6) | `barcode` (D2), `deleted_at` (D1); sin `cota`/`shelf_level`/`condition`/`status`/`disable`/`book_case_id` |
 | `author_book`, `book_category_book`, `book_book_collection` | ✅ PK compuesta, 2 columnas | sin `id` ni timestamps |
 
 > Las listas de “sobra” de las secciones anteriores reflejan el diagnóstico
 > inicial; **D1 y D2 prevalecen**: `deleted_at` se conserva en entidades de
 > negocio y `books.imagen_portada` + `book_copies.barcode` se mantienen como
-> extensiones. La única columna objetivo pendiente es
-> `book_copies.donation_id` (F3-T6).
+> extensiones. No quedan columnas objetivo pendientes en el catálogo:
+> `book_copies.donation_id` se completó en F3-T6.
 - ⚠️ `barcode` es útil operativamente pero el RF v1.5.4 lo elimina explícitamente. Si se conserva, debe registrarse como extensión en F0-T2.
 
 ### 3.3 Donaciones
 
-#### `donors` 🟡 → **F3-T1**
+#### `donors` ✅ → **F3-T1**
 - Objetivo: `id`, `donor_type VARCHAR(16)` (`PERSONA_NATURAL|PERSONA_JURIDICA`), `name VARCHAR(200)`, `phone VARCHAR(30) NULL`, `email VARCHAR(255) NULL`, timestamps.
-- Actual: `id`, `name`, `status BOOL`, `disable BOOL`, timestamps, `deleted_at`.
+- Estado inicial (pre-F3): `id`, `name`, `status BOOL`, `disable BOOL`, timestamps, `deleted_at`.
 - Falta: `donor_type`, `phone`, `email`.
-- Sobra: `status`, `disable`, `deleted_at`.
+- Sobra: `status`, `disable` (`deleted_at` se conserva por D1).
+- **Estado F3 (2026-11-30):** `donor_type`, `phone` y `email` creados;
+  `status`/`disable` retirados; `deleted_at` conservado por D1.
 
-#### `donations` ❌ → **F3-T2**
+#### `donations` ✅ → **F3-T2**
 - Objetivo: `id`, `donor_id NOT NULL`, `registered_by_user_id NOT NULL`, `donation_type VARCHAR(14)` (`BIBLIOGRAFICA|ARTICULOS|MONETARIA`), `received_at`, `description TEXT NOT NULL`, `observations TEXT NULL`, `amount NUMERIC(14,2) NULL`, `currency VARCHAR(10) NULL` (`BOLIVARES|DOLARES|EUROS`), `status VARCHAR(10)` (`RECIBIDA|ACEPTADA|RECHAZADA`), `decided_by_user_id NULL`, `decided_at NULL`, `decision_observations TEXT NULL`, timestamps.
-- Actual: no existe; se usa `transactions.type='donacion'` + `donor_id`.
-- Acción: crear tabla nueva; migrar filas históricas en F3-T6.
+- Estado inicial (pre-F3): no existe; se usa `transactions.type='donacion'` + `donor_id`.
+- **Estado F3 (2026-11-30):** tabla creada con CHECK de dominio y flujo
+  `RECIBIDA → ACEPTADA/RECHAZADA`; filas históricas migradas en F3-T6.
 
 ### 3.4 Lectura en sala
 

@@ -113,12 +113,15 @@ humana: 4–6 semanas si se revisa a diario.
 - [x] Tests de catálogo verdes (336/336 en la suite, 897 aserciones).
 
 ### G3 — Donaciones
-- [ ] `donors` con `donor_type/phone/email`.
-- [ ] `donations` con flujo `RECIBIDA → ACEPTADA/RECHAZADA`.
-- [ ] `register_donations` (bibliotecario) y `decide_donations` (director).
-- [ ] `book_copies.donation_id` con FK y backfill.
-- [ ] CU-14 demostrado de punta a punta.
-- [ ] Tests verdes.
+- [x] `donors` con `donor_type/phone/email`.
+- [x] `donations` con flujo `RECIBIDA → ACEPTADA/RECHAZADA`.
+- [x] `register_donations` (bibliotecario) y `decide_donations` (director).
+- [x] `book_copies.donation_id` con FK y backfill.
+- [x] CU-14 demostrado de punta a punta.
+- [x] Tests verdes (372/372, 1048 aserciones).
+
+> **Estado:** G3 aprobado con observaciones el 2026-11-30. Evidencia en
+> [`informes/fase-3-cierre.md`](informes/fase-3-cierre.md).
 
 ### G4 — Lecturas e inspecciones
 - [ ] `transactions`, `transaction_details`, `loans` y `reservations` **sin uso**
