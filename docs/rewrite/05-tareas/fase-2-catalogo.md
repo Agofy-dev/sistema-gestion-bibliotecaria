@@ -39,7 +39,7 @@ book_copies (
 
 ## F2-T1 · Migración de `books`
 
-- **Estado:** `[ ]` · **Depende de:** G1
+- **Estado:** `[x]` · **Depende de:** G1 · **Rama:** `rewrite/f2-catalogo`
 - **Objetivo:** ficha bibliográfica del ER.
 
 **Alcance**
