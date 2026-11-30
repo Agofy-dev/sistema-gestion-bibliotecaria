@@ -87,7 +87,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F6-T4 | Completada | agente | `894d880` | `/my-status` aislado por `auth()->id()`, componente reutilizable y ficha del personal; sanciones, restricciones y lecturas; 9 tests; Playwright sin errores; suite 517 |
 | 2026-11-30 | F6-T5 | Completada | agente | `674641f` | Catálogo y ficha de solo lectura, búsqueda y disponibilidad derivada sin N+1; restringido «solo con el Director»; 9 tests; Playwright sin errores; suite 526 |
 | 2026-11-30 | F6-T6 | Completada | agente | `d5010ca` | Matriz 4 tipos × 2 formatos, historial Excel y Playwright de 6 pantallas; suite 528/528 SQLite y PostgreSQL 17.12 |
-| 2026-11-30 | F6 | Fase cerrada / G6 | agente | `fase-6-cierre.md` | G6 APROBADO CON OBSERVACIONES: reportes, historial, mi estado y catálogo operativos; deuda: validación 302 vs 422 y datos de demo locales |
+| 2026-11-30 | F6 | Fase cerrada / G6 | agente | `fase-6-cierre.md` | G6 APROBADO CON OBSERVACIONES: reportes, historial, mi estado y catálogo operativos; deuda: validación 302 vs 422 y datos de demo temporales |
 
 ### Cómo agregar una fila
 

@@ -66,8 +66,9 @@ No se modificaron seeders.
 
 ## Deuda residual
 
-- La BD local de desarrollo conserva datos de demostración creados para
-  Playwright; no están versionados ni se usan en tests.
+- La BD local de desarrollo usó datos de demostración temporales para
+  Playwright; se retiraron al cerrar la fase y no están versionados ni se usan
+  en tests.
 - La validación de formularios Blade sigue devolviendo 302 + errores de sesión
   (no 422); se documenta en F6-T2 como convención del proyecto.
 

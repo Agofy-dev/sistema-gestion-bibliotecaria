@@ -107,8 +107,8 @@ Capturas versionadas en [`capturas-f6/`](capturas-f6/).
 4. **Memoria de tests:** `phpunit.xml` fija `memory_limit=512M` porque la carga
    de PhpSpreadsheet supera el límite por defecto de 128 MB en la suite
    completa.
-5. **Datos de demostración:** la BD local conserva usuarios/lecturas/sanción
-   creados para Playwright; no están versionados.
+5. **Datos de demostración:** se usaron usuarios/lecturas/sanción temporales
+   para Playwright; se retiraron al cerrar la fase y no están versionados.
 
 ## 5. Deuda residual
 
