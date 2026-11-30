@@ -97,7 +97,8 @@ class ReadingController extends Controller
 
                 $query->where(function (Builder $inner) use ($pattern): void {
                     $inner->whereHas('book', function (Builder $book) use ($pattern): void {
-                        $book->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern]);
+                        $book->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern])
+                            ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
                     })->orWhereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
             })

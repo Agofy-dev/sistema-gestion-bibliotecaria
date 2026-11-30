@@ -18,7 +18,7 @@
 <aside
     id="app-sidebar"
     x-data="{
-        openCirculation: {{ request()->routeIs('transactions.*', 'donations.*', 'fines.*') ? 'true' : 'false' }},
+        openCirculation: {{ request()->routeIs('readings.*', 'donations.*', 'fines.*') ? 'true' : 'false' }},
         openCatalog: {{ request()->routeIs('books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'true' : 'false' }},
         openInfra: {{ request()->routeIs('locations.*', 'book-cases.*') ? 'true' : 'false' }},
         openAdmin: {{ request()->routeIs('users.*', 'roles.*', 'permissions.*', 'donors.*') ? 'true' : 'false' }}
@@ -69,7 +69,7 @@
                     @click="openCirculation = ! openCirculation"
                     :aria-expanded="openCirculation ? 'true' : 'false'"
                     aria-controls="nav-circulacion"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $focusRing }} {{ request()->routeIs('transactions.*', 'donations.*', 'fines.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $focusRing }} {{ request()->routeIs('readings.*', 'donations.*', 'fines.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
@@ -82,13 +82,13 @@
                 </button>
                 <div id="nav-circulacion" x-show="openCirculation" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
                     @if(Auth::user()->hasPermission('manage_readings'))
-                        <a href="{{ route('transactions.index') }}"
-                           @if (request()->routeIs('transactions.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('transactions.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('transactions.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        <a href="{{ route('readings.index') }}"
+                           @if (request()->routeIs('readings.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('readings.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('readings.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
-                            <span>Transacciones</span>
+                            <span>Lecturas</span>
                         </a>
                     @endif
                     @if(Auth::user()->hasPermission('register_donations'))
