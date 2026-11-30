@@ -11,6 +11,7 @@ use App\Models\Permission;
 use App\Models\Reading;
 use App\Models\Role;
 use App\Models\Sanction;
+use App\Models\SanctionRule;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -132,7 +133,7 @@ class ReaderStatusTest extends TestCase
         $incident = Incident::factory()->sanctioned()->create(['reader_user_id' => $reader->id]);
         $sanction = Sanction::factory()->forIncident($incident)->create([
             'conduct_snapshot' => 'Conducta grave',
-            'measure_snapshot' => \App\Models\SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'measure_snapshot' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
             'expires_at' => now()->addDays(15),
             'duration_days_snapshot' => 15,
         ]);

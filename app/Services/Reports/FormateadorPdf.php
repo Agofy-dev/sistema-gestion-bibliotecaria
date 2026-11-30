@@ -29,7 +29,7 @@ final class FormateadorPdf implements FormateadorReporte
      */
     public function formatear(array $datos): string
     {
-        $options = new Options();
+        $options = new Options;
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);

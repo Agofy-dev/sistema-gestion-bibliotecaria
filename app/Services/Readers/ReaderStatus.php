@@ -18,10 +18,10 @@ use Illuminate\Support\Collection;
 final class ReaderStatus
 {
     /**
-     * @param Collection<int, Sanction> $activeSanctions
-     * @param Collection<int, Sanction> $sanctionHistory
-     * @param Collection<int, Reading> $recentReadings
-     * @param Collection<int, Permission> $restrictions
+     * @param  Collection<int, Sanction>  $activeSanctions
+     * @param  Collection<int, Sanction>  $sanctionHistory
+     * @param  Collection<int, Reading>  $recentReadings
+     * @param  Collection<int, Permission>  $restrictions
      */
     public function __construct(
         public readonly User $user,
@@ -30,8 +30,7 @@ final class ReaderStatus
         public readonly ?Reading $activeReading,
         public readonly Collection $recentReadings,
         public readonly Collection $restrictions,
-    ) {
-    }
+    ) {}
 
     public function hasActiveSanctions(): bool
     {

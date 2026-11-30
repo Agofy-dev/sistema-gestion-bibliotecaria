@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Services\Reports;
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
@@ -34,7 +34,7 @@ final class FormateadorExcel implements FormateadorReporte
      */
     public function formatear(array $datos): string
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle($this->sheetTitle($datos['titulo']));
 
@@ -100,7 +100,7 @@ final class FormateadorExcel implements FormateadorReporte
                 $sheet->setCellValueExplicit(
                     $letter.$row,
                     mb_substr((string) $value, 0, 32000),
-                    \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING
+                    DataType::TYPE_STRING
                 );
             }
 

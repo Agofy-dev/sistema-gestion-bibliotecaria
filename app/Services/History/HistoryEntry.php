@@ -13,7 +13,7 @@ namespace App\Services\History;
 final class HistoryEntry
 {
     /**
-     * @param array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}> $cambios
+     * @param  array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}>  $cambios
      */
     public function __construct(
         public readonly string $fecha,
@@ -25,6 +25,5 @@ final class HistoryEntry
         public readonly string $badgeVariant,
         public readonly string $badgeLabel,
         public readonly array $cambios = [],
-    ) {
-    }
+    ) {}
 }

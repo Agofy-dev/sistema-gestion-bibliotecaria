@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reports;
 
+use App\Models\BookCopy;
+use App\Models\Donation;
+use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Role;
+use App\Models\Sanction;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -115,6 +119,52 @@ class ReportControllerTest extends TestCase
         $this->assertSame('PK', substr((string) file_get_contents($path, length: 2), 0, 2));
 
         @unlink($path);
+    }
+
+    public function test_the_four_report_types_export_in_pdf_and_excel(): void
+    {
+        $director = $this->userWithRole('director');
+        $reader = User::factory()->create();
+        $copy = BookCopy::factory()->create();
+
+        Reading::factory()->finalized()->create([
+            'reader_user_id' => $reader->id,
+            'book_copy_id' => $copy->id,
+        ]);
+        Donation::factory()->accepted()->create();
+        Sanction::factory()->create([
+            'incident_id' => Incident::factory()->sanctioned()->create(['reader_user_id' => $reader->id])->id,
+        ]);
+
+        $formats = [
+            'pdf' => ['application/pdf', '%PDF', 'pdf'],
+            'excel' => [
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'PK',
+                'xlsx',
+            ],
+        ];
+
+        foreach (['readings', 'inventory', 'donations', 'sanctions'] as $tipo) {
+            foreach ($formats as $formato => [$mime, $signature, $extension]) {
+                $response = $this->actingAs($director)->post('/reports/export', [
+                    'tipo' => $tipo,
+                    'formato' => $formato,
+                ]);
+
+                $response->assertOk();
+                $response->assertHeader('content-type', $mime);
+
+                $path = $response->baseResponse->getFile()->getPathname();
+                $this->assertFileExists($path, "El reporte {$tipo}/{$formato} no se generó.");
+                $this->assertSame($signature, substr((string) file_get_contents($path, length: strlen($signature)), 0, strlen($signature)));
+
+                $filename = (string) $response->baseResponse->headers->get('content-disposition');
+                $this->assertStringContainsString('.'.$extension, $filename);
+
+                @unlink($path);
+            }
+        }
     }
 
     public function test_empty_filters_export_the_complete_report_and_log_the_export(): void

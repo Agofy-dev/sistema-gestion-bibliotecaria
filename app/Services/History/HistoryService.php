@@ -26,10 +26,15 @@ use Spatie\Activitylog\Models\Activity;
 final class HistoryService
 {
     public const CATEGORIA_ACTIVITY = 'activity';
+
     public const CATEGORIA_READINGS = 'readings';
+
     public const CATEGORIA_INSPECTIONS = 'inspections';
+
     public const CATEGORIA_INCIDENTS = 'incidents';
+
     public const CATEGORIA_SANCTIONS = 'sanctions';
+
     public const CATEGORIA_DONATIONS = 'donations';
 
     /**
@@ -103,7 +108,7 @@ final class HistoryService
     ];
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     public function categoria(array $filtros): string
     {
@@ -115,7 +120,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return LengthAwarePaginator<int, HistoryEntry>
      */
     public function paginate(array $filtros): LengthAwarePaginator
@@ -131,7 +136,7 @@ final class HistoryService
     /**
      * Datos completos para exportar con `GeneradorReportes`.
      *
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
     public function exportData(array $filtros): array
@@ -168,7 +173,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Model>
      */
     private function query(string $categoria, array $filtros): Builder
@@ -184,7 +189,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Activity>
      */
     private function activityQuery(array $filtros): Builder
@@ -216,7 +221,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Reading>
      */
     private function readingsQuery(array $filtros): Builder
@@ -241,7 +246,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Inspection>
      */
     private function inspectionsQuery(array $filtros): Builder
@@ -265,7 +270,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Incident>
      */
     private function incidentsQuery(array $filtros): Builder
@@ -289,7 +294,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Sanction>
      */
     private function sanctionsQuery(array $filtros): Builder
@@ -315,7 +320,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return Builder<Donation>
      */
     private function donationsQuery(array $filtros): Builder
@@ -601,7 +606,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}> $changes
+     * @param  array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}>  $changes
      */
     private function changesAsText(array $changes): string
     {
@@ -611,7 +616,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return array<int, array{etiqueta: string, valor: string}>
      */
     private function filterSummary(array $filtros, string $categoria): array
@@ -645,7 +650,7 @@ final class HistoryService
 
     /**
      * @param Builder<*> $query
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     private function applyDateRange(Builder $query, string $column, array $filtros): void
     {
@@ -659,7 +664,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     private function stringFilter(array $filtros, string $key): ?string
     {
@@ -673,7 +678,7 @@ final class HistoryService
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     private function intFilter(array $filtros, string $key): ?int
     {

@@ -27,9 +27,13 @@ use InvalidArgumentException;
 final class GeneradorReportes
 {
     public const TIPO_READINGS = 'readings';
+
     public const TIPO_INVENTORY = 'inventory';
+
     public const TIPO_DONATIONS = 'donations';
+
     public const TIPO_SANCTIONS = 'sanctions';
+
     public const TIPO_HISTORY = 'history';
 
     /**
@@ -64,12 +68,10 @@ final class GeneradorReportes
         BookCopy::STATUS_DE_BAJA => 'De baja',
     ];
 
-    public function __construct(private ?HistoryService $history = null)
-    {
-    }
+    public function __construct(private ?HistoryService $history = null) {}
 
     /**
-     * @param array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null} $filtros
+     * @param  array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null}  $filtros
      * @return string Ruta absoluta del archivo generado
      */
     public function generar(string $tipo, array $filtros, FormateadorReporte $formateador): string
@@ -80,7 +82,7 @@ final class GeneradorReportes
     /**
      * Datos normalizados de un reporte, listos para cualquier formateador.
      *
-     * @param array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null} $filtros
+     * @param  array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null}  $filtros
      * @return array{
      *     tipo: string,
      *     titulo: string,
@@ -139,7 +141,7 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
     private function readings(array $filtros): array
@@ -195,7 +197,7 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
     private function inventory(array $filtros): array
@@ -275,7 +277,7 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
     private function donations(array $filtros): array
@@ -333,7 +335,7 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
     private function sanctions(array $filtros): array
@@ -392,7 +394,7 @@ final class GeneradorReportes
 
     /**
      * @param Builder<*> $query
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     private function applyDateRange(Builder $query, string $column, array $filtros): void
     {
@@ -409,8 +411,8 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
-     * @param array<string, string> $statusLabels
+     * @param  array<string, mixed>  $filtros
+     * @param  array<string, string>  $statusLabels
      * @return array<int, array{etiqueta: string, valor: string}>
      */
     private function filterSummary(array $filtros, array $statusLabels, string $entityLabel): array
@@ -437,7 +439,7 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     private function stringFilter(array $filtros, string $key): ?string
     {
@@ -451,7 +453,7 @@ final class GeneradorReportes
     }
 
     /**
-     * @param array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     private function intFilter(array $filtros, string $key): ?int
     {

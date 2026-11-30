@@ -29,8 +29,7 @@ final class HistoryController extends Controller
     public function __construct(
         private readonly HistoryService $historial,
         private readonly GeneradorReportes $generador,
-    ) {
-    }
+    ) {}
 
     public function index(IndexHistoryRequest $request): View
     {
@@ -59,8 +58,8 @@ final class HistoryController extends Controller
         $data = $request->validated();
 
         $formateador = $data['formato'] === 'pdf'
-            ? new FormateadorPdf()
-            : new FormateadorExcel();
+            ? new FormateadorPdf
+            : new FormateadorExcel;
 
         $filtros = [
             'categoria' => $data['categoria'] ?? HistoryService::CATEGORIA_ACTIVITY,

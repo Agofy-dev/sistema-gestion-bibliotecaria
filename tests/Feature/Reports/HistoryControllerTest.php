@@ -12,7 +12,6 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 /**
@@ -210,5 +209,27 @@ class HistoryControllerTest extends TestCase
             'event' => 'export',
             'causer_id' => $director->id,
         ]);
+    }
+
+    public function test_the_history_exports_in_excel(): void
+    {
+        $director = $this->userWithRole('director');
+        activity()->causedBy($director)->event('export')->log('Evento exportable');
+
+        $response = $this->actingAs($director)->post('/history/export', [
+            'categoria' => 'activity',
+            'formato' => 'excel',
+        ]);
+
+        $response->assertOk();
+        $response->assertHeader(
+            'content-type',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+
+        $path = $response->baseResponse->getFile()->getPathname();
+        $this->assertFileExists($path);
+        $this->assertSame('PK', substr((string) file_get_contents($path, length: 2), 0, 2));
+        @unlink($path);
     }
 }

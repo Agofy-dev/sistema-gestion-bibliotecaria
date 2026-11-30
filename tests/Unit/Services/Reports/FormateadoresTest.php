@@ -62,7 +62,7 @@ class FormateadoresTest extends TestCase
 
     public function test_genera_un_pdf_valido(): void
     {
-        $path = (new FormateadorPdf())->formatear($this->datos());
+        $path = (new FormateadorPdf)->formatear($this->datos());
 
         try {
             $this->assertFileExists($path);
@@ -75,7 +75,7 @@ class FormateadoresTest extends TestCase
 
     public function test_genera_un_excel_valido_con_la_tabla(): void
     {
-        $path = (new FormateadorExcel())->formatear($this->datos());
+        $path = (new FormateadorExcel)->formatear($this->datos());
 
         try {
             $this->assertFileExists($path);

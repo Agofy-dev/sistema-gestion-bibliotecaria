@@ -6,6 +6,7 @@ namespace Tests\Unit\Services\Reports;
 
 use App\Models\BookCopy;
 use App\Models\Donation;
+use App\Models\Donor;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Sanction;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Services\Reports\FormateadorReporte;
 use App\Services\Reports\GeneradorReportes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -35,7 +37,7 @@ class GeneradorReportesTest extends TestCase
         $incident = Incident::factory()->sanctioned()->create(['reader_user_id' => $reader->id]);
         $sanction = Sanction::factory()->forIncident($incident)->create();
 
-        $generador = new GeneradorReportes();
+        $generador = new GeneradorReportes;
 
         foreach ([
             GeneradorReportes::TIPO_READINGS,
@@ -43,7 +45,7 @@ class GeneradorReportesTest extends TestCase
             GeneradorReportes::TIPO_DONATIONS,
             GeneradorReportes::TIPO_SANCTIONS,
         ] as $tipo) {
-            $formateador = new FakeFormateador();
+            $formateador = new FakeFormateador;
             $path = $generador->generar($tipo, [], $formateador);
 
             $this->assertFileExists($path);
@@ -64,7 +66,7 @@ class GeneradorReportesTest extends TestCase
         $active = Reading::factory()->create(['started_at' => now()]);
         Reading::factory()->finalized()->create(['started_at' => now()->subMonth()]);
 
-        $generador = new GeneradorReportes();
+        $generador = new GeneradorReportes;
 
         $activas = $generador->datos(GeneradorReportes::TIPO_READINGS, ['estado' => 'active']);
         $this->assertCount(1, $activas['filas']);
@@ -95,10 +97,10 @@ class GeneradorReportesTest extends TestCase
             BookCopy::factory()->create();
         }
 
-        \Illuminate\Support\Facades\DB::enableQueryLog();
-        $datos = (new GeneradorReportes())->datos(GeneradorReportes::TIPO_INVENTORY, []);
-        $queryCount = count(\Illuminate\Support\Facades\DB::getQueryLog());
-        \Illuminate\Support\Facades\DB::disableQueryLog();
+        DB::enableQueryLog();
+        $datos = (new GeneradorReportes)->datos(GeneradorReportes::TIPO_INVENTORY, []);
+        $queryCount = count(DB::getQueryLog());
+        DB::disableQueryLog();
 
         $this->assertLessThanOrEqual(4, $queryCount);
 
@@ -109,15 +111,22 @@ class GeneradorReportesTest extends TestCase
         $this->assertSame('Sí', $rows[$occupied->id]['en_sala']);
         $this->assertSame('No', $rows[$lost->id]['disponible']);
         $this->assertSame('No', $rows[$lost->id]['en_sala']);
+
+        $perdidos = (new GeneradorReportes())->datos(GeneradorReportes::TIPO_INVENTORY, [
+            'estado' => BookCopy::STATUS_PERDIDO,
+        ]);
+
+        $this->assertCount(1, $perdidos['filas']);
+        $this->assertSame($lost->id, $perdidos['filas'][0]['id']);
     }
 
     public function test_filtra_donaciones_por_estado_y_entidad(): void
     {
-        $donor = \App\Models\Donor::factory()->create();
+        $donor = Donor::factory()->create();
         $accepted = Donation::factory()->accepted()->create(['donor_id' => $donor->id]);
         Donation::factory()->received()->create();
 
-        $generador = new GeneradorReportes();
+        $generador = new GeneradorReportes;
 
         $aceptadas = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['estado' => Donation::STATUS_ACEPTADA]);
         $this->assertCount(1, $aceptadas['filas']);
@@ -139,7 +148,7 @@ class GeneradorReportesTest extends TestCase
             'incident_id' => Incident::factory()->sanctioned()->create(['reader_user_id' => $other->id])->id,
         ]);
 
-        $generador = new GeneradorReportes();
+        $generador = new GeneradorReportes;
 
         $vigentes = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['estado' => Sanction::STATUS_VIGENTE]);
         $this->assertCount(1, $vigentes['filas']);
@@ -153,7 +162,7 @@ class GeneradorReportesTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new GeneradorReportes())->datos('desconocido', []);
+        (new GeneradorReportes)->datos('desconocido', []);
     }
 }
 

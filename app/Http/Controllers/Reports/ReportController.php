@@ -23,9 +23,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 final class ReportController extends Controller
 {
-    public function __construct(private readonly GeneradorReportes $generador)
-    {
-    }
+    public function __construct(private readonly GeneradorReportes $generador) {}
 
     public function index(Request $request): View
     {
@@ -74,8 +72,8 @@ final class ReportController extends Controller
         $data = $request->validated();
 
         $formateador = $data['formato'] === 'pdf'
-            ? new FormateadorPdf()
-            : new FormateadorExcel();
+            ? new FormateadorPdf
+            : new FormateadorExcel;
 
         $filtros = [
             'desde' => $data['desde'] ?? null,
