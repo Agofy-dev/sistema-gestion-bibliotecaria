@@ -50,6 +50,10 @@ Aprobado por el dueño el 2026-11-29.
 solo en UI y mensajes (ver [03 §3](../03-arquitectura-y-convenciones.md#3-política-de-nombres)).
 Aprobada por el dueño el 2026-11-29.
 
+> **Estado:** reemplazada por [ADR-0004](0004-idioma-espanol.md) el
+> 2026-11-30. Se conserva como registro histórico; no aplicar D3 en código
+> nuevo.
+
 **Consecuencias**
 - Renames masivos en F1/F2.
 - Los informes y la documentación usan el nombre nuevo con el viejo entre
