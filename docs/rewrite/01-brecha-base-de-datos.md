@@ -32,7 +32,7 @@ comparte, `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`,
 | Tablas sobrantes | — | `locations`, `book_cases`, `loans`, `reservations`, `transactions`, `transaction_details` | 6 |
 | Vistas derivadas | 3 | 0 | 0/3 |
 | Columnas alineadas exactamente | — | 0 tablas con el 100 % | — |
-| `CHECK` de dominio | 11 | 0 | 0/11 |
+| `CHECK` de dominio | 11 | 11 (F7-T3) | 11/11 |
 
 Ninguna tabla coincide columna por columna. Las más cercanas son `authors`,
 `book_categories` y `book_collections` (solo sobran `code`, `status`,
@@ -225,7 +225,7 @@ scopes/consultas Eloquent equivalentes o saltarse con guarda de driver.
 No se tocan: `activity_log` (auditoría, se conserva), `sessions`, `cache*`,
 `jobs*`, `password_reset_tokens`, `migrations`.
 
-## 5. Dominios y `CHECK` a implementar (0/11 hoy)
+## 5. Dominios y `CHECK` (11/11 implementados en F7-T3)
 
 | Tabla.columna | Valores |
 |---|---|
@@ -247,6 +247,19 @@ Reglas condicionales (además del `CHECK`):
 - Sanción cerrada exige `closed_at` y `closed_by_user_id`.
 - `sanctions.incident_id` es único: una incidencia genera como máximo una sanción.
 - `inspections.corrects_inspection_id` es único y debe pertenecer a la misma lectura.
+
+**Estado F7-T3 (2026-11-30):** los 11 dominios están activos en PostgreSQL.
+Las migraciones F3–F5 ya crearon 8; la migración
+`2026_12_05_000003_add_domain_checks_and_align_foreign_keys.php` agregó
+`roles_name_check`, `users_status_check` y
+`book_copies_operational_status_check`, y alineó `book_copies.book_id`,
+`users.role_id` y `donations.donor_id` a `ON DELETE RESTRICT`.
+Las reglas condicionales también están en base (`donations_amount_check`,
+`sanction_rules_duration_check`, `sanctions_expires_check`,
+`sanctions_closure_check` y el único de `sanctions.incident_id`).
+En SQLite no se replican por limitaciones del motor: se validan con Form
+Requests y con `tests/Feature/Schema/DomainCatalogTest.php`; la prueba real es
+`tests/Feature/Schema/PostgresIntegrityTest.php` (`@group pgsql`).
 
 ## 6. Estrategia de migración
 
