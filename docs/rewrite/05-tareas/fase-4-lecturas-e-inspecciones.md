@@ -227,6 +227,8 @@ PATCH /inspections/{inspection}/correct inspections.correct manage_returns
     formulario de finalización.
   - Formulario de corrección de inspección (solo si es válida y no corregida).
   - Sidebar: “Circulación → Lecturas” reemplaza “Transacciones”.
+  - Usar tokens y `x-page-header`, `x-panel`, `x-status-badge`, `x-empty-state`
+    de [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
 - **Criterios**
   - [ ] Crear → finalizar → corregir en navegador.
   - [ ] La disponibilidad se refleja al instante.

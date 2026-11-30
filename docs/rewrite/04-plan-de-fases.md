@@ -13,12 +13,15 @@
 4. **Primero se agrega, después se migra, al final se elimina.** Nunca al revés.
 5. **El legado se conserva archivado** (`legacy_*`) hasta F7, salvo que F0-T2
    autorice borrado directo.
+6. **La UI se integra primero (P0).** El rediseño institucional se mergea antes
+   de F1; si no, las vistas nuevas nacen con el diseño viejo
+   ([`08`](08-linea-base-ui.md)).
 
 ## 2. Dependencias
 
 ```text
-F0 (decisiones)
- └─> F1 (identidad + RBAC)
+P0 (UI institucional) ─┐
+F0 (decisiones) ───────┴─> F1 (identidad + RBAC)
       ├─> F2 (catálogo)
       │    ├─> F3 (donaciones) ──┐
       │    └─> F4 (lecturas) <───┘
@@ -28,6 +31,16 @@ F0 (decisiones)
       └─────────────────────────┘
 ```
 
+### 2.1 P0 — Línea base de UI (precondición, no fase)
+
+- **Qué:** mergear la rama del rediseño institucional (`{{UI_BASELINE_REF}}`,
+  hoy `t3/d72d54a3`) a `develop` y a la rama de cada fase.
+- **Quién:** el dueño mergea a `develop`; cada agente sincroniza su rama antes
+  de la primera tarea (paso 0 del prompt B).
+- **Cuándo:** cuando el hilo de UI esté `completed` y su worktree limpio.
+- **Detalle:** [`08-linea-base-ui.md`](08-linea-base-ui.md).
+- **Si falta:** F1 no empieza. No hay excepción.
+
 - F3 necesita `users` (F1) y `book_copies` (F2); la FK `donation_id` se agrega
   al final de F3 (F3-T6).
 - F4 necesita `book_copies` (F2) y permisos nuevos (F1).
@@ -36,6 +49,9 @@ F0 (decisiones)
 - F7 no empieza hasta que F6 esté mergeada.
 
 ## 3. Resumen de fases
+
+> Antes de F1 se cumple **G-UI**: la línea base de UI ya está integrada
+> ([`08`](08-linea-base-ui.md)). Sin eso, F1 no empieza.
 
 | Fase | Objetivo | Tareas | Entregable | Gate | Esfuerzo |
 |---|---|---|---|---|---|
@@ -48,10 +64,21 @@ F0 (decisiones)
 | **F6** | Reportes, historial y lector | 6 | CU-04/05/07/18/19 operables | G6 | 4–5 j |
 | **F7** | Limpieza y cierre | 6 | Auditoría sin diferencias | G7 | 3–4 j |
 
-**Total: 56 tareas, 30–40 jornadas-equivalentes.** Con agentes, el calendario
-depende de la revisión humana: 4–6 semanas si se revisa a diario.
+**Total: 56 tareas, 30–40 jornadas-equivalentes.** P0 añade 0,5–1 jornada de
+merge y revisión visual. Con agentes, el calendario depende de la revisión
+humana: 4–6 semanas si se revisa a diario.
 
 ## 4. Gates de calidad
+
+### G-UI — Línea base de UI (antes de F1)
+- [ ] El hilo de rediseño está `completed` y su worktree limpio.
+- [ ] `develop` contiene `{{UI_BASELINE_REF}}` (o el ref estable acordado).
+- [ ] Existen `institutional-brand.blade.php`, `page-header`, `panel`,
+      `status-badge`, `empty-state`, `action-link`.
+- [ ] `tailwind.config.js` define los tokens semánticos (`paper`, `ink`,
+      `coffee`, `primary`, `line`, `success`, `danger`, …).
+- [ ] `npm run build` y `php artisan test` pasan tras el merge.
+- [ ] [`08`](08-linea-base-ui.md) actualizado a “integrada”.
 
 ### G0 — Línea base
 - [ ] Tag `legacy-lending` creado y pusheado.

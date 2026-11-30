@@ -31,6 +31,12 @@ Nunca dejes que el agente mergee a `develop`.
 | `{{RAMA}}` | `rewrite/f{{FASE}}-<slug>` |
 | `{{FECHA}}` | `2026-12-01` |
 | `{{COMENTARIOS}}` | hallazgos de tu revisión |
+| `{{UI_BASELINE_REF}}` | `t3/d72d54a3` mientras el hilo de UI no cierre; luego el commit/tag/`develop` confirmado |
+
+> **P0 — Línea base de UI.** Antes de F1, el rediseño institucional debe estar
+> integrado. Mientras el hilo de UI siga `running`, **no spawnees el Prompt B**:
+> usa el Prompt A para verificar el estado. Detalle:
+> [`08-linea-base-ui.md`](08-linea-base-ui.md).
 
 ### Matriz de uso
 
@@ -64,8 +70,13 @@ Lee, en este orden:
 6. docs/rewrite/04-plan-de-fases.md
 7. docs/rewrite/05-tareas/README.md
 8. docs/rewrite/normativa/diccionario-de-datos.md
+9. docs/rewrite/08-linea-base-ui.md
 
 Después, sin tocar código, responde:
+- ¿La línea base de UI está integrada en este checkout? Comprueba el marcador:
+  `test -f resources/views/components/institutional-brand.blade.php`,
+  `grep -q "paper:" tailwind.config.js` y la existencia de `status-badge`.
+  Si no está, di qué falta y si el hilo de UI sigue abierto.
 - ¿La documentación es suficiente para ejecutar F1-T1 sin preguntar nada?
 - ¿Qué contradicciones detectas entre los documentos y la normativa?
 - ¿Qué decisión de F0-T2 falta o está ambigua?
@@ -93,6 +104,23 @@ Eres un agente de implementación en el repo sistema-gestion-bibliotecaria
 Tu única tarea en esta sesión es {{TASK_ID}} de la fase {{FASE}}.
 No hagas nada más. No adelantes tareas. No refactorices de paso.
 
+PASO 0 — LÍNEA BASE DE UI (obligatorio, antes de leer o tocar código)
+0.1. Comprueba el marcador técnico:
+     test -f resources/views/components/institutional-brand.blade.php
+     grep -q "paper:" tailwind.config.js
+     test -f resources/views/components/status-badge.blade.php
+0.2. Si alguno falla, la UI no está integrada. Mergea el ref acordado en tu
+     rama de trabajo (nunca en develop):
+       git fetch origin
+       git merge --no-ff {{UI_BASELINE_REF}}   # por defecto: t3/d72d54a3
+0.3. Resuelve conflictos con esta regla:
+     - gana la UI nueva en layouts, sidebar, componentes y vistas existentes;
+     - gana el rewrite en migraciones, modelos, controladores y rutas;
+     - no reviertas tokens, componentes ni accesibilidad para "resolver".
+0.4. Verifica: npm run build && php artisan test --compact.
+0.5. Si el merge no es limpio, si hay conflictos estructurales o si el hilo de
+     UI sigue abierto, DETENTE y reporta. No empieces la tarea.
+
 ANTES DE TOCAR CÓDIGO
 1. Lee docs/rewrite/README.md y docs/rewrite/03-arquitectura-y-convenciones.md.
 2. Lee docs/rewrite/05-tareas/fase-{{FASE}}-*.md y localiza {{TASK_ID}}.
@@ -116,14 +144,16 @@ VERIFICACIÓN
 11. php artisan route:list.
 12. php artisan test (o el filtro que indique la tarea), sin romper el resto.
 13. Si la tarea toca vistas: verificación Playwright y revisión de consola.
+14. Si la tarea crea o modifica vistas: confirma que usan tokens y componentes
+    de docs/rewrite/08-linea-base-ui.md §5, sin bg-[#...] ni text-gray-*.
 
 CIERRE
-14. Marca [x] en el tablero y agrega el SHA corto.
-15. Agrega una fila en docs/rewrite/07-registro-de-progreso.md.
-16. Escribe docs/rewrite/informes/{{TASK_ID}}-<slug>.md con: alcance, decisiones,
+15. Marca [x] en el tablero y agrega el SHA corto.
+16. Agrega una fila en docs/rewrite/07-registro-de-progreso.md.
+17. Escribe docs/rewrite/informes/{{TASK_ID}}-<slug>.md con: alcance, decisiones,
     archivos (rutas absolutas), verificación con conteos, seeders, deuda
     residual y siguiente tarea habilitada.
-17. Commits atómicos en español (feat/refactor/chore/test/docs). Nada de amend,
+18. Commits atómicos en español (feat/refactor/chore/test/docs). Nada de amend,
     force-push ni secretos.
 
 RESPUESTA FINAL (obligatoria)
@@ -174,6 +204,8 @@ Lee docs/rewrite/04-plan-de-fases.md (gate G{{FASE}}) y el tablero
 docs/rewrite/05-tareas/README.md.
 
 Verifica, con evidencia:
+- la línea base de UI está integrada (G-UI en 04 / 08) y no se perdió en los
+  merges de la fase;
 - todas las tareas de la fase están [x] y con informe;
 - los criterios del gate se cumplen (ejecuta los comandos que hagan falta,
   incluido php artisan test);
@@ -199,14 +231,16 @@ No corrijas nada; solo audita.
 La sesión anterior se interrumpió. Reconstruye el estado sin asumir nada.
 
 1. git status, git log --oneline -10, git branch --show-current.
-2. Lee docs/rewrite/07-registro-de-progreso.md (últimas filas) y el tablero.
-3. Identifica la tarea marcada [~] y su informe si existe.
-4. Revisa si el trabajo quedó a medias (migraciones sin commit, tests rojos,
+2. Comprueba la línea base de UI (marcador de 08 §4). Si no está, mergea
+   {{UI_BASELINE_REF}} antes de continuar; si el hilo sigue abierto, detente.
+3. Lee docs/rewrite/07-registro-de-progreso.md (últimas filas) y el tablero.
+4. Identifica la tarea marcada [~] y su informe si existe.
+5. Revisa si el trabajo quedó a medias (migraciones sin commit, tests rojos,
    archivos sin stage).
-5. Si la tarea está incompleta: termínala respetando el alcance original.
+6. Si la tarea está incompleta: termínala respetando el alcance original.
    Si el estado es inconsistente: explica qué encontraste y propone el siguiente
    paso antes de tocar código.
-6. Al cerrar, actualiza tablero, registro e informe como en el protocolo.
+7. Al cerrar, actualiza tablero, registro e informe como en el protocolo.
 ```
 
 ---
@@ -224,6 +258,9 @@ Ejecuta:
 3. El test de alineación de esquema (F7-T6) si existe.
 4. Un smoke de rutas GET con los 3 roles.
 5. Comparación del esquema real contra docs/rewrite/normativa/diccionario-de-datos.md.
+6. Auditoría visual: la línea base de UI sigue integrada; las vistas nuevas usan
+   tokens y componentes de 08 §5; no hay bg-[#...] ni text-gray-* en módulos
+   nuevos.
 
 Entrega docs/rewrite/informes/auditoria-final.md con:
 - tablas/columnas faltantes o sobrantes (y si están aprobadas en el ADR);
@@ -246,10 +283,12 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 2. Actualiza docs/rewrite/01-brecha-base-de-datos.md si el esquema cambió.
 3. Actualiza docs/rewrite/02-brecha-clases-casos-de-uso-rbac.md si cambió el
    estado de un CU o de una RN.
-4. Actualiza el tablero global y el registro de progreso.
-5. Verifica que los enlaces relativos sigan funcionando.
-6. Commit "docs(rewrite): cerrar fase {{FASE}}".
-7. Reporta qué documentos cambiaron y qué quedó pendiente para la fase siguiente.
+4. Si la fase agregó vistas nuevas, actualiza docs/rewrite/08-linea-base-ui.md
+   (estado de integración y componentes usados por módulo).
+5. Actualiza el tablero global y el registro de progreso.
+6. Verifica que los enlaces relativos sigan funcionando.
+7. Commit "docs(rewrite): cerrar fase {{FASE}}".
+8. Reporta qué documentos cambiaron y qué quedó pendiente para la fase siguiente.
 ```
 
 ---
@@ -260,6 +299,8 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 
 - [ ] La tarea elegida es la primera `[ ]` con dependencias `[x]`.
 - [ ] La rama de la fase existe y está al día.
+- [ ] La línea base de UI está integrada ([`08 §4`](08-linea-base-ui.md#4-procedimiento-p0))
+      y el hilo de rediseño ya cerró.
 - [ ] No hay cambios sin commitear en el checkout del agente.
 - [ ] El prompt tiene el `{{TASK_ID}}` correcto.
 - [ ] Sabes qué comando usarás para verificar el resultado.
@@ -271,6 +312,8 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 - [ ] El informe existe y tiene verificación con conteos.
 - [ ] Corriste los tests en tu máquina (no confíes solo en su palabra).
 - [ ] No hay secretos ni archivos generados innecesarios.
+- [ ] Si la tarea tocó vistas, usó tokens/componentes de [`08 §5`](08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos)
+      y no reintrodujo hex ni grises de Breeze.
 - [ ] Decides: mergear, pedir corrección (Prompt C) o reabrir la tarea.
 
 ### Al cerrar la fase
@@ -294,3 +337,5 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 6. **Spawnear F4 antes de cerrar G2.** Las dependencias existen por algo.
 7. **Pedir “arregla todo lo que veas”.** El rewrite se hace por tareas, no por
    inspiración.
+8. **Empezar F1 con el hilo de UI corriendo.** Los nuevos módulos nacerían con
+   el diseño viejo y habría que rehacerlos ([`08`](08-linea-base-ui.md)).

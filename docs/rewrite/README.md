@@ -33,8 +33,14 @@ tarea, un informe por tarea.**
 
 ---
 
-## 2. Cómo lo usa un agente (protocolo de 8 pasos)
+## 2. Cómo lo usa un agente (protocolo de 9 pasos, 0–8)
 
+0. **Sincronizar la línea base de UI (P0).** Antes de elegir tarea, verificar
+   que la rama contenga el rediseño institucional
+   ([`08-linea-base-ui.md`](08-linea-base-ui.md)). Si no está, mergear
+   `{{UI_BASELINE_REF}}` en la rama de trabajo y resolver conflictos con la
+   regla “gana UI en vistas, gana rewrite en dominio”. Si el hilo de UI sigue
+   abierto, **detenerse**.
 1. Leer este README completo.
 2. Leer [`03-arquitectura-y-convenciones.md`](03-arquitectura-y-convenciones.md)
    y la fase que corresponda en [`05-tareas/`](05-tareas/README.md).
@@ -71,6 +77,7 @@ preguntar. No inventar reglas de negocio.
 | [05-tareas/fase-0…7](05-tareas/) | Detalle, archivos y criterios de aceptación por tarea | Al ejecutar la fase |
 | [06-prompts-para-el-humano.md](06-prompts-para-el-humano.md) | Prompts copiables para spawnear agentes y revisores | **Solo el dueño del proyecto** |
 | [07-registro-de-progreso.md](07-registro-de-progreso.md) | Bitácora append-only de tareas, commits e incidencias | Al cerrar cada tarea |
+| [08-linea-base-ui.md](08-linea-base-ui.md) | **Precondición P0:** merge del rediseño institucional, tokens y componentes para módulos nuevos | **Antes de F1 y de cualquier vista nueva** |
 | [adr/](adr/README.md) | Decisiones de alcance y desviaciones aprobadas | Antes de F1 y ante cualquier cambio de alcance |
 | [informes/](informes/README.md) | Formato y archivo de los informes de ejecución | Al cerrar cada tarea |
 | [normativa/README.md](normativa/README.md) | Procedencia y versiones de RF, RN, RNF y diccionario | Cuando haya dudas de negocio |
@@ -93,6 +100,9 @@ Diagramas en PNG (versionados en este repo):
 
 Marcar aquí **solo al cerrar la fase completa**; el detalle vive en
 [`05-tareas/README.md`](05-tareas/README.md).
+
+**P0 (merge de la UI institucional)** se completa antes de F1 y no se cuenta
+entre las 56 tareas: ver [`08`](08-linea-base-ui.md).
 
 | Fase | Objetivo | Tareas | Hechas | Gate de salida |
 |---|---|---|---|---|
@@ -134,6 +144,9 @@ agentes, el cuello de botella es la revisión humana entre fases.
     `deleted_at`.
 12. **Un agente no mergea a `develop`.** Entrega rama + commits; el dueño
     revisa y mergea.
+13. **La línea base de UI se integra antes de F1.** Sin el rediseño
+    institucional ([`08`](08-linea-base-ui.md)) no se escribe ninguna vista
+    nueva; los módulos de F3–F6 usan sus tokens y componentes.
 
 ---
 

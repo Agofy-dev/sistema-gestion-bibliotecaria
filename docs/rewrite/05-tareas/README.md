@@ -2,6 +2,23 @@
 
 > **Este es el TODO canónico.** Los agentes lo leen y lo actualizan en cada
 > sesión. El detalle de cada tarea vive en el archivo de su fase.
+>
+> ⚠️ **Antes de reclamar la primera tarea:** completar **P0** (merge de la línea
+> base de UI) según [`../08-linea-base-ui.md`](../08-linea-base-ui.md). Sin P0
+> no se empieza F1.
+
+---
+
+## 0. Precondición P0
+
+- [ ] El hilo de rediseño institucional está `completed`.
+- [ ] `develop` (o la rama de fase) contiene `{{UI_BASELINE_REF}}`.
+- [ ] Marcador verificado: `institutional-brand`, `page-header`, `panel`,
+      `status-badge`, `empty-state`, `action-link` y tokens en
+      `tailwind.config.js`.
+- [ ] `npm run build` y `php artisan test` pasan tras el merge.
+
+Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 
 ---
 
@@ -25,6 +42,9 @@
 
 ## 2. Protocolo de reclamo
 
+0. Verificar P0 ([`§0`](#0-precondición-p0)). Si la UI no está integrada,
+   mergear `{{UI_BASELINE_REF}}` en la rama de fase y detenerse si hay
+   conflictos estructurales.
 1. Elegir la **primera tarea `[ ]` cuyas dependencias estén `[x]`**.
 2. Cambiar la línea a:
    `- [~] **F1-T1** · … — deps: F0-T2 · @agente 2026-11-30`

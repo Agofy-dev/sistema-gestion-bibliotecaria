@@ -64,6 +64,8 @@ final class GeneradorReportes
   4. Vistas `reports/index` con formulario y descripción de cada reporte.
   5. Entrada en el sidebar (según D5) solo para Director.
   6. Registrar en `activity_log` cada exportación (RN-07).
+7. Vistas con `x-page-header`, `x-panel` y los campos tokenizados
+   ([08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos)).
 - **Criterios**
   - [ ] Bibliotecario/Lector → 403.
   - [ ] PDF y Excel descargan con `Content-Type` correcto.
@@ -90,6 +92,8 @@ final class GeneradorReportes
    `properties`), sin exponer `password`, tokens ni datos sensibles.
 5. Exportable a PDF/Excel con `GeneradorReportes` (reutiliza F6-T1).
 6. Sin edición ni borrado: solo lectura.
+7. Usar `x-page-header`, `x-panel`, `x-status-badge` y `x-empty-state` de
+   [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
 
 **Criterios**
 
@@ -120,6 +124,8 @@ final class GeneradorReportes
 4. El Bibliotecario/Director pueden ver el estado de un lector desde su ficha
    (reutiliza el componente), pero no desde `/my-status`.
 5. Enlace en el dropdown de usuario y en el sidebar.
+6. Usar `x-page-header`, `x-panel` y `x-status-badge` de
+   [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
 
 **Criterios**
 
@@ -149,6 +155,8 @@ final class GeneradorReportes
    administración.
 4. Enlace “Catálogo” visible para los 3 roles.
 5. No duplicar lógica: extraer un `CatalogQuery` o reutilizar `BookService`.
+6. Usar `x-page-header`, `x-panel`, `x-empty-state` y `x-action-link` de
+   [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
 
 **Criterios**
 

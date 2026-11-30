@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-29 |
-| Fase en curso | F0 (decisiones) |
+| Fase en curso | **P0 (UI)** + F0 (decisiones) |
 | Rama activa | `t3/c03391f7` (corpus) → `rewrite/f0-decisiones` |
 | Última tarea cerrada | F0-T3 |
 | Tareas cerradas | 1 / 56 |
 | Tag de referencia | `legacy-lending` (pendiente de crear en F0-T1) |
 | Suite de tests | No ejecutada en este corpus (F0-T1 la registra) |
-| Próxima tarea habilitada | F0-T1 |
+| Próxima tarea habilitada | P0 (merge UI) y luego F0-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -29,6 +29,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 |---|---|---|---|---|---|
 | 2026-11-29 | — | Corpus documental creado | dueño | `docs(rewrite): corpus inicial` | 25 documentos Markdown + fuentes; diagramas movidos a `docs/diagramas-CU-Clases-ER-DB-png/`; normativa congelada |
 | 2026-11-29 | F0-T3 | Artefactos versionados | dueño | `docs(rewrite): corpus inicial` | 5 PNG + ZIP + RF v1.5.4 + RN v0.3 + RNF v0.6 + fuentes drawio |
+| 2026-11-29 | — | Precondición P0 documentada | dueño | `docs(rewrite): documentar P0 y merge de UI` | 08 + prompts + gates; el hilo de UI sigue `running` |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
@@ -67,6 +68,7 @@ Si la tarea se bloquea:
 |---|---|---|---|
 | 2026-11-29 | — | `docs/diagramas-CU-Clases-ER-DB-png` no existía en el worktree; se movió desde el checkout principal | Resuelto |
 | 2026-11-29 | — | La ruta de informes de `AGENTS.md` (`/home/angel-ocque/Downloads/`) no existe en este host; se versionan en `docs/rewrite/informes/` | Resuelto con desviación documentada |
+| 2026-11-29 | P0 | El rediseño institucional de UI está en curso en `t3/d72d54a3`; no iniciar F1 hasta mergearlo | En curso |
 
 ---
 
@@ -78,6 +80,7 @@ Si la tarea se bloquea:
 | 2026-11-29 | `v_book_copy_status` se crea en F4-T3, no en F2-T7 | Depende de `readings`/`inspections` | F4-T3 |
 | 2026-11-29 | La matriz de 19 permisos es una interpretación del RF | El RF no enumera la matriz completa | F0-T2 |
 | 2026-11-29 | El catálogo inicial de reglas de sanción es técnico | RN-10 lo deja pendiente de validación institucional | F5-T4 |
+| 2026-11-29 | La línea base de UI no está mergeada en este worktree | El hilo de rediseño sigue `running` | P0 / G-UI |
 
 ---
 

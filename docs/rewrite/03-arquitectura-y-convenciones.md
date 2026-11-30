@@ -186,9 +186,17 @@ Verificación: `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
 
 ---
 
-## 6. UI y sistema visual (intacto)
+## 6. UI y sistema visual (línea base institucional)
+
+> ⚠️ **P0.** El rediseño institucional se está integrando desde otra rama
+> ([`08-linea-base-ui.md`](08-linea-base-ui.md)). Hasta que P0 cierre, esta
+> sección describe los **valores fuente**; después de P0, el código debe usar
+> **tokens semánticos** (`bg-paper`, `text-ink`, `border-line`, …) y los
+> componentes compartidos, no hex sueltos.
 
 ### 6.1 Paleta obligatoria
+
+Los valores siguientes son la fuente de los tokens de `tailwind.config.js`:
 
 | Uso | Hex |
 |---|---|
@@ -196,7 +204,7 @@ Verificación: `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
 | Tarjetas / navbar | `#faf6ee`, `#f3edd9` |
 | Acento café (links, focus) | `#5c3e21` |
 | Botón primario | `#4a432e` → hover `#373222` → active `#2c281d` |
-| Texto primario / secundario | `#373222` / `#7c735a` |
+| Texto primario / secundario | `#373222` / `#6b634b` (token `muted`, contraste AA) |
 | Bordes de tarjeta / inputs | `#e2dcce` / `#d1c9b8` |
 | Éxito | `emerald-50/700/900` o badge `#e7f0e3`/`#2d5227` |
 | Peligro | `red-50…900` |
@@ -229,6 +237,28 @@ títulos), vía Bunny Fonts. Sin modo oscuro.
 - No introducir colores fuera de la paleta.
 - No reemplazar Blade por Livewire/Inertia/React.
 - No reescribir layouts completos para una tarea funcional.
+- No usar `bg-[#...]`, `text-gray-*` ni componentes Breeze sin tokenizar en
+  vistas nuevas.
+
+### 6.4 Tokens y componentes institucionales (post P0)
+
+La rama de UI introduce los tokens `paper`, `parchment`, `guest-parchment`,
+`ink`, `muted`, `coffee`, `primary`, `line`, `input`, `placeholder`, `success`,
+`warning`, `danger`, `info`. Las vistas nuevas **no** escriben hex: usan la
+utilidad del token.
+
+Componentes obligatorios para módulos nuevos:
+
+| Componente | Uso |
+|---|---|
+| `<x-page-header>` | Título, subtítulo y acciones de pantalla |
+| `<x-panel>` | Tarjeta/superficie |
+| `<x-status-badge>` | Estado (activo, vencido, sancionado, etc.) |
+| `<x-empty-state>` | Tabla o lista vacía |
+| `<x-action-link>` | Acciones compactas de tabla |
+| `<x-institutional-brand>` | Marca (solo layouts; `compact` en sidebar) |
+
+Detalle y contrato por módulo: [`08 §5`](08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
 
 ---
 
@@ -311,6 +341,8 @@ Una tarea se considera terminada solo si:
 - [ ] `php artisan test` pasa completo (o el subconjunto indicado sin romper el
       resto).
 - [ ] Todos los criterios de aceptación de la tarea están verdes.
+- [ ] Si la tarea toca vistas, usa los tokens y componentes de
+      [`08 §5`](08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
 - [ ] No quedan referencias al modelo viejo **dentro del alcance de la tarea**.
 - [ ] `01`/`02`/tablero/registro actualizados si la tarea cambió el estado.
 - [ ] Informe escrito.

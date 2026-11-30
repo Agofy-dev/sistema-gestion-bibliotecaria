@@ -3,6 +3,9 @@
 > **Objetivo:** congelar el punto de partida y tomar las decisiones que
 > condicionan todo el rewrite. No se escribe código de dominio en esta fase.
 > **Gate:** [G0](../04-plan-de-fases.md#g0--línea-base).
+>
+> ⚠️ **Antes de F0-T1:** completar **P0**, el merge de la línea base de UI
+> ([`../08-linea-base-ui.md`](../08-linea-base-ui.md)).
 
 ---
 
