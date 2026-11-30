@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Donations;
 
+use App\Models\Book;
+use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Role;
@@ -12,6 +14,7 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
@@ -230,5 +233,155 @@ class DonationControllerTest extends TestCase
 
         $this->assertNull($donation->amount);
         $this->assertNull($donation->currency);
+    }
+
+    public function test_bibliotecario_can_view_index_and_create_pages(): void
+    {
+        $bibliotecario = $this->createUserWithRole('admin');
+        Donation::factory()->create();
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations')
+            ->assertOk()
+            ->assertSee('Gestión de donaciones');
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations/create')
+            ->assertOk()
+            ->assertSee('Registrar donación')
+            ->assertSee('Monetaria');
+    }
+
+    public function test_lector_cannot_view_create_or_show_pages(): void
+    {
+        $lector = $this->createUserWithRole('lector');
+        $donation = Donation::factory()->create();
+
+        $this->actingAs($lector)->get('/donations/create')->assertForbidden();
+        $this->actingAs($lector)->get("/donations/{$donation->id}")->assertForbidden();
+    }
+
+    public function test_director_can_view_the_decision_form_on_a_pending_donation(): void
+    {
+        $director = $this->createUserWithRole('super_admin');
+        $donor = Donor::factory()->create(['name' => 'Donante Pendiente QA']);
+        $donation = Donation::factory()->create(['donor_id' => $donor->id]);
+
+        $this->actingAs($director)
+            ->get("/donations/{$donation->id}")
+            ->assertOk()
+            ->assertSee('Donante Pendiente QA')
+            ->assertSee('Registrar decisión')
+            ->assertSee('Detalle de la donación');
+    }
+
+    public function test_bibliotecario_does_not_see_the_decision_form(): void
+    {
+        $bibliotecario = $this->createUserWithRole('admin');
+        $donation = Donation::factory()->create();
+
+        $this->actingAs($bibliotecario)
+            ->get("/donations/{$donation->id}")
+            ->assertOk()
+            ->assertDontSee('Registrar decisión')
+            ->assertSee('pendiente de la decisión del Director');
+    }
+
+    public function test_index_filters_by_status_type_and_search(): void
+    {
+        $bibliotecario = $this->createUserWithRole('admin');
+
+        $pendingDonor = Donor::factory()->create(['name' => 'Donante Filtro Poesía']);
+        $pending = Donation::factory()->create([
+            'donor_id' => $pendingDonor->id,
+            'donation_type' => Donation::TYPE_BIBLIOGRAFICA,
+            'description' => 'Lote de poesía venezolana.',
+        ]);
+
+        $acceptedDonor = Donor::factory()->create(['name' => 'Donante Filtro Monetario']);
+        $accepted = Donation::factory()->monetary()->accepted()->create([
+            'donor_id' => $acceptedDonor->id,
+            'description' => 'Aporte para nuevas estanterías.',
+        ]);
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations?status='.Donation::STATUS_RECIBIDA)
+            ->assertOk()
+            ->assertSee('Donante Filtro Poesía')
+            ->assertDontSee('Donante Filtro Monetario');
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations?donation_type='.Donation::TYPE_MONETARIA)
+            ->assertOk()
+            ->assertSee('Donante Filtro Monetario')
+            ->assertDontSee('Donante Filtro Poesía');
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations?search='.urlencode('poesía'))
+            ->assertOk()
+            ->assertSee('Donante Filtro Poesía')
+            ->assertDontSee('Donante Filtro Monetario');
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations?search='.urlencode('Donante Filtro Monetario'))
+            ->assertOk()
+            ->assertSee('Donante Filtro Monetario')
+            ->assertDontSee('Donante Filtro Poesía');
+
+        $this->assertNotSame($pending->id, $accepted->id);
+    }
+
+    public function test_index_paginates_fifteen_records_per_page(): void
+    {
+        $bibliotecario = $this->createUserWithRole('admin');
+        Donation::factory()->count(16)->create();
+
+        $this->actingAs($bibliotecario)
+            ->get('/donations')
+            ->assertOk()
+            ->assertViewHas('donations', function ($paginator): bool {
+                return $paginator->perPage() === 15 && $paginator->total() === 16;
+            });
+    }
+
+    public function test_linked_copy_is_visible_in_the_donation_detail(): void
+    {
+        $director = $this->createUserWithRole('super_admin');
+        $donation = Donation::factory()->accepted()->create();
+        $book = Book::factory()->create(['title' => 'Obra Donada Única']);
+        BookCopy::factory()->fromDonation($donation)->create([
+            'book_id' => $book->id,
+            'barcode' => 'DON-0001',
+        ]);
+
+        $this->actingAs($director)
+            ->get("/donations/{$donation->id}")
+            ->assertOk()
+            ->assertSee('Obra Donada Única')
+            ->assertDontSee('Sin ejemplares vinculados');
+    }
+
+    public function test_donation_does_not_expose_edit_update_or_destroy_routes(): void
+    {
+        $this->assertFalse(Route::has('donations.edit'));
+        $this->assertFalse(Route::has('donations.update'));
+        $this->assertFalse(Route::has('donations.destroy'));
+    }
+
+    public function test_donor_must_exist_and_be_active(): void
+    {
+        $bibliotecario = $this->createUserWithRole('admin');
+        $deletedDonor = Donor::factory()->create();
+        $deletedDonor->delete();
+
+        $this->actingAs($bibliotecario)
+            ->post('/donations', $this->donationPayload(['donor_id' => 999999]))
+            ->assertSessionHasErrors('donor_id');
+
+        $this->actingAs($bibliotecario)
+            ->post('/donations', $this->donationPayload(['donor_id' => $deletedDonor->id]))
+            ->assertSessionHasErrors('donor_id');
+
+        $this->assertDatabaseCount('donations', 0);
     }
 }

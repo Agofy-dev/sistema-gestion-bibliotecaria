@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
+use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DonationTest extends TestCase
@@ -123,5 +125,37 @@ class DonationTest extends TestCase
         $this->assertTrue($monetary->isMonetary());
         $this->assertNotNull($monetary->amount);
         $this->assertNotNull($monetary->currency);
+    }
+
+    public function test_schema_matches_the_donation_contract(): void
+    {
+        $this->assertTrue(Schema::hasColumns('donations', [
+            'id',
+            'donor_id',
+            'registered_by_user_id',
+            'donation_type',
+            'received_at',
+            'description',
+            'observations',
+            'amount',
+            'currency',
+            'status',
+            'decided_by_user_id',
+            'decided_at',
+            'decision_observations',
+            'created_at',
+            'updated_at',
+        ]));
+
+        $this->assertTrue(Schema::hasColumn('book_copies', 'donation_id'));
+    }
+
+    public function test_book_copy_belongs_to_its_donation(): void
+    {
+        $donation = Donation::factory()->accepted()->create();
+        $copy = BookCopy::factory()->fromDonation($donation)->create();
+
+        $this->assertTrue($copy->donation->is($donation));
+        $this->assertTrue($donation->bookCopies->contains($copy));
     }
 }
