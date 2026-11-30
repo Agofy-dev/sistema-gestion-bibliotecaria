@@ -35,6 +35,27 @@ ffmpeg -y -i showdown/showdown-raw.webm \
   -movflags +faststart ~/Downloads/casa-ramos-sucre-showdown.mp4
 ```
 
+## Anexo de exportaciones
+
+El video incluye un anexo con los archivos reales generados por CU-18/CU-19.
+
+```bash
+# 1. Generar los reportes desde la base del showdown
+php showdown/make-exportables.php
+
+# 2. Servir la galería y grabar el anexo
+python3 -m http.server 8010 --directory showdown/exportados
+node --import ~/.config/opencode/playwright/register.mjs showdown/record-exports.mjs
+
+# 3. Convertir y concatenar con el video principal
+ffmpeg -y -i showdown/exports-raw.webm -c:v libx264 -preset slow -crf 21 \
+  -pix_fmt yuv420p -movflags +faststart showdown/exports.mp4
+printf "file '%s'\nfile '%s'\n" "$HOME/Downloads/casa-ramos-sucre-showdown.mp4" \
+  "$PWD/showdown/exports.mp4" > /tmp/showdown-list.txt
+ffmpeg -y -f concat -safe 0 -i /tmp/showdown-list.txt -c copy \
+  "$HOME/Downloads/casa-ramos-sucre-showdown-final.mp4"
+```
+
 ## Verificación
 
 ```bash
