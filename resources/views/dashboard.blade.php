@@ -20,7 +20,7 @@
                 $roleShortName = $isSuperAdmin ? 'Director' : ($isAdmin ? 'Bibliotecario' : ($isLector ? 'Lector' : $roleName));
 
                 $roleBadgeClasses = $isSuperAdmin
-                    ? 'border-[#f59e0b] bg-[#fef3c7] text-[#78350f]'
+                    ? 'border-warning-line bg-warning-soft text-warning'
                     : ($isAdmin
                         ? 'border-line-strong bg-surface-muted text-primary'
                         : 'border-line-strong bg-parchment text-coffee');

@@ -34,9 +34,9 @@ class AppLayout extends Component
         'authors.edit' => 'Editar autor',
 
         'book-copies.index' => 'Gestión de Ejemplares',
-        'book-copies.create' => 'Crear Nuevo Ejemplar',
+        'book-copies.create' => 'Registrar ejemplar',
         'book-copies.show' => 'Detalle del Ejemplar',
-        'book-copies.edit' => 'Editar Ejemplar',
+        'book-copies.edit' => 'Editar ejemplar',
 
         'book-categories.index' => 'Gestión de Categorías',
         'book-categories.create' => 'Crear Nueva Categoría',
@@ -75,11 +75,11 @@ class AppLayout extends Component
         'users.create' => 'Crear Nuevo Usuario',
         'users.edit' => 'Editar Usuario',
 
-        'roles.index' => 'Gestión de Roles',
+        'roles.index' => 'Roles del sistema',
         'roles.create' => 'Crear Nuevo Rol',
         'roles.edit' => 'Editar Rol',
 
-        'permissions.index' => 'Gestión de Permisos',
+        'permissions.index' => 'Catálogo de permisos',
         'permissions.create' => 'Crear Nuevo Permiso',
         'permissions.edit' => 'Editar Permiso',
 
