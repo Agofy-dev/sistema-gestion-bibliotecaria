@@ -87,10 +87,6 @@
                         <dd class="text-sm text-ink sm:col-span-2">{{ $fine->bookCopy?->barcode ?? '—' }} / {{ $fine->bookCopy?->cota ?? '—' }} @if($fine->bookCopy) <a href="{{ route('book-copies.show', $fine->bookCopy) }}" class="font-semibold text-coffee underline transition hover:no-underline">Ver</a> @endif</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Transacción</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $fine->transaction?->code ?? '—' }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Suspensión hasta</dt>
                         <dd class="text-sm text-muted sm:col-span-2">{{ $fine->suspension_hasta?->format('d/m/Y') ?? '—' }} @if($fine->dias_suspension) ({{ $fine->dias_suspension }} días) @endif</dd>
                     </div>

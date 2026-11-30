@@ -55,7 +55,7 @@ class FineController extends Controller
 
     public function show(Fine $fine): View
     {
-        $fine->load(['user', 'transaction', 'bookCopy', 'creator']);
+        $fine->load(['user', 'bookCopy', 'creator']);
 
         return view('fines.show', compact('fine'));
     }
