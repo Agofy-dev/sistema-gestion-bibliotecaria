@@ -13,6 +13,7 @@ use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Sanctions\IncidentController;
 use App\Http\Controllers\Sanctions\SanctionController;
@@ -185,6 +186,14 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('sanctions/{sanction}/close', [SanctionController::class, 'close'])
         ->middleware('check_permission:manage_incidents_sanctions')
         ->name('sanctions.close');
+
+    // Reportes (CU-18) - solo Director
+    Route::get('reports', [ReportController::class, 'index'])
+        ->middleware('check_permission:manage_reports')
+        ->name('reports.index');
+    Route::post('reports/export', [ReportController::class, 'export'])
+        ->middleware('check_permission:manage_reports')
+        ->name('reports.export');
 
     // Roles (fijos: solo edición de descripción y permisos)
     Route::get('roles', [RoleController::class, 'index'])

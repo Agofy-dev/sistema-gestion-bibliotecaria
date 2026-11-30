@@ -106,6 +106,22 @@ final class GeneradorReportes
     }
 
     /**
+     * Estados admitidos por cada tipo de reporte.
+     *
+     * @return array<string, string>
+     */
+    public function estados(string $tipo): array
+    {
+        return match ($tipo) {
+            self::TIPO_READINGS => self::READING_STATUSES,
+            self::TIPO_INVENTORY => self::INVENTORY_STATUSES,
+            self::TIPO_DONATIONS => Donation::statuses(),
+            self::TIPO_SANCTIONS => Sanction::statuses(),
+            default => [],
+        };
+    }
+
+    /**
      * @param array<string, mixed> $filtros
      * @return array<string, mixed>
      */

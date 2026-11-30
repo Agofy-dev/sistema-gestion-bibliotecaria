@@ -67,6 +67,8 @@ class AppLayout extends Component
         'sanctions.index' => 'Sanciones',
         'sanctions.show' => 'Detalle de la sanción',
 
+        'reports.index' => 'Reportes',
+
         'locations.index' => 'Gestión de Ubicaciones',
         'locations.create' => 'Crear Nueva Ubicación',
         'locations.show' => 'Detalle de la Ubicación',
@@ -111,7 +113,7 @@ class AppLayout extends Component
         'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
         'sanction-rules.' => ['section' => 'Circulación', 'index' => 'sanction-rules.index', 'label' => 'Reglas de sanción'],
         'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
-        'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
+        'reports.' => ['section' => 'Administración', 'index' => 'reports.index', 'label' => 'Reportes'],
         'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
         'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],
         'users.' => ['section' => 'Administración', 'index' => 'users.index', 'label' => 'Usuarios'],
