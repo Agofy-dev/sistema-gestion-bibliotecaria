@@ -6,7 +6,11 @@ namespace App\Services;
 
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Inspection;
+use App\Models\Reading;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -98,6 +102,46 @@ class BookService
 
             return $book->refresh();
         });
+    }
+
+    /**
+     * Ejemplares de una obra con disponibilidad resuelta en la misma consulta.
+     *
+     * Evita el N+1 del catálogo del Lector: la lectura activa y el resultado de
+     * la última inspección válida viajan como subconsultas correlacionadas.
+     *
+     * @return Collection<int, BookCopy>
+     */
+    public function copiesWithAvailability(Book $book): Collection
+    {
+        $activeReading = Reading::query()
+            ->select('id')
+            ->whereColumn('readings.book_copy_id', 'book_copies.id')
+            ->whereNull('finalized_at')
+            ->limit(1);
+
+        $lastInspection = Inspection::query()
+            ->from('inspections as i')
+            ->select('i.result')
+            ->join('readings as r', 'r.id', '=', 'i.reading_id')
+            ->whereColumn('r.book_copy_id', 'book_copies.id')
+            ->whereNotExists(function (QueryBuilder $correction): void {
+                $correction->select(DB::raw('1'))
+                    ->from('inspections as c')
+                    ->whereColumn('c.corrects_inspection_id', 'i.id');
+            })
+            ->orderByDesc('i.inspected_at')
+            ->orderByDesc('i.id')
+            ->limit(1);
+
+        return BookCopy::query()
+            ->where('book_id', $book->getKey())
+            ->addSelect([
+                'active_reading_id' => $activeReading,
+                'last_inspection_result' => $lastInspection,
+            ])
+            ->orderBy('id')
+            ->get();
     }
 
     public function assertCopyAvailable(BookCopy $copy): void

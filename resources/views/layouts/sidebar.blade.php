@@ -19,7 +19,7 @@
     id="app-sidebar"
     x-data="{
         openCirculation: {{ request()->routeIs('readings.*', 'donations.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
-        openCatalog: {{ request()->routeIs('books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'true' : 'false' }},
+        openCatalog: {{ request()->routeIs('catalog.*', 'books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'true' : 'false' }},
         openInfra: {{ request()->routeIs('locations.*', 'book-cases.*') ? 'true' : 'false' }},
         openAdmin: {{ request()->routeIs('users.*', 'roles.*', 'permissions.*', 'donors.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
     }"
@@ -136,13 +136,13 @@
         @endif
 
         {{-- Acervo y Catálogo --}}
-        @if(Auth::user()->hasPermission('manage_books') || Auth::user()->hasPermission('manage_book_copies') || Auth::user()->hasPermission('manage_books') || Auth::user()->hasPermission('manage_categories') || Auth::user()->hasPermission('manage_categories'))
+        @if(Auth::user()->hasPermission('consult_catalog') || Auth::user()->hasPermission('manage_books') || Auth::user()->hasPermission('manage_book_copies') || Auth::user()->hasPermission('manage_categories'))
             <div>
                 <button type="button"
                     @click="openCatalog = ! openCatalog"
                     :aria-expanded="openCatalog ? 'true' : 'false'"
                     aria-controls="nav-acervo"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $focusRing }} {{ request()->routeIs('books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $focusRing }} {{ request()->routeIs('catalog.*', 'books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
@@ -154,6 +154,16 @@
                     </svg>
                 </button>
                 <div id="nav-acervo" x-show="openCatalog" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
+                    @if(Auth::user()->hasPermission('consult_catalog'))
+                        <a href="{{ route('catalog.index') }}"
+                           @if (request()->routeIs('catalog.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('catalog.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('catalog.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <span>Catálogo</span>
+                        </a>
+                    @endif
                     @if(Auth::user()->hasPermission('manage_books'))
                         <a href="{{ route('books.index') }}"
                            @if (request()->routeIs('books.*')) aria-current="page" @endif

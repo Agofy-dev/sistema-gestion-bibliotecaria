@@ -25,6 +25,9 @@ class AppLayout extends Component
         'my-status' => 'Mi estado',
         'readers.status' => 'Estado del lector',
 
+        'catalog.index' => 'Catálogo',
+        'catalog.show' => 'Ficha de la obra',
+
         'books.index' => 'Gestión de libros',
         'books.create' => 'Registrar un libro',
         'books.show' => 'Detalle del libro',
@@ -106,6 +109,7 @@ class AppLayout extends Component
      * @var array<string, array{section: string, index: string, label: string}>
      */
     private const BREADCRUMB_MODULES = [
+        'catalog.' => ['section' => 'Acervo y catálogo', 'index' => 'catalog.index', 'label' => 'Catálogo'],
         'books.' => ['section' => 'Acervo y catálogo', 'index' => 'books.index', 'label' => 'Libros'],
         'authors.' => ['section' => 'Acervo y catálogo', 'index' => 'authors.index', 'label' => 'Autores'],
         'book-copies.' => ['section' => 'Acervo y catálogo', 'index' => 'book-copies.index', 'label' => 'Ejemplares'],

@@ -162,6 +162,17 @@ class BookCopy extends Model
     }
 
     /**
+     * Disponibilidad a partir de los atributos ya cargados por una consulta
+     * con `active_reading_id` y `last_inspection_result` (catálogo/reportes).
+     */
+    public function isAvailableFromSnapshot(): bool
+    {
+        return $this->operational_status === self::STATUS_ACTIVO
+            && $this->getAttribute('active_reading_id') === null
+            && in_array($this->getAttribute('last_inspection_result'), [null, Inspection::RESULT_BUENAS_CONDICIONES], true);
+    }
+
+    /**
      * Fila de `v_book_copy_status` cuando el motor es PostgreSQL.
      *
      * Las pantallas de ejemplar leen la disponibilidad y la condición desde la
