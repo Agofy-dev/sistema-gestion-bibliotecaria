@@ -77,6 +77,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F5-T6 | Completada | agente | `d81b45f` | 5 rutas de reglas con `manage_sanction_rules` sin `destroy`; solo 5 permisos Lector; duración Alpine condicional; desactivación con historial de actividad; Playwright 6 pasos; 9 tests |
 | 2026-11-30 | F5-T7 | Completada | agente | `34e0e4b` | `SanctionService` apply/close/expire, 4 rutas, comando `sanctions:expire` diario y vistas con snapshots; Playwright aplicar→levantar; 20 tests |
 | 2026-11-30 | F5-T8 | Completada | agente | `26f458c` | Vista `v_active_restrictions`, `User::activeRestrictions/effectivePermissions`, `hasPermission` resta restricciones y `ReadingService` bloquea con mensaje específico; UI marca RESTRINGIDO; 12 tests |
+| 2026-11-30 | F5-T9 | Completada | agente | `20458ba` | Rename a `legacy_fines` con conteo conservado (2→2 en PostgreSQL); retirados modelo, controlador, requests, resource, servicio, factory, vistas, rutas y tests; dashboard apunta a `sanctions.index`; `/fines` 404 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
