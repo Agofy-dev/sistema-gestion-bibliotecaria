@@ -35,12 +35,12 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F2 | 8 | 8 |
 | F3 | 7 | 7 |
 | F4 | 9 | 9 |
-| F5 | 10 | 0 |
+| F5 | 10 | 10 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **34** |
+| **Total** | **56** | **44** |
 
-Última actualización: 2026-11-30 (F4 cerrada, G4 aprobado con observaciones; PostgreSQL 17.12 verificado).
+Última actualización: 2026-11-30 (F5 cerrada, G5 aprobado; PostgreSQL 17.12 verificado).
 
 > Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
 > [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
@@ -148,7 +148,7 @@ Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 - [x] **F5-T7** · `SanctionService`, `SanctionController` y vistas con snapshots — deps: F5-T4, F5-T6 · `34e0e4b`
 - [x] **F5-T8** · Aplicar restricciones de sanciones `VIGENTE` en autorización — deps: F5-T7 · `26f458c`
 - [x] **F5-T9** · Migrar `fines` a `sanctions` o archivar `legacy_fines` — deps: F5-T7 · `20458ba`
-- [~] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9 · @agente 2026-11-30
+- [x] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9 · `0723ff1`
 
 ## 9. Fase 6 — Reportes, historial y lector (6)
 
