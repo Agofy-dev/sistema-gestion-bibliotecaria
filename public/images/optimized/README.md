@@ -1,8 +1,9 @@
 # Variantes optimizadas de imágenes institucionales
 
 Derivados WebP de los originales de `public/images/`. Los archivos originales
-**no se modificaron ni se eliminan**: siguen siendo la fuente de verdad y las
-vistas Blade todavía los referencian. La integración es un paso posterior.
+**no se modificaron ni se eliminan**: siguen siendo la fuente de verdad. Las
+vistas institucionales principales ya consumen estos derivados; se conservan
+los originales como respaldo y material de regeneración.
 
 | Archivo | Dimensiones | Peso | Origen | Uso previsto |
 |---|---|---|---|---|
