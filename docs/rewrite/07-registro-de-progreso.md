@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-29 |
-| Fase en curso | F0 (decisiones) |
-| Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F2-T7 |
-| Tareas cerradas | 17 / 56 |
+| Fase en curso | F2 cerrada (siguiente: F3) |
+| Rama activa | `rewrite/f2-catalogo` |
+| Última tarea cerrada | F2-T8 |
+| Tareas cerradas | 18 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 320/320, 840 aserciones (F1); F2 en curso |
-| Próxima tarea habilitada | F2-T8 |
+| Suite de tests | 335/335, 892 aserciones (F2) |
+| Próxima tarea habilitada | F3-T1 (tras aprobación del dueño) |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -44,6 +44,8 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F2-T5 | Modelos y relaciones consolidados | agente | `b931ab6` | constantes y casts; `CatalogSeeder` solo local/testing; 32 tests de modelos |
 | 2026-11-29 | F2-T6 | Controladores, requests y vistas del catálogo | agente | `f65d887` | formularios y filtros al ER; Playwright 17 rutas OK; suite pendiente en T8 |
 | 2026-11-29 | F2-T7 | Disponibilidad derivada | agente | `4ef09e7` | scope `available()` + accessor; vista F4-T3 pendiente; 4 tests |
+| 2026-11-29 | F2-T8 | Tests de catálogo | agente | `23ed214` | 116 tests de catálogo; suite 335/335, 892 aserciones |
+| 2026-11-29 | F2 | Fase cerrada / G2 | agente | `fase-2-cierre.md` | G2 APROBADO CON OBSERVACIONES: `barcode` D2, `donation_id` F3-T6, vista F4-T3 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

@@ -123,6 +123,23 @@ Leyenda: ✅ alineada · 🟡 existe, estructura distinta · ❌ ausente · ➕ 
 - **Estado F2 (2026-11-29):** `BookCopy::available()` solo filtra
   `operational_status = 'ACTIVO'`; la vista `v_book_copy_status` y la
   condición física derivada de inspecciones quedan **pendientes para F4-T3**.
+
+#### Estado del catálogo al cerrar F2 (2026-11-29)
+
+| Tabla | Estado | Excepciones aprobadas |
+|---|---|---|
+| `books` | ✅ columnas del diccionario | `imagen_portada` (D2), `deleted_at` (D1); sin `stock`/`estado`/`book_collection_id` |
+| `authors` | ✅ | `deleted_at` (D1); sin `code`/`status` |
+| `book_categories` | ✅ | `deleted_at` (D1); sin `code`/`status` |
+| `book_collections` | ✅ | `deleted_at` (D1); sin `code`/`status`/`disable` |
+| `book_copies` | ✅ (sin `donation_id` aún) | `barcode` (D2), `deleted_at` (D1); `donation_id` llega en **F3-T6**; sin `cota`/`shelf_level`/`condition`/`status`/`disable`/`book_case_id` |
+| `author_book`, `book_category_book`, `book_book_collection` | ✅ PK compuesta, 2 columnas | sin `id` ni timestamps |
+
+> Las listas de “sobra” de las secciones anteriores reflejan el diagnóstico
+> inicial; **D1 y D2 prevalecen**: `deleted_at` se conserva en entidades de
+> negocio y `books.imagen_portada` + `book_copies.barcode` se mantienen como
+> extensiones. La única columna objetivo pendiente es
+> `book_copies.donation_id` (F3-T6).
 - ⚠️ `barcode` es útil operativamente pero el RF v1.5.4 lo elimina explícitamente. Si se conserva, debe registrarse como extensión en F0-T2.
 
 ### 3.3 Donaciones

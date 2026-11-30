@@ -3,7 +3,9 @@
 > **Objetivo:** alinear obras, autores, categorías, colecciones, ejemplares y
 > pivotes con el ER lógico; eliminar el modelo de ubicación física; derivar la
 > disponibilidad.
-> **Gate:** [G2](../04-plan-de-fases.md#g2--catálogo).
+> **Gate:** [G2](../04-plan-de-fases.md#g2--catálogo) — **APROBADO CON
+> OBSERVACIONES** (2026-11-29).
+> **Estado:** cerrada — 8/8 tareas, 335/335 tests.
 
 ⚠️ Fase destructiva: se eliminan columnas y tablas. Todos los commits van a
 `rewrite/f2-catalogo`; el merge espera al gate.
@@ -234,7 +236,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T8 · Tests de catálogo
 
-- **Estado:** `[ ]` · **Depende de:** F2-T6, F2-T7
+- **Estado:** `[x]` · **Depende de:** F2-T6, F2-T7
 
 **Cobertura mínima**
 

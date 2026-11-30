@@ -102,13 +102,15 @@ humana: 4–6 semanas si se revisa a diario.
 - [x] Tests de RBAC verdes (320/320, 840 aserciones).
 
 ### G2 — Catálogo
-- [ ] `books`, `authors`, `book_categories`, `book_collections`, `book_copies`,
-      pivotes: columnas exactas del diccionario.
-- [ ] `books` sin `stock`/`estado`; `book_copies` sin ubicación ni barcode.
-- [ ] `book_book_collection` existe y `books.book_collection_id` fue eliminada.
-- [ ] La disponibilidad derivada se calcula con `BookCopy::available()`.
-- [ ] CRUD de catálogo y ejemplares verde.
-- [ ] Tests de catálogo verdes.
+- [x] `books`, `authors`, `book_categories`, `book_collections`, `book_copies`,
+      pivotes: columnas exactas del diccionario (excepciones D1/D2 documentadas;
+      `donation_id` llega en F3-T6).
+- [x] `books` sin `stock`/`estado`; `book_copies` sin ubicación. `barcode` se
+      conserva por ADR-0001 D2.
+- [x] `book_book_collection` existe y `books.book_collection_id` fue eliminada.
+- [x] La disponibilidad derivada se calcula con `BookCopy::available()`.
+- [x] CRUD de catálogo y ejemplares verde (Playwright).
+- [x] Tests de catálogo verdes (335/335 en la suite, 892 aserciones).
 
 ### G3 — Donaciones
 - [ ] `donors` con `donor_type/phone/email`.
