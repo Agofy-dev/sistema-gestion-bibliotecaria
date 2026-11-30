@@ -103,7 +103,7 @@ Detalle: [fase-2-catalogo.md](fase-2-catalogo.md)
 Detalle: [fase-3-donaciones.md](fase-3-donaciones.md)
 
 - [x] **F3-T1** · Migración de `donors` — deps: G2 · `1002532`
-- [ ] **F3-T2** · Crear `donations` — deps: F3-T1
+- [~] **F3-T2** · Crear `donations` — deps: F3-T1 · @agente 2026-11-30
 - [ ] **F3-T3** · Modelos `Donor` y `Donation` — deps: F3-T1, F3-T2
 - [ ] **F3-T4** · `DonationController`, requests y rutas — deps: F3-T3, F1-T5
 - [ ] **F3-T5** · Vistas de donaciones y entrada en sidebar — deps: F3-T4
