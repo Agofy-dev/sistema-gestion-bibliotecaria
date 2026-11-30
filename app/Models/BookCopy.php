@@ -14,33 +14,27 @@ class BookCopy extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const STATUS_ACTIVO = 'ACTIVO';
+    public const STATUS_PERDIDO = 'PERDIDO';
+    public const STATUS_DE_BAJA = 'DE_BAJA';
+
     protected $fillable = [
         'book_id',
-        'book_case_id',
-        'cota',
+        'is_restricted',
+        'operational_status',
         'barcode',
-        'shelf_level',
-        'condition',
-        'status',
-        'disable',
     ];
 
     protected function casts(): array
     {
         return [
-            'status' => 'boolean',
-            'disable' => 'boolean',
+            'is_restricted' => 'boolean',
         ];
     }
 
     public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class)->withTrashed();
-    }
-
-    public function bookCase(): BelongsTo
-    {
-        return $this->belongsTo(BookCase::class, 'book_case_id')->withTrashed();
     }
 
     public function transactionDetails(): HasMany

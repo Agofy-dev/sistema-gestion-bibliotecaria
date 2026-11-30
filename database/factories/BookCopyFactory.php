@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Book;
-use App\Models\BookCase;
 use App\Models\BookCopy;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,23 +20,39 @@ class BookCopyFactory extends Factory
     {
         return [
             'book_id' => Book::factory(),
-            'book_case_id' => BookCase::factory(),
-            'cota' => fake()->bothify('R ###.## ???'),
+            'is_restricted' => false,
+            'operational_status' => BookCopy::STATUS_ACTIVO,
             'barcode' => fake()->unique()->bothify('BC-########'),
-            'shelf_level' => fake()->bothify('N#'),
-            'condition' => fake()->randomElement(['nuevo', 'bueno', 'regular', 'deteriorado']),
-            'status' => true,
-            'disable' => false,
         ];
     }
 
     /**
-     * Indicate that the book copy is inactive.
+     * Indicate that the copy is restricted (patrimonial).
      */
-    public function inactive(): static
+    public function restricted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => false,
+            'is_restricted' => true,
+        ]);
+    }
+
+    /**
+     * Indicate that the copy was lost.
+     */
+    public function lost(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'operational_status' => BookCopy::STATUS_PERDIDO,
+        ]);
+    }
+
+    /**
+     * Indicate that the copy was retired.
+     */
+    public function retired(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'operational_status' => BookCopy::STATUS_DE_BAJA,
         ]);
     }
 }

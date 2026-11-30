@@ -27,7 +27,7 @@ class BookCopyController extends Controller
         $search = trim((string) $request->validated('search') ?? '');
 
         $copies = $this->books->filteredCopies($search)
-            ->with(['book', 'bookCase'])
+            ->with(['book'])
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
@@ -52,7 +52,7 @@ class BookCopyController extends Controller
 
     public function show(BookCopy $book_copy): View
     {
-        $book_copy->load(['book', 'bookCase']);
+        $book_copy->load(['book']);
 
         return view('book-copies.show', ['copy' => $book_copy]);
     }

@@ -67,10 +67,15 @@ class LoanService
      */
     public function availableCopies(): \Illuminate\Database\Eloquent\Collection
     {
-        return BookCopy::where('status', true)
-            ->where('disable', false)
+        return BookCopy::where('operational_status', BookCopy::STATUS_ACTIVO)
             ->whereNull('deleted_at')
-            ->with(['book', 'bookCase'])
+            ->whereDoesntHave('transactionDetails', function (Builder $detail): void {
+                $detail->where('status', TransactionDetail::STATUS_PRESTADO)
+                    ->whereHas('transaction', function (Builder $transaction): void {
+                        $transaction->whereIn('status', [Transaction::STATUS_ACTIVA, Transaction::STATUS_VENCIDA]);
+                    });
+            })
+            ->with(['book'])
             ->orderBy('id')
             ->limit(200)
             ->get();
@@ -101,8 +106,6 @@ class LoanService
                     'book_copy_id' => $detail['book_copy_id'],
                     'status' => TransactionDetail::STATUS_PRESTADO,
                 ]);
-
-                BookCopy::where('id', $detail['book_copy_id'])->update(['status' => false]);
             }
 
             return $transaction;
@@ -141,9 +144,12 @@ class LoanService
                 }
 
                 if ($item['status'] === TransactionDetail::STATUS_DEVUELTO) {
-                    $copy->update(['status' => true, 'disable' => false]);
-                } elseif (in_array($item['status'], [TransactionDetail::STATUS_DANADO, TransactionDetail::STATUS_PERDIDO], true)) {
-                    $copy->update(['status' => false, 'disable' => true]);
+                    // La copia permanece ACTIVA: la condición física se deriva
+                    // de la inspección en F4. No se escribe disponibilidad.
+                } elseif ($item['status'] === TransactionDetail::STATUS_PERDIDO) {
+                    $copy->update(['operational_status' => BookCopy::STATUS_PERDIDO]);
+                } elseif ($item['status'] === TransactionDetail::STATUS_DANADO) {
+                    $copy->update(['operational_status' => BookCopy::STATUS_DE_BAJA]);
                 }
             }
 
@@ -170,15 +176,8 @@ class LoanService
         DB::transaction(function () use ($transaction): void {
             $transaction->update(['status' => Transaction::STATUS_CANCELADA]);
 
-            $details = $transaction->details()->where('status', TransactionDetail::STATUS_PRESTADO)->get();
-
-            foreach ($details as $detail) {
-                $copy = $detail->bookCopy ?? BookCopy::find($detail->book_copy_id);
-
-                if ($copy !== null) {
-                    $copy->update(['status' => true, 'disable' => false]);
-                }
-            }
+            // El ejemplar no cambia su estado operativo: la liberación queda
+            // reflejada por el estado de los detalles de la transacción.
         });
     }
 

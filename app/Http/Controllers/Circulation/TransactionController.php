@@ -85,7 +85,7 @@ class TransactionController extends Controller implements HasMiddleware
     // Read: getById($id) -> Detalle de la transacción con sus detalles
     public function show(Transaction $transaction): View
     {
-        $transaction->load(['user', 'donor', 'details.bookCopy.book', 'details.bookCopy.bookCase']);
+        $transaction->load(['user', 'donor', 'details.bookCopy.book']);
 
         return view('transactions.show', compact('transaction'));
     }

@@ -66,7 +66,7 @@ class BookController extends Controller
     {
         $book->load(['authors', 'categories', 'collection'])->loadCount('copies');
 
-        $copies = $book->copies()->with(['bookCase'])->orderBy('id', 'desc')->paginate(10);
+        $copies = $book->copies()->orderBy('id', 'desc')->paginate(10);
 
         return view('books.show', compact('book', 'copies'));
     }

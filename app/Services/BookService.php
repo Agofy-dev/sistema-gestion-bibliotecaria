@@ -53,7 +53,6 @@ class BookService
 
         return $query->where(function (Builder $inner) use ($pattern): void {
             $inner->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereHas('book', function (Builder $bookQuery) use ($pattern): void {
                     $bookQuery->whereRaw("LOWER(title) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
