@@ -5,14 +5,22 @@
 > ni entra en el build de producción. Sirve para regenerar el video demo.
 
 Video demostrativo sin narración, grabado con `page.screencast` de Playwright
-sobre una base PostgreSQL **desechable** (`ramo_sucre_showdown`) en
-`clementine`. No toca `ramo_sucre` ni `ramo_sucre_test`.
+sobre una base de datos **desechable**. Usa las credenciales que te proporcione
+el usuario o la conexión que ya esté configurada; no asumas un motor, host ni
+base concreta.
 
 ## Preparación
 
+Apunta `DB_*` a una base desechable (o usa la que ya esté configurada) y
+confirma el reset:
+
 ```bash
-./showdown/reset-demo-db.sh   # drop/create + migrate + RBAC + Director bootstrap
+SHOWDOWN_CONFIRM=1 ./showdown/reset-demo-db.sh
 ```
+
+El script ejecuta `migrate:fresh` sobre la conexión Laravel actual, siembra solo
+RBAC y crea el Director bootstrap. **Borra todos los datos de esa base**: no lo
+ejecutes contra staging o producción.
 
 La base queda con 1 Director y 0 obras/ejemplares. El Lector de la demo se
 **registra en vivo** durante el capítulo de acceso.
@@ -20,10 +28,9 @@ La base queda con 1 Director y 0 obras/ejemplares. El Lector de la demo se
 ## Grabación
 
 ```bash
-# Servidor apuntando a la base del showdown (8002)
-export DB_CONNECTION=pgsql DB_HOST=100.99.153.61 DB_PORT=55432 \
-       DB_DATABASE=ramo_sucre_showdown DB_USERNAME=ramo_sucre \
-       DB_PASSWORD="$(...)"
+# Servidor apuntando a la base desechable (8002)
+export DB_CONNECTION=... DB_HOST=... DB_PORT=... \
+       DB_DATABASE=... DB_USERNAME=... DB_PASSWORD=...
 php artisan serve --host=127.0.0.1 --port=8002
 
 node --import ~/.config/opencode/playwright/register.mjs showdown/record-showdown.mjs
@@ -66,20 +73,19 @@ ffmpeg -y -f concat -safe 0 -i /tmp/showdown-list.txt -c copy \
 ffprobe -v error \
   -show_entries stream=codec_type,codec_name,width,height,pix_fmt \
   -show_entries format=duration -of default=nw=1 \
-  ~/Downloads/casa-ramos-sucre-showdown.mp4
+  ~/Downloads/casa-ramos-sucre-showdown-final.mp4
 
-ffmpeg -y -ss 2   -i ~/Downloads/casa-ramos-sucre-showdown.mp4 -frames:v 1 inicio.jpg
-ffmpeg -y -ss 124 -i ~/Downloads/casa-ramos-sucre-showdown.mp4 -frames:v 1 medio.jpg
-ffmpeg -y -ss 247 -i ~/Downloads/casa-ramos-sucre-showdown.mp4 -frames:v 1 fin.jpg
+ffmpeg -y -ss 2   -i ~/Downloads/casa-ramos-sucre-showdown-final.mp4 -frames:v 1 inicio.jpg
+ffmpeg -y -ss 130 -i ~/Downloads/casa-ramos-sucre-showdown-final.mp4 -frames:v 1 medio.jpg
+ffmpeg -y -ss 260 -i ~/Downloads/casa-ramos-sucre-showdown-final.mp4 -frames:v 1 fin.jpg
 ```
 
 ## Limpieza
 
 ```bash
-# detener el serve de :8002 y luego
-ssh clementine "docker exec -i ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre \
-  -c 'DROP DATABASE IF EXISTS ramo_sucre_showdown WITH (FORCE);'"
-rm -f showdown/showdown-raw.webm
+# detener el serve de :8002 y el http.server de :8010
+# eliminar la base desechable con la herramienta del proveedor que indique el usuario
+rm -f showdown/showdown-raw.webm showdown/exports-raw.webm showdown/exports.mp4
 ```
 
 ## Credenciales demo

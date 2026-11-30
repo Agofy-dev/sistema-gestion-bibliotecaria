@@ -3,11 +3,11 @@ name: Showdown Biblioteca Casa Ramos Sucre
 description: >
   Graba el video demostrativo del Sistema de Gestión Bibliotecaria Casa Ramos
   Sucre con Playwright: recorrido por los 21 CU, datos creados en vivo, base
-  PostgreSQL desechable, capítulos en español, anexo de reportes exportados y
+  de datos desechable, capítulos en español, anexo de reportes exportados y
   MP4 H.264. Úsala para regenerar el showdown, grabar un walkthrough de la app
   o añadir la sección de exportaciones.
 metadata:
-  tags: [showdown, playwright, laravel, biblioteca, postgresql, ffmpeg, demo]
+  tags: [showdown, playwright, laravel, biblioteca, ffmpeg, demo]
 ---
 
 # Showdown de la Biblioteca Casa Ramos Sucre
@@ -31,22 +31,28 @@ Laravel 13 + Blade; el video se graba en Chromium headless con
 
 - Playwright 1.65+ (`pw` o `~/.config/opencode/playwright`).
 - `ffmpeg` y `ffprobe`.
-- Acceso al host `clementine` y al contenedor `ramo-sucre-postgres`.
-- App local servida en `127.0.0.1:8002` apuntando a la base del showdown.
+- Una **base de datos desechable** y las credenciales que proporcione el
+  usuario, o la conexión que ya esté configurada en `.env`.
+- App local servida en `127.0.0.1:8002` apuntando a esa base.
 
-## 1. Base de datos desechable (PostgreSQL)
+## 1. Base de datos desechable
 
-**Nunca** uses `ramo_sucre`, `ramo_sucre_test`, staging ni producción. El
-showdown usa una base propia: `ramo_sucre_showdown`.
+No asumas un host, puerto, motor ni base concreta. Pregunta al usuario o infiere
+la conexión configurada (`.env`, `config/database.php`, variables `DB_*`).
+
+**Nunca** uses una base compartida, staging o producción. Antes de resetear,
+confirma que el destino es desechable. Si no puedes determinarlo, **detente y
+pregunta**.
 
 ```bash
-./showdown/reset-demo-db.sh
+# Opción A: usar la conexión ya configurada en .env (si es una base de demo)
+SHOWDOWN_CONFIRM=1 ./showdown/reset-demo-db.sh
 ```
 
 El script:
 
-1. Elimina y recrea **solo** `ramo_sucre_showdown`.
-2. Ejecuta migraciones.
+1. Exige `SHOWDOWN_CONFIRM=1` y rechaza `APP_ENV=production`.
+2. Ejecuta `migrate:fresh` sobre la conexión configurada.
 3. Siembra únicamente RBAC: roles, permisos y matriz.
 4. Crea un Director bootstrap (`director.demo@example.com`).
 5. Deja **0 obras, 0 ejemplares y 0 lecturas**.
@@ -56,19 +62,24 @@ en el capítulo de acceso y el catálogo/donaciones/lecturas se crean en cámara
 
 ## 2. Servir la app contra la base del showdown
 
-Carga la contraseña desde el `.env` remoto sin imprimirla:
+Usa las credenciales que te dieron o las ya configuradas. No las imprimas ni
+las commitees:
 
 ```bash
-PGENV=$(mktemp)
-ssh clementine 'grep -E "^POSTGRES_PASSWORD=" /home/alpha/images/ramo-sucre/.env' > "$PGENV"
-chmod 600 "$PGENV"
-set -a; . "$PGENV"; set +a
-rm -f "$PGENV"
+# Si el usuario te dio credenciales, expórtalas solo en esta sesión:
+export DB_CONNECTION=pgsql   # o el motor que corresponda
+export DB_HOST=...
+export DB_PORT=...
+export DB_DATABASE=...
+export DB_USERNAME=...
+export DB_PASSWORD=...
 
-export DB_CONNECTION=pgsql DB_HOST=100.99.153.61 DB_PORT=55432 \
-       DB_DATABASE=ramo_sucre_showdown DB_USERNAME=ramo_sucre \
-       DB_PASSWORD="$POSTGRES_PASSWORD"
+php artisan serve --host=127.0.0.1 --port=8002
+```
 
+Si la conexión ya está en `.env` y es desechable, basta con:
+
+```bash
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 
@@ -178,13 +189,12 @@ Debe dar H.264, `yuv420p`, 1440×900, 60 fps, sin audio y duración esperada
 
 ```bash
 # Detener el serve de :8002 y el http.server de :8010
-ssh clementine "docker exec -i ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre \
-  -c 'DROP DATABASE IF EXISTS ramo_sucre_showdown WITH (FORCE);'"
+# Eliminar la base desechable con la herramienta del proveedor que indique el usuario.
 rm -f showdown/showdown-raw.webm showdown/exports-raw.webm showdown/exports.mp4
 ```
 
 No borres `showdown/exportados/` si quieres conservar la galería y los archivos
-del anexo. No toques `ramo_sucre` ni `ramo_sucre_test`.
+del anexo. No toques bases que no sean la copia desechable del showdown.
 
 ## Problemas conocidos
 
@@ -196,7 +206,7 @@ del anexo. No toques `ramo_sucre` ni `ramo_sucre_test`.
 | Lecturas duplicadas en el PDF | `make-exportables.php` ejecutado dos veces; resetear la base y ejecutarlo una vez |
 | El video sale lentísimo | `showActions.duration` alto; usar 750–900 ms |
 | WebM truncado | Falta `await page.screencast.stop()` antes de cerrar el navegador |
-| La app apunta a SQLite | El serve de :8002 no tiene `DB_CONNECTION=pgsql`/`DB_DATABASE=ramo_sucre_showdown` |
+| La app apunta a otra base | Revisa que el serve de :8002 use las `DB_*` de la base desechable y no la de desarrollo |
 | Aparece “Snapshot” en la app | La UI debe decir “Instantánea”; el video viejo no se regraba por este cambio |
 
 ## Archivos de referencia
@@ -205,5 +215,5 @@ del anexo. No toques `ramo_sucre` ni `ramo_sucre_test`.
 - `showdown/record-showdown.mjs` — recorrido principal.
 - `showdown/record-exports.mjs` — anexo de exportaciones.
 - `showdown/make-exportables.php` — PDF/XLSX reales + previews.
-- `showdown/reset-demo-db.sh` — base PostgreSQL desechable.
+- `showdown/reset-demo-db.sh` — reset de la base desechable configurada.
 - `e2e/casos-de-uso.spec.ts` — guion funcional de los 21 CU.
