@@ -100,8 +100,8 @@
 ## 5. Trazabilidad
 
 `git log` reconstruye el rewrite completo: tags de fase, reclamos, commits de
-código y cierres documentales. F7 produjo 6 tareas con commits atómicos y
-20 commits en la rama.
+código y cierres documentales. F7 produjo 6 tareas con commits atómicos y más
+de 20 commits en la rama.
 
 ## 6. Bloqueos
 
