@@ -70,7 +70,6 @@ class BookTest extends TestCase
 
         $this->assertEqualsCanonicalizing([
             'id',
-            'book_collection_id',
             'title',
             'edition',
             'publication_city',
@@ -86,6 +85,8 @@ class BookTest extends TestCase
             'updated_at',
             'deleted_at',
         ], $columns);
+
+        $this->assertNotContains('book_collection_id', $columns);
 
         $this->assertNotContains('titulo', $columns);
         $this->assertNotContains('descripcion', $columns);
@@ -111,15 +112,29 @@ class BookTest extends TestCase
         $this->assertTrue($book->categories()->whereKey($category->id)->exists());
     }
 
-    public function test_belongs_to_collection_with_trashed(): void
+    public function test_book_belongs_to_many_collections(): void
     {
-        $collection = BookCollection::factory()->create();
         $book = Book::factory()->create();
-        DB::table('books')->where('id', $book->id)->update(['book_collection_id' => $collection->id]);
+        $first = BookCollection::factory()->create();
+        $second = BookCollection::factory()->create();
+
+        $book->collections()->attach([$first->id, $second->id]);
+
+        $this->assertEqualsCanonicalizing(
+            [$first->id, $second->id],
+            $book->refresh()->collections->pluck('id')->all()
+        );
+    }
+
+    public function test_soft_deleted_collection_still_visible_in_relation(): void
+    {
+        $book = Book::factory()->create();
+        $collection = BookCollection::factory()->create();
+        $book->collections()->attach($collection->id);
         $collection->delete();
 
-        $this->assertNotNull($book->refresh()->collection);
-        $this->assertEquals($collection->id, $book->collection->id);
+        $this->assertNotNull($book->refresh()->collections->first());
+        $this->assertEquals($collection->id, $book->collections->first()->id);
     }
 
     public function test_has_many_copies(): void

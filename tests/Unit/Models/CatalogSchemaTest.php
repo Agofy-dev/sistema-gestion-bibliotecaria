@@ -42,6 +42,10 @@ class CatalogSchemaTest extends TestCase
             ['book_id', 'book_category_id'],
             DB::getSchemaBuilder()->getColumnListing('book_category_book')
         );
+        $this->assertSame(
+            ['book_id', 'book_collection_id'],
+            DB::getSchemaBuilder()->getColumnListing('book_book_collection')
+        );
     }
 
     public function test_pivot_rejects_duplicate_pairs(): void
