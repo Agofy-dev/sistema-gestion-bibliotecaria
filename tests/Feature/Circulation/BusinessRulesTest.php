@@ -100,6 +100,22 @@ class BusinessRulesTest extends TestCase
         ]);
     }
 
+    public function test_rn09_the_schedule_does_not_block_out_of_hours_operations(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-30 03:15:00'));
+
+        $librarian = $this->userWithRole('bibliotecario');
+        $reader = $this->userWithRole('lector');
+
+        $this->actingAs($librarian)->post('/readings', [
+            'reader_user_id' => $reader->id,
+            'book_copy_id' => BookCopy::factory()->create()->id,
+        ])->assertRedirect();
+
+        $this->actingAs($librarian)->get('/readings')->assertOk();
+        $this->assertSame(1, Reading::active()->count());
+    }
+
     public function test_rn03_an_active_reading_never_expires_with_time(): void
     {
         $librarian = $this->userWithRole('bibliotecario');

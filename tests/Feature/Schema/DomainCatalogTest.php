@@ -8,6 +8,7 @@ use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Incident;
 use App\Models\Inspection;
+use App\Models\Role;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
 use App\Models\User;
@@ -30,7 +31,7 @@ class DomainCatalogTest extends TestCase
 
         $this->assertSame(
             ['bibliotecario', 'director', 'lector'],
-            \App\Models\Role::query()->orderBy('name')->pluck('name')->all()
+            Role::query()->orderBy('name')->pluck('name')->all()
         );
 
         $this->assertSame(['ACTIVA', 'DESHABILITADA'], [User::STATUS_ACTIVA, User::STATUS_DESHABILITADA]);

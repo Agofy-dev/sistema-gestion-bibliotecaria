@@ -46,5 +46,7 @@ class ActivityLogTest extends TestCase
         foreach ($logs as $log) {
             $this->assertArrayNotHasKey('password', $log->properties['attributes'] ?? []);
         }
+
+        $this->assertCount(0, $logs);
     }
 }
