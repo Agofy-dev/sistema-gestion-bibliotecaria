@@ -142,7 +142,8 @@
                             }
                         }"
                         @keydown.escape.window="showCancel ? closeDialog('showCancel') : (showDelete ? closeDialog('showDelete') : null)"
-                        @keydown.window="if ((showCancel || showDelete) && $event.key === 'Tab') { trapFocus($event, showCancel ? $refs.cancelDialog : $refs.deleteDialog) }">
+                        @keydown.window="if ((showCancel || showDelete) && $event.key === 'Tab') { trapFocus($event, showCancel ? $refs.cancelDialog : $refs.deleteDialog) }"
+                        @focusin.window="if ((showCancel || showDelete) && !(showCancel ? $refs.cancelDialog : $refs.deleteDialog).contains($event.target)) { focusDialog(showCancel ? $refs.cancelDialog : $refs.deleteDialog) }">
                         <x-action-link :href="route('transactions.index')" variant="view">Volver</x-action-link>
 
                         @if($transaction->status === \App\Models\Transaction::STATUS_ACTIVA && auth()->user()->hasPermission('transactions','update'))
