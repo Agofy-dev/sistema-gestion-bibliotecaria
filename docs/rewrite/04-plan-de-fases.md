@@ -126,15 +126,20 @@ humana: 4–6 semanas si se revisa a diario.
 > [`informes/F3-verificacion-postgresql.md`](informes/F3-verificacion-postgresql.md).
 
 ### G4 — Lecturas e inspecciones
-- [ ] `transactions`, `transaction_details`, `loans` y `reservations` **sin uso**
+- [x] `transactions`, `transaction_details`, `loans` y `reservations` **sin uso**
       por la aplicación (se archivan en F5-T9/F7-T2).
-- [ ] `readings` con índices únicos parciales (lector y ejemplar).
-- [ ] `inspections` con corrección única y FK compuesta.
-- [ ] Vista `v_book_copy_status` creada y usada por las pantallas de ejemplar.
-- [ ] Una segunda lectura activa del mismo lector devuelve error.
-- [ ] Finalizar una lectura sin inspección es imposible.
-- [ ] Bibliotecario no puede operar ejemplar restringido (403).
-- [ ] Tests RN-02/03/04/05/06 verdes.
+- [x] `readings` con índices únicos parciales (lector y ejemplar).
+- [x] `inspections` con corrección única y FK compuesta.
+- [x] Vista `v_book_copy_status` creada y usada por las pantallas de ejemplar.
+- [x] Una segunda lectura activa del mismo lector devuelve error.
+- [x] Finalizar una lectura sin inspección es imposible.
+- [x] Bibliotecario no puede operar ejemplar restringido (403).
+- [x] Tests RN-02/03/04/05/06 verdes.
+
+> **Estado:** G4 **aprobado con observaciones** el 2026-11-30. Evidencia en
+> [`informes/fase-4-cierre.md`](informes/fase-4-cierre.md). Observaciones: la
+> excepción de devolución inmediata (RN-04) sigue pendiente de validación
+> institucional y las tablas legadas quedan dormidas hasta F5-T9/F7-T2.
 
 ### G5 — Incidencias y sanciones
 - [ ] `incidents`, `sanction_rules`, `sanctions` y pivotes creados.

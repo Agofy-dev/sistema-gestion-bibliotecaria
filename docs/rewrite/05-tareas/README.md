@@ -34,13 +34,13 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F1 | 7 | 7 |
 | F2 | 8 | 8 |
 | F3 | 7 | 7 |
-| F4 | 9 | 0 |
+| F4 | 9 | 9 |
 | F5 | 10 | 0 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **25** |
+| **Total** | **56** | **34** |
 
-Última actualización: 2026-11-30 (F3 cerrada, G3 aprobado; PostgreSQL 17.12 verificado).
+Última actualización: 2026-11-30 (F4 cerrada, G4 aprobado con observaciones; PostgreSQL 17.12 verificado).
 
 ---
 

@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F3 cerrada (siguiente: F4) |
-| Rama activa | `rewrite/f3-donaciones` |
-| Última tarea cerrada | F3-T7 |
-| Tareas cerradas | 25 / 56 |
+| Fase en curso | F4 cerrada (siguiente: F5) |
+| Rama activa | `rewrite/f4-lecturas` |
+| Última tarea cerrada | F4-T9 |
+| Tareas cerradas | 34 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 382/382 SQLite · 382/382 PostgreSQL 17.12 (F3 + hardening) |
-| Próxima tarea habilitada | F4-T1 |
+| Suite de tests | 428/428 SQLite · 432/432 PostgreSQL 17.12 (F4) |
+| Próxima tarea habilitada | F5-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -67,6 +67,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F4-T7 | Completada | agente | `9700289` | Vistas lecturas, sidebar/breadcrumbs, dashboard; Playwright crear→finalizar→corregir sin errores; 448/448 |
 | 2026-11-30 | F4-T8 | Completada | agente | `fc5ef0b` | Comando idempotente de migración, `FineService`, legado retirado; PostgreSQL 3 lecturas/3 inspecciones y 404 en /transactions |
 | 2026-11-30 | F4-T9 | Completada | agente | `850ebc2` | 11 tests RN-02…RN-07; retirada la última lectura de transacciones en sanciones; 428/428 |
+| 2026-11-30 | F4 | Fase cerrada / G4 | agente | `fase-4-cierre.md` | G4 APROBADO CON OBSERVACIONES: PostgreSQL 17.12 432/432, vista y constraints verificados, Playwright sin errores; deuda RN-04 (devolución inmediata) y archivo legado F5/F7 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
