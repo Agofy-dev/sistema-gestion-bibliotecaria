@@ -54,7 +54,7 @@
                         <label for="books-search" class="sr-only">Buscar libros</label>
                         <input type="text" id="books-search" name="search" value="{{ $searchValue }}"
                             placeholder="Buscar por título o ISBN..."
-                            class="flex-1 rounded-md border-line-strong bg-white text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                            class="flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                         <div class="flex gap-2">
                             <button type="submit"
                                 class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
@@ -72,7 +72,7 @@
                         <div>
                             <label for="books-author" class="sr-only">Filtrar por autor</label>
                             <select id="books-author" name="author_id"
-                                class="w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los autores</option>
                                 @foreach ($authors as $author)
                                     <option value="{{ $author->id }}" @selected($selectedAuthor == $author->id)>
@@ -84,7 +84,7 @@
                         <div>
                             <label for="books-category" class="sr-only">Filtrar por categoría</label>
                             <select id="books-category" name="category_id"
-                                class="w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las categorías</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}" @selected($selectedCategory == $category->id)>
@@ -96,7 +96,7 @@
                         <div>
                             <label for="books-estado" class="sr-only">Filtrar por estado</label>
                             <select id="books-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-white text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los estados</option>
                                 <option value="disponible" @selected($selectedEstado == 'disponible')>Disponible</option>
                                 <option value="prestado" @selected($selectedEstado == 'prestado')>Prestado</option>

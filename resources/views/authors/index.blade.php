@@ -39,7 +39,7 @@
                     <label for="authors-search" class="sr-only">Buscar autores</label>
                     <input type="text" id="authors-search" name="search" value="{{ $searchValue }}"
                         placeholder="Buscar por nombre o código..."
-                        class="flex-1 rounded-md border-line-strong bg-white text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                        class="flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     <div class="flex gap-2">
                         <button type="submit"
                             class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
