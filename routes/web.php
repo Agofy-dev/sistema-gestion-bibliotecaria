@@ -4,7 +4,6 @@ use App\Http\Controllers\Catalog\AuthorController;
 use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
-use App\Http\Controllers\Circulation\FineController;
 use App\Http\Controllers\Circulation\InspectionController;
 use App\Http\Controllers\Circulation\ReadingController;
 use App\Http\Controllers\Donations\DonationController;
@@ -186,35 +185,6 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('sanctions/{sanction}/close', [SanctionController::class, 'close'])
         ->middleware('check_permission:manage_incidents_sanctions')
         ->name('sanctions.close');
-
-    // Fines (sanciones) - convención CRUD estándar
-    Route::get('fines', [FineController::class, 'index'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.index');
-    Route::get('fines/create', [FineController::class, 'create'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.create');
-    Route::post('fines', [FineController::class, 'store'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.store');
-    Route::get('fines/{fine}', [FineController::class, 'show'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.show');
-    Route::get('fines/{fine}/edit', [FineController::class, 'edit'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.edit');
-    Route::put('fines/{fine}', [FineController::class, 'update'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.update');
-    Route::delete('fines/{fine}', [FineController::class, 'destroy'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.destroy');
-    Route::post('fines/{fine}/pay', [FineController::class, 'pay'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.pay');
-    Route::post('fines/{fine}/waive', [FineController::class, 'waive'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.waive');
 
     // Roles (fijos: solo edición de descripción y permisos)
     Route::get('roles', [RoleController::class, 'index'])

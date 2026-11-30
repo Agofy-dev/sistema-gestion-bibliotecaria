@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Fine;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Support\Carbon;
 
 class UserService
 {
-    public function farFuture(): Carbon
-    {
-        return Carbon::create(2099, 12, 31, 23, 59, 59);
-    }
-
     public function lectorRole(): Role
     {
         return Role::firstOrCreate(
@@ -88,51 +81,5 @@ class UserService
     public function syncRolePermissions(Role $role, array $permissionIds): void
     {
         $role->permissions()->sync($permissionIds);
-    }
-
-    public function syncSuspension(User $user, Fine $fine): void
-    {
-        if ($fine->tipo === Fine::TYPE_TEMPORARY_SUSPENSION && $fine->status === Fine::STATUS_ACTIVE) {
-            $newUntil = $fine->suspension_hasta;
-
-            if ($newUntil === null && $fine->dias_suspension !== null) {
-                $newUntil = now()->addDays((int) $fine->dias_suspension);
-                $fine->update(['suspension_hasta' => $newUntil]);
-            }
-
-            if ($newUntil !== null) {
-                $current = $user->suspended_until;
-                if ($current === null || $newUntil->greaterThan($current)) {
-                    $user->forceFill(['suspended_until' => $newUntil])->save();
-                }
-            }
-        }
-
-        if ($fine->tipo === Fine::TYPE_PERMANENT_SUSPENSION && $fine->status === Fine::STATUS_ACTIVE) {
-            $user->forceFill(['suspended_until' => $this->farFuture()])->save();
-        }
-    }
-
-    public function recalculateSuspension(User $user): void
-    {
-        $hasPermanent = Fine::where('user_id', $user->id)
-            ->where('status', Fine::STATUS_ACTIVE)
-            ->where('tipo', Fine::TYPE_PERMANENT_SUSPENSION)
-            ->whereNull('deleted_at')
-            ->exists();
-
-        if ($hasPermanent) {
-            $user->forceFill(['suspended_until' => $this->farFuture()])->save();
-
-            return;
-        }
-
-        $maxSuspension = Fine::where('user_id', $user->id)
-            ->where('status', Fine::STATUS_ACTIVE)
-            ->where('tipo', Fine::TYPE_TEMPORARY_SUSPENSION)
-            ->whereNull('deleted_at')
-            ->max('suspension_hasta');
-
-        $user->forceFill(['suspended_until' => $maxSuspension])->save();
     }
 }
