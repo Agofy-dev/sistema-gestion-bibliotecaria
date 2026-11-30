@@ -6,6 +6,7 @@ use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
 use App\Http\Controllers\Circulation\FineController;
 use App\Http\Controllers\Circulation\TransactionController;
+use App\Http\Controllers\Donations\DonationController;
 use App\Http\Controllers\PhysicalInventory\BookCaseController;
 use App\Http\Controllers\PhysicalInventory\BookCopyController;
 use App\Http\Controllers\PhysicalInventory\DonorController;
@@ -119,6 +120,23 @@ Route::middleware(['auth'])->group(function () {
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
         ->middleware('check_permission:manage_readings')
         ->name('transactions.show');
+
+    // Donations (CU-14) - registrar y decidir con permisos separados
+    Route::get('donations', [DonationController::class, 'index'])
+        ->middleware('check_permission:register_donations')
+        ->name('donations.index');
+    Route::get('donations/create', [DonationController::class, 'create'])
+        ->middleware('check_permission:register_donations')
+        ->name('donations.create');
+    Route::post('donations', [DonationController::class, 'store'])
+        ->middleware('check_permission:register_donations')
+        ->name('donations.store');
+    Route::get('donations/{donation}', [DonationController::class, 'show'])
+        ->middleware('check_permission:register_donations')
+        ->name('donations.show');
+    Route::patch('donations/{donation}/decide', [DonationController::class, 'decide'])
+        ->middleware('check_permission:decide_donations')
+        ->name('donations.decide');
 
     // Fines (sanciones) - convención CRUD estándar
     Route::get('fines', [FineController::class, 'index'])
