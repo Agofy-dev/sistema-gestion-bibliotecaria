@@ -117,6 +117,28 @@ class SanctionRuleControllerTest extends TestCase
         $this->assertSame(5, SanctionRule::count());
     }
 
+    public function test_the_severity_must_be_a_valid_domain_value(): void
+    {
+        $director = $this->userWithRole('director');
+
+        $this->actingAs($director)->post('/sanction-rules', $this->payload([
+            'severity' => 'CRITICO',
+        ]))->assertSessionHasErrors('severity');
+
+        $this->assertSame(5, SanctionRule::count());
+    }
+
+    public function test_the_measure_type_must_be_a_valid_domain_value(): void
+    {
+        $director = $this->userWithRole('director');
+
+        $this->actingAs($director)->post('/sanction-rules', $this->payload([
+            'measure_type' => 'EXPULSION',
+        ]))->assertSessionHasErrors('measure_type');
+
+        $this->assertSame(5, SanctionRule::count());
+    }
+
     public function test_the_duration_is_discarded_for_other_measures(): void
     {
         $director = $this->userWithRole('director');

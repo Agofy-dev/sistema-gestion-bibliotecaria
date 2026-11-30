@@ -172,6 +172,19 @@ class DonationControllerTest extends TestCase
         $this->assertSame(Donation::STATUS_ACEPTADA, $donation->fresh()->status);
     }
 
+    public function test_the_donation_type_must_be_a_valid_domain_value(): void
+    {
+        $bibliotecario = $this->createUserWithRole('admin');
+
+        $this->actingAs($bibliotecario)
+            ->post('/donations', $this->donationPayload([
+                'donation_type' => 'ESPECIE',
+            ]))
+            ->assertSessionHasErrors('donation_type');
+
+        $this->assertDatabaseCount('donations', 0);
+    }
+
     public function test_monetary_donation_requires_amount_and_currency(): void
     {
         $bibliotecario = $this->createUserWithRole('admin');
