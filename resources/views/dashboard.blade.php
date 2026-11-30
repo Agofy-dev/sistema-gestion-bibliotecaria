@@ -69,10 +69,10 @@
 
                 if ($user->hasPermission('manage_readings')) {
                     $modules[] = [
-                        'url' => route('transactions.index'),
-                        'title' => 'Circulación',
-                        'description' => 'Registre préstamos, devoluciones y cancelaciones de la circulación.',
-                        'action' => 'Abrir circulación',
+                        'url' => route('readings.index'),
+                        'title' => 'Lecturas en sala',
+                        'description' => 'Registre lecturas en sala, finalícelas con su inspección física y consulte el historial.',
+                        'action' => 'Abrir lecturas',
                         'icon' => $icons['circulation'],
                     ];
                 }
@@ -155,8 +155,8 @@
                     ];
                 } elseif ($user->hasPermission('manage_readings')) {
                     $primaryAction = [
-                        'url' => route('transactions.create'),
-                        'label' => 'Registrar préstamo',
+                        'url' => route('readings.create'),
+                        'label' => 'Registrar lectura',
                         'icon' => $icons['circulation'],
                     ];
                 } elseif ($user->hasPermission('manage_books')) {

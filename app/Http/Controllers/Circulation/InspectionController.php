@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Circulation;
+
+use App\Exceptions\BusinessRuleException;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Circulation\CorrectInspectionRequest;
+use App\Models\Inspection;
+use App\Models\User;
+use App\Services\InspectionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
+
+class InspectionController extends Controller
+{
+    public function __construct(private InspectionService $inspections)
+    {
+    }
+
+    public function correct(CorrectInspectionRequest $request, Inspection $inspection): RedirectResponse
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $data = $request->validated();
+
+        try {
+            $this->inspections->correct(
+                $inspection,
+                $actor,
+                $data['result'],
+                $data['observations'] ?? null
+            );
+        } catch (BusinessRuleException $exception) {
+            throw ValidationException::withMessages([
+                $exception->field => $exception->getMessage(),
+            ]);
+        }
+
+        return redirect()
+            ->route('readings.show', $inspection->reading_id)
+            ->with('success', 'Corrección de inspección registrada.');
+    }
+}

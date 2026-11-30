@@ -5,7 +5,8 @@ use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
 use App\Http\Controllers\Circulation\FineController;
-use App\Http\Controllers\Circulation\TransactionController;
+use App\Http\Controllers\Circulation\InspectionController;
+use App\Http\Controllers\Circulation\ReadingController;
 use App\Http\Controllers\Donations\DonationController;
 use App\Http\Controllers\PhysicalInventory\BookCaseController;
 use App\Http\Controllers\PhysicalInventory\BookCopyController;
@@ -98,28 +99,25 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('check_permission:manage_books')
         ->name('books.destroy');
 
-    // Transactions (circulación) - permisos granulares
-    Route::get('transactions', [TransactionController::class, 'index'])
+    // Readings (lectura en sala) - permisos de un solo argumento
+    Route::get('readings', [ReadingController::class, 'index'])
         ->middleware('check_permission:manage_readings')
-        ->name('transactions.index');
-    Route::get('transactions/create', [TransactionController::class, 'create'])
+        ->name('readings.index');
+    Route::get('readings/create', [ReadingController::class, 'create'])
         ->middleware('check_permission:manage_readings')
-        ->name('transactions.create');
-    Route::post('transactions', [TransactionController::class, 'store'])
+        ->name('readings.create');
+    Route::post('readings', [ReadingController::class, 'store'])
         ->middleware('check_permission:manage_readings')
-        ->name('transactions.store');
-    Route::patch('transactions/{transaction}/return', [TransactionController::class, 'processReturn'])
+        ->name('readings.store');
+    Route::get('readings/{reading}', [ReadingController::class, 'show'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readings.show');
+    Route::patch('readings/{reading}/finalize', [ReadingController::class, 'finalize'])
         ->middleware('check_permission:manage_returns')
-        ->name('transactions.return');
-    Route::patch('transactions/{transaction}/cancel', [TransactionController::class, 'cancel'])
+        ->name('readings.finalize');
+    Route::patch('inspections/{inspection}/correct', [InspectionController::class, 'correct'])
         ->middleware('check_permission:manage_returns')
-        ->name('transactions.cancel');
-    Route::delete('transactions/{transaction}', [TransactionController::class, 'destroy'])
-        ->middleware('check_permission:manage_returns')
-        ->name('transactions.destroy');
-    Route::get('transactions/{transaction}', [TransactionController::class, 'show'])
-        ->middleware('check_permission:manage_readings')
-        ->name('transactions.show');
+        ->name('inspections.correct');
 
     // Donations (CU-14) - registrar y decidir con permisos separados
     Route::get('donations', [DonationController::class, 'index'])

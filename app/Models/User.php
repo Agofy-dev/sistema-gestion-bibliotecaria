@@ -22,6 +22,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, LogsActivity, Notifiable, SoftDeletes;
 
+    public const STATUS_ACTIVA = 'ACTIVA';
+    public const STATUS_DESHABILITADA = 'DESHABILITADA';
+
     /** @var array<string, bool> */
     private array $permissionMemo = [];
 

@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\Book;
 use App\Models\BookCopy;
-use App\Models\TransactionDetail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -103,15 +102,8 @@ class BookService
 
     public function assertCopyAvailable(BookCopy $copy): void
     {
-        $hasActiveLoan = $copy->transactionDetails()
-            ->where('status', TransactionDetail::STATUS_PRESTADO)
-            ->whereHas('transaction', function (Builder $q): void {
-                $q->whereIn('status', ['activa', 'vencida']);
-            })
-            ->exists();
-
-        if ($hasActiveLoan) {
-            abort(422, 'No se puede modificar un ejemplar con préstamo activo.');
+        if ($copy->hasActiveReading()) {
+            abort(422, 'No se puede modificar un ejemplar con una lectura en sala activa.');
         }
     }
 }

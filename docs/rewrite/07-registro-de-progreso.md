@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F3 cerrada (siguiente: F4) |
-| Rama activa | `rewrite/f3-donaciones` |
-| Última tarea cerrada | F3-T7 |
-| Tareas cerradas | 25 / 56 |
+| Fase en curso | F4 cerrada (siguiente: F5) |
+| Rama activa | `rewrite/f4-lecturas` |
+| Última tarea cerrada | F4-T9 |
+| Tareas cerradas | 34 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 382/382 SQLite · 382/382 PostgreSQL 17.12 (F3 + hardening) |
-| Próxima tarea habilitada | F4-T1 |
+| Suite de tests | 428/428 SQLite · 432/432 PostgreSQL 17.12 (F4) |
+| Próxima tarea habilitada | F5-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -58,6 +58,17 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | H1 | RF-12: ejemplares ↔ donaciones aceptadas | agente | `a9de26d` | selector en create/edit, `Rule::exists` restringido, procedencia en ficha; 6 tests nuevos |
 | 2026-11-30 | H2 | Auditoría de donaciones del legado | agente | `2fe7402` | comando `donations:audit-legacy`, export CSV y `--fail-on-findings`; 4 tests |
 | 2026-11-30 | H3 | Playwright visual final P0 | agente | `c4acd35` | 361 comprobaciones, 0 fallos; 4 hex tokenizados; 3 títulos alineados; capturas versionadas |
+| 2026-11-30 | F4-T1 | Completada | agente | `0eec210` | `readings` con 3 FK RESTRICT, UNIQUE (id, book_copy_id) e índices parciales; verificado en SQLite y PostgreSQL; 388/388 |
+| 2026-11-30 | F4-T2 | Completada | agente | `3e0eeb4` | `inspections` con CHECK pgsql, corrección única y FK compuesta por lectura; 392/392 (1 skip esperado) |
+| 2026-11-30 | F4-T3 | Completada | agente | `4624d5e` | Modelos, scopes, condición física derivada y vista `v_book_copy_status`; SQLite 405/405 (4 skip) y PostgreSQL 409/409 |
+| 2026-11-30 | F4-T4 | Completada | agente | `8b996d2` | `ReadingService::register` con RN-02/05/06, locks, auditoría RN-07 y 9 tests; `finalize` cableado a T5 |
+| 2026-11-30 | F4-T5 | Completada | agente | `fce1123` | `inspect` sella la lectura, `correct` única y de la misma lectura; auditoría y 11 tests; 425/425 |
+| 2026-11-30 | F4-T6 | Completada | agente | `9724dbc` | 6 rutas con permisos de un argumento, controladores, 4 requests y 14 tests; 439/439 |
+| 2026-11-30 | F4-T7 | Completada | agente | `9700289` | Vistas lecturas, sidebar/breadcrumbs, dashboard; Playwright crear→finalizar→corregir sin errores; 448/448 |
+| 2026-11-30 | F4-T8 | Completada | agente | `fc5ef0b` | Comando idempotente de migración, `FineService`, legado retirado; PostgreSQL 3 lecturas/3 inspecciones y 404 en /transactions |
+| 2026-11-30 | F4-T9 | Completada | agente | `850ebc2` | 11 tests RN-02…RN-07; retirada la última lectura de transacciones en sanciones; 428/428 |
+| 2026-11-30 | F4 | Fase cerrada / G4 | agente | `fase-4-cierre.md` | G4 APROBADO CON OBSERVACIONES: PostgreSQL 17.12 432/432, vista y constraints verificados, Playwright sin errores; deuda RN-04 (devolución inmediata) y archivo legado F5/F7 |
+| 2026-11-30 | G4 | Revalidación PostgreSQL sobre HEAD `695653e` | agente | `09-postgres-de-verificacion.md` | 52 migraciones en `ramo_sucre` y `ramo_sucre_test`; suite 432/432 (1274 aserciones); 5/5 constraints directos; guía de conexión documentada para futuras sesiones |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

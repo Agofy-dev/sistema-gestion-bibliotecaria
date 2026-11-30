@@ -34,13 +34,16 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F1 | 7 | 7 |
 | F2 | 8 | 8 |
 | F3 | 7 | 7 |
-| F4 | 9 | 0 |
+| F4 | 9 | 9 |
 | F5 | 10 | 0 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **25** |
+| **Total** | **56** | **34** |
 
-Última actualización: 2026-11-30 (F3 cerrada, G3 aprobado; PostgreSQL 17.12 verificado).
+Última actualización: 2026-11-30 (F4 cerrada, G4 aprobado con observaciones; PostgreSQL 17.12 verificado).
+
+> Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
+> [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
 
 ---
 
@@ -122,15 +125,15 @@ Detalle: [../informes/hardening-pre-f4.md](../informes/hardening-pre-f4.md)
 
 Detalle: [fase-4-lecturas-e-inspecciones.md](fase-4-lecturas-e-inspecciones.md)
 
-- [ ] **F4-T1** · Crear `readings` con índices únicos parciales — deps: G2, F1-T5
-- [ ] **F4-T2** · Crear `inspections` con corrección única y FK compuesta — deps: F4-T1
-- [ ] **F4-T3** · Modelos `Reading`/`Inspection` y vista `v_book_copy_status` — deps: F4-T1, F4-T2
-- [ ] **F4-T4** · `ReadingService`: registrar y finalizar (RN-02/03/05/06) — deps: F4-T3
-- [ ] **F4-T5** · `InspectionService`: inspeccionar y corregir (RN-04) — deps: F4-T3, F4-T4
-- [ ] **F4-T6** · `ReadingController`, requests y rutas — deps: F4-T4, F4-T5
-- [ ] **F4-T7** · Vistas de lecturas e inspecciones — deps: F4-T6
-- [ ] **F4-T8** · Migrar datos de `transactions` a `readings` y conmutar la circulación (legacy dormido) — deps: F4-T6, F4-T7
-- [ ] **F4-T9** · Tests de RN-02/03/04/05/06 — deps: F4-T7, F4-T8
+- [x] **F4-T1** · Crear `readings` con índices únicos parciales — deps: G2, F1-T5 · `0eec210`
+- [x] **F4-T2** · Crear `inspections` con corrección única y FK compuesta — deps: F4-T1 · `3e0eeb4`
+- [x] **F4-T3** · Modelos `Reading`/`Inspection` y vista `v_book_copy_status` — deps: F4-T1, F4-T2 · `4624d5e`
+- [x] **F4-T4** · `ReadingService`: registrar y finalizar (RN-02/03/05/06) — deps: F4-T3 · `8b996d2`
+- [x] **F4-T5** · `InspectionService`: inspeccionar y corregir (RN-04) — deps: F4-T3, F4-T4 · `fce1123`
+- [x] **F4-T6** · `ReadingController`, requests y rutas — deps: F4-T4, F4-T5 · `9724dbc`
+- [x] **F4-T7** · Vistas de lecturas e inspecciones — deps: F4-T6 · `9700289`
+- [x] **F4-T8** · Migrar datos de `transactions` a `readings` y conmutar la circulación (legacy dormido) — deps: F4-T6, F4-T7 · `fc5ef0b`
+- [x] **F4-T9** · Tests de RN-02/03/04/05/06 — deps: F4-T7, F4-T8 · `850ebc2`
 
 ## 8. Fase 5 — Incidencias y sanciones (10)
 

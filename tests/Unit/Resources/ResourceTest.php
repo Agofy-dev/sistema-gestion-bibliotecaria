@@ -6,11 +6,9 @@ namespace Tests\Unit\Resources;
 
 use App\Http\Resources\BookResource;
 use App\Http\Resources\FineResource;
-use App\Http\Resources\TransactionResource;
 use App\Http\Resources\UserResource;
 use App\Models\Book;
 use App\Models\Fine;
-use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -54,15 +52,6 @@ class ResourceTest extends TestCase
 
         $this->assertEquals($book->titulo, $array['titulo']);
         $this->assertEquals($book->isbn, $array['isbn']);
-    }
-
-    public function test_transaction_resource_nests_user_resource(): void
-    {
-        $trx = Transaction::factory()->create();
-        $trx->load('user');
-        $array = (new TransactionResource($trx))->toArray(new Request);
-
-        $this->assertInstanceOf(UserResource::class, $array['user']);
     }
 
     public function test_fine_resource_maps_suspension_fields(): void
