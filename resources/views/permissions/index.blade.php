@@ -140,7 +140,7 @@
                 </div>
             </x-panel>
 
-            @if (method_exists($permissions, 'links'))
+            @if (method_exists($permissions, 'links') && $permissions->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
                     {{ $permissions->links() }}
                 </x-panel>

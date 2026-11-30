@@ -128,7 +128,7 @@
                 </div>
             </x-panel>
 
-            @if (method_exists($users, 'links'))
+            @if (method_exists($users, 'links') && $users->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
                     {{ $users->links() }}
                 </x-panel>

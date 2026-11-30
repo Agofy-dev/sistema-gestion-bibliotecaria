@@ -139,9 +139,11 @@
             </x-panel>
 
             {{-- Paginación --}}
-            <x-panel :padded="false" class="px-6 py-4">
-                {{ $authors->links() }}
-            </x-panel>
+            @if ($authors->hasPages())
+                <x-panel :padded="false" class="px-6 py-4">
+                    {{ $authors->links() }}
+                </x-panel>
+            @endif
 
         </div>
     </div>

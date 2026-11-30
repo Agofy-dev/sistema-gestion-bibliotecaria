@@ -139,9 +139,11 @@
                 </div>
             </x-panel>
 
-            <x-panel :padded="false" class="px-6 py-4">
-                {{ $donors->links() }}
-            </x-panel>
+            @if ($donors->hasPages())
+                <x-panel :padded="false" class="px-6 py-4">
+                    {{ $donors->links() }}
+                </x-panel>
+            @endif
 
         </div>
     </div>

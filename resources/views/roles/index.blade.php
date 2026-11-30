@@ -110,7 +110,7 @@
                 </div>
             </x-panel>
 
-            @if (method_exists($roles, 'links'))
+            @if (method_exists($roles, 'links') && $roles->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
                     {{ $roles->links() }}
                 </x-panel>

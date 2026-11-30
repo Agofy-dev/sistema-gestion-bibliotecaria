@@ -196,9 +196,11 @@
             </x-panel>
 
             {{-- Paginación --}}
-            <x-panel :padded="false" class="px-6 py-4">
-                {{ $books->links() }}
-            </x-panel>
+            @if ($books->hasPages())
+                <x-panel :padded="false" class="px-6 py-4">
+                    {{ $books->links() }}
+                </x-panel>
+            @endif
 
         </div>
     </div>
