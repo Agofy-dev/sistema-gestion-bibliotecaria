@@ -6,7 +6,7 @@ import forms from '@tailwindcss/forms';
  *
  * Official brand palette:
  *   institutional / coffee  #295458   deep teal
- *   sage                    #A4AD8D   sage green
+ *   sage                    #d0cfca   muted institutional neutral
  *   carbon / ink            #0A0A0A   primary text
  *   stone / line            #D9D0C6   warm stone
  *   stone-soft              #faf7ef   light neutral account/panel surface
@@ -25,7 +25,7 @@ import forms from '@tailwindcss/forms';
  *   primary-hover  #0A0A0A   primary action hover
  *   primary-active #0A0A0A   primary action active
  *   line           #D9D0C6   borders and separators
- *   line-strong    #A4AD8D   inputs, tables and active outlines
+ *   line-strong    #d0cfca   inputs, tables and active outlines
  *   input          #ffffff   form control surface
  *   placeholder    #295458   accessible placeholder text
  *
@@ -56,12 +56,12 @@ export default {
                 },
                 line: {
                     DEFAULT: '#D9D0C6',
-                    strong: '#A4AD8D',
+                    strong: '#d0cfca',
                 },
                 input: '#ffffff',
                 placeholder: '#295458',
                 institutional: '#295458',
-                sage: '#A4AD8D',
+                sage: '#d0cfca',
                 carbon: '#0A0A0A',
                 stone: '#D9D0C6',
                 'stone-soft': '#faf7ef',

@@ -64,7 +64,7 @@ ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
 | Usage | Hex |
 |---|---|
 | Official deep teal (links, focus, primary actions) | `#295458` |
-| Official sage (active outlines, strong borders) | `#A4AD8D` |
+| Official sage (active outlines, strong borders) | `#d0cfca` |
 | Official carbon (primary text and headings) | `#0A0A0A` |
 | Official warm stone (secondary surfaces, borders) | `#D9D0C6` |
 | Light neutral account/panel surface | `#faf7ef` |
