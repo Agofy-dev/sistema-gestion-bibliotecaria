@@ -1,4 +1,8 @@
 <x-app-layout>
+    @php
+        $types = \App\Models\Donor::types();
+    @endphp
+
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
@@ -15,23 +19,30 @@
                 </x-slot:actions>
             </x-page-header>
 
-            {{-- Ficha del donante --}}
             <x-panel
                 :title="$donor->name"
                 :description="'Donante #'.$donor->id"
                 :padded="false">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
-                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $donor->name }}</dd>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre o razón social</dt>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $donor->name }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Tipo de donante</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$donor->status ? 'success' : 'neutral'">
-                                {{ $donor->status ? 'Activo' : 'Inactivo' }}
+                            <x-status-badge :variant="$donor->donor_type === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
+                                {{ $types[$donor->donor_type] ?? $donor->donor_type }}
                             </x-status-badge>
                         </dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Teléfono</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $donor->phone ?: '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Correo electrónico</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $donor->email ?: '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>
