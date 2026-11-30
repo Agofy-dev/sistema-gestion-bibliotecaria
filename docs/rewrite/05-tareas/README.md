@@ -37,10 +37,10 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F4 | 9 | 9 |
 | F5 | 10 | 10 |
 | F6 | 6 | 6 |
-| F7 | 6 | 5 |
-| **Total** | **56** | **55** |
+| F7 | 6 | 6 |
+| **Total** | **56** | **56** |
 
-Última actualización: 2026-11-30 (F7-T5 cerrada; en curso F7-T6).
+Última actualización: 2026-11-30 (F7 cerrada; G7 aprobado; tag `rewrite-v1`).
 
 > Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
 > [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
@@ -170,7 +170,7 @@ Detalle: [fase-7-limpieza-y-cierre.md](fase-7-limpieza-y-cierre.md)
 - [x] **F7-T3** · `CHECK` de dominios e integridad referencial — deps: F7-T1, F7-T2 · `f7c5d76`
 - [x] **F7-T4** · Suite completa y cobertura de las 13 RN — deps: F7-T3 · `e5bbb18`
 - [x] **F7-T5** · Regenerar diagramas y actualizar documentación — deps: F7-T4 · `172bc18`
-- [~] **F7-T6** · Auditoría final esquema ↔ diccionario — deps: F7-T5 · @agente 2026-11-30
+- [x] **F7-T6** · Auditoría final esquema ↔ diccionario — deps: F7-T5 · `e5a7689`
 
 ---
 

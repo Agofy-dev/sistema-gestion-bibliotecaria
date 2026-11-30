@@ -1073,6 +1073,14 @@ ALTER TABLE ONLY public.book_book_collection
 
 
 --
+-- Name: book_categories book_categories_name_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.book_categories
+    ADD CONSTRAINT book_categories_name_unique UNIQUE (name);
+
+
+--
 -- Name: book_categories book_categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1086,6 +1094,14 @@ ALTER TABLE ONLY public.book_categories
 
 ALTER TABLE ONLY public.book_category_book
     ADD CONSTRAINT book_category_book_v2_pkey PRIMARY KEY (book_id, book_category_id);
+
+
+--
+-- Name: book_collections book_collections_name_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.book_collections
+    ADD CONSTRAINT book_collections_name_unique UNIQUE (name);
 
 
 --

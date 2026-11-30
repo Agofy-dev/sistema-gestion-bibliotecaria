@@ -119,7 +119,8 @@ Ver [`08`](08-linea-base-ui.md).
 **Total: 56 tareas, 56 completadas.** El esquema final coincide con el
 diccionario salvo las extensiones D1/D2 del ADR-0001; la evidencia está en
 [`informes/schema-final.sql`](informes/schema-final.sql) y
-[`informes/auditoria-final.md`](informes/auditoria-final.md).
+[`informes/auditoria-final.md`](informes/auditoria-final.md). El cierre está
+etiquetado como **`rewrite-v1`**.
 
 ---
 
