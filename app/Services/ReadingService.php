@@ -47,6 +47,13 @@ class ReadingService
                     );
                 }
 
+                if ($lockedReader->hasActiveRestriction('read_in_room')) {
+                    throw new BusinessRuleException(
+                        'reader_user_id',
+                        'El lector tiene una sanción vigente que restringe la lectura en sala (RF-20).'
+                    );
+                }
+
                 if (! $lockedReader->hasPermission('read_in_room')) {
                     throw new BusinessRuleException(
                         'reader_user_id',

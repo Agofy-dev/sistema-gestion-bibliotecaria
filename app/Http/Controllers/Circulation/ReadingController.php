@@ -106,7 +106,18 @@ class ReadingController extends Controller
             ->limit(50)
             ->get();
 
-        return view('readings.create', compact('readers', 'copies', 'readerSearch', 'copySearch'));
+        $restrictedReaderIds = \App\Models\Permission::query()
+            ->join('sanction_permissions', 'sanction_permissions.permission_id', '=', 'permissions.id')
+            ->join('sanctions', 'sanctions.id', '=', 'sanction_permissions.sanction_id')
+            ->join('incidents', 'incidents.id', '=', 'sanctions.incident_id')
+            ->whereIn('incidents.reader_user_id', $readers->pluck('id'))
+            ->where('permissions.name', 'read_in_room')
+            ->where('sanctions.status', \App\Models\Sanction::STATUS_VIGENTE)
+            ->distinct()
+            ->pluck('incidents.reader_user_id')
+            ->all();
+
+        return view('readings.create', compact('readers', 'copies', 'readerSearch', 'copySearch', 'restrictedReaderIds'));
     }
 
     public function store(StoreReadingRequest $request): RedirectResponse
