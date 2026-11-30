@@ -18,24 +18,24 @@ class DonorFactory extends Factory
     public function definition(): array
     {
         return [
-            'donor_type' => Donor::TYPE_PERSONA_NATURAL,
-            'name' => fake()->unique()->name(),
-            'phone' => fake()->optional()->numerify('04##-###-##-##'),
-            'email' => fake()->optional()->safeEmail(),
+            'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
+            'nombre' => fake()->unique()->name(),
+            'telefono' => fake()->optional()->numerify('04##-###-##-##'),
+            'correo' => fake()->optional()->safeEmail(),
         ];
     }
 
     public function juridica(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'donor_type' => Donor::TYPE_PERSONA_JURIDICA,
+            'tipo_donante' => Donor::TYPE_PERSONA_JURIDICA,
         ]);
     }
 
     public function natural(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'donor_type' => Donor::TYPE_PERSONA_NATURAL,
+            'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
         ]);
     }
 }

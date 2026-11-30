@@ -12,6 +12,8 @@ class Permission extends Model
 {
     use HasFactory;
 
+    protected $table = 'permisos';
+
     /**
      * Permisos de nivel Lector (RF-20, RF-21).
      *
@@ -32,7 +34,7 @@ class Permission extends Model
     /**
      * Etiquetas en español para la UI.
      *
-     * El código `name` sigue siendo el identificador canónico del RF y no se
+     * El código `codigo` sigue siendo el identificador canónico del RF y no se
      * muestra en pantalla; las vistas usan `label()`.
      *
      * @var array<string, string>
@@ -60,22 +62,22 @@ class Permission extends Model
     ];
 
     protected $fillable = [
-        'name',
-        'description',
+        'codigo',
+        'descripcion',
     ];
 
     public function label(): string
     {
-        return self::LABELS[$this->name] ?? $this->description ?? $this->name;
+        return self::LABELS[$this->codigo] ?? $this->descripcion ?? $this->codigo;
     }
 
     public function isLectorPermission(): bool
     {
-        return in_array($this->name, self::LECTOR_PERMISSIONS, true);
+        return in_array($this->codigo, self::LECTOR_PERMISSIONS, true);
     }
 
     public function roles(): BelongsToMany
     {
-        return $this->belongsToMany(Role::class, 'role_permissions');
+        return $this->belongsToMany(Role::class, 'rol_permiso', 'permiso_id', 'rol_id');
     }
 }

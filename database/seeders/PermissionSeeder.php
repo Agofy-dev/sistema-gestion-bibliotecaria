@@ -12,6 +12,8 @@ class PermissionSeeder extends Seeder
     /**
      * Catálogo fijo de 19 permisos del RF v1.5.4.
      *
+     * Los códigos se mantienen temporalmente en inglés hasta F3.
+     *
      * @var array<string, string>
      */
     private const PERMISSIONS = [
@@ -38,13 +40,13 @@ class PermissionSeeder extends Seeder
 
     public function run(): void
     {
-        foreach (self::PERMISSIONS as $name => $description) {
+        foreach (self::PERMISSIONS as $codigo => $descripcion) {
             Permission::updateOrCreate(
-                ['name' => $name],
-                ['description' => $description]
+                ['codigo' => $codigo],
+                ['descripcion' => $descripcion]
             );
         }
 
-        Permission::whereNotIn('name', array_keys(self::PERMISSIONS))->delete();
+        Permission::whereNotIn('codigo', array_keys(self::PERMISSIONS))->delete();
     }
 }

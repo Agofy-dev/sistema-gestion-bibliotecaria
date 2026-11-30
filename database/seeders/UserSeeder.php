@@ -20,13 +20,13 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'angelgabrielocquefigueroa123@gmail.com')],
             [
-                'first_name' => env('ADMIN_NAME', 'Admin'),
-                'middle_name' => null,
-                'first_surname' => env('ADMIN_LASTNAME', 'Sistema'),
-                'second_surname' => null,
-                'identification_number' => env('ADMIN_CEDULA', '00000000'),
+                'primer_nombre' => env('ADMIN_NAME', 'Admin'),
+                'segundo_nombre' => null,
+                'primer_apellido' => env('ADMIN_LASTNAME', 'Sistema'),
+                'segundo_apellido' => null,
+                'cedula' => env('ADMIN_CEDULA', '00000000'),
                 'password' => env('ADMIN_PASSWORD', env('ADMIN_INITIAL_PASSWORD', 'password')) ?: 'password',
-                'role_id' => $director?->id,
+                'rol_id' => $director?->id,
             ]
         );
     }

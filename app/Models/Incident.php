@@ -18,14 +18,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * única sanción) o `SIN_SANCION` (antecedente conservado).
  *
  * @property int $id
- * @property int $reader_user_id
- * @property int $registered_by_user_id
- * @property \Illuminate\Support\Carbon $occurred_at
- * @property string $description
- * @property string|null $observations
- * @property int|null $reading_id
- * @property int|null $book_copy_id
- * @property string $status
+ * @property int $lector_id
+ * @property int $registrado_por_id
+ * @property \Illuminate\Support\Carbon $ocurrida_en
+ * @property string $descripcion
+ * @property string|null $observaciones
+ * @property int|null $lectura_id
+ * @property int|null $ejemplar_id
+ * @property string $estado
  * @property-read User $reader
  * @property-read User $registeredBy
  * @property-read Reading|null $reading
@@ -39,6 +39,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Incident extends Model
 {
     use HasFactory;
+
+    protected $table = 'incidencias';
 
     public const STATUS_PENDIENTE = 'PENDIENTE';
     public const STATUS_SANCIONADA = 'SANCIONADA';
@@ -54,41 +56,41 @@ class Incident extends Model
     ];
 
     protected $fillable = [
-        'reader_user_id',
-        'registered_by_user_id',
-        'occurred_at',
-        'description',
-        'observations',
-        'reading_id',
-        'book_copy_id',
-        'status',
+        'lector_id',
+        'registrado_por_id',
+        'ocurrida_en',
+        'descripcion',
+        'observaciones',
+        'lectura_id',
+        'ejemplar_id',
+        'estado',
     ];
 
     protected function casts(): array
     {
         return [
-            'occurred_at' => 'datetime',
+            'ocurrida_en' => 'datetime',
         ];
     }
 
     public function reader(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reader_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'lector_id')->withTrashed();
     }
 
     public function registeredBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'registered_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'registrado_por_id')->withTrashed();
     }
 
     public function reading(): BelongsTo
     {
-        return $this->belongsTo(Reading::class);
+        return $this->belongsTo(Reading::class, 'lectura_id');
     }
 
     public function bookCopy(): BelongsTo
     {
-        return $this->belongsTo(BookCopy::class)->withTrashed();
+        return $this->belongsTo(BookCopy::class, 'ejemplar_id')->withTrashed();
     }
 
     /**
@@ -96,7 +98,7 @@ class Incident extends Model
      */
     public function sanction(): HasOne
     {
-        return $this->hasOne(Sanction::class);
+        return $this->hasOne(Sanction::class, 'incidencia_id');
     }
 
     /**
@@ -107,7 +109,7 @@ class Incident extends Model
      */
     public function scopePending(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_PENDIENTE);
+        return $query->where('estado', self::STATUS_PENDIENTE);
     }
 
     /**
@@ -116,7 +118,7 @@ class Incident extends Model
      */
     public function scopeSanctioned(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_SANCIONADA);
+        return $query->where('estado', self::STATUS_SANCIONADA);
     }
 
     /**
@@ -125,22 +127,22 @@ class Incident extends Model
      */
     public function scopeWithoutSanction(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_SIN_SANCION);
+        return $query->where('estado', self::STATUS_SIN_SANCION);
     }
 
     public function isPending(): bool
     {
-        return $this->status === self::STATUS_PENDIENTE;
+        return $this->estado === self::STATUS_PENDIENTE;
     }
 
     public function isSanctioned(): bool
     {
-        return $this->status === self::STATUS_SANCIONADA;
+        return $this->estado === self::STATUS_SANCIONADA;
     }
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return self::STATUSES[$this->estado] ?? $this->estado;
     }
 
     /**

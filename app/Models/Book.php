@@ -14,45 +14,47 @@ class Book extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'libros';
+
     protected $fillable = [
-        'title',
-        'edition',
-        'publication_city',
-        'publisher',
-        'publication_year',
-        'page_count',
-        'volume',
+        'titulo',
+        'edicion',
+        'ciudad_publicacion',
+        'editorial',
+        'anio_publicacion',
+        'numero_paginas',
+        'volumen',
         'isbn',
-        'observations',
-        'dewey_cutter',
+        'observaciones',
+        'codigo_dewey_cutter',
         'imagen_portada',
     ];
 
     protected function casts(): array
     {
         return [
-            'publication_year' => 'integer',
-            'page_count' => 'integer',
+            'anio_publicacion' => 'integer',
+            'numero_paginas' => 'integer',
         ];
     }
 
     public function authors(): BelongsToMany
     {
-        return $this->belongsToMany(Author::class);
+        return $this->belongsToMany(Author::class, 'autor_libro', 'libro_id', 'autor_id');
     }
 
     public function categories(): BelongsToMany
     {
-        return $this->belongsToMany(BookCategory::class, 'book_category_book');
+        return $this->belongsToMany(BookCategory::class, 'libro_categoria', 'libro_id', 'categoria_libro_id');
     }
 
     public function collections(): BelongsToMany
     {
-        return $this->belongsToMany(BookCollection::class, 'book_book_collection')->withTrashed();
+        return $this->belongsToMany(BookCollection::class, 'libro_coleccion', 'libro_id', 'coleccion_libro_id')->withTrashed();
     }
 
     public function copies(): HasMany
     {
-        return $this->hasMany(BookCopy::class);
+        return $this->hasMany(BookCopy::class, 'libro_id');
     }
 }

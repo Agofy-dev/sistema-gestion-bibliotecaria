@@ -13,18 +13,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * Inspección física de una lectura (RN-04).
  *
- * La inspección original cierra la lectura y sella `finalized_at`. Una
+ * La inspección original cierra la lectura y sella `finalizada_en`. Una
  * corrección es otra inspección que apunta a la original; cada original se
  * corrige una sola vez y solo dentro de la misma lectura. La inspección
  * "válida" es la que ninguna otra corrige.
  *
  * @property int $id
- * @property int $reading_id
- * @property int $inspected_by_user_id
- * @property \Illuminate\Support\Carbon $inspected_at
- * @property string $result
- * @property string|null $observations
- * @property int|null $corrects_inspection_id
+ * @property int $lectura_id
+ * @property int $inspeccionado_por_id
+ * @property \Illuminate\Support\Carbon $inspeccionada_en
+ * @property string $resultado
+ * @property string|null $observaciones
+ * @property int|null $corrige_inspeccion_id
  * @property-read Reading $reading
  * @property-read User $inspectedBy
  * @property-read Inspection|null $corrects
@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Inspection extends Model
 {
     use HasFactory;
+
+    protected $table = 'inspecciones';
 
     public const RESULT_BUENAS_CONDICIONES = 'BUENAS_CONDICIONES';
     public const RESULT_CON_DANOS = 'CON_DAÑOS';
@@ -49,29 +51,29 @@ class Inspection extends Model
     ];
 
     protected $fillable = [
-        'reading_id',
-        'inspected_by_user_id',
-        'inspected_at',
-        'result',
-        'observations',
-        'corrects_inspection_id',
+        'lectura_id',
+        'inspeccionado_por_id',
+        'inspeccionada_en',
+        'resultado',
+        'observaciones',
+        'corrige_inspeccion_id',
     ];
 
     protected function casts(): array
     {
         return [
-            'inspected_at' => 'datetime',
+            'inspeccionada_en' => 'datetime',
         ];
     }
 
     public function reading(): BelongsTo
     {
-        return $this->belongsTo(Reading::class);
+        return $this->belongsTo(Reading::class, 'lectura_id');
     }
 
     public function inspectedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'inspected_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'inspeccionado_por_id')->withTrashed();
     }
 
     /**
@@ -79,7 +81,7 @@ class Inspection extends Model
      */
     public function corrects(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'corrects_inspection_id');
+        return $this->belongsTo(self::class, 'corrige_inspeccion_id');
     }
 
     /**
@@ -87,7 +89,7 @@ class Inspection extends Model
      */
     public function correction(): HasOne
     {
-        return $this->hasOne(self::class, 'corrects_inspection_id');
+        return $this->hasOne(self::class, 'corrige_inspeccion_id');
     }
 
     /**
@@ -109,12 +111,12 @@ class Inspection extends Model
      */
     public function scopeOriginals(Builder $query): Builder
     {
-        return $query->whereNull('corrects_inspection_id');
+        return $query->whereNull('corrige_inspeccion_id');
     }
 
     public function isCorrection(): bool
     {
-        return $this->corrects_inspection_id !== null;
+        return $this->corrige_inspeccion_id !== null;
     }
 
     public function isValid(): bool
@@ -124,7 +126,7 @@ class Inspection extends Model
 
     public function resultLabel(): string
     {
-        return self::RESULTS[$this->result] ?? $this->result;
+        return self::RESULTS[$this->resultado] ?? $this->resultado;
     }
 
     /**

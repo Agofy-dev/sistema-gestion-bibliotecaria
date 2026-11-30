@@ -20,32 +20,32 @@ class ReadingFactory extends Factory
     public function definition(): array
     {
         return [
-            'reader_user_id' => User::factory(),
-            'book_copy_id' => BookCopy::factory(),
-            'registered_by_user_id' => User::factory(),
-            'started_at' => now(),
-            'finalized_at' => null,
+            'lector_id' => User::factory(),
+            'ejemplar_id' => BookCopy::factory(),
+            'registrado_por_id' => User::factory(),
+            'iniciada_en' => now(),
+            'finalizada_en' => null,
         ];
     }
 
     public function finalized(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'finalized_at' => now(),
+            'finalizada_en' => now(),
         ]);
     }
 
     public function forReader(User $reader): static
     {
         return $this->state(fn (array $attributes): array => [
-            'reader_user_id' => $reader->id,
+            'lector_id' => $reader->id,
         ]);
     }
 
     public function forCopy(BookCopy $copy): static
     {
         return $this->state(fn (array $attributes): array => [
-            'book_copy_id' => $copy->id,
+            'ejemplar_id' => $copy->id,
         ]);
     }
 }

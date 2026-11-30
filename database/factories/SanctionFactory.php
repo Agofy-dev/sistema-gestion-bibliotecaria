@@ -21,36 +21,36 @@ class SanctionFactory extends Factory
     public function definition(): array
     {
         return [
-            'incident_id' => Incident::factory()->sanctioned(),
-            'sanction_rule_id' => SanctionRule::factory(),
-            'decided_by_user_id' => User::factory(),
-            'applied_at' => now(),
-            'status' => Sanction::STATUS_VIGENTE,
-            'expires_at' => null,
-            'closed_at' => null,
-            'closed_by_user_id' => null,
-            'conduct_snapshot' => 'Conducta de prueba',
-            'severity_snapshot' => SanctionRule::SEVERITY_BAJO,
-            'measure_snapshot' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days_snapshot' => null,
+            'incidencia_id' => Incident::factory()->sanctioned(),
+            'regla_sancion_id' => SanctionRule::factory(),
+            'decidido_por_id' => User::factory(),
+            'aplicada_en' => now(),
+            'estado' => Sanction::STATUS_VIGENTE,
+            'vence_en' => null,
+            'cerrada_en' => null,
+            'cerrado_por_id' => null,
+            'conducta_instantanea' => 'Conducta de prueba',
+            'gravedad_instantanea' => SanctionRule::SEVERITY_BAJO,
+            'medida_instantanea' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion_instantanea' => null,
         ];
     }
 
     public function activeSanction(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Sanction::STATUS_VIGENTE,
-            'closed_at' => null,
-            'closed_by_user_id' => null,
+            'estado' => Sanction::STATUS_VIGENTE,
+            'cerrada_en' => null,
+            'cerrado_por_id' => null,
         ]);
     }
 
     public function closedSanction(string $status = Sanction::STATUS_CUMPLIDA): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => $status,
-            'closed_at' => now(),
-            'closed_by_user_id' => User::factory(),
+            'estado' => $status,
+            'cerrada_en' => now(),
+            'cerrado_por_id' => User::factory(),
         ]);
     }
 
@@ -62,18 +62,18 @@ class SanctionFactory extends Factory
     public function forIncident(Incident $incident): static
     {
         return $this->state(fn (array $attributes): array => [
-            'incident_id' => $incident->id,
+            'incidencia_id' => $incident->id,
         ]);
     }
 
     public function fromRule(SanctionRule $rule): static
     {
         return $this->state(fn (array $attributes): array => [
-            'sanction_rule_id' => $rule->id,
-            'conduct_snapshot' => $rule->conduct,
-            'severity_snapshot' => $rule->severity,
-            'measure_snapshot' => $rule->measure_type,
-            'duration_days_snapshot' => $rule->duration_days,
+            'regla_sancion_id' => $rule->id,
+            'conducta_instantanea' => $rule->conducta,
+            'gravedad_instantanea' => $rule->gravedad,
+            'medida_instantanea' => $rule->tipo_medida,
+            'dias_duracion_instantanea' => $rule->dias_duracion,
         ]);
     }
 }

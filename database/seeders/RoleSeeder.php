@@ -16,23 +16,23 @@ class RoleSeeder extends Seeder
     {
         $roles = [
             [
-                'name' => 'lector',
-                'description' => 'Consulta de catálogo, disponibilidad, información institucional y estado propio; lectura en sala.',
+                'nombre' => 'lector',
+                'descripcion' => 'Consulta de catálogo, disponibilidad, información institucional y estado propio; lectura en sala.',
             ],
             [
-                'name' => 'bibliotecario',
-                'description' => 'Gestión de catálogo, lecturas, devoluciones y registro de donaciones.',
+                'nombre' => 'bibliotecario',
+                'descripcion' => 'Gestión de catálogo, lecturas, devoluciones y registro de donaciones.',
             ],
             [
-                'name' => 'director',
-                'description' => 'Acceso total: usuarios, roles, permisos, reportes, historial y sanciones.',
+                'nombre' => 'director',
+                'descripcion' => 'Acceso total: usuarios, roles, permisos, reportes, historial y sanciones.',
             ],
         ];
 
         foreach ($roles as $role) {
             Role::updateOrCreate(
-                ['name' => $role['name']],
-                ['description' => $role['description']]
+                ['nombre' => $role['nombre']],
+                ['descripcion' => $role['descripcion']]
             );
         }
     }

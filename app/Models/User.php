@@ -21,6 +21,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, LogsActivity, Notifiable, SoftDeletes;
 
+    protected $table = 'usuarios';
+
     public const STATUS_ACTIVA = 'ACTIVA';
     public const STATUS_DESHABILITADA = 'DESHABILITADA';
 
@@ -37,7 +39,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['first_name', 'middle_name', 'first_surname', 'second_surname', 'email', 'role_id'])
+            ->logOnly(['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'email', 'rol_id'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -46,26 +48,27 @@ class User extends Authenticatable
      * Atributos asignables de forma masiva.
      *
      * Los alias `name`, `second_name`, `last_name`, `second_last_name`,
-     * `cedula` y `telefono` se conservan solo durante F1 para no romper las
-     * vistas y requests existentes; F1-T6 los retira.
+     * `rol_id` y `telefono` se conservan solo durante F1 para no romper el
+     * scaffold de Breeze (`Auth/RegisteredUserController`), que queda fuera
+     * del alcance de esta fase; F3 los retira.
      *
      * @var array<int, string>
      */
     protected $fillable = [
-        'first_name',
-        'middle_name',
-        'first_surname',
-        'second_surname',
-        'identification_number',
+        'primer_nombre',
+        'segundo_nombre',
+        'primer_apellido',
+        'segundo_apellido',
+        'cedula',
         'email',
         'password',
-        'role_id',
-        // Alias transitorios (F1-T6 los elimina).
+        'rol_id',
+        // Alias transitorios de Breeze (F3 los elimina).
         'name',
         'second_name',
         'last_name',
         'second_last_name',
-        'cedula',
+        'role_id',
         'telefono',
     ];
 
@@ -74,7 +77,7 @@ class User extends Authenticatable
      */
     public function role(): BelongsTo
     {
-        return $this->belongsTo(Role::class);
+        return $this->belongsTo(Role::class, 'rol_id');
     }
 
     /**
@@ -93,50 +96,61 @@ class User extends Authenticatable
     protected function fullName(): Attribute
     {
         return Attribute::make(
-            get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->first_name} {$this->middle_name} {$this->first_surname} {$this->second_surname}"))
+            get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->primer_nombre} {$this->segundo_nombre} {$this->primer_apellido} {$this->segundo_apellido}"))
         );
     }
 
     /**
-     * Alias transitorios de los nombres antiguos (se retiran en F1-T6).
+     * Alias transitorios de los nombres antiguos (F3 los retira).
      */
     protected function name(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->first_name,
-            set: fn (?string $value): array => ['first_name' => $value],
+            get: fn (): ?string => $this->primer_nombre,
+            set: fn (?string $value): array => ['primer_nombre' => $value],
         );
     }
 
     protected function secondName(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->middle_name,
-            set: fn (?string $value): array => ['middle_name' => $value],
+            get: fn (): ?string => $this->segundo_nombre,
+            set: fn (?string $value): array => ['segundo_nombre' => $value],
         );
     }
 
     protected function lastName(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->first_surname,
-            set: fn (?string $value): array => ['first_surname' => $value],
+            get: fn (): ?string => $this->primer_apellido,
+            set: fn (?string $value): array => ['primer_apellido' => $value],
         );
     }
 
     protected function secondLastName(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->second_surname,
-            set: fn (?string $value): array => ['second_surname' => $value],
+            get: fn (): ?string => $this->segundo_apellido,
+            set: fn (?string $value): array => ['segundo_apellido' => $value],
         );
     }
 
-    protected function cedula(): Attribute
+    protected function roleId(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->identification_number,
-            set: fn (?string $value): array => ['identification_number' => $value],
+            get: fn (): ?int => $this->rol_id,
+            set: fn (int|string|null $value): array => ['rol_id' => $value],
+        );
+    }
+
+    /**
+     * Alias de `estado` para `Auth/LoginRequest` (Breeze queda fuera de F1).
+     */
+    protected function status(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->estado,
+            set: fn (?string $value): array => ['estado' => $value],
         );
     }
 
@@ -171,7 +185,7 @@ class User extends Authenticatable
         ];
 
         $userKey = $normalize($this->role->key ?? '');
-        $userName = $normalize($this->role->name ?? '');
+        $userName = $normalize($this->role->nombre ?? '');
 
         foreach ($rolesToCheck as $role) {
             $targetRole = $normalize($role);
@@ -267,16 +281,16 @@ class User extends Authenticatable
 
         $this->loadMissing('role.permissions');
 
-        $result = $this->role->permissions->contains('name', $code);
+        $result = $this->role->permissions->contains('codigo', $code);
 
         if ($result === false) {
             $result = $this->role->permissions()
-                ->where('name', $code)
+                ->where('codigo', $code)
                 ->exists();
         }
 
         // Una sanción VIGENTE retira el permiso en tiempo de autorización
-        // (RF-20); no se escriben columnas en `users`.
+        // (RF-20); no se escriben columnas en `usuarios`.
         if ($result && in_array($code, $this->activeRestrictions(), true)) {
             $result = false;
         }
@@ -290,8 +304,8 @@ class User extends Authenticatable
     /**
      * Permisos que las sanciones `VIGENTE` del usuario retiran como Lector.
      *
-     * Equivalente Eloquent de `v_active_restrictions`. Se memoiza por request
-     * para no repetir la consulta en tablas, menús y servicios.
+     * Equivalente Eloquent de `v_restricciones_activas`. Se memoiza por
+     * request para no repetir la consulta en tablas, menús y servicios.
      *
      * @return array<int, string>
      */
@@ -302,14 +316,14 @@ class User extends Authenticatable
         }
 
         $this->activeRestrictionMemo = Permission::query()
-            ->join('sanction_permissions', 'sanction_permissions.permission_id', '=', 'permissions.id')
-            ->join('sanctions', 'sanctions.id', '=', 'sanction_permissions.sanction_id')
-            ->join('incidents', 'incidents.id', '=', 'sanctions.incident_id')
-            ->where('incidents.reader_user_id', $this->getKey())
-            ->where('sanctions.status', Sanction::STATUS_VIGENTE)
+            ->join('sancion_permiso', 'sancion_permiso.permiso_id', '=', 'permisos.id')
+            ->join('sanciones', 'sanciones.id', '=', 'sancion_permiso.sancion_id')
+            ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
+            ->where('incidencias.lector_id', $this->getKey())
+            ->where('sanciones.estado', Sanction::STATUS_VIGENTE)
             ->distinct()
-            ->orderBy('permissions.name')
-            ->pluck('permissions.name')
+            ->orderBy('permisos.codigo')
+            ->pluck('permisos.codigo')
             ->all();
 
         return $this->activeRestrictionMemo;
@@ -333,7 +347,7 @@ class User extends Authenticatable
     {
         $this->loadMissing('role.permissions');
 
-        $rolePermissions = $this->role?->permissions->pluck('name')->all() ?? [];
+        $rolePermissions = $this->role?->permissions->pluck('codigo')->all() ?? [];
 
         return array_values(array_diff($rolePermissions, $this->activeRestrictions()));
     }

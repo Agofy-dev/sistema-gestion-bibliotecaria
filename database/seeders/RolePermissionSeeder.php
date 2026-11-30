@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
 
@@ -68,7 +69,7 @@ class RolePermissionSeeder extends Seeder
             }
 
             $role->permissions()->sync(
-                \App\Models\Permission::whereIn('name', $permissions)->pluck('id')->all()
+                Permission::whereIn('codigo', $permissions)->pluck('id')->all()
             );
         }
     }

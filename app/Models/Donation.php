@@ -16,6 +16,8 @@ class Donation extends Model
 {
     use HasFactory, LogsActivity;
 
+    protected $table = 'donaciones';
+
     public const TYPE_BIBLIOGRAFICA = 'BIBLIOGRAFICA';
     public const TYPE_ARTICULOS = 'ARTICULOS';
     public const TYPE_MONETARIA = 'MONETARIA';
@@ -32,18 +34,18 @@ class Donation extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'donor_id',
-        'registered_by_user_id',
-        'donation_type',
-        'received_at',
-        'description',
-        'observations',
-        'amount',
-        'currency',
-        'status',
-        'decided_by_user_id',
-        'decided_at',
-        'decision_observations',
+        'donante_id',
+        'registrado_por_id',
+        'tipo_donacion',
+        'recibida_en',
+        'descripcion',
+        'observaciones',
+        'monto',
+        'moneda',
+        'estado',
+        'decidido_por_id',
+        'decidida_en',
+        'observaciones_decision',
     ];
 
     /**
@@ -52,9 +54,9 @@ class Donation extends Model
     protected function casts(): array
     {
         return [
-            'received_at' => 'datetime',
-            'decided_at' => 'datetime',
-            'amount' => 'decimal:2',
+            'recibida_en' => 'datetime',
+            'decidida_en' => 'datetime',
+            'monto' => 'decimal:2',
         ];
     }
 
@@ -62,14 +64,14 @@ class Donation extends Model
     {
         return LogOptions::defaults()
             ->logOnly([
-                'donation_type',
-                'description',
-                'amount',
-                'currency',
-                'status',
-                'decided_by_user_id',
-                'decided_at',
-                'decision_observations',
+                'tipo_donacion',
+                'descripcion',
+                'monto',
+                'moneda',
+                'estado',
+                'decidido_por_id',
+                'decidida_en',
+                'observaciones_decision',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
@@ -113,41 +115,41 @@ class Donation extends Model
 
     public function typeLabel(): string
     {
-        return self::types()[$this->donation_type] ?? $this->donation_type;
+        return self::types()[$this->tipo_donacion] ?? $this->tipo_donacion;
     }
 
     public function statusLabel(): string
     {
-        return self::statuses()[$this->status] ?? $this->status;
+        return self::statuses()[$this->estado] ?? $this->estado;
     }
 
     public function currencyLabel(): ?string
     {
-        if ($this->currency === null) {
+        if ($this->moneda === null) {
             return null;
         }
 
-        return self::currencies()[$this->currency] ?? $this->currency;
+        return self::currencies()[$this->moneda] ?? $this->moneda;
     }
 
     public function isReceived(): bool
     {
-        return $this->status === self::STATUS_RECIBIDA;
+        return $this->estado === self::STATUS_RECIBIDA;
     }
 
     public function isAccepted(): bool
     {
-        return $this->status === self::STATUS_ACEPTADA;
+        return $this->estado === self::STATUS_ACEPTADA;
     }
 
     public function isRejected(): bool
     {
-        return $this->status === self::STATUS_RECHAZADA;
+        return $this->estado === self::STATUS_RECHAZADA;
     }
 
     public function isMonetary(): bool
     {
-        return $this->donation_type === self::TYPE_MONETARIA;
+        return $this->tipo_donacion === self::TYPE_MONETARIA;
     }
 
     public function canBeDecided(): bool
@@ -165,7 +167,7 @@ class Donation extends Model
             return $query;
         }
 
-        return $query->where('status', $status);
+        return $query->where('estado', $status);
     }
 
     /**
@@ -177,8 +179,8 @@ class Donation extends Model
     public function scopeAcceptedBibliographic(Builder $query): Builder
     {
         return $query
-            ->where('donation_type', self::TYPE_BIBLIOGRAFICA)
-            ->where('status', self::STATUS_ACEPTADA);
+            ->where('tipo_donacion', self::TYPE_BIBLIOGRAFICA)
+            ->where('estado', self::STATUS_ACEPTADA);
     }
 
     /**
@@ -191,7 +193,7 @@ class Donation extends Model
             return $query;
         }
 
-        return $query->where('donation_type', $type);
+        return $query->where('tipo_donacion', $type);
     }
 
     /**
@@ -209,30 +211,30 @@ class Donation extends Model
         $pattern = '%'.mb_strtolower(addcslashes(trim($search), '%_\\'), 'UTF-8').'%';
 
         return $query->where(function (Builder $inner) use ($pattern): void {
-            $inner->whereRaw("LOWER(description) LIKE ? ESCAPE '\\'", [$pattern])
+            $inner->whereRaw("LOWER(descripcion) LIKE ? ESCAPE '\\'", [$pattern])
                 ->orWhereHas('donor', function (Builder $donorQuery) use ($pattern): void {
-                    $donorQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern]);
+                    $donorQuery->whereRaw("LOWER(nombre) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
         });
     }
 
     public function donor(): BelongsTo
     {
-        return $this->belongsTo(Donor::class)->withTrashed();
+        return $this->belongsTo(Donor::class, 'donante_id')->withTrashed();
     }
 
     public function registeredBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'registered_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'registrado_por_id')->withTrashed();
     }
 
     public function decidedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'decidido_por_id')->withTrashed();
     }
 
     public function bookCopies(): HasMany
     {
-        return $this->hasMany(BookCopy::class);
+        return $this->hasMany(BookCopy::class, 'donacion_id');
     }
 }

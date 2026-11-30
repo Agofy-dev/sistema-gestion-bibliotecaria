@@ -14,16 +14,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Lectura en sala (RN-01, RN-02, RN-03).
  *
  * Una lectura vincula un lector con un único ejemplar y permanece activa
- * mientras `finalized_at` sea nulo. No existe vencimiento, devolución diaria
+ * mientras `finalizada_en` sea nula. No existe vencimiento, devolución diaria
  * ni cierre por horario: la única forma de finalizarla es registrar la
  * inspección física obligatoria (RN-04).
  *
  * @property int $id
- * @property int $reader_user_id
- * @property int $book_copy_id
- * @property int $registered_by_user_id
- * @property \Illuminate\Support\Carbon $started_at
- * @property \Illuminate\Support\Carbon|null $finalized_at
+ * @property int $lector_id
+ * @property int $ejemplar_id
+ * @property int $registrado_por_id
+ * @property \Illuminate\Support\Carbon $iniciada_en
+ * @property \Illuminate\Support\Carbon|null $finalizada_en
  * @property-read User $reader
  * @property-read User $registeredBy
  * @property-read BookCopy $bookCopy
@@ -36,40 +36,42 @@ class Reading extends Model
 {
     use HasFactory;
 
+    protected $table = 'lecturas';
+
     protected $fillable = [
-        'reader_user_id',
-        'book_copy_id',
-        'registered_by_user_id',
-        'started_at',
-        'finalized_at',
+        'lector_id',
+        'ejemplar_id',
+        'registrado_por_id',
+        'iniciada_en',
+        'finalizada_en',
     ];
 
     protected function casts(): array
     {
         return [
-            'started_at' => 'datetime',
-            'finalized_at' => 'datetime',
+            'iniciada_en' => 'datetime',
+            'finalizada_en' => 'datetime',
         ];
     }
 
     public function reader(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reader_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'lector_id')->withTrashed();
     }
 
     public function registeredBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'registered_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'registrado_por_id')->withTrashed();
     }
 
     public function bookCopy(): BelongsTo
     {
-        return $this->belongsTo(BookCopy::class)->withTrashed();
+        return $this->belongsTo(BookCopy::class, 'ejemplar_id')->withTrashed();
     }
 
     public function inspections(): HasMany
     {
-        return $this->hasMany(Inspection::class);
+        return $this->hasMany(Inspection::class, 'lectura_id');
     }
 
     /**
@@ -80,7 +82,7 @@ class Reading extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->whereNull('finalized_at');
+        return $query->whereNull('finalizada_en');
     }
 
     /**
@@ -91,12 +93,12 @@ class Reading extends Model
      */
     public function scopeFinalized(Builder $query): Builder
     {
-        return $query->whereNotNull('finalized_at');
+        return $query->whereNotNull('finalizada_en');
     }
 
     public function isActive(): bool
     {
-        return $this->finalized_at === null;
+        return $this->finalizada_en === null;
     }
 
     /**
@@ -106,7 +108,7 @@ class Reading extends Model
     {
         return $this->inspections()
             ->valid()
-            ->orderByDesc('inspected_at')
+            ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id')
             ->first();
     }

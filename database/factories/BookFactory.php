@@ -18,16 +18,16 @@ class BookFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => fake()->unique()->sentence(3),
-            'edition' => fake()->optional()->numerify('#a edición'),
-            'publication_city' => fake()->optional()->city(),
-            'publisher' => fake()->optional()->company(),
-            'publication_year' => fake()->optional()->numberBetween(1900, 2026),
-            'page_count' => fake()->optional()->numberBetween(40, 1200),
-            'volume' => null,
+            'titulo' => fake()->unique()->sentence(3),
+            'edicion' => fake()->optional()->numerify('#a edición'),
+            'ciudad_publicacion' => fake()->optional()->city(),
+            'editorial' => fake()->optional()->company(),
+            'anio_publicacion' => fake()->optional()->numberBetween(1900, 2026),
+            'numero_paginas' => fake()->optional()->numberBetween(40, 1200),
+            'volumen' => null,
             'isbn' => fake()->unique()->numerify('978##########'),
-            'observations' => fake()->optional()->paragraph(),
-            'dewey_cutter' => fake()->optional()->bothify('###.## ???'),
+            'observaciones' => fake()->optional()->paragraph(),
+            'codigo_dewey_cutter' => fake()->optional()->bothify('###.## ???'),
             'imagen_portada' => null,
         ];
     }

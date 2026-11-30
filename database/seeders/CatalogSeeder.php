@@ -21,58 +21,58 @@ class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        $garciaMarquez = Author::firstOrCreate(['name' => 'Gabriel García Márquez']);
-        $deLaParra = Author::firstOrCreate(['name' => 'Teresa de la Parra']);
-        $ramosSucre = Author::firstOrCreate(['name' => 'José Antonio Ramos Sucre']);
+        $garciaMarquez = Author::firstOrCreate(['nombre' => 'Gabriel García Márquez']);
+        $deLaParra = Author::firstOrCreate(['nombre' => 'Teresa de la Parra']);
+        $ramosSucre = Author::firstOrCreate(['nombre' => 'José Antonio Ramos Sucre']);
 
         $novela = BookCategory::firstOrCreate(
-            ['name' => 'Novela'],
-            ['description' => 'Narrativa extensa de ficción.']
+            ['nombre' => 'Novela'],
+            ['descripcion' => 'Narrativa extensa de ficción.']
         );
         $poesia = BookCategory::firstOrCreate(
-            ['name' => 'Poesía'],
-            ['description' => 'Obra en verso.']
+            ['nombre' => 'Poesía'],
+            ['descripcion' => 'Obra en verso.']
         );
 
         $fondo = BookCollection::firstOrCreate(
-            ['name' => 'Fondo Ramos Sucre'],
-            ['description' => 'Obras del autor y su biblioteca personal.']
+            ['nombre' => 'Fondo Ramos Sucre'],
+            ['descripcion' => 'Obras del autor y su biblioteca personal.']
         );
 
         $cienAnios = Book::firstOrCreate(
             ['isbn' => '9780307474728'],
             [
-                'title' => 'Cien años de soledad',
-                'edition' => '1a edición',
-                'publication_city' => 'Buenos Aires',
-                'publisher' => 'Sudamericana',
-                'publication_year' => 1967,
-                'page_count' => 471,
-                'observations' => 'Obra de referencia del realismo mágico.',
-                'dewey_cutter' => '863.6 G216',
+                'titulo' => 'Cien años de soledad',
+                'edicion' => '1a edición',
+                'ciudad_publicacion' => 'Buenos Aires',
+                'editorial' => 'Sudamericana',
+                'anio_publicacion' => 1967,
+                'numero_paginas' => 471,
+                'observaciones' => 'Obra de referencia del realismo mágico.',
+                'codigo_dewey_cutter' => '863.6 G216',
             ]
         );
 
         $ifigenia = Book::firstOrCreate(
-            ['title' => 'Ifigenia'],
+            ['titulo' => 'Ifigenia'],
             [
-                'publication_city' => 'Caracas',
-                'publisher' => 'Editorial Nacional',
-                'publication_year' => 1924,
-                'page_count' => 320,
-                'observations' => 'Novela epistolar venezolana.',
-                'dewey_cutter' => '863.6 P259',
+                'ciudad_publicacion' => 'Caracas',
+                'editorial' => 'Editorial Nacional',
+                'anio_publicacion' => 1924,
+                'numero_paginas' => 320,
+                'observaciones' => 'Novela epistolar venezolana.',
+                'codigo_dewey_cutter' => '863.6 P259',
             ]
         );
 
         $torre = Book::firstOrCreate(
-            ['title' => 'La torre de Timón'],
+            ['titulo' => 'La torre de Timón'],
             [
-                'publication_city' => 'Caracas',
-                'publication_year' => 1925,
-                'page_count' => 180,
-                'observations' => 'Poesía de José Antonio Ramos Sucre.',
-                'dewey_cutter' => '861.6 R175',
+                'ciudad_publicacion' => 'Caracas',
+                'anio_publicacion' => 1925,
+                'numero_paginas' => 180,
+                'observaciones' => 'Poesía de José Antonio Ramos Sucre.',
+                'codigo_dewey_cutter' => '861.6 R175',
             ]
         );
 
@@ -86,11 +86,11 @@ class CatalogSeeder extends Seeder
         $torre->categories()->syncWithoutDetaching([$poesia->id]);
         $torre->collections()->syncWithoutDetaching([$fondo->id]);
 
-        BookCopy::firstOrCreate(['barcode' => 'CAT-0001'], ['book_id' => $cienAnios->id]);
-        BookCopy::firstOrCreate(['barcode' => 'CAT-0002'], ['book_id' => $ifigenia->id]);
+        BookCopy::firstOrCreate(['codigo_barras' => 'CAT-0001'], ['libro_id' => $cienAnios->id]);
+        BookCopy::firstOrCreate(['codigo_barras' => 'CAT-0002'], ['libro_id' => $ifigenia->id]);
         BookCopy::firstOrCreate(
-            ['barcode' => 'CAT-0003'],
-            ['book_id' => $torre->id, 'is_restricted' => true]
+            ['codigo_barras' => 'CAT-0003'],
+            ['libro_id' => $torre->id, 'es_restringido' => true]
         );
     }
 }

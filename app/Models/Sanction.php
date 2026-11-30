@@ -15,22 +15,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * Conserva una fotografía de la regla vigente al momento de aplicar, de modo
  * que los cambios posteriores del catálogo no alteran el antecedente. Los
- * permisos restringidos se copian en `sanction_permissions` y producen efectos
- * solo mientras `status = VIGENTE`.
+ * permisos restringidos se copian en `sancion_permiso` y producen efectos
+ * solo mientras `estado = VIGENTE`.
  *
  * @property int $id
- * @property int $incident_id
- * @property int $sanction_rule_id
- * @property int $decided_by_user_id
- * @property \Illuminate\Support\Carbon $applied_at
- * @property string $status
- * @property \Illuminate\Support\Carbon|null $expires_at
- * @property \Illuminate\Support\Carbon|null $closed_at
- * @property int|null $closed_by_user_id
- * @property string $conduct_snapshot
- * @property string $severity_snapshot
- * @property string $measure_snapshot
- * @property int|null $duration_days_snapshot
+ * @property int $incidencia_id
+ * @property int $regla_sancion_id
+ * @property int $decidido_por_id
+ * @property \Illuminate\Support\Carbon $aplicada_en
+ * @property string $estado
+ * @property \Illuminate\Support\Carbon|null $vence_en
+ * @property \Illuminate\Support\Carbon|null $cerrada_en
+ * @property int|null $cerrado_por_id
+ * @property string $conducta_instantanea
+ * @property string $gravedad_instantanea
+ * @property string $medida_instantanea
+ * @property int|null $dias_duracion_instantanea
  * @property-read Incident $incident
  * @property-read SanctionRule $rule
  * @property-read User $decidedBy
@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Sanction extends Model
 {
     use HasFactory;
+
+    protected $table = 'sanciones';
 
     public const STATUS_VIGENTE = 'VIGENTE';
     public const STATUS_LEVANTADA = 'LEVANTADA';
@@ -57,56 +59,56 @@ class Sanction extends Model
     ];
 
     protected $fillable = [
-        'incident_id',
-        'sanction_rule_id',
-        'decided_by_user_id',
-        'applied_at',
-        'status',
-        'expires_at',
-        'closed_at',
-        'closed_by_user_id',
-        'conduct_snapshot',
-        'severity_snapshot',
-        'measure_snapshot',
-        'duration_days_snapshot',
+        'incidencia_id',
+        'regla_sancion_id',
+        'decidido_por_id',
+        'aplicada_en',
+        'estado',
+        'vence_en',
+        'cerrada_en',
+        'cerrado_por_id',
+        'conducta_instantanea',
+        'gravedad_instantanea',
+        'medida_instantanea',
+        'dias_duracion_instantanea',
     ];
 
     protected function casts(): array
     {
         return [
-            'applied_at' => 'datetime',
-            'expires_at' => 'datetime',
-            'closed_at' => 'datetime',
-            'duration_days_snapshot' => 'integer',
+            'aplicada_en' => 'datetime',
+            'vence_en' => 'datetime',
+            'cerrada_en' => 'datetime',
+            'dias_duracion_instantanea' => 'integer',
         ];
     }
 
     public function incident(): BelongsTo
     {
-        return $this->belongsTo(Incident::class);
+        return $this->belongsTo(Incident::class, 'incidencia_id');
     }
 
     /**
-     * Regla base de la sanción (puede cambiar; el snapshot es inmutable).
+     * Regla base de la sanción (puede cambiar; la instantánea es inmutable).
      */
     public function rule(): BelongsTo
     {
-        return $this->belongsTo(SanctionRule::class, 'sanction_rule_id');
+        return $this->belongsTo(SanctionRule::class, 'regla_sancion_id');
     }
 
     public function decidedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'decidido_por_id')->withTrashed();
     }
 
     public function closedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'closed_by_user_id')->withTrashed();
+        return $this->belongsTo(User::class, 'cerrado_por_id')->withTrashed();
     }
 
     public function permissions(): BelongsToMany
     {
-        return $this->belongsToMany(Permission::class, 'sanction_permissions');
+        return $this->belongsToMany(Permission::class, 'sancion_permiso', 'sancion_id', 'permiso_id');
     }
 
     /**
@@ -117,32 +119,32 @@ class Sanction extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_VIGENTE);
+        return $query->where('estado', self::STATUS_VIGENTE);
     }
 
     public function isActive(): bool
     {
-        return $this->status === self::STATUS_VIGENTE;
+        return $this->estado === self::STATUS_VIGENTE;
     }
 
     public function isTemporarySuspension(): bool
     {
-        return $this->measure_snapshot === SanctionRule::MEASURE_SUSPENSION_TEMPORAL;
+        return $this->medida_instantanea === SanctionRule::MEASURE_SUSPENSION_TEMPORAL;
     }
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return self::STATUSES[$this->estado] ?? $this->estado;
     }
 
     public function measureLabel(): string
     {
-        return SanctionRule::MEASURES[$this->measure_snapshot] ?? $this->measure_snapshot;
+        return SanctionRule::MEASURES[$this->medida_instantanea] ?? $this->medida_instantanea;
     }
 
     public function severityLabel(): string
     {
-        return SanctionRule::SEVERITIES[$this->severity_snapshot] ?? $this->severity_snapshot;
+        return SanctionRule::SEVERITIES[$this->gravedad_instantanea] ?? $this->gravedad_instantanea;
     }
 
     /**

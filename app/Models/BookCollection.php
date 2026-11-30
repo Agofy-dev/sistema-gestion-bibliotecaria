@@ -13,13 +13,15 @@ class BookCollection extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'colecciones_libro';
+
     protected $fillable = [
-        'name',
-        'description',
+        'nombre',
+        'descripcion',
     ];
 
     public function books(): BelongsToMany
     {
-        return $this->belongsToMany(Book::class, 'book_book_collection');
+        return $this->belongsToMany(Book::class, 'libro_coleccion', 'coleccion_libro_id', 'libro_id');
     }
 }

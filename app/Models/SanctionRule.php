@@ -19,11 +19,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * deducen de la gravedad.
  *
  * @property int $id
- * @property string $conduct
- * @property string $severity
- * @property string $measure_type
- * @property int|null $duration_days
- * @property bool $is_active
+ * @property string $conducta
+ * @property string $gravedad
+ * @property string $tipo_medida
+ * @property int|null $dias_duracion
+ * @property bool $activa
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Permission> $permissions
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Sanction> $sanctions
  *
@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class SanctionRule extends Model
 {
     use HasFactory;
+
+    protected $table = 'reglas_sancion';
 
     public const SEVERITY_BAJO = 'BAJO';
     public const SEVERITY_MEDIO = 'MEDIO';
@@ -62,29 +64,29 @@ class SanctionRule extends Model
     ];
 
     protected $fillable = [
-        'conduct',
-        'severity',
-        'measure_type',
-        'duration_days',
-        'is_active',
+        'conducta',
+        'gravedad',
+        'tipo_medida',
+        'dias_duracion',
+        'activa',
     ];
 
     protected function casts(): array
     {
         return [
-            'duration_days' => 'integer',
-            'is_active' => 'boolean',
+            'dias_duracion' => 'integer',
+            'activa' => 'boolean',
         ];
     }
 
     public function permissions(): BelongsToMany
     {
-        return $this->belongsToMany(Permission::class, 'sanction_rule_permissions');
+        return $this->belongsToMany(Permission::class, 'regla_sancion_permiso', 'regla_sancion_id', 'permiso_id');
     }
 
     public function sanctions(): HasMany
     {
-        return $this->hasMany(Sanction::class);
+        return $this->hasMany(Sanction::class, 'regla_sancion_id');
     }
 
     /**
@@ -95,27 +97,27 @@ class SanctionRule extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('activa', true);
     }
 
     public function isActive(): bool
     {
-        return $this->is_active;
+        return $this->activa;
     }
 
     public function requiresDuration(): bool
     {
-        return $this->measure_type === self::MEASURE_SUSPENSION_TEMPORAL;
+        return $this->tipo_medida === self::MEASURE_SUSPENSION_TEMPORAL;
     }
 
     public function severityLabel(): string
     {
-        return self::SEVERITIES[$this->severity] ?? $this->severity;
+        return self::SEVERITIES[$this->gravedad] ?? $this->gravedad;
     }
 
     public function measureLabel(): string
     {
-        return self::MEASURES[$this->measure_type] ?? $this->measure_type;
+        return self::MEASURES[$this->tipo_medida] ?? $this->tipo_medida;
     }
 
     /**

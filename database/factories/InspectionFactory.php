@@ -20,28 +20,28 @@ class InspectionFactory extends Factory
     public function definition(): array
     {
         return [
-            'reading_id' => Reading::factory(),
-            'inspected_by_user_id' => User::factory(),
-            'inspected_at' => now(),
-            'result' => Inspection::RESULT_BUENAS_CONDICIONES,
-            'observations' => null,
-            'corrects_inspection_id' => null,
+            'lectura_id' => Reading::factory(),
+            'inspeccionado_por_id' => User::factory(),
+            'inspeccionada_en' => now(),
+            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+            'observaciones' => null,
+            'corrige_inspeccion_id' => null,
         ];
     }
 
     public function withDamage(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'result' => Inspection::RESULT_CON_DANOS,
-            'observations' => 'Se detectaron daños durante la inspección.',
+            'resultado' => Inspection::RESULT_CON_DANOS,
+            'observaciones' => 'Se detectaron daños durante la inspección.',
         ]);
     }
 
     public function correcting(Inspection $original): static
     {
         return $this->state(fn (array $attributes): array => [
-            'reading_id' => $original->reading_id,
-            'corrects_inspection_id' => $original->id,
+            'lectura_id' => $original->lectura_id,
+            'corrige_inspeccion_id' => $original->id,
         ]);
     }
 }

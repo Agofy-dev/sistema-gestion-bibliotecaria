@@ -20,57 +20,57 @@ class DonationFactory extends Factory
     public function definition(): array
     {
         return [
-            'donor_id' => Donor::factory(),
-            'registered_by_user_id' => User::factory(),
-            'donation_type' => Donation::TYPE_BIBLIOGRAFICA,
-            'received_at' => now(),
-            'description' => fake()->sentence(),
-            'observations' => null,
-            'amount' => null,
-            'currency' => null,
-            'status' => Donation::STATUS_RECIBIDA,
-            'decided_by_user_id' => null,
-            'decided_at' => null,
-            'decision_observations' => null,
+            'donante_id' => Donor::factory(),
+            'registrado_por_id' => User::factory(),
+            'tipo_donacion' => Donation::TYPE_BIBLIOGRAFICA,
+            'recibida_en' => now(),
+            'descripcion' => fake()->sentence(),
+            'observaciones' => null,
+            'monto' => null,
+            'moneda' => null,
+            'estado' => Donation::STATUS_RECIBIDA,
+            'decidido_por_id' => null,
+            'decidida_en' => null,
+            'observaciones_decision' => null,
         ];
     }
 
     public function received(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Donation::STATUS_RECIBIDA,
-            'decided_by_user_id' => null,
-            'decided_at' => null,
-            'decision_observations' => null,
+            'estado' => Donation::STATUS_RECIBIDA,
+            'decidido_por_id' => null,
+            'decidida_en' => null,
+            'observaciones_decision' => null,
         ]);
     }
 
     public function accepted(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Donation::STATUS_ACEPTADA,
-            'decided_by_user_id' => User::factory(),
-            'decided_at' => now(),
+            'estado' => Donation::STATUS_ACEPTADA,
+            'decidido_por_id' => User::factory(),
+            'decidida_en' => now(),
         ]);
     }
 
     public function rejected(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Donation::STATUS_RECHAZADA,
-            'decided_by_user_id' => User::factory(),
-            'decided_at' => now(),
-            'decision_observations' => 'No cumple con los criterios institucionales.',
+            'estado' => Donation::STATUS_RECHAZADA,
+            'decidido_por_id' => User::factory(),
+            'decidida_en' => now(),
+            'observaciones_decision' => 'No cumple con los criterios institucionales.',
         ]);
     }
 
     public function monetary(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'donation_type' => Donation::TYPE_MONETARIA,
-            'description' => 'Aporte monetario para la biblioteca.',
-            'amount' => fake()->randomFloat(2, 10, 5000),
-            'currency' => Donation::CURRENCY_BOLIVARES,
+            'tipo_donacion' => Donation::TYPE_MONETARIA,
+            'descripcion' => 'Aporte monetario para la biblioteca.',
+            'monto' => fake()->randomFloat(2, 10, 5000),
+            'moneda' => Donation::CURRENCY_BOLIVARES,
         ]);
     }
 }

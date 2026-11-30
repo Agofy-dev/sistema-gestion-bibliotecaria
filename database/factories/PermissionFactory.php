@@ -20,8 +20,8 @@ class PermissionFactory extends Factory
         self::$counter++;
 
         return [
-            'name' => 'permission_'.self::$counter.'_'.strtolower(fake()->unique()->bothify('####')),
-            'description' => fake()->sentence(),
+            'codigo' => 'permission_'.self::$counter.'_'.strtolower(fake()->unique()->bothify('####')),
+            'descripcion' => fake()->sentence(),
         ];
     }
 }

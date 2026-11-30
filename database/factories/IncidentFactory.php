@@ -21,51 +21,51 @@ class IncidentFactory extends Factory
     public function definition(): array
     {
         return [
-            'reader_user_id' => User::factory(),
-            'registered_by_user_id' => User::factory(),
-            'occurred_at' => now(),
-            'description' => $this->faker->sentence(12),
-            'observations' => null,
-            'reading_id' => null,
-            'book_copy_id' => null,
-            'status' => Incident::STATUS_PENDIENTE,
+            'lector_id' => User::factory(),
+            'registrado_por_id' => User::factory(),
+            'ocurrida_en' => now(),
+            'descripcion' => $this->faker->sentence(12),
+            'observaciones' => null,
+            'lectura_id' => null,
+            'ejemplar_id' => null,
+            'estado' => Incident::STATUS_PENDIENTE,
         ];
     }
 
     public function pendingIncident(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Incident::STATUS_PENDIENTE,
+            'estado' => Incident::STATUS_PENDIENTE,
         ]);
     }
 
     public function sanctioned(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Incident::STATUS_SANCIONADA,
+            'estado' => Incident::STATUS_SANCIONADA,
         ]);
     }
 
     public function withoutSanction(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => Incident::STATUS_SIN_SANCION,
+            'estado' => Incident::STATUS_SIN_SANCION,
         ]);
     }
 
     public function forReading(Reading $reading): static
     {
         return $this->state(fn (array $attributes): array => [
-            'reader_user_id' => $reading->reader_user_id,
-            'reading_id' => $reading->id,
-            'book_copy_id' => $reading->book_copy_id,
+            'lector_id' => $reading->lector_id,
+            'lectura_id' => $reading->id,
+            'ejemplar_id' => $reading->ejemplar_id,
         ]);
     }
 
     public function forCopy(BookCopy $copy): static
     {
         return $this->state(fn (array $attributes): array => [
-            'book_copy_id' => $copy->id,
+            'ejemplar_id' => $copy->id,
         ]);
     }
 }

@@ -31,13 +31,13 @@ class E2eSeeder extends Seeder
         User::updateOrCreate(
             ['email' => self::DIRECTOR_EMAIL],
             [
-                'first_name' => 'E2E',
-                'middle_name' => null,
-                'first_surname' => 'Director',
-                'second_surname' => null,
-                'identification_number' => 'V-90000001',
+                'primer_nombre' => 'E2E',
+                'segundo_nombre' => null,
+                'primer_apellido' => 'Director',
+                'segundo_apellido' => null,
+                'cedula' => 'V-90000001',
                 'password' => self::DIRECTOR_PASSWORD,
-                'role_id' => $director?->id,
+                'rol_id' => $director?->id,
             ]
         );
     }

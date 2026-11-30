@@ -18,7 +18,7 @@ class AuthorFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->name(),
+            'nombre' => fake()->unique()->name(),
         ];
     }
 }

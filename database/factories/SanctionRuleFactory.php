@@ -19,27 +19,27 @@ class SanctionRuleFactory extends Factory
     public function definition(): array
     {
         return [
-            'conduct' => $this->faker->unique()->sentence(4),
-            'severity' => SanctionRule::SEVERITY_BAJO,
-            'measure_type' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days' => null,
-            'is_active' => true,
+            'conducta' => $this->faker->unique()->sentence(4),
+            'gravedad' => SanctionRule::SEVERITY_BAJO,
+            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion' => null,
+            'activa' => true,
         ];
     }
 
     public function suspension(int $days = 30): static
     {
         return $this->state(fn (array $attributes): array => [
-            'severity' => SanctionRule::SEVERITY_ALTO,
-            'measure_type' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
-            'duration_days' => $days,
+            'gravedad' => SanctionRule::SEVERITY_ALTO,
+            'tipo_medida' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'dias_duracion' => $days,
         ]);
     }
 
     public function inactive(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'is_active' => false,
+            'activa' => false,
         ]);
     }
 

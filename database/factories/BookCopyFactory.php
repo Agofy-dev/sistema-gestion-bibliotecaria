@@ -20,10 +20,10 @@ class BookCopyFactory extends Factory
     public function definition(): array
     {
         return [
-            'book_id' => Book::factory(),
-            'is_restricted' => false,
-            'operational_status' => BookCopy::STATUS_ACTIVO,
-            'barcode' => fake()->unique()->bothify('BC-########'),
+            'libro_id' => Book::factory(),
+            'es_restringido' => false,
+            'estado_operativo' => BookCopy::STATUS_ACTIVO,
+            'codigo_barras' => fake()->unique()->bothify('BC-########'),
         ];
     }
 
@@ -33,7 +33,7 @@ class BookCopyFactory extends Factory
     public function fromDonation(Donation $donation): static
     {
         return $this->state(fn (array $attributes): array => [
-            'donation_id' => $donation->id,
+            'donacion_id' => $donation->id,
         ]);
     }
 
@@ -43,7 +43,7 @@ class BookCopyFactory extends Factory
     public function restricted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'is_restricted' => true,
+            'es_restringido' => true,
         ]);
     }
 
@@ -53,7 +53,7 @@ class BookCopyFactory extends Factory
     public function lost(): static
     {
         return $this->state(fn (array $attributes) => [
-            'operational_status' => BookCopy::STATUS_PERDIDO,
+            'estado_operativo' => BookCopy::STATUS_PERDIDO,
         ]);
     }
 
@@ -63,7 +63,7 @@ class BookCopyFactory extends Factory
     public function retired(): static
     {
         return $this->state(fn (array $attributes) => [
-            'operational_status' => BookCopy::STATUS_DE_BAJA,
+            'estado_operativo' => BookCopy::STATUS_DE_BAJA,
         ]);
     }
 }

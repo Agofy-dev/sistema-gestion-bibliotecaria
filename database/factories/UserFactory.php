@@ -25,25 +25,25 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'first_name' => fake()->firstName(),
-            'middle_name' => fake()->optional()->firstName(),
-            'first_surname' => fake()->lastName(),
-            'second_surname' => fake()->optional()->lastName(),
-            'identification_number' => fake()->unique()->numerify('V-########'),
+            'primer_nombre' => fake()->firstName(),
+            'segundo_nombre' => fake()->optional()->firstName(),
+            'primer_apellido' => fake()->lastName(),
+            'segundo_apellido' => fake()->optional()->lastName(),
+            'cedula' => fake()->unique()->numerify('V-########'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= 'password',
             'remember_token' => Str::random(10),
-            'role_id' => $this->lectorRoleId(),
+            'rol_id' => $this->lectorRoleId(),
         ];
     }
 
     private function lectorRoleId(): int
     {
         $role = Role::firstOrCreate(
-            ['name' => 'lector'],
+            ['nombre' => 'lector'],
             [
-                'description' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
+                'descripcion' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
             ]
         );
 

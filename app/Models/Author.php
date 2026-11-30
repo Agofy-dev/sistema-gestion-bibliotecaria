@@ -13,12 +13,14 @@ class Author extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'autores';
+
     protected $fillable = [
-        'name',
+        'nombre',
     ];
 
     public function books(): BelongsToMany
     {
-        return $this->belongsToMany(Book::class);
+        return $this->belongsToMany(Book::class, 'autor_libro', 'autor_id', 'libro_id');
     }
 }

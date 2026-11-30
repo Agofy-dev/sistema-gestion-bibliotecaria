@@ -16,53 +16,53 @@ use Illuminate\Database\Seeder;
  * una propuesta técnica sujeta a validación institucional. Las reglas que no
  * restringen funciones quedan explícitamente sin permisos (RF-21).
  *
- * Idempotente: actualiza por `conduct` y sincroniza los permisos por nombre.
+ * Idempotente: actualiza por `conducta` y sincroniza los permisos por código.
  */
 class SanctionRuleSeeder extends Seeder
 {
     /**
      * @var array<int, array{
-     *     conduct: string,
-     *     severity: string,
-     *     measure_type: string,
-     *     duration_days: int|null,
+     *     conducta: string,
+     *     gravedad: string,
+     *     tipo_medida: string,
+     *     dias_duracion: int|null,
      *     permissions: array<int, string>
      * }>
      */
     private const RULES = [
         [
-            'conduct' => 'Uso indebido de la sala',
-            'severity' => SanctionRule::SEVERITY_BAJO,
-            'measure_type' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days' => null,
+            'conducta' => 'Uso indebido de la sala',
+            'gravedad' => SanctionRule::SEVERITY_BAJO,
+            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion' => null,
             'permissions' => [],
         ],
         [
-            'conduct' => 'Rayar o marcar un ejemplar',
-            'severity' => SanctionRule::SEVERITY_BAJO,
-            'measure_type' => SanctionRule::MEASURE_AMONESTACION,
-            'duration_days' => null,
+            'conducta' => 'Rayar o marcar un ejemplar',
+            'gravedad' => SanctionRule::SEVERITY_BAJO,
+            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'dias_duracion' => null,
             'permissions' => [],
         ],
         [
-            'conduct' => 'Dañar un ejemplar',
-            'severity' => SanctionRule::SEVERITY_MEDIO,
-            'measure_type' => SanctionRule::MEASURE_REPOSICION_EJEMPLAR,
-            'duration_days' => null,
+            'conducta' => 'Dañar un ejemplar',
+            'gravedad' => SanctionRule::SEVERITY_MEDIO,
+            'tipo_medida' => SanctionRule::MEASURE_REPOSICION_EJEMPLAR,
+            'dias_duracion' => null,
             'permissions' => ['read_in_room'],
         ],
         [
-            'conduct' => 'Reincidencia en daños',
-            'severity' => SanctionRule::SEVERITY_ALTO,
-            'measure_type' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
-            'duration_days' => 30,
+            'conducta' => 'Reincidencia en daños',
+            'gravedad' => SanctionRule::SEVERITY_ALTO,
+            'tipo_medida' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'dias_duracion' => 30,
             'permissions' => ['read_in_room'],
         ],
         [
-            'conduct' => 'Sustraer un ejemplar',
-            'severity' => SanctionRule::SEVERITY_ALTO,
-            'measure_type' => SanctionRule::MEASURE_BLOQUEO_DEFINITIVO,
-            'duration_days' => null,
+            'conducta' => 'Sustraer un ejemplar',
+            'gravedad' => SanctionRule::SEVERITY_ALTO,
+            'tipo_medida' => SanctionRule::MEASURE_BLOQUEO_DEFINITIVO,
+            'dias_duracion' => null,
             'permissions' => Permission::LECTOR_PERMISSIONS,
         ],
     ];
@@ -72,17 +72,17 @@ class SanctionRuleSeeder extends Seeder
         foreach (self::RULES as $definition) {
             /** @var SanctionRule $rule */
             $rule = SanctionRule::updateOrCreate(
-                ['conduct' => $definition['conduct']],
+                ['conducta' => $definition['conducta']],
                 [
-                    'severity' => $definition['severity'],
-                    'measure_type' => $definition['measure_type'],
-                    'duration_days' => $definition['duration_days'],
-                    'is_active' => true,
+                    'gravedad' => $definition['gravedad'],
+                    'tipo_medida' => $definition['tipo_medida'],
+                    'dias_duracion' => $definition['dias_duracion'],
+                    'activa' => true,
                 ]
             );
 
             $permissionIds = Permission::query()
-                ->whereIn('name', $definition['permissions'])
+                ->whereIn('codigo', $definition['permissions'])
                 ->pluck('id')
                 ->all();
 
