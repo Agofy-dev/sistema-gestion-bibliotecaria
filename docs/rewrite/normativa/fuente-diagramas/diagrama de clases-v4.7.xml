@@ -1,0 +1,611 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Diagrama de clases v2.2" id="cls20">
+    <mxGraphModel dx="3555" dy="1775" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" background="light-dark(#FFFFFF,#FFFFFF)" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#FFFFFF,#FFFFFF);" value="" vertex="1">
+          <mxGeometry height="2030" width="2760" x="-80" y="-220" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;b&gt;Diagrama de clases — Sistema de Gestión Bibliotecaria de la Casa Ramos Sucre&lt;/b&gt;" vertex="1">
+          <mxGeometry height="44" width="900" x="850" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="Versión 2.2 (terminología en español) · 15 entidades + servicios de reportes · Alineado con ER Chen v1.2, Modelo Lógico v1.0.1 y BD v1.2 · Base: RF v1.5.4" vertex="1">
+          <mxGeometry height="24" width="1100" x="750" y="-112" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Role" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Rol&lt;/b&gt;" vertex="1">
+          <mxGeometry height="184" width="300" x="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Role_a" parent="cls_Role" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- nombre: NombreRol&lt;br&gt;- descripcion: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Role_l" parent="cls_Role" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="99.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Role_m" parent="cls_Role" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ obtenerPorId(id: int): Rol [0..1]&lt;br&gt;+ listarTodos(): Rol [0..*]&lt;br&gt;+ agregarPermiso(idPermiso: int): void&lt;br&gt;+ quitarPermiso(idPermiso: int): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Permission" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Permiso&lt;/b&gt;" vertex="1">
+          <mxGeometry height="148" width="300" x="1610" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Permission_a" parent="cls_Permission" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- nombre: String&lt;br&gt;- descripcion: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Permission_l" parent="cls_Permission" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="99.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Permission_m" parent="cls_Permission" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ obtenerPorId(id: int): Permiso [0..1]&lt;br&gt;+ listarTodos(): Permiso [0..*]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_SanctionRule" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;ReglaSancion&lt;/b&gt;" vertex="1">
+          <mxGeometry height="256" width="300" x="2060" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_SanctionRule_a" parent="cls_SanctionRule" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- conducta: String&lt;br&gt;- gravedad: Gravedad&lt;br&gt;- tipoMedida: TipoMedida&lt;br&gt;- diasDuracion: int [0..1]&lt;br&gt;- estaActiva: Boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_SanctionRule_l" parent="cls_SanctionRule" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="153.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_SanctionRule_m" parent="cls_SanctionRule" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): ReglaSancion&lt;br&gt;+ obtenerPorId(id: int): ReglaSancion [0..1]&lt;br&gt;+ listarTodos(): ReglaSancion [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): ReglaSancion&lt;br&gt;+ cambiarEstado(id: int, estaActiva: Boolean): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="102" width="300" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donor" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Donante&lt;/b&gt;" vertex="1">
+          <mxGeometry height="220" width="300" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donor_a" parent="cls_Donor" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- tipoDonante: TipoDonante&lt;br&gt;- nombre: String&lt;br&gt;- telefono: String [0..1]&lt;br&gt;- correoElectronico: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="102" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donor_l" parent="cls_Donor" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="135.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donor_m" parent="cls_Donor" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Donante&lt;br&gt;+ obtenerPorId(id: int): Donante [0..1]&lt;br&gt;+ listarTodos(): Donante [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Donante&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donation" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Donacion&lt;/b&gt;" vertex="1">
+          <mxGeometry height="346" width="300" x="470" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donation_a" parent="cls_Donation" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- tipoDonacion: TipoDonacion&lt;br&gt;- fechaRecepcion: DateTime&lt;br&gt;- descripcion: String&lt;br&gt;- observaciones: String [0..1]&lt;br&gt;- monto: Decimal [0..1]&lt;br&gt;- moneda: Moneda [0..1]&lt;br&gt;- estado: EstadoDonacion&lt;br&gt;- fechaDecision: DateTime [0..1]&lt;br&gt;- observacionesDecision: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="192" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donation_l" parent="cls_Donation" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="225.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Donation_m" parent="cls_Donation" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Donacion&lt;br&gt;+ obtenerPorId(id: int): Donacion [0..1]&lt;br&gt;+ listarTodos(): Donacion [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Donacion&lt;br&gt;+ aceptar(id: int, observaciones: String [0..1]): Donacion&lt;br&gt;+ rechazar(id: int, observaciones: String [0..1]): Donacion&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="300" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_User" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Usuario&lt;/b&gt;" vertex="1">
+          <mxGeometry height="364" width="300" x="1040" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_User_a" parent="cls_User" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- primerNombre: String&lt;br&gt;- segundoNombre: String [0..1]&lt;br&gt;- primerApellido: String&lt;br&gt;- segundoApellido: String [0..1]&lt;br&gt;- numeroIdentificacion: String&lt;br&gt;- correoElectronico: String&lt;br&gt;- contrasena: String&lt;br&gt;- estado: EstadoUsuario&lt;/div&gt;" vertex="1">
+          <mxGeometry height="174" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_User_l" parent="cls_User" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="207.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_User_m" parent="cls_User" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Usuario&lt;br&gt;+ obtenerPorId(id: int): Usuario [0..1]&lt;br&gt;+ listarTodos(): Usuario [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Usuario&lt;br&gt;+ cambiarContrasena(id: int, hashContrasena: String): void&lt;br&gt;+ cambiarRol(id: int, rolId: int): void&lt;br&gt;+ cambiarEstado(id: int, estado: EstadoUsuario): void&lt;br&gt;+ iniciarSesion(correoElectronico: String, contrasena: String): Usuario [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="156" width="300" y="208" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Sanction" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Sancion&lt;/b&gt;" vertex="1">
+          <mxGeometry height="292" width="300" x="1610" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Sanction_a" parent="cls_Sanction" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- fechaAplicacion: DateTime&lt;br&gt;- estado: EstadoSancion&lt;br&gt;- fechaExpiracion: DateTime [0..1]&lt;br&gt;- fechaCierre: DateTime [0..1]&lt;br&gt;- instantaneaConducta: String&lt;br&gt;- instantaneaGravedad: Gravedad&lt;br&gt;- instantaneaMedida: TipoMedida&lt;br&gt;- instantaneaDiasDuracion: int [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="174" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Sanction_l" parent="cls_Sanction" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="207.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Sanction_m" parent="cls_Sanction" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Sancion&lt;br&gt;+ obtenerPorId(id: int): Sancion [0..1]&lt;br&gt;+ listarTodos(): Sancion [0..*]&lt;br&gt;+ cerrar(id: int, estado: EstadoSancion): Sancion&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="208" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCopy" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Ejemplar&lt;/b&gt;" vertex="1">
+          <mxGeometry height="238" width="300" x="470" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCopy_a" parent="cls_BookCopy" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- esRestringido: Boolean&lt;br&gt;- estadoOperativo: EstadoEjemplar&lt;br&gt;- /estaDisponible: Boolean&lt;br&gt;- /condicionFisica: CondicionFisica&lt;/div&gt;" vertex="1">
+          <mxGeometry height="102" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCopy_l" parent="cls_BookCopy" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="135.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCopy_m" parent="cls_BookCopy" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Ejemplar&lt;br&gt;+ obtenerPorId(id: int): Ejemplar [0..1]&lt;br&gt;+ listarTodos(): Ejemplar [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Ejemplar&lt;br&gt;+ cambiarEstado(id: int, estado: EstadoEjemplar): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="102" width="300" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Reading" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Lectura&lt;/b&gt;" vertex="1">
+          <mxGeometry height="202" width="300" x="1040" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Reading_a" parent="cls_Reading" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- fechaInicio: DateTime&lt;br&gt;- fechaFinalizacion: DateTime [0..1]&lt;br&gt;- /estaActiva: Boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Reading_l" parent="cls_Reading" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="117.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Reading_m" parent="cls_Reading" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Lectura&lt;br&gt;+ obtenerPorId(id: int): Lectura [0..1]&lt;br&gt;+ listarTodos(): Lectura [0..*]&lt;br&gt;+ finalizar(id: int, fechaFinalizacion: DateTime): Lectura&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Incident" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Incidencia&lt;/b&gt;" vertex="1">
+          <mxGeometry height="220" width="300" x="1610" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Incident_a" parent="cls_Incident" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- fechaOcurrencia: DateTime&lt;br&gt;- descripcion: String&lt;br&gt;- observaciones: String [0..1]&lt;br&gt;- estado: EstadoIncidencia&lt;/div&gt;" vertex="1">
+          <mxGeometry height="102" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Incident_l" parent="cls_Incident" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="135.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Incident_m" parent="cls_Incident" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Incidencia&lt;br&gt;+ obtenerPorId(id: int): Incidencia [0..1]&lt;br&gt;+ listarTodos(): Incidencia [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Incidencia&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Book" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Libro&lt;/b&gt;" vertex="1">
+          <mxGeometry height="328" width="300" x="470" y="1330" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Book_a" parent="cls_Book" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- titulo: String&lt;br&gt;- edicion: String [0..1]&lt;br&gt;- ciudadPublicacion: String [0..1]&lt;br&gt;- editorial: String [0..1]&lt;br&gt;- anioPublicacion: int [0..1]&lt;br&gt;- cantidadPaginas: int [0..1]&lt;br&gt;- volumen: String [0..1]&lt;br&gt;- isbn: String [0..1]&lt;br&gt;- observaciones: String [0..1]&lt;br&gt;- deweyCutter: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="210" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Book_l" parent="cls_Book" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="243.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Book_m" parent="cls_Book" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Libro&lt;br&gt;+ obtenerPorId(id: int): Libro [0..1]&lt;br&gt;+ listarTodos(): Libro [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Libro&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="244" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Inspection" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Inspeccion&lt;/b&gt;" vertex="1">
+          <mxGeometry height="184" width="300" x="1040" y="1330" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Inspection_a" parent="cls_Inspection" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- fechaInspeccion: DateTime&lt;br&gt;- resultado: ResultadoInspeccion&lt;br&gt;- observaciones: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Inspection_l" parent="cls_Inspection" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="117.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Inspection_m" parent="cls_Inspection" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Inspeccion&lt;br&gt;+ obtenerPorId(id: int): Inspeccion [0..1]&lt;br&gt;+ listarTodos(): Inspeccion [0..*]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="300" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Author" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Autor&lt;/b&gt;" vertex="1">
+          <mxGeometry height="166" width="300" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Author_a" parent="cls_Author" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- nombre: String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Author_l" parent="cls_Author" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="81.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Author_m" parent="cls_Author" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): Autor&lt;br&gt;+ obtenerPorId(id: int): Autor [0..1]&lt;br&gt;+ listarTodos(): Autor [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): Autor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCategory" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;CategoriaLibro&lt;/b&gt;" vertex="1">
+          <mxGeometry height="184" width="300" y="1380" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCategory_a" parent="cls_BookCategory" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- nombre: String&lt;br&gt;- descripcion: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCategory_l" parent="cls_BookCategory" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="99.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCategory_m" parent="cls_BookCategory" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): CategoriaLibro&lt;br&gt;+ obtenerPorId(id: int): CategoriaLibro [0..1]&lt;br&gt;+ listarTodos(): CategoriaLibro [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): CategoriaLibro&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCollection" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;ColeccionLibro&lt;/b&gt;" vertex="1">
+          <mxGeometry height="184" width="300" y="1580" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCollection_a" parent="cls_BookCollection" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;- id: int&lt;br&gt;- nombre: String&lt;br&gt;- descripcion: String [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="300" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCollection_l" parent="cls_BookCollection" style="shape=line;strokeWidth=1;fillColor=none;strokeColor=light-dark(#000000,#000000);html=1;" value="" vertex="1">
+          <mxGeometry height="1" width="300" y="99.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_BookCollection_m" parent="cls_BookCollection" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ crear(datos: Map): ColeccionLibro&lt;br&gt;+ obtenerPorId(id: int): ColeccionLibro [0..1]&lt;br&gt;+ listarTodos(): ColeccionLibro [0..*]&lt;br&gt;+ actualizar(id: int, datos: Map): ColeccionLibro&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ReportGenerator" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=50;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;GeneradorReportes&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px;&quot;&gt;«Servicio»&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="360" x="1610" y="1256" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ReportGenerator_m" parent="cls_ReportGenerator" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ generar(tipo: String, filtros: Map, formateador: FormateadorReporte): File&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="360" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ReportFormatter" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=50;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;FormateadorReporte&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px;&quot;&gt;«Interfaz»&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="300" x="1990" y="1256" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ReportFormatter_m" parent="cls_ReportFormatter" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ formatear(datos: Map): File&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="300" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_PdfFormatter" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;FormateadorPdf&lt;/b&gt;" vertex="1">
+          <mxGeometry height="64" width="180" x="1990" y="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_PdfFormatter_m" parent="cls_PdfFormatter" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ formatear(datos: Map): File&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="180" x="0" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ExcelFormatter" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=none;horizontal=1;startSize=34;html=1;whiteSpace=wrap;collapsible=0;marginBottom=0;fontSize=14;swimlaneFillColor=light-dark(#FFFFFF,#FFFFFF);fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;FormateadorExcel&lt;/b&gt;" vertex="1">
+          <mxGeometry height="64" width="180" x="2200" y="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ExcelFormatter_m" parent="cls_ExcelFormatter" style="text;html=1;strokeColor=light-dark(#000000,#000000);fillColor=light-dark(#FFFFFF,#FFFFFF);align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;overflow=hidden;fontSize=11;fontColor=light-dark(#000000,#000000);" value="&lt;div style=&quot;line-height:18px;&quot;&gt;+ formatear(datos: Map): File&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="180" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="note_dom" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=16;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Dominios de valores (enumeraciones)&lt;/b&gt;&lt;br&gt;NombreRol: lector | bibliotecario | director&lt;br&gt;EstadoUsuario: ACTIVA | DESHABILITADA&lt;br&gt;EstadoEjemplar: ACTIVO | PERDIDO | DE_BAJA&lt;br&gt;CondicionFisica / ResultadoInspeccion: BUENAS_CONDICIONES | CON_DAÑOS&lt;br&gt;TipoDonante: PERSONA_NATURAL | PERSONA_JURIDICA&lt;br&gt;TipoDonacion: BIBLIOGRAFICA | ARTICULOS | MONETARIA&lt;br&gt;EstadoDonacion: RECIBIDA | ACEPTADA | RECHAZADA&lt;br&gt;Moneda: BOLIVARES | DOLARES | EUROS&lt;br&gt;EstadoIncidencia: PENDIENTE | SANCIONADA | SIN_SANCION&lt;br&gt;Gravedad: BAJO | MEDIO | ALTO&lt;br&gt;EstadoSancion: VIGENTE | LEVANTADA | CUMPLIDA&lt;br&gt;TipoMedida: AMONESTACION | SUSPENSION_TEMPORAL |&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;REPOSICION_EJEMPLAR | BLOQUEO_DEFINITIVO&lt;br&gt;&lt;i&gt;Un atributo con prefijo / es derivado y no se almacena. Tipos base: int, String, Boolean, DateTime, Decimal, Map, File, void.&lt;/i&gt;" vertex="1">
+          <mxGeometry height="217" width="430" x="2180" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="note_rules" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=16;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="&lt;b&gt;Reglas que las multiplicidades no garantizan&lt;/b&gt;&lt;br&gt;• La lectura es solo en sala y involucra un único ejemplar.&lt;br&gt;• Un lector tiene como máximo una lectura activa; un ejemplar, también.&lt;br&gt;• La lectura está activa mientras fechaFinalizacion sea nulo; se&lt;br&gt;&amp;nbsp;&amp;nbsp;finaliza al concluir la inspección.&lt;br&gt;• Disponible = ACTIVO, sin lectura activa y sin CON_DAÑOS.&lt;br&gt;• Una inspección se corrige como máximo una vez, dentro de&lt;br&gt;&amp;nbsp;&amp;nbsp;la misma lectura; la válida es la corrección, si existe.&lt;br&gt;• Solo una donación BIBLIOGRAFICA ACEPTADA origina ejemplares.&lt;br&gt;• Una incidencia genera como máximo una sanción, que conserva&lt;br&gt;&amp;nbsp;&amp;nbsp;copia de la regla y de sus permisos restringidos.&lt;br&gt;• Estas reglas se validan en la aplicación o en la base de datos." vertex="1">
+          <mxGeometry height="178" width="430" x="2180" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="note_srv" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=16;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;fillColor=light-dark(#FFFFFF,#FFFFFF);strokeColor=light-dark(#000000,#000000);fontColor=light-dark(#000000,#000000);" value="Servicio sin estado persistente: obtiene lecturas, acervo y&lt;br&gt;sanciones mediante consultas y delega el formato en FormateadorReporte." vertex="1">
+          <mxGeometry height="48" width="320" x="1610" y="1417" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="cls_Role" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_User">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb2" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1160" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="lb3" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1160" y="378" as="geometry" />
+        </mxCell>
+        <mxCell id="lb4" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;se asigna a&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="76" x="1202" y="284" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="cls_Role" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.3696;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4595;entryDx=0;entryDy=0;" target="cls_Permission">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb6" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1346" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="lb7" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1574" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="lb8" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;autoriza&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="58" x="1446" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="cls_SanctionRule" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.0000;exitY=0.2656;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.4595;entryDx=0;entryDy=0;" target="cls_Permission">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb10" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="2020" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="lb11" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1916" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="lb12" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;restringe&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="64" x="1948" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="cls_Permission" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_Sanction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb14" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1726" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="lb15" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1726" y="378" as="geometry" />
+        </mxCell>
+        <mxCell id="lb16" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;conserva&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="58" x="1770" y="266" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="cls_SanctionRule" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.3000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.8000;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_Sanction">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2150" y="328" />
+              <mxPoint x="1850" y="328" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb18" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="2156" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="lb19" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1856" y="378" as="geometry" />
+        </mxCell>
+        <mxCell id="lb20" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;fundamenta&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="70" x="2025" y="308" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.1154;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.1438;entryDx=0;entryDy=0;" target="cls_Sanction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb22" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1346" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="lb23" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1574" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="lb24" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;decide&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="46" x="1452" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.3187;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.3973;entryDx=0;entryDy=0;" target="cls_Sanction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb26" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="1346" y="488" as="geometry" />
+        </mxCell>
+        <mxCell id="lb27" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1574" y="488" as="geometry" />
+        </mxCell>
+        <mxCell id="lb28" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;cierra&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="46" x="1452" y="488" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" edge="1" parent="1" source="cls_Incident" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.2000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.2000;entryY=1.0000;entryDx=0;entryDy=0;" target="cls_Sanction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb30" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="1666" y="698" as="geometry" />
+        </mxCell>
+        <mxCell id="lb31" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1666" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="lb32" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;genera&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="46" x="1710" y="804" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" edge="1" parent="1" source="cls_Donor" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.2455;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.1561;entryDx=0;entryDy=0;" target="cls_Donation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb34" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="306" y="428" as="geometry" />
+        </mxCell>
+        <mxCell id="lb35" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="434" y="428" as="geometry" />
+        </mxCell>
+        <mxCell id="lb36" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;realiza&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="52" x="359" y="428" as="geometry" />
+        </mxCell>
+        <mxCell id="e37" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.0000;exitY=0.1154;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.1214;entryDx=0;entryDy=0;" target="cls_Donation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb38" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1004" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="lb39" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="776" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="lb40" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;recibe&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="46" x="882" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="e41" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.0000;exitY=0.3462;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.3642;entryDx=0;entryDy=0;" target="cls_Donation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb42" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="1004" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="lb43" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="776" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="lb44" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;decide&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="46" x="882" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="e45" edge="1" parent="1" source="cls_Donation" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_BookCopy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb46" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="586" y="752" as="geometry" />
+        </mxCell>
+        <mxCell id="lb47" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="586" y="908" as="geometry" />
+        </mxCell>
+        <mxCell id="lb48" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;origina&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="52" x="628" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="e49" edge="1" parent="1" source="cls_BookCopy" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.3697;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4356;entryDx=0;entryDy=0;" target="cls_Reading">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb50" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="776" y="996" as="geometry" />
+        </mxCell>
+        <mxCell id="lb51" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1004" y="996" as="geometry" />
+        </mxCell>
+        <mxCell id="lb52" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;se lee en&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="64" x="873" y="996" as="geometry" />
+        </mxCell>
+        <mxCell id="e53" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.3000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.3000;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_Reading">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb54" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1129" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="lb_role_reader" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="+lector" vertex="1">
+          <mxGeometry height="16" width="52" x="1072" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="lb55" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1129" y="908" as="geometry" />
+        </mxCell>
+        <mxCell id="lb56" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;lee&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="40" x="1138" y="839" as="geometry" />
+        </mxCell>
+        <mxCell id="e57" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.7667;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.7667;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_Reading">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb58" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1269" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="lb_role_reading_reg" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="+registrar" vertex="1">
+          <mxGeometry height="16" width="68" x="1196" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="lb59" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1269" y="908" as="geometry" />
+        </mxCell>
+        <mxCell id="lb60" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;registra&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="58" x="1278" y="839" as="geometry" />
+        </mxCell>
+        <mxCell id="e61" edge="1" parent="1" source="cls_Reading" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.5500;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5500;entryY=0.0000;entryDx=0;entryDy=0;" target="cls_Inspection">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb62" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1172" y="1138" as="geometry" />
+        </mxCell>
+        <mxCell id="lb63" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1172" y="1308" as="geometry" />
+        </mxCell>
+        <mxCell id="lb64" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;tiene&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="40" x="1215" y="1223" as="geometry" />
+        </mxCell>
+        <mxCell id="e65" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.9670;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.4511;entryDx=0;entryDy=0;" target="cls_Inspection">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1364" y="752" />
+              <mxPoint x="1364" y="1413" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb66" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1366" y="734" as="geometry" />
+        </mxCell>
+        <mxCell id="lb67" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1366" y="1395" as="geometry" />
+        </mxCell>
+        <mxCell id="lb68" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;inspecciona&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="76" x="1370" y="1185" as="geometry" />
+        </mxCell>
+        <mxCell id="e69" edge="1" parent="1" source="cls_Inspection" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.2667;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.7333;entryY=1.0000;entryDx=0;entryDy=0;" target="cls_Inspection">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1120" y="1550" />
+              <mxPoint x="1260" y="1550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb70" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="1119" y="1516" as="geometry" />
+        </mxCell>
+        <mxCell id="lb71" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="1259" y="1516" as="geometry" />
+        </mxCell>
+        <mxCell id="lb72" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;corrige&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="52" x="1164" y="1554" as="geometry" />
+        </mxCell>
+        <mxCell id="lb108" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="original" vertex="1">
+          <mxGeometry height="16" width="56" x="1058" y="1520" as="geometry" />
+        </mxCell>
+        <mxCell id="lb109" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="corrección" vertex="1">
+          <mxGeometry height="16" width="66" x="1271" y="1520" as="geometry" />
+        </mxCell>
+        <mxCell id="e73" edge="1" parent="1" source="cls_BookCopy" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.7667;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.8333;entryY=1.0000;entryDx=0;entryDy=0;" target="cls_Incident">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="1215" />
+              <mxPoint x="1860" y="1215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb74" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="706" y="1174" as="geometry" />
+        </mxCell>
+        <mxCell id="lb75" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1864" y="1156" as="geometry" />
+        </mxCell>
+        <mxCell id="lb76" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;involucra&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="64" x="1455" y="1195" as="geometry" />
+        </mxCell>
+        <mxCell id="e77" edge="1" parent="1" source="cls_Reading" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.8960;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.8227;entryDx=0;entryDy=0;" target="cls_Incident">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb78" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..1" vertex="1">
+          <mxGeometry height="16" width="30" x="1338" y="1115" as="geometry" />
+        </mxCell>
+        <mxCell id="lb79" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1574" y="1115" as="geometry" />
+        </mxCell>
+        <mxCell id="lb80" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;involucra&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="64" x="1455" y="1115" as="geometry" />
+        </mxCell>
+        <mxCell id="e81" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.6923;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.2455;entryDx=0;entryDy=0;" target="cls_Incident">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1440" y="652" />
+              <mxPoint x="1440" y="984" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb82" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1346" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="lb_role_subject" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="+sujeto" vertex="1">
+          <mxGeometry height="16" width="52" x="1346" y="656" as="geometry" />
+        </mxCell>
+        <mxCell id="lb83" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1574" y="962" as="geometry" />
+        </mxCell>
+        <mxCell id="lb84" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;es sujeto de&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="82" x="1456" y="962" as="geometry" />
+        </mxCell>
+        <mxCell id="e85" edge="1" parent="1" source="cls_User" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.8379;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.6409;entryDx=0;entryDy=0;" target="cls_Incident">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1400" y="705" />
+              <mxPoint x="1400" y="1071" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb86" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="1346" y="683" as="geometry" />
+        </mxCell>
+        <mxCell id="lb_role_incident_reg" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="+registrar" vertex="1">
+          <mxGeometry height="16" width="68" x="1346" y="709" as="geometry" />
+        </mxCell>
+        <mxCell id="lb87" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="1574" y="1049" as="geometry" />
+        </mxCell>
+        <mxCell id="lb88" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;registra&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="58" x="1476" y="1049" as="geometry" />
+        </mxCell>
+        <mxCell id="e89" edge="1" parent="1" source="cls_Book" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;" target="cls_BookCopy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb90" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="1" vertex="1">
+          <mxGeometry height="16" width="30" x="586" y="1308" as="geometry" />
+        </mxCell>
+        <mxCell id="lb91" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="586" y="1174" as="geometry" />
+        </mxCell>
+        <mxCell id="lb92" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;posee&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="40" x="628" y="1241" as="geometry" />
+        </mxCell>
+        <mxCell id="e93" edge="1" parent="1" source="cls_Author" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.1616;entryDx=0;entryDy=0;" target="cls_Book">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="375" y="1263" />
+              <mxPoint x="375" y="1383" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb94" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="306" y="1243" as="geometry" />
+        </mxCell>
+        <mxCell id="lb95" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="434" y="1361" as="geometry" />
+        </mxCell>
+        <mxCell id="lb96" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;escribe&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="52" x="380" y="1361" as="geometry" />
+        </mxCell>
+        <mxCell id="e97" edge="1" parent="1" source="cls_BookCategory" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.5326;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4512;entryDx=0;entryDy=0;" target="cls_Book">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lb98" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="306" y="1456" as="geometry" />
+        </mxCell>
+        <mxCell id="lb99" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="434" y="1456" as="geometry" />
+        </mxCell>
+        <mxCell id="lb100" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;clasifica&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="64" x="353" y="1456" as="geometry" />
+        </mxCell>
+        <mxCell id="e101" edge="1" parent="1" source="cls_BookCollection" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=none;exitX=1.0000;exitY=0.3012;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.8384;entryDx=0;entryDy=0;" target="cls_Book">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="415" y="1635" />
+              <mxPoint x="415" y="1605" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lb102" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="306" y="1613" as="geometry" />
+        </mxCell>
+        <mxCell id="lb103" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="0..*" vertex="1">
+          <mxGeometry height="16" width="30" x="434" y="1583" as="geometry" />
+        </mxCell>
+        <mxCell id="lb104" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=light-dark(#000000,#000000);strokeColor=none;fillColor=none;" value="&lt;i&gt;agrupa&lt;/i&gt;" vertex="1">
+          <mxGeometry height="16" width="64" x="349" y="1637" as="geometry" />
+        </mxCell>
+        <mxCell id="e105" edge="1" parent="1" source="cls_ReportGenerator" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=open;endSize=12;dashed=1;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;" target="cls_ReportFormatter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e106" edge="1" parent="1" source="cls_PdfFormatter" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.2333;entryY=1.0000;entryDx=0;entryDy=0;" target="cls_ReportFormatter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e107" edge="1" parent="1" source="cls_ExcelFormatter" style="html=1;rounded=0;strokeColor=light-dark(#000000,#000000);strokeWidth=1.3;edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.8000;entryY=1.0000;entryDx=0;entryDy=0;" target="cls_ReportFormatter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
