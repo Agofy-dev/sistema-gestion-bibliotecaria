@@ -37,7 +37,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['first_name', 'middle_name', 'first_surname', 'second_surname', 'email', 'role_id', 'suspended_until'])
+            ->logOnly(['first_name', 'middle_name', 'first_surname', 'second_surname', 'email', 'role_id'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -60,7 +60,6 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
-        'suspended_until',
         // Alias transitorios (F1-T6 los elimina).
         'name',
         'second_name',
@@ -398,7 +397,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'suspended_until' => 'datetime',
         ];
     }
 }

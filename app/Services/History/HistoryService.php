@@ -79,7 +79,6 @@ final class HistoryService
         'identification_number' => 'Cédula',
         'email' => 'Correo',
         'status' => 'Estado de la cuenta',
-        'suspended_until' => 'Suspensión',
         'title' => 'Título',
         'isbn' => 'ISBN',
         'description' => 'Descripción',
