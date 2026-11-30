@@ -16,7 +16,7 @@
 | Última tarea cerrada | F3-T7 |
 | Tareas cerradas | 25 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 372/372 SQLite · 372/372 PostgreSQL 17.12 (F3) |
+| Suite de tests | 382/382 SQLite · 382/382 PostgreSQL 17.12 (F3 + hardening) |
 | Próxima tarea habilitada | F4-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
@@ -55,6 +55,9 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F3-T7 | Completada | agente | `812f218` | 29 tests de CU-14, filtros, permisos y vínculo; suite 372/372, 1048 aserciones |
 | 2026-11-30 | F3 | Fase cerrada / G3 | agente | `fase-3-cierre.md` | G3 APROBADO CON OBSERVACIONES: PostgreSQL no disponible en el host, regla RF-12 pendiente de UI |
 | 2026-11-30 | G3 | PostgreSQL verificado / gate aprobado | agente | `f4e20e0` | 17.12 en Clementine; migraciones, 10/10 constraints, backfill y suite 372/372; fixes de portabilidad F1/circulación |
+| 2026-11-30 | H1 | RF-12: ejemplares ↔ donaciones aceptadas | agente | `a9de26d` | selector en create/edit, `Rule::exists` restringido, procedencia en ficha; 6 tests nuevos |
+| 2026-11-30 | H2 | Auditoría de donaciones del legado | agente | `2fe7402` | comando `donations:audit-legacy`, export CSV y `--fail-on-findings`; 4 tests |
+| 2026-11-30 | H3 | Playwright visual final P0 | agente | `c4acd35` | 361 comprobaciones, 0 fallos; 4 hex tokenizados; 3 títulos alineados; capturas versionadas |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

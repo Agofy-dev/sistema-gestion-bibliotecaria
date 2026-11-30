@@ -20,7 +20,7 @@
 - [x] `AppLayout` resuelve `PAGE_TITLES` y `BREADCRUMB_MODULES`; sidebar de 4
       acordeones.
 - [x] `npm run build` OK y `php artisan test` 328/328 tras el merge.
-- [ ] Playwright visual final sobre los neutrales definitivos.
+- [x] Playwright visual final sobre los neutrales definitivos (2026-11-30: 361/361, 0 fallos).
 
 Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 
@@ -109,6 +109,14 @@ Detalle: [fase-3-donaciones.md](fase-3-donaciones.md)
 - [x] **F3-T5** · Vistas de donaciones y entrada en sidebar — deps: F3-T4 · `8bc3fc7`
 - [x] **F3-T6** · FK `book_copies.donation_id` y backfill desde `transactions` — deps: F3-T2, F2-T4 · `bac0d2d`
 - [x] **F3-T7** · Tests de CU-14 y permisos — deps: F3-T5, F3-T6 · `812f218`
+
+### Hardening pre-F4 (fuera de las 56 tareas)
+
+Detalle: [../informes/hardening-pre-f4.md](../informes/hardening-pre-f4.md)
+
+- [x] **RF-12** · Vincular ejemplares solo a donaciones bibliográficas aceptadas — `a9de26d`
+- [x] **Auditoría de legado** · `donations:audit-legacy` + exportación CSV — `2fe7402`
+- [x] **P0 visual** · 361 comprobaciones Playwright, 0 fallos; hex y títulos alineados — `c4acd35`
 
 ## 7. Fase 4 — Lecturas e inspecciones (9)
 

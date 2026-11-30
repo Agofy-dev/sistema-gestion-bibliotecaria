@@ -261,9 +261,12 @@ El rediseño ya cerró. Estado de la reconciliación:
 - [x] `AGENTS.md` de la rama de UI refleja la paleta y el sidebar nuevos.
 - [x] **Merge de P0** a `develop` y a la rama de fase (`784c8d2`).
 - [x] `npm run build` OK y `php artisan test` 328/328, 859 aserciones.
-- [ ] Playwright visual final (topbar con miga, 4 acordeones, paleta oficial,
-      sin hex sueltos) sobre los neutrales definitivos.
-- [ ] Revisar las capturas finales con el dueño y cerrar P0 en el registro.
+- [x] Playwright visual final (topbar con miga, 4 acordeones, paleta oficial,
+      sin hex sueltos) sobre los neutrales definitivos: **361/361** comprobaciones
+      el 2026-11-30, 0 fallos; capturas en
+      [`informes/capturas-p0/`](informes/capturas-p0/).
+- [ ] Revisar las capturas finales con el dueño (capturas versionadas; el
+      barrido automatizado ya está verde).
 
 > `AGENTS.md` ya está integrado; no reintroducir la paleta anterior.
 

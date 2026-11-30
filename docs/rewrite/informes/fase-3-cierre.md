@@ -181,11 +181,29 @@ Detalle y evidencia: [`F3-verificacion-postgresql.md`](F3-verificacion-postgresq
 
 ## 5. Deuda residual
 
-- Validación RF-12 al incorporar ejemplares desde una donación (F4 o tarea
-  específica del catálogo).
-- Auditar en producción las transacciones `donacion` sin `donor_id` que no
-  pudieron mapearse.
-- Revisión humana de las capturas Playwright y del gate.
+- ~~Validación RF-12 al incorporar ejemplares desde una donación~~ → resuelta
+  en el hardening pre-F4 (`a9de26d`).
+- ~~Auditar las transacciones `donacion` sin `donor_id`~~ → resuelta con
+  `donations:audit-legacy` (`2fe7402`); en producción debe ejecutarse antes de
+  F7-T2.
+- ~~Playwright visual final P0~~ → resuelto el 2026-11-30 (361/361, 0 fallos;
+  `c4acd35`). Queda el visto bueno visual del dueño sobre las capturas.
+- Deuda de producto restante: ninguna de G3.
+
+### Adenda · Hardening pre-F4 (2026-11-30)
+
+Se cerraron los tres pendientes declarados al aprobar G3 antes de iniciar F4:
+
+- **RF-12:** selector de donación en ejemplares + validación de servidor +
+  procedencia en la ficha (`a9de26d`).
+- **Auditoría de legado:** comando `donations:audit-legacy` con CSV y modo
+  `--fail-on-findings` (`2fe7402`).
+- **P0 visual:** barrido Playwright de 28 rutas autenticadas, 6 móviles y 3 de
+  invitado; 361/361, 0 errores de consola (`c4acd35`).
+
+Suite final tras el hardening: **382/382** en SQLite y **382/382** en
+PostgreSQL 17.12, 1084 aserciones. Informe:
+[`hardening-pre-f4.md`](hardening-pre-f4.md).
 
 ---
 
