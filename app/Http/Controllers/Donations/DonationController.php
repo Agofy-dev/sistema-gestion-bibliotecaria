@@ -12,6 +12,7 @@ use App\Models\Donation;
 use App\Models\Donor;
 use App\Services\DonationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DonationController extends Controller
@@ -69,10 +70,21 @@ class DonationController extends Controller
 
     public function show(Donation $donation): View
     {
-        $donation->load(['donor', 'registeredBy', 'decidedBy', 'bookCopies.book']);
+        // Puente F3-T5 → F3-T6: la columna book_copies.donation_id aún no
+        // existe cuando se crean estas vistas. Al aplicarse T6, la relación
+        // se carga sin cambiar la vista.
+        $hasCopyLink = Schema::hasColumn('book_copies', 'donation_id');
+        $relations = ['donor', 'registeredBy', 'decidedBy'];
+
+        if ($hasCopyLink) {
+            $relations[] = 'bookCopies.book';
+        }
+
+        $donation->load($relations);
 
         return view('donations.show', [
             'donation' => $donation,
+            'bookCopies' => $hasCopyLink ? $donation->bookCopies : collect(),
             'statuses' => Donation::statuses(),
             'donationTypes' => Donation::types(),
             'currencies' => Donation::currencies(),
