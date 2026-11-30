@@ -311,7 +311,8 @@
                                                     <span class="text-xs text-muted">({{ $detail->bookCopy?->cota ?? '—' }} / {{ $detail->bookCopy?->barcode ?? '—' }})</span>
                                                     <input type="hidden" name="items[{{ $loop->index }}][detail_id]" value="{{ $detail->id }}">
                                                 </span>
-                                                <select name="items[{{ $loop->index }}][status]" required
+                                                <label for="return-status-{{ $loop->index }}" class="sr-only">Estado de devolución del ejemplar #{{ $detail->bookCopy?->id ?? $detail->book_copy_id }} — {{ $detail->bookCopy?->book?->titulo ?? 'Sin título' }}</label>
+                                                <select id="return-status-{{ $loop->index }}" name="items[{{ $loop->index }}][status]" required
                                                     class="block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee sm:w-48">
                                                     <option value="">Seleccione estado</option>
                                                     <option value="devuelto">Devuelto</option>

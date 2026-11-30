@@ -32,15 +32,16 @@
                 <form action="{{ route('fines.index') }}" method="GET" class="flex flex-col gap-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por usuario, ejemplar o motivo..."
+                            aria-label="Buscar sanciones por usuario, ejemplar o motivo"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        <select name="tipo"
+                        <select name="tipo" aria-label="Filtrar por tipo de sanción"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                             <option value="">Todos los tipos</option>
                             <option value="MONETARIA" @selected(request('tipo') == 'MONETARIA')>Monetaria</option>
                             <option value="SUSPENSION_TEMPORAL" @selected(request('tipo') == 'SUSPENSION_TEMPORAL')>Suspensión temporal</option>
                             <option value="SUSPENSION_PERMANENTE" @selected(request('tipo') == 'SUSPENSION_PERMANENTE')>Suspensión permanente</option>
                         </select>
-                        <select name="status"
+                        <select name="status" aria-label="Filtrar por estado de la sanción"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                             <option value="">Todos los estados</option>
                             <option value="PENDIENTE" @selected(request('status') == 'PENDIENTE')>Pendiente</option>
@@ -83,6 +84,7 @@
                 <x-panel :padded="false">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm text-ink">
+                            <caption class="sr-only">Listado de sanciones registradas en la biblioteca</caption>
                             <thead class="border-b border-line-strong bg-guest-parchment text-xs font-bold uppercase text-primary">
                                 <tr>
                                     <th scope="col" class="px-6 py-4">ID</th>

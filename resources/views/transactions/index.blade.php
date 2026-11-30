@@ -52,15 +52,16 @@
                 <form action="{{ route('transactions.index') }}" method="GET" class="flex flex-col gap-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                         <input type="text" name="search" value="{{ $filters['search'] ?? request('search') }}" placeholder="Buscar código o usuario..."
+                            aria-label="Buscar transacciones por código o usuario"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        <select name="type"
+                        <select name="type" aria-label="Filtrar por tipo de transacción"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                             <option value="">Todos los tipos</option>
                             <option value="prestamo" @selected(($filters['type'] ?? request('type')) == 'prestamo')>Préstamo</option>
                             <option value="reserva" @selected(($filters['type'] ?? request('type')) == 'reserva')>Reserva</option>
                             <option value="donacion" @selected(($filters['type'] ?? request('type')) == 'donacion')>Donación</option>
                         </select>
-                        <select name="status"
+                        <select name="status" aria-label="Filtrar por estado de la transacción"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                             <option value="">Todos los estados</option>
                             <option value="activa" @selected(($filters['status'] ?? request('status')) == 'activa')>Activa</option>
@@ -69,8 +70,10 @@
                             <option value="vencida" @selected(($filters['status'] ?? request('status')) == 'vencida')>Vencida</option>
                         </select>
                         <input type="date" name="date_from" value="{{ $filters['date_from'] ?? request('date_from') }}"
+                            aria-label="Fecha desde"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee" />
                         <input type="date" name="date_to" value="{{ $filters['date_to'] ?? request('date_to') }}"
+                            aria-label="Fecha hasta"
                             class="rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee" />
                         <div class="flex gap-2">
                             <button type="submit"
