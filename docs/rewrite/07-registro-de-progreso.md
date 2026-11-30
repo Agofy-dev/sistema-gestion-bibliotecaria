@@ -11,8 +11,8 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F6 cerrada (siguiente: F7) |
-| Rama activa | `rewrite/f6-reportes` (pendiente de revisión) |
+| Fase en curso | F6 mergeada en `develop` (siguiente: F7) |
+| Rama activa | `develop` |
 | Última tarea cerrada | F6-T6 |
 | Tareas cerradas | 50 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
@@ -88,6 +88,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F6-T5 | Completada | agente | `674641f` | Catálogo y ficha de solo lectura, búsqueda y disponibilidad derivada sin N+1; restringido «solo con el Director»; 9 tests; Playwright sin errores; suite 526 |
 | 2026-11-30 | F6-T6 | Completada | agente | `d5010ca` | Matriz 4 tipos × 2 formatos, historial Excel y Playwright de 6 pantallas; suite 528/528 SQLite y PostgreSQL 17.12 |
 | 2026-11-30 | F6 | Fase cerrada / G6 | agente | `fase-6-cierre.md` | G6 APROBADO CON OBSERVACIONES: reportes, historial, mi estado y catálogo operativos; deuda: validación 302 vs 422 y datos de demo temporales |
+| 2026-11-30 | F6 | Mergeada en `develop` | dueño | `de7d104` | `--no-ff` de `rewrite/f6-reportes` (21 commits); verificado en `develop`: 528 tests (519 pasan, 9 skip, 1 risky), 122 rutas, suite SQLite y PostgreSQL 17.12 verde |
 
 ### Cómo agregar una fila
 
