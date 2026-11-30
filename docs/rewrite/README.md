@@ -2,7 +2,7 @@
 
 > **Audiencia:** agentes de IA (y humanos) que van a ejecutar la convergencia del
 > código actual hacia los diagramas y la normativa vigente del sistema.
-> **Estado:** rewrite completo (F0–F7 ejecutadas; cierre en revisión).
+> **Estado:** rewrite completo, F0–F7 mergeadas en `develop` (`c8ed0f1`).
 > **Fecha de este corpus:** 29 de noviembre de 2026 (actualizado 2026-11-30).
 > **Dueño del proyecto:** persona que spawnea los agentes. Este README es el
 > punto de entrada obligatorio de cada sesión.
