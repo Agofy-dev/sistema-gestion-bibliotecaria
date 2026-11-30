@@ -7,7 +7,7 @@ import forms from '@tailwindcss/forms';
  *
  *   paper          #f7f5f0   fondo principal de página
  *   parchment      #faf6ee   tarjetas, navbar, superficies elevadas
- *   guest-parchment#f3edd9   pergamino de layouts invitado (login/registro)
+ *   guest-parchment #f3edd9  pergamino de layouts invitado (login/registro)
  *   ink            #373222   texto primario y titulares
  *   muted          #6b634b   texto secundario, metadatos, placeholders
  *   coffee         #5c3e21   enlaces, foco y acentos marrón café
