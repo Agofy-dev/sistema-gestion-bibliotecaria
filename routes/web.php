@@ -13,6 +13,8 @@ use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Readers\MyStatusController;
+use App\Http\Controllers\Readers\ReaderStatusController;
 use App\Http\Controllers\Reports\HistoryController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RoleController;
@@ -122,6 +124,14 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('inspections/{inspection}/correct', [InspectionController::class, 'correct'])
         ->middleware('check_permission:manage_returns')
         ->name('inspections.correct');
+
+    // Estado del lector (CU-07): cada Lector ve solo su propio estado.
+    Route::get('my-status', [MyStatusController::class, 'show'])
+        ->middleware('check_permission:consult_own_status')
+        ->name('my-status');
+    Route::get('readers/{user}/status', [ReaderStatusController::class, 'show'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readers.status');
 
     // Donations (CU-14) - registrar y decidir con permisos separados
     Route::get('donations', [DonationController::class, 'index'])

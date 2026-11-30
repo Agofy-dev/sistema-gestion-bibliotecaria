@@ -336,6 +336,18 @@
             </div>
         @endif
 
+        {{-- Mi estado (CU-07) --}}
+        @if(Auth::user()->hasPermission('consult_own_status'))
+            <a href="{{ route('my-status') }}"
+               @if (request()->routeIs('my-status')) aria-current="page" @endif
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('my-status') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('my-status') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Mi estado</span>
+            </a>
+        @endif
+
         {{-- Perfil --}}
         <a href="{{ route('profile.edit') }}"
            @if (request()->routeIs('profile.*')) aria-current="page" @endif

@@ -73,6 +73,12 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        @if (Auth::user()->hasPermission('consult_own_status'))
+                            <x-dropdown-link :href="route('my-status')">
+                                {{ __('Mi estado') }}
+                            </x-dropdown-link>
+                        @endif
+
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Perfil') }}
                         </x-dropdown-link>

@@ -22,6 +22,8 @@ class AppLayout extends Component
     private const PAGE_TITLES = [
         'dashboard' => 'Panel de control',
         'profile.edit' => 'Perfil',
+        'my-status' => 'Mi estado',
+        'readers.status' => 'Estado del lector',
 
         'books.index' => 'Gestión de libros',
         'books.create' => 'Registrar un libro',
@@ -165,6 +167,19 @@ class AppLayout extends Component
 
         if ($routeName === 'profile.edit') {
             $trail[] = ['label' => 'Perfil', 'url' => null];
+
+            return $trail;
+        }
+
+        if ($routeName === 'my-status') {
+            $trail[] = ['label' => 'Mi estado', 'url' => null];
+
+            return $trail;
+        }
+
+        if ($routeName === 'readers.status') {
+            $trail[] = ['label' => 'Circulación', 'url' => null];
+            $trail[] = ['label' => 'Estado del lector', 'url' => null];
 
             return $trail;
         }
