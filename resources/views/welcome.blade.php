@@ -23,8 +23,9 @@
         <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
             <a href="{{ url('/') }}" title="Biblioteca Literaria Casa Ramos Sucre — Inicio"
                 class="flex min-w-0 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                <img src="{{ asset('images/LOGO-CASA-RAMOS-SUCRE.png') }}" alt="Casa Ramos Sucre"
-                    width="1008" height="1041" decoding="async"
+                {{-- Lockup tipográfico recortado: sin el margen del cuadrado oficial la firma se lee a 48 px. --}}
+                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre-recortado.webp') }}" alt="Casa Ramos Sucre"
+                    width="256" height="175" decoding="async"
                     class="h-12 w-auto shrink-0 rounded-md sm:h-14">
                 <span class="hidden min-w-0 sm:block">
                     <span class="block font-serif text-sm font-bold leading-tight text-ink lg:text-base">
@@ -64,7 +65,7 @@
     <main id="contenido" class="flex-1">
         <!-- Hero institucional sobre la fachada de la Casa -->
         <section class="relative isolate overflow-hidden border-b border-line">
-            <img src="{{ asset('images/layout-sin-marca-de-agua.png') }}"
+            <img src="{{ asset('images/optimized/fachada-casa-ramos-sucre.webp') }}"
                 alt="" aria-hidden="true" width="1392" height="752" fetchpriority="high"
                 class="absolute inset-0 -z-10 h-full w-full object-cover object-center">
 
@@ -74,8 +75,8 @@
             <div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-24">
                 <div class="max-w-2xl lg:col-span-7">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <img src="{{ asset('images/Escudo-UDO.png') }}" alt="Escudo de la Universidad de Oriente"
-                            width="1024" height="1024" decoding="async"
+                        <img src="{{ asset('images/optimized/escudo-udo.webp') }}" alt="Escudo de la Universidad de Oriente"
+                            width="128" height="128" decoding="async"
                             class="h-8 w-8 shrink-0 object-contain mix-blend-multiply sm:h-9 sm:w-9">
                         <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-coffee sm:text-[11px]">
                             Universidad de Oriente · Cumaná
@@ -137,9 +138,9 @@
                     <div class="absolute -inset-2 rounded-2xl border border-line-strong/70 bg-parchment/50" aria-hidden="true"></div>
 
                     <div class="relative overflow-hidden rounded-xl border border-line-strong bg-parchment p-2.5 shadow-xl sm:p-3">
-                        <img src="{{ asset('images/Fotografia-Ramos-Sucre.jpg') }}"
+                        <img src="{{ asset('images/optimized/retrato-ramos-sucre.webp') }}"
                             alt="Retrato de José Antonio Ramos Sucre"
-                            width="437" height="550" loading="lazy" decoding="async"
+                            width="400" height="504" loading="lazy" decoding="async"
                             class="aspect-[4/5] w-full rounded-lg object-cover object-top">
 
                         <span class="absolute left-4 top-4 rounded-full bg-parchment/95 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-coffee shadow-sm">
@@ -225,8 +226,8 @@
     <footer class="bg-parchment">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <div class="flex items-center gap-3">
-                <img src="{{ asset('images/Escudo-UDO.png') }}" alt="Escudo de la Universidad de Oriente"
-                    width="1024" height="1024" loading="lazy" decoding="async"
+                <img src="{{ asset('images/optimized/escudo-udo.webp') }}" alt="Escudo de la Universidad de Oriente"
+                    width="128" height="128" loading="lazy" decoding="async"
                     class="h-9 w-9 shrink-0 object-contain mix-blend-multiply">
                 <div class="min-w-0">
                     <p class="text-xs font-semibold text-ink">Biblioteca Literaria Casa Ramos Sucre</p>

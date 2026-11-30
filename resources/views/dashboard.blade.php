@@ -192,10 +192,10 @@
                     <div class="flex flex-col justify-between gap-8">
                         <div>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-                                <img src="{{ asset('images/LOGO-CASA-RAMOS-SUCRE.png') }}"
+                                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre.webp') }}"
                                      alt="Logotipo de la Casa Ramos Sucre"
-                                     width="1008"
-                                     height="1041"
+                                     width="256"
+                                     height="264"
                                      decoding="async"
                                      class="h-14 w-auto sm:h-16">
                                 <span class="hidden h-12 w-px bg-line-strong sm:block" aria-hidden="true"></span>
@@ -338,10 +338,10 @@
                 <div class="grid gap-6 p-6 sm:p-8 md:grid-cols-[190px_minmax(0,1fr)] md:items-center lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
                     <figure class="mx-auto w-full max-w-[220px] md:mx-0">
                         <div class="rounded-sm border border-line-strong bg-parchment p-2 shadow-sm">
-                            <img src="{{ asset('images/Fotografia-Ramos-Sucre.jpg') }}"
+                            <img src="{{ asset('images/optimized/retrato-ramos-sucre.webp') }}"
                                  alt="Retrato de José Antonio Ramos Sucre"
-                                 width="437"
-                                 height="550"
+                                 width="400"
+                                 height="504"
                                  loading="lazy"
                                  decoding="async"
                                  class="h-auto w-full rounded-sm object-cover">

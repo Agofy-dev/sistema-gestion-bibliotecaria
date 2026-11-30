@@ -45,21 +45,21 @@
     <div {{ $attributes->class(['flex flex-col items-center gap-4 text-center']) }}>
         <div class="flex items-center justify-center gap-4">
             @if ($showAffiliation)
-                {{-- El escudo es un PNG con fondo blanco opaco: multiply lo integra al papel sin alterar la marca. --}}
-                <img src="{{ asset('images/Escudo-UDO.png') }}"
+                {{-- El escudo conserva el blanco opaco del emblema: multiply lo integra al papel sin alterar la marca. --}}
+                <img src="{{ asset('images/optimized/escudo-udo.webp') }}"
                      alt="Escudo de la Universidad de Oriente"
-                     width="1024"
-                     height="1024"
+                     width="128"
+                     height="128"
                      decoding="async"
                      class="h-16 w-16 shrink-0 object-contain mix-blend-multiply">
             @endif
 
             {{-- El logotipo trae su propio campo pergamino; el marco lo presenta como etiqueta de archivo. --}}
             <span class="inline-flex shrink-0 overflow-hidden rounded-md border border-line-strong">
-                <img src="{{ asset('images/LOGO-CASA-RAMOS-SUCRE.png') }}"
+                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre.webp') }}"
                      alt="Logotipo de Casa Ramos Sucre"
-                     width="1008"
-                     height="1041"
+                     width="256"
+                     height="264"
                      decoding="async"
                      class="h-24 w-auto">
             </span>

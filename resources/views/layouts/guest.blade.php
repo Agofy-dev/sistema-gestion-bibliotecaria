@@ -30,7 +30,7 @@
     <body class="font-sans antialiased text-ink bg-[#c3b8a4]">
         <!-- Fondo con la Fachada de la Casa Ramos Sucre -->
         <div class="min-h-screen flex flex-col justify-center items-center bg-cover bg-center bg-no-repeat p-4"
-            style="background-image: url('{{ asset('images/layout-sin-marca-de-agua.png') }}');">
+            style="background-image: url('{{ asset('images/optimized/fachada-casa-ramos-sucre.webp') }}');">
 
             <main class="w-full max-w-[420px]">
                 <!-- Tarjeta Principal (pergamino uniforme con el logotipo institucional) -->
