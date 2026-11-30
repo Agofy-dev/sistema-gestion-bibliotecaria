@@ -1,160 +1,206 @@
 <x-guest-layout>
+    <div class="mb-5 text-center">
+        <h1 class="font-serif text-xl font-bold text-[#373222]">Crear cuenta</h1>
+        <p class="mt-1 text-sm text-[#7c735a]">Registra tus datos para solicitar el acceso a la biblioteca.</p>
+    </div>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <!-- Nombres -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-4">
+            <!-- Primer Nombre -->
             <div>
                 <x-input-label for="name" :value="__('Primer Nombre')" />
-                <x-text-input 
-                    id="name" 
-                    class="block mt-1 w-full" 
-                    type="text" 
-                    name="name" 
-                    :value="old('name')" 
+                <x-text-input
+                    id="name"
+                    class="block mt-1 w-full"
+                    type="text"
+                    name="name"
+                    :value="old('name')"
                     placeholder="Primer nombre"
-                    required 
-                    autofocus 
-                    autocomplete="given-name" 
+                    required
+                    autofocus
+                    autocomplete="given-name"
+                    aria-describedby="name-error"
+                    aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
                 />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                <div id="name-error">
+                    <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                </div>
             </div>
 
+            <!-- Segundo Nombre -->
             <div>
                 <x-input-label for="second_name" :value="__('Segundo Nombre')" />
-                <x-text-input 
-                    id="second_name" 
-                    class="block mt-1 w-full" 
-                    type="text" 
-                    name="second_name" 
-                    :value="old('second_name')" 
-                    placeholder="Segundo nombre (opcional)"
-                    required 
-                    autocomplete="additional-name" 
+                <x-text-input
+                    id="second_name"
+                    class="block mt-1 w-full"
+                    type="text"
+                    name="second_name"
+                    :value="old('second_name')"
+                    placeholder="Segundo nombre"
+                    required
+                    autocomplete="additional-name"
+                    aria-describedby="second_name-error"
+                    aria-invalid="{{ $errors->has('second_name') ? 'true' : 'false' }}"
                 />
-                <x-input-error :messages="$errors->get('second_name')" class="mt-2" />
+                <div id="second_name-error">
+                    <x-input-error :messages="$errors->get('second_name')" class="mt-2" />
+                </div>
             </div>
-        </div>
 
-        <!-- Apellidos -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <!-- Primer Apellido -->
             <div>
                 <x-input-label for="last_name" :value="__('Primer Apellido')" />
-                <x-text-input 
-                    id="last_name" 
-                    class="block mt-1 w-full" 
-                    type="text" 
-                    name="last_name" 
-                    :value="old('last_name')" 
+                <x-text-input
+                    id="last_name"
+                    class="block mt-1 w-full"
+                    type="text"
+                    name="last_name"
+                    :value="old('last_name')"
                     placeholder="Primer apellido"
-                    required 
-                    autocomplete="family-name" 
+                    required
+                    autocomplete="family-name"
+                    aria-describedby="last_name-error"
+                    aria-invalid="{{ $errors->has('last_name') ? 'true' : 'false' }}"
                 />
-                <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
+                <div id="last_name-error">
+                    <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
+                </div>
             </div>
 
+            <!-- Segundo Apellido -->
             <div>
                 <x-input-label for="second_last_name" :value="__('Segundo Apellido')" />
-                <x-text-input 
-                    id="second_last_name" 
-                    class="block mt-1 w-full" 
-                    type="text" 
-                    name="second_last_name" 
-                    :value="old('second_last_name')" 
+                <x-text-input
+                    id="second_last_name"
+                    class="block mt-1 w-full"
+                    type="text"
+                    name="second_last_name"
+                    :value="old('second_last_name')"
                     placeholder="Segundo apellido"
-                    required 
-                    autocomplete="family-name" 
+                    required
+                    autocomplete="family-name"
+                    aria-describedby="second_last_name-error"
+                    aria-invalid="{{ $errors->has('second_last_name') ? 'true' : 'false' }}"
                 />
-                <x-input-error :messages="$errors->get('second_last_name')" class="mt-2" />
+                <div id="second_last_name-error">
+                    <x-input-error :messages="$errors->get('second_last_name')" class="mt-2" />
+                </div>
             </div>
-        </div>
 
-        <!-- Cédula de Identidad -->
-        <div class="mt-4">
-            <x-input-label for="cedula" :value="__('Cédula')" />
-            <x-text-input 
-                id="cedula" 
-                class="block mt-1 w-full" 
-                type="text" 
-                name="cedula" 
-                :value="old('cedula')" 
-                placeholder="V-12345678"
-                required 
-            />
-            <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
-        </div>
+            <!-- Cédula de Identidad -->
+            <div>
+                <x-input-label for="cedula" :value="__('Cédula')" />
+                <x-text-input
+                    id="cedula"
+                    class="block mt-1 w-full"
+                    type="text"
+                    name="cedula"
+                    :value="old('cedula')"
+                    placeholder="V-12345678"
+                    required
+                    autocomplete="off"
+                    aria-describedby="cedula-error"
+                    aria-invalid="{{ $errors->has('cedula') ? 'true' : 'false' }}"
+                />
+                <div id="cedula-error">
+                    <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
+                </div>
+            </div>
 
-        <!-- Teléfono de Contacto -->
-        <div class="mt-4">
-            <x-input-label for="telefono" :value="__('Teléfono')" />
-            <x-text-input 
-                id="telefono" 
-                class="block mt-1 w-full" 
-                type="text" 
-                name="telefono" 
-                :value="old('telefono')" 
-                placeholder="0400-0000000"
-                required 
-            />
-            <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
-        </div>
+            <!-- Teléfono de Contacto (opcional) -->
+            <div>
+                <x-input-label for="telefono" :value="__('Teléfono (opcional)')" />
+                <x-text-input
+                    id="telefono"
+                    class="block mt-1 w-full"
+                    type="tel"
+                    name="telefono"
+                    :value="old('telefono')"
+                    placeholder="0414-0000000"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    aria-describedby="telefono-error"
+                    aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}"
+                />
+                <div id="telefono-error">
+                    <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
+                </div>
+            </div>
 
-        <!-- Correo Electrónico -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Correo Electrónico')" />
-            <x-text-input 
-                id="email" 
-                class="block mt-1 w-full" 
-                type="email" 
-                name="email" 
-                :value="old('email')" 
-                placeholder="correo@ejemplo.com"
-                required 
-                autocomplete="username" 
-                inputmode="email"
-            />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+            <!-- Correo Electrónico -->
+            <div>
+                <x-input-label for="email" :value="__('Correo Electrónico')" />
+                <x-text-input
+                    id="email"
+                    class="block mt-1 w-full"
+                    type="email"
+                    name="email"
+                    :value="old('email')"
+                    placeholder="correo@ejemplo.com"
+                    required
+                    autocomplete="username"
+                    inputmode="email"
+                    aria-describedby="email-error"
+                    aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                />
+                <div id="email-error">
+                    <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                </div>
+            </div>
 
-        <!-- Contraseña -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Contraseña')" />
-            <x-text-input 
-                id="password" 
-                class="block mt-1 w-full"
-                type="password"
-                name="password"
-                placeholder="Crea una contraseña"
-                required 
-                autocomplete="new-password" 
-            />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+            <!-- Contraseña -->
+            <div>
+                <x-input-label for="password" :value="__('Contraseña')" />
+                <x-text-input
+                    id="password"
+                    class="block mt-1 w-full"
+                    type="password"
+                    name="password"
+                    placeholder="Crea una contraseña"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    aria-describedby="password-help password-error"
+                    aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                />
+                <p id="password-help" class="mt-1 text-xs text-[#7c735a]">Mínimo 8 caracteres.</p>
+                <div id="password-error">
+                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                </div>
+            </div>
 
-        <!-- Confirmar Contraseña -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirmar Contraseña')" />
-            <x-text-input 
-                id="password_confirmation" 
-                class="block mt-1 w-full"
-                type="password"
-                name="password_confirmation" 
-                placeholder="Confirma tu contraseña"
-                required 
-                autocomplete="new-password" 
-            />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+            <!-- Confirmar Contraseña -->
+            <div>
+                <x-input-label for="password_confirmation" :value="__('Confirmar Contraseña')" />
+                <x-text-input
+                    id="password_confirmation"
+                    class="block mt-1 w-full"
+                    type="password"
+                    name="password_confirmation"
+                    placeholder="Repite tu contraseña"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    aria-describedby="password_confirmation-error"
+                    aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
+                />
+                <div id="password_confirmation-error">
+                    <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                </div>
+            </div>
         </div>
 
         <!-- Botones y Acciones -->
         <div class="mt-6 flex flex-col space-y-3">
-            <x-primary-button class="w-full justify-center py-3 !bg-[#4a432e] hover:!bg-[#373222] focus:!bg-[#373222] text-white uppercase tracking-wider font-bold">
-                {{ __('REGISTRAR') }}
+            <x-primary-button class="w-full justify-center py-3">
+                {{ __('Registrar') }}
             </x-primary-button>
 
             <div class="text-right">
-                <a class="underline text-sm text-[#5c3e21] hover:text-[#373222] font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#5c3e21]" href="{{ route('login') }}">
-                    {{ __('¿Ya estás registrado?') }}
+                <a class="rounded-md text-sm font-medium text-[#5c3e21] underline hover:text-[#373222] focus:outline-none focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-2" href="{{ route('login') }}">
+                    {{ __('¿Ya tienes cuenta? Inicia sesión') }}
                 </a>
             </div>
         </div>

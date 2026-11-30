@@ -1,26 +1,48 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-[#5c3e21] font-medium leading-relaxed">
-        {{ __('¿Olvidaste tu contraseña? No hay problema. Solo haznos saber tu dirección de correo electrónico y te enviaremos un enlace para restablecer la contraseña que te permitirá elegir una nueva.') }}
+    <div class="mb-5 text-center">
+        <h1 class="font-serif text-xl font-bold text-[#373222]">Recuperar contraseña</h1>
+        <p class="mt-1 text-sm text-[#7c735a]">Te enviaremos un enlace para crear una nueva contraseña.</p>
     </div>
 
-    <!-- Session Status -->
+    <!-- Estado de la sesión -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
 
-        <!-- Email Address -->
+        <!-- Correo Electrónico -->
         <div>
-            <x-input-label for="email" :value="__('Correo electrónico')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="email" :value="__('Correo Electrónico')" />
+            <x-text-input
+                id="email"
+                class="block mt-1 w-full"
+                type="email"
+                name="email"
+                :value="old('email')"
+                placeholder="correo@ejemplo.com"
+                required
+                autofocus
+                autocomplete="username"
+                inputmode="email"
+                aria-describedby="email-error"
+                aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+            />
+            <div id="email-error">
+                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            </div>
         </div>
 
-        <!-- Acciones: Botón de ancho completo en tono marrón -->
+        <!-- Acciones -->
         <div class="mt-6 flex flex-col space-y-3">
-            <x-primary-button class="w-full justify-center py-3 !bg-[#4a432e] hover:!bg-[#373222] focus:!bg-[#373222] text-white uppercase tracking-wider font-bold">
+            <x-primary-button class="w-full justify-center py-3">
                 {{ __('Enviar enlace de recuperación') }}
             </x-primary-button>
+
+            <div class="text-right">
+                <a class="rounded-md text-sm font-medium text-[#5c3e21] underline hover:text-[#373222] focus:outline-none focus:ring-2 focus:ring-[#5c3e21] focus:ring-offset-2" href="{{ route('login') }}">
+                    {{ __('Volver al inicio de sesión') }}
+                </a>
+            </div>
         </div>
     </form>
 </x-guest-layout>
