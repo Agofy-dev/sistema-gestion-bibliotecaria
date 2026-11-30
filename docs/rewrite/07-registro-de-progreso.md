@@ -13,10 +13,10 @@
 | Fecha | 2026-11-30 |
 | Fase en curso | F6 en curso (T1 cerrada) |
 | Rama activa | `rewrite/f6-reportes` |
-| Última tarea cerrada | F6-T3 |
-| Tareas cerradas | 47 / 56 |
+| Última tarea cerrada | F6-T4 |
+| Tareas cerradas | 48 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 508 tests SQLite (499 pasan, 9 omitidos) |
+| Suite de tests | 517 tests SQLite (508 pasan, 9 omitidos) |
 | Próxima tarea habilitada | F6-T2 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
@@ -84,6 +84,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F6-T1 | Completada | agente | `4f55166` | `GeneradorReportes` + `FormateadorPdf`/`FormateadorExcel`; 4 tipos y filtros; `dompdf/dompdf` y `phpspreadsheet`; 8 tests; suite 488 (479 pasan, 9 skip) |
 | 2026-11-30 | F6-T2 | Completada | agente | `fe0e415` | 2 rutas `manage_reports`; `ExportReportRequest`; vista con filtros Alpine; auditoría de exportación; Playwright PDF 33 KB sin errores; 10 tests; suite 498 |
 | 2026-11-30 | F6-T3 | Completada | agente | `bf147e8` | 6 categorías históricas, filtros y detalle saneado; export PDF/Excel vía `GeneradorReportes`; 10 tests; Playwright 28 KB sin errores; suite 508 |
+| 2026-11-30 | F6-T4 | Completada | agente | `894d880` | `/my-status` aislado por `auth()->id()`, componente reutilizable y ficha del personal; sanciones, restricciones y lecturas; 9 tests; Playwright sin errores; suite 517 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
