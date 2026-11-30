@@ -23,6 +23,9 @@
 /storage/pail
 /test-results/
 /playwright-report/
+/showdown/*.webm
+/showdown/*.mp4
+/showdown/frames/
 /vendor
 _ide_helper.php
 Homestead.json

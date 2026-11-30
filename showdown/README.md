@@ -1,0 +1,65 @@
+# Showdown de la app
+
+Video demostrativo sin narración, grabado con `page.screencast` de Playwright
+sobre una base PostgreSQL **desechable** (`ramo_sucre_showdown`) en
+`clementine`. No toca `ramo_sucre` ni `ramo_sucre_test`.
+
+## Preparación
+
+```bash
+./showdown/reset-demo-db.sh   # drop/create + migrate + RBAC + Director bootstrap
+```
+
+La base queda con 1 Director y 0 obras/ejemplares. El Lector de la demo se
+**registra en vivo** durante el capítulo de acceso.
+
+## Grabación
+
+```bash
+# Servidor apuntando a la base del showdown (8002)
+export DB_CONNECTION=pgsql DB_HOST=100.99.153.61 DB_PORT=55432 \
+       DB_DATABASE=ramo_sucre_showdown DB_USERNAME=ramo_sucre \
+       DB_PASSWORD="$(...)"
+php artisan serve --host=127.0.0.1 --port=8002
+
+node --import ~/.config/opencode/playwright/register.mjs showdown/record-showdown.mjs
+```
+
+Salida: `showdown/showdown-raw.webm`.
+
+## Post-producción
+
+```bash
+ffmpeg -y -i showdown/showdown-raw.webm \
+  -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p \
+  -movflags +faststart ~/Downloads/casa-ramos-sucre-showdown.mp4
+```
+
+## Verificación
+
+```bash
+ffprobe -v error \
+  -show_entries stream=codec_type,codec_name,width,height,pix_fmt \
+  -show_entries format=duration -of default=nw=1 \
+  ~/Downloads/casa-ramos-sucre-showdown.mp4
+
+ffmpeg -y -ss 2   -i ~/Downloads/casa-ramos-sucre-showdown.mp4 -frames:v 1 inicio.jpg
+ffmpeg -y -ss 124 -i ~/Downloads/casa-ramos-sucre-showdown.mp4 -frames:v 1 medio.jpg
+ffmpeg -y -ss 247 -i ~/Downloads/casa-ramos-sucre-showdown.mp4 -frames:v 1 fin.jpg
+```
+
+## Limpieza
+
+```bash
+# detener el serve de :8002 y luego
+ssh clementine "docker exec -i ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre \
+  -c 'DROP DATABASE IF EXISTS ramo_sucre_showdown WITH (FORCE);'"
+rm -f showdown/showdown-raw.webm
+```
+
+## Credenciales demo
+
+- Director bootstrap: `director.demo@example.com` / `Demo-Director-2026!`
+- Lector: se crea en vivo con `lectora.demo@example.com`.
+
+Son datos ficticios de demostración; no hay información personal real.
