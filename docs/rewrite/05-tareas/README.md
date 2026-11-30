@@ -146,7 +146,7 @@ Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 - [x] **F5-T5** · `IncidentController` y vistas (solo Director) — deps: F5-T4, F1-T5 · `da199dc`
 - [x] **F5-T6** · `SanctionRuleController` y matriz de permisos restringidos — deps: F5-T4, F5-T5 · `d81b45f`
 - [x] **F5-T7** · `SanctionService`, `SanctionController` y vistas con snapshots — deps: F5-T4, F5-T6 · `34e0e4b`
-- [ ] **F5-T8** · Aplicar restricciones de sanciones `VIGENTE` en autorización — deps: F5-T7
+- [~] **F5-T8** · Aplicar restricciones de sanciones `VIGENTE` en autorización — deps: F5-T7 · @agente 2026-11-30
 - [ ] **F5-T9** · Migrar `fines` a `sanctions` o archivar `legacy_fines` — deps: F5-T7
 - [ ] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9
 
