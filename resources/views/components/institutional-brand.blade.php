@@ -23,12 +23,15 @@
 @endphp
 
 @if ($compact)
-    {{-- Monograma RS: evita la caja cuadrada del logotipo oficial, que a 256 px deja la marca diminuta. --}}
+    {{-- Logotipo oficial compacto: mismo asset circular que el dashboard. --}}
     <div {{ $attributes->class(['flex items-center gap-3 text-left']) }}>
-        <span aria-hidden="true"
-              class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-base font-bold text-parchment shadow-sm">
-            RS
-        </span>
+        <img src="{{ asset('images/optimized/logo-casa-ramos-sucre.webp') }}"
+             alt=""
+             aria-hidden="true"
+             width="256"
+             height="264"
+             decoding="async"
+             class="h-11 w-11 shrink-0 rounded-full border border-line-strong object-cover shadow-sm">
 
         <span class="min-w-0">
             <span class="block font-serif text-sm font-bold leading-snug text-ink">Biblioteca Literaria</span>
