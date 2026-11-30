@@ -90,7 +90,7 @@ Detalle: [fase-1-identidad-rbac.md](fase-1-identidad-rbac.md)
 Detalle: [fase-2-catalogo.md](fase-2-catalogo.md)
 
 - [x] **F2-T1** · Migración de `books` al esquema objetivo — deps: G1 · `9d2cb46`
-- [~] **F2-T2** · Migración de `authors`, `book_categories`, `book_collections` y pivotes — deps: G1 · @agente 2026-11-29
+- [x] **F2-T2** · Migración de `authors`, `book_categories`, `book_collections` y pivotes — deps: G1 · `56d3771`
 - [ ] **F2-T3** · Crear `book_book_collection`, backfill y retirar `books.book_collection_id` — deps: F2-T1, F2-T2
 - [ ] **F2-T4** · Migración de `book_copies` (restricción, estado operativo, sin ubicación) — deps: F2-T1
 - [ ] **F2-T5** · Modelos y relaciones del catálogo — deps: F2-T1…F2-T4

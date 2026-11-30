@@ -64,7 +64,7 @@ book_copies (
 
 ## F2-T2 · Migración de autores, categorías, colecciones y pivotes
 
-- **Estado:** `[ ]` · **Depende de:** G1
+- **Estado:** `[x]` · **Depende de:** G1
 
 **Alcance**
 

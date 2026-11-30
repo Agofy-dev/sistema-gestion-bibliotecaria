@@ -13,11 +13,11 @@
 | Fecha | 2026-11-29 |
 | Fase en curso | F0 (decisiones) |
 | Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F2-T1 |
-| Tareas cerradas | 11 / 56 |
+| Última tarea cerrada | F2-T2 |
+| Tareas cerradas | 12 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
 | Suite de tests | 320/320, 840 aserciones (F1); F2 en curso |
-| Próxima tarea habilitada | F2-T2 |
+| Próxima tarea habilitada | F2-T3 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -38,6 +38,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F1-T2…T6 | RBAC alineado al RF | agente | `853c241` | 3 roles, 19 permisos, pivote compuesta, middleware de un código, roles/permisos en lectura/edición |
 | 2026-11-29 | F1-T7 | Login de cuentas deshabilitadas | agente | `44ba322` | status ACTIVA obligatorio; 320/320 tests |
 | 2026-11-29 | F2-T1 | `books` alineado al ER | agente | `9d2cb46` | renames, 7 columnas nuevas, ISBN 13 nullable, sin stock/estado; 9 tests de modelo |
+| 2026-11-29 | F2-T2 | Referencias y pivotes alineados | agente | `56d3771` | sin code/status/disable; description; pivotes con PK compuesta; 13 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
