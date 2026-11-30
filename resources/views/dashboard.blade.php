@@ -135,8 +135,6 @@
                     ['module' => 'book_copies', 'title' => 'Ejemplares', 'route' => 'book-copies.index'],
                     ['module' => 'book_categories', 'title' => 'Categorías', 'route' => 'book-categories.index'],
                     ['module' => 'book_collections', 'title' => 'Colecciones', 'route' => 'book-collections.index'],
-                    ['module' => 'locations', 'title' => 'Ubicaciones', 'route' => 'locations.index'],
-                    ['module' => 'book_cases', 'title' => 'Estantes', 'route' => 'book-cases.index'],
                     ['module' => 'donors', 'title' => 'Donantes', 'route' => 'donors.index'],
                 ] as $secondary) {
                     if ($user->hasPermission($secondary['module'], 'read')) {

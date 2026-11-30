@@ -8,10 +8,8 @@ use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Circulation\InspectionController;
 use App\Http\Controllers\Circulation\ReadingController;
 use App\Http\Controllers\Donations\DonationController;
-use App\Http\Controllers\PhysicalInventory\BookCaseController;
 use App\Http\Controllers\PhysicalInventory\BookCopyController;
 use App\Http\Controllers\PhysicalInventory\DonorController;
-use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Readers\MyStatusController;
@@ -261,52 +259,6 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('book-collections/{book_collection}', [BookCollectionController::class, 'destroy'])
         ->middleware('check_permission:manage_categories')
         ->name('book-collections.destroy');
-
-    // Locations - permisos granulares
-    Route::get('locations', [LocationController::class, 'index'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.index');
-    Route::get('locations/create', [LocationController::class, 'create'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.create');
-    Route::post('locations', [LocationController::class, 'store'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.store');
-    Route::get('locations/{location}', [LocationController::class, 'show'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.show');
-    Route::get('locations/{location}/edit', [LocationController::class, 'edit'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.edit');
-    Route::put('locations/{location}', [LocationController::class, 'update'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.update');
-    Route::delete('locations/{location}', [LocationController::class, 'destroy'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('locations.destroy');
-
-    // Book Cases (inventario físico) - permisos granulares
-    Route::get('book-cases', [BookCaseController::class, 'index'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.index');
-    Route::get('book-cases/create', [BookCaseController::class, 'create'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.create');
-    Route::post('book-cases', [BookCaseController::class, 'store'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.store');
-    Route::get('book-cases/{book_case}', [BookCaseController::class, 'show'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.show');
-    Route::get('book-cases/{book_case}/edit', [BookCaseController::class, 'edit'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.edit');
-    Route::put('book-cases/{book_case}', [BookCaseController::class, 'update'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.update');
-    Route::delete('book-cases/{book_case}', [BookCaseController::class, 'destroy'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-cases.destroy');
 
     // Donors (inventario físico) - permisos granulares
     Route::get('donors', [DonorController::class, 'index'])
