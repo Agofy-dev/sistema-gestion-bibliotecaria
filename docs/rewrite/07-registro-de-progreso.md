@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F5 cerrada (siguiente: F6) |
-| Rama activa | `develop` (F5 mergeada) |
-| Última tarea cerrada | F5-T10 |
-| Tareas cerradas | 44 / 56 |
+| Fase en curso | F6 en curso (T1 cerrada) |
+| Rama activa | `rewrite/f6-reportes` |
+| Última tarea cerrada | F6-T1 |
+| Tareas cerradas | 45 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 480/480 SQLite · 480/480 PostgreSQL 17.12 (F5) |
-| Próxima tarea habilitada | F6-T1 |
+| Suite de tests | 488 tests SQLite (479 pasan, 9 omitidos) |
+| Próxima tarea habilitada | F6-T2 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -81,6 +81,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F5-T10 | Completada | agente | `0723ff1` | 9 casos de aceptación RN-10/RN-11 por HTTP y servicio; suite 480/480 en SQLite y PostgreSQL |
 | 2026-11-30 | F5 | Fase cerrada / G5 | agente | `fase-5-cierre.md` | G5 APROBADO CON OBSERVACIONES: 5 tablas + 5 CHECK + PK compuestas, Director exclusivo, RN-10/11 verdes, `fines` archivada y restricciones efectivas; deuda: catálogo provisional y FK legadas F7-T2 |
 | 2026-11-30 | F5 | Mergeada en `develop` | dueño | `f40f4d7` | `--no-ff` de `rewrite/f5-sanciones` (31 commits); verificado en `develop`: 480 tests (471 pasan, 9 skip, 1 risky), 114 rutas, `legacy_fines` presente y `fines` ausente |
+| 2026-11-30 | F6-T1 | Completada | agente | `4f55166` | `GeneradorReportes` + `FormateadorPdf`/`FormateadorExcel`; 4 tipos y filtros; `dompdf/dompdf` y `phpspreadsheet`; 8 tests; suite 488 (479 pasan, 9 skip) |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
