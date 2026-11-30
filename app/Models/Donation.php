@@ -169,6 +169,19 @@ class Donation extends Model
     }
 
     /**
+     * Donaciones que pueden originar ejemplares (RF-12).
+     *
+     * @param Builder<Donation> $query
+     * @return Builder<Donation>
+     */
+    public function scopeAcceptedBibliographic(Builder $query): Builder
+    {
+        return $query
+            ->where('donation_type', self::TYPE_BIBLIOGRAFICA)
+            ->where('status', self::STATUS_ACEPTADA);
+    }
+
+    /**
      * @param Builder<Donation> $query
      * @return Builder<Donation>
      */

@@ -32,6 +32,26 @@
                         </div>
 
                         <div>
+                            <x-input-label for="donation_id" value="Donación de procedencia" />
+                            <select id="donation_id" name="donation_id"
+                                class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
+                                aria-describedby="donation_id-help donation_id-error" aria-invalid="{{ $errors->has('donation_id') ? 'true' : 'false' }}">
+                                <option value="">Sin donación asociada</option>
+                                @foreach ($donations as $donation)
+                                    <option value="{{ $donation->id }}" @selected(old('donation_id', $copy->donation_id) == $donation->id)>
+                                        #{{ $donation->id }} · {{ $donation->donor?->name ?? '—' }} · {{ $donation->received_at?->format('d/m/Y') }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <p id="donation_id-help" class="mt-1 text-xs text-muted">
+                                Solo se listan donaciones bibliográficas aceptadas (RF-12).
+                            </p>
+                            <div id="donation_id-error">
+                                <x-input-error :messages="$errors->get('donation_id')" class="mt-2" />
+                            </div>
+                        </div>
+
+                        <div>
                             <x-input-label for="barcode" value="Código de barras *" />
                             <x-text-input id="barcode" name="barcode" type="text" value="{{ old('barcode', $copy->barcode) }}" class="mt-1 block w-full" required
                                 aria-describedby="barcode-error" aria-invalid="{{ $errors->has('barcode') ? 'true' : 'false' }}" />

@@ -4,6 +4,7 @@ namespace Tests\Feature\PhysicalInventory;
 
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Donation;
 use App\Models\Role;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
@@ -337,5 +338,128 @@ class BookCopyControllerTest extends TestCase
         $this->actingAs($admin)
             ->get('/book-copies?search='.str_repeat('a', 256))
             ->assertSessionHasErrors('search');
+    }
+
+    public function test_copy_can_be_linked_to_an_accepted_bibliographic_donation(): void
+    {
+        $book = Book::factory()->create();
+        $donation = Donation::factory()->accepted()->create();
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->post('/book-copies', [
+                'book_id' => $book->id,
+                'donation_id' => $donation->id,
+                'barcode' => 'DON-COPY-001',
+                'operational_status' => BookCopy::STATUS_ACTIVO,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/book-copies');
+
+        $this->assertDatabaseHas('book_copies', [
+            'barcode' => 'DON-COPY-001',
+            'donation_id' => $donation->id,
+        ]);
+    }
+
+    public function test_copy_cannot_link_a_non_bibliographic_donation(): void
+    {
+        $book = Book::factory()->create();
+        $donation = Donation::factory()->accepted()->create([
+            'donation_type' => Donation::TYPE_ARTICULOS,
+        ]);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->post('/book-copies', [
+                'book_id' => $book->id,
+                'donation_id' => $donation->id,
+                'barcode' => 'DON-COPY-002',
+                'operational_status' => BookCopy::STATUS_ACTIVO,
+            ])
+            ->assertSessionHasErrors('donation_id');
+
+        $this->assertDatabaseMissing('book_copies', ['barcode' => 'DON-COPY-002']);
+    }
+
+    public function test_copy_cannot_link_a_donation_that_is_not_accepted(): void
+    {
+        $book = Book::factory()->create();
+        $received = Donation::factory()->create();
+        $rejected = Donation::factory()->rejected()->create();
+        $admin = $this->createUserWithRole('admin');
+
+        foreach ([$received, $rejected] as $donation) {
+            $this->actingAs($admin)
+                ->post('/book-copies', [
+                    'book_id' => $book->id,
+                    'donation_id' => $donation->id,
+                    'barcode' => 'DON-COPY-'.$donation->id,
+                    'operational_status' => BookCopy::STATUS_ACTIVO,
+                ])
+                ->assertSessionHasErrors('donation_id');
+        }
+
+        $this->assertDatabaseCount('book_copies', 0);
+    }
+
+    public function test_copy_cannot_link_an_unknown_donation(): void
+    {
+        $book = Book::factory()->create();
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->post('/book-copies', [
+                'book_id' => $book->id,
+                'donation_id' => 999999,
+                'barcode' => 'DON-COPY-003',
+                'operational_status' => BookCopy::STATUS_ACTIVO,
+            ])
+            ->assertSessionHasErrors('donation_id');
+    }
+
+    public function test_copy_can_update_and_remove_its_donation_link(): void
+    {
+        $book = Book::factory()->create();
+        $donation = Donation::factory()->accepted()->create();
+        $copy = BookCopy::factory()->create(['book_id' => $book->id]);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->put("/book-copies/{$copy->id}", [
+                'book_id' => $book->id,
+                'donation_id' => $donation->id,
+                'barcode' => $copy->barcode,
+                'operational_status' => BookCopy::STATUS_ACTIVO,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($donation->id, $copy->refresh()->donation_id);
+
+        $this->actingAs($admin)
+            ->put("/book-copies/{$copy->id}", [
+                'book_id' => $book->id,
+                'donation_id' => null,
+                'barcode' => $copy->barcode,
+                'operational_status' => BookCopy::STATUS_ACTIVO,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($copy->refresh()->donation_id);
+    }
+
+    public function test_show_displays_the_donation_provenance(): void
+    {
+        $donation = Donation::factory()->accepted()->create([
+            'description' => 'Donación visible en ficha',
+        ]);
+        $copy = BookCopy::factory()->fromDonation($donation)->create();
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get("/book-copies/{$copy->id}")
+            ->assertOk()
+            ->assertSee('Donación #'.$donation->id)
+            ->assertSee($donation->donor->name);
     }
 }
