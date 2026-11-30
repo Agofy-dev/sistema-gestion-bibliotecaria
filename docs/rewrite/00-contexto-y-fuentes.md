@@ -74,31 +74,37 @@ resuelve por criterio propio.
 **Conclusión:** el proyecto **no cumple** los diagramas. El plan de
 [04-plan-de-fases.md](04-plan-de-fases.md) cierra la brecha en 8 fases.
 
-## 5. Glosario ES → EN (naming objetivo)
+## 5. Glosario de nombres (ADR-0004: español)
 
-La base de datos usa **inglés snake_case**; la UI sigue en español.
+La base de datos y el dominio usan **español `snake_case`/`StudlyCase`** desde
+[ADR-0004](adr/0004-idioma-espanol.md). La UI también es español. Los nombres
+ingleses que aparecen en el ER lógico v1.0.1 y el diagrama de BD v1.2 se
+conservan como referencia histórica hasta que esos diagramas se regeneren.
 
 | Concepto (UI / UML) | Tabla / clase | Notas |
 |---|---|---|
-| Usuario | `users` / `User` | `first_name`, `middle_name`, `first_surname`, `second_surname` |
-| Cédula | `identification_number` | antes `cedula` |
-| Rol | `roles` / `Role` | valores fijos: `lector`, `bibliotecario`, `director` |
-| Permiso | `permissions` / `Permission` | 19 códigos fijos (`consult_catalog`, `read_in_room`, …) |
-| Donante | `donors` / `Donor` | `donor_type` PERSONA_NATURAL / PERSONA_JURIDICA |
-| Donación | `donations` / `Donation` | flujo de decisión del Director |
-| Obra | `books` / `Book` | antes `titulo`, `descripcion`, `stock`, `estado` |
-| Autor | `authors` / `Author` | sin `code` ni `status` |
-| Categoría | `book_categories` / `BookCategory` | sin `code` |
-| Colección | `book_collections` / `BookCollection` | N:M vía `book_book_collection` |
-| Ejemplar | `book_copies` / `BookCopy` | `is_restricted`, `operational_status`, `donation_id` |
-| Lectura en sala | `readings` / `Reading` | `reader_user_id`, `book_copy_id`, `started_at`, `finalized_at` |
-| Inspección | `inspections` / `Inspection` | `corrects_inspection_id` (único) |
-| Incidencia | `incidents` / `Incident` | solo Director |
-| Regla de sanción | `sanction_rules` / `SanctionRule` | `severity`, `measure_type`, `duration_days` |
-| Sanción | `sanctions` / `Sanction` | snapshots de la regla aplicada |
-| Reporte | `Reports` / `GeneradorReportes` | PDF / Excel |
+| Usuario | `usuarios` / `Usuario` | `primer_nombre`, `segundo_nombre`, `primer_apellido`, `segundo_apellido` |
+| Cédula | `cedula` | antes `identification_number` |
+| Rol | `roles` / `Rol` | valores fijos: `lector`, `bibliotecario`, `director` |
+| Permiso | `permisos` / `Permiso` | 19 códigos fijos (`consultar_catalogo`, `leer_en_sala`, …) |
+| Donante | `donantes` / `Donante` | `tipo_donante` PERSONA_NATURAL / PERSONA_JURIDICA |
+| Donación | `donaciones` / `Donacion` | flujo de decisión del Director |
+| Obra | `libros` / `Libro` | `titulo`, sin `stock` |
+| Autor | `autores` / `Autor` | sin `codigo` ni `estado` |
+| Categoría | `categorias_libro` / `CategoriaLibro` | sin `codigo` |
+| Colección | `colecciones_libro` / `ColeccionLibro` | N:M vía `libro_coleccion` |
+| Ejemplar | `ejemplares` / `Ejemplar` | `es_restringido`, `estado_operativo`, `donacion_id` |
+| Lectura en sala | `lecturas` / `Lectura` | `lector_id`, `ejemplar_id`, `iniciada_en`, `finalizada_en` |
+| Inspección | `inspecciones` / `Inspeccion` | `corrige_inspeccion_id` (único) |
+| Incidencia | `incidencias` / `Incidencia` | solo Director |
+| Regla de sanción | `reglas_sancion` / `ReglaSancion` | `gravedad`, `tipo_medida`, `dias_duracion` |
+| Sanción | `sanciones` / `Sancion` | instantáneas de la regla aplicada |
+| Reporte | `reportes` / `GeneradorReportes` | PDF / Excel |
 
-Tabla completa de columnas: [`normativa/diccionario-de-datos.md`](normativa/diccionario-de-datos.md).
+Tabla completa de tablas, columnas, rutas, vistas y permisos:
+[`docs/refactor-espanol/GLOSARIO.md`](../refactor-espanol/GLOSARIO.md).
+Diccionario de datos original (inglés, histórico):
+[`normativa/diccionario-de-datos.md`](normativa/diccionario-de-datos.md).
 
 ## 6. Alcance
 

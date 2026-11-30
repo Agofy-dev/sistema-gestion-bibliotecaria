@@ -32,7 +32,7 @@ app/
 │   │   ├── Circulation/          # Transaction, Fine  →  Reading, Inspection
 │   │   ├── PhysicalInventory/    # BookCase, BookCopy, Location, Donor  →  se reduce
 │   │   └── User/Role/Permission
-│   ├── Middleware/               # Admin, SuperAdmin, CheckPermission, SecurityHeaders
+│   ├── Middleware/               # Admin, SuperAdmin, CheckPermission, SecurityHeaders (F2: nombres en español)
 │   └── Requests/                 # un FormRequest por operación
 ├── Models/
 ├── Services/                     # BookService, LoanService, UserService
@@ -73,7 +73,7 @@ app/Services/
    `BelongsToMany`) y `withTrashed()` cuando la tabla lo requiera.
 7. PHPDoc con genéricos en modelos (`@property`, `@method`) siguiendo el estilo
    existente.
-8. Constantes de dominio en el modelo (`STATUS_*`, `TYPE_*`), nunca strings
+8. Constantes de dominio en el modelo (`ESTADO_*`, `TIPO_*`), nunca strings
    sueltos en controladores o vistas.
 9. `declare(strict_types=1)` no se agrega retroactivamente a archivos que no lo
    tienen si la tarea no los toca.
@@ -82,19 +82,49 @@ app/Services/
 
 ## 3. Política de nombres
 
+> **Vigente desde ADR-0004 (2026-11-30).** Esta sección sustituye la política
+> anterior de inglés. El código existente se migra por fases (F1–F9); hasta
+> cerrar el refactor pueden convivir nombres viejos y nuevos en la rama de
+> trabajo, nunca en `develop`.
+
 | Contexto | Idioma | Formato | Ejemplo |
 |---|---|---|---|
-| Tablas y columnas | inglés | `snake_case` | `book_copies.operational_status` |
-| Modelos y clases | inglés | `StudlyCase` | `SanctionRule` |
-| Métodos y variables | inglés | `camelCase` | `finalizeReading()` |
-| Rutas y nombres de ruta | inglés | `kebab-case` / `dot.case` | `/sanction-rules`, `sanction-rules.index` |
-| Vistas | inglés | `carpeta.archivo` | `readings/index.blade.php` |
+| Tablas y columnas | español | `snake_case` | `ejemplares.estado_operativo` |
+| Modelos y clases | español | `StudlyCase` | `ReglaSancion` |
+| Métodos y variables | español | `camelCase` | `finalizarLectura()` |
+| Rutas y nombres de ruta | español | `kebab-case` / `dot.case` | `/reglas-sancion`, `reglas-sancion.listar` |
+| Vistas | español | `carpeta.archivo` | `lecturas/listar.blade.php` |
+| Permisos | español | `snake_case` | `leer_en_sala`, `gestionar_libros` |
 | Textos de UI | español | — | “Registrar lectura en sala” |
 | Mensajes de validación | español | — | `lang/es/validation.php` |
-| Commits | español | convencional | `feat(sanctions): aplicar regla con snapshot` |
+| Commits | español | convencional | `refactor(lecturas): traducir dominio` |
 
-**Prohibido** en código nuevo: `titulo`, `cedula`, `monto`, `estado`,
-`fecha_*`. Esos nombres se migran en F1–F3.
+**Prohibido** en código nuevo: identificadores de dominio en inglés (`book`,
+`author`, `reading`, `sanction`, `donor`, `user`, `role`, `permission`,
+`status`, `type`, `amount`, `currency`, `loan`, `fine`). Se permite el
+vocabulario de framework y librerías de la allowlist de ADR-0004: `id`,
+`created_at`, `updated_at`, `deleted_at`, `email`, `password`,
+`remember_token`, `email_verified_at`, `App\Models`, `App\Http\Controllers`,
+Breeze, PHP, Laravel, Composer, npm y Tailwind.
+
+Reglas de escritura:
+
+1. Sin tildes ni `ñ` en identificadores: `sancion`, `categoria`, `anio`,
+   `cedula`. Los valores visibles conservan su ortografía.
+2. Tablas en plural; modelos en singular: `libros` ↔ `Libro`.
+3. FK con sufijo `_id`: `libro_id`, `ejemplar_id`, `lector_id`.
+4. Fechas de dominio con `_en`: `iniciada_en`, `finalizada_en`,
+   `inspeccionada_en`; las de Laravel (`created_at`, `updated_at`,
+   `deleted_at`) no se tocan.
+5. Pivotes en orden de dominio: `autor_libro`, `libro_categoria`,
+   `libro_coleccion`, `rol_permiso`, `sancion_permiso`,
+   `regla_sancion_permiso`.
+6. Sufijos de framework permitidos: `Controller`, `Request`, `Middleware`,
+   `Factory`, `Seeder`, `Test`. El dominio va delante: `LibroController`,
+   `GuardarLibroRequest`.
+7. Subdirectorios de dominio en español (`Catalogo`, `Circulacion`,
+   `Donaciones`, `Sanciones`, `Reportes`, `Lectores`, `InventarioFisico`);
+   `Auth` se conserva por Breeze.
 
 ---
 
@@ -154,35 +184,39 @@ return new class extends Migration
 ### 5.1 Modelo objetivo
 
 - 19 permisos fijos, asignados **solo a roles**.
-- `User::hasPermission(string $permission): bool` (nuevo) y
-  `User::hasRole(string|array $roles): bool` (se conserva con normalización).
-- Middleware `check_permission:<permiso>` de **un solo argumento**.
+- `Usuario::tienePermiso(string $permiso): bool` y
+  `Usuario::tieneRol(string|array $roles): bool` (con normalización).
+- Middleware `verificar_permiso:<permiso>` de **un solo argumento**.
 - `director` recibe los 19; `bibliotecario` los 11 operativos; `lector` los 5
   de consulta (ver [02 §4](02-brecha-clases-casos-de-uso-rbac.md#4-permisos-objetivo-19)).
 
-### 5.2 Transición (F1-T5)
+### 5.2 Middleware de permisos
 
-Para no romper 60 rutas de golpe, el middleware acepta ambas formas durante la
-fase:
+El middleware vigente es `VerificarPermiso` y recibe un solo código de permiso:
 
 ```php
-// app/Http/Middleware/CheckPermission.php
-public function handle(Request $request, Closure $next, string $permission, ?string $action = null): Response
+// app/Http/Middleware/VerificarPermiso.php
+public function handle(Request $request, Closure $next, string $permiso): Response
 {
-    $code = $action === null ? $permission : "{$permission}.{$action}";
-    // ...
+    $usuario = $request->user();
+
+    if (! $usuario || ! $usuario->tienePermiso($permiso)) {
+        // ...
+    }
+
+    return $next($request);
 }
 ```
 
-Al cerrar F1-T5 **no debe quedar ninguna ruta con la forma de dos argumentos**.
-Verificación: `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
+No debe quedar ninguna ruta con la forma antigua de dos argumentos.
+Verificación: `grep -rn "verificar_permiso:.*," routes/` sin resultados.
 
 ### 5.3 Reglas
 
 - La UI oculta acciones sin permiso, pero **el servidor siempre revalida**.
 - Un Lector solo ve su propio perfil, lecturas y sanciones.
 - Una sanción `VIGENTE` retira permisos de Lector en tiempo de autorización, no
-  escribiendo columnas en `users`.
+  escribiendo columnas en `usuarios`.
 
 ---
 
@@ -310,7 +344,7 @@ Ejemplo y checklist completo:
    `overdue` no existe, `activeReading`, etc.).
 5. Base SQLite `:memory:`; los tests que dependan de vistas/índices parciales
    llevan `@group pgsql` y se documentan como no ejecutables en CI local.
-6. Nombres de test en español o inglés, pero consistentes dentro del archivo.
+6. Nombres de test en español (ADR-0004), consistentes dentro del archivo.
 7. Un test por regla de negocio:
    - RN-02: segundo `readings` activo del mismo lector → 422/409.
    - RN-04: finalizar sin inspección → imposible.

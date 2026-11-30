@@ -395,7 +395,7 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 
 **Métodos de controlador y nombres de acción:** `index` → `listar`, `create` → `crear`, `store` → `guardar`, `show` → `mostrar`, `edit` → `editar`, `update` → `actualizar`, `destroy` → `eliminar`; acciones especiales: `finalize` → `finalizar`, `decide` → `decidir`, `close` → `cerrar`, `correct` → `corregir`, `dismiss` → `descartar`, `export` → `exportar`. Las rutas se declaran explícitamente; no se usa `Route::resource`.
 
-**Vistas:** `authors/` → `autores/`, `books/` → `libros/`, `book-copies/` → `ejemplares/`, `sanction-rules/` → `reglas-sancion/`, etc. Archivos `index` → `listar`, `create` → `crear`, `edit` → `editar`, `show` → `mostrar`; `partials` → `parciales`; `welcome.blade.php` → `inicio.blade.php`; `dashboard.blade.php` → `inicio.blade.php`. Se conservan `layouts/`, `components/` y `auth/` por ser framework/Breeze.
+**Vistas:** `authors/` → `autores/`, `books/` → `libros/`, `book-copies/` → `ejemplares/`, `sanction-rules/` → `reglas-sancion/`, etc. Archivos `index` → `listar`, `create` → `crear`, `edit` → `editar`, `show` → `mostrar`; `partials` → `parciales`; `welcome.blade.php` → `bienvenida.blade.php` (landing pública); `dashboard.blade.php` → `inicio.blade.php` (home autenticado). Se conservan `layouts/`, `components/` y `auth/` por ser framework/Breeze; dentro de `layouts/`, `navigation` → `navegacion` y `sidebar` → `barra-lateral`.
 
 **Excepción Breeze:** `login`, `register`, `logout`, `password.*`, `verification.*` y `/profile` si se decide conservar el scaffold. La recomendación es traducir solo `profile.*` a `perfil.*` porque el módulo es propio y las vistas ya son del proyecto.
 
