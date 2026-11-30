@@ -91,7 +91,7 @@ temporalmente rotos hasta F2-T6. Es esperado dentro de la rama.
 
 ## F2-T3 · `book_book_collection` + retiro de `books.book_collection_id`
 
-- **Estado:** `[ ]` · **Depende de:** F2-T1, F2-T2
+- **Estado:** `[x]` · **Depende de:** F2-T1, F2-T2
 - **Objetivo:** pasar de 1:N a N:M.
 
 **Alcance**
