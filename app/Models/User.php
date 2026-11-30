@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -38,7 +37,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['first_name', 'middle_name', 'first_surname', 'second_surname', 'email', 'role_id', 'suspended_until'])
+            ->logOnly(['first_name', 'middle_name', 'first_surname', 'second_surname', 'email', 'role_id'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -61,7 +60,6 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
-        'suspended_until',
         // Alias transitorios (F1-T6 los elimina).
         'name',
         'second_name',
@@ -77,21 +75,6 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
-    }
-
-    public function loans(): HasMany
-    {
-        return $this->hasMany(Loan::class);
-    }
-
-    public function reservations(): HasMany
-    {
-        return $this->hasMany(Reservation::class);
-    }
-
-    public function transactions(): HasMany
-    {
-        return $this->hasMany(Transaction::class);
     }
 
     /**
@@ -236,10 +219,8 @@ class User extends Authenticatable
             'manage_user_roles' => ['roles'],
             'manage_role_permissions' => ['permissions'],
             'manage_books' => ['books', 'authors'],
-            'manage_book_copies' => ['book_copies', 'locations', 'book_cases'],
+            'manage_book_copies' => ['book_copies'],
             'manage_categories' => ['book_categories', 'book_collections'],
-            'manage_readings' => ['transactions.read', 'transactions.create'],
-            'manage_returns' => ['transactions.update', 'transactions.delete'],
             'register_donations' => ['donors'],
             'manage_sanction_rules' => ['sanction_rules'],
             'manage_reports' => ['reports'],
@@ -372,14 +353,11 @@ class User extends Authenticatable
             'book_categories' => 'manage_categories',
             'book_collections' => 'manage_categories',
             'donors' => 'register_donations',
-            'locations' => 'manage_book_copies',
-            'book_cases' => 'manage_book_copies',
             'reports' => 'manage_reports',
             'history' => 'consult_history',
             'sanctions' => 'manage_incidents_sanctions',
             'sanction_rules' => 'manage_sanction_rules',
             'catalog' => 'consult_catalog',
-            'transactions' => in_array($action, ['update', 'delete'], true) ? 'manage_returns' : 'manage_readings',
         ];
 
         return $map[$module] ?? $module.'.'.$action;
@@ -419,7 +397,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'suspended_until' => 'datetime',
         ];
     }
 }

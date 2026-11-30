@@ -20,7 +20,6 @@
     x-data="{
         openCirculation: {{ request()->routeIs('readings.*', 'donations.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
         openCatalog: {{ request()->routeIs('catalog.*', 'books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'true' : 'false' }},
-        openInfra: {{ request()->routeIs('locations.*', 'book-cases.*') ? 'true' : 'false' }},
         openAdmin: {{ request()->routeIs('users.*', 'roles.*', 'permissions.*', 'donors.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
@@ -212,50 +211,6 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                             </svg>
                             <span>Colecciones</span>
-                        </a>
-                    @endif
-                </div>
-            </div>
-        @endif
-
-        {{-- Infraestructura --}}
-        @if(Auth::user()->hasPermission('manage_book_copies') || Auth::user()->hasPermission('manage_book_copies'))
-            <div>
-                <button type="button"
-                    @click="openInfra = ! openInfra"
-                    :aria-expanded="openInfra ? 'true' : 'false'"
-                    aria-controls="nav-infraestructura"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $focusRing }} {{ request()->routeIs('locations.*', 'book-cases.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                    <span class="flex items-center gap-3">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                        </svg>
-                        <span>Infraestructura</span>
-                    </span>
-                    <svg class="w-4 h-4 shrink-0 transition-transform duration-200" :class="openInfra ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                <div id="nav-infraestructura" x-show="openInfra" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
-                    @if(Auth::user()->hasPermission('manage_book_copies'))
-                        <a href="{{ route('locations.index') }}"
-                           @if (request()->routeIs('locations.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('locations.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('locations.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                            <span>Ubicaciones</span>
-                        </a>
-                    @endif
-                    @if(Auth::user()->hasPermission('manage_book_copies'))
-                        <a href="{{ route('book-cases.index') }}"
-                           @if (request()->routeIs('book-cases.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('book-cases.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('book-cases.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-                            </svg>
-                            <span>Estantes</span>
                         </a>
                     @endif
                 </div>

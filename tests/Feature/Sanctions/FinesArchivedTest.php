@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F5-T9 · `fines` archivada como `legacy_fines` y módulo retirado (RF-20).
+ * F5-T9 archivó `fines` como `legacy_fines`; F7-T2 retiró el archivo junto con
+ * el resto del modelo de préstamo (RF-20).
  */
 class FinesArchivedTest extends TestCase
 {
@@ -38,17 +39,10 @@ class FinesArchivedTest extends TestCase
         ]);
     }
 
-    public function test_the_legacy_table_exists_and_the_old_one_does_not(): void
+    public function test_the_legacy_fines_table_was_removed(): void
     {
-        $this->assertTrue(Schema::hasTable('legacy_fines'));
+        $this->assertFalse(Schema::hasTable('legacy_fines'));
         $this->assertFalse(Schema::hasTable('fines'));
-
-        foreach (['id', 'user_id', 'motivo', 'monto', 'pagada', 'fecha_pago'] as $column) {
-            $this->assertTrue(
-                Schema::hasColumn('legacy_fines', $column),
-                "La tabla archivada debe conservar la columna {$column}."
-            );
-        }
     }
 
     public function test_the_fines_routes_no_longer_exist(): void
@@ -89,6 +83,6 @@ class FinesArchivedTest extends TestCase
         $copy = BookCopy::factory()->create();
 
         $this->assertNotNull($copy->fresh());
-        $this->assertFalse(method_exists(\App\Models\Loan::class, 'fines'));
+        $this->assertFileDoesNotExist(app_path('Models/Loan.php'));
     }
 }

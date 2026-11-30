@@ -74,13 +74,4 @@ class Donor extends Model
     {
         return $this->hasMany(Donation::class);
     }
-
-    /**
-     * Relación legada con la circulación; se retira en F4 al archivar
-     * `transactions`.
-     */
-    public function transactions(): HasMany
-    {
-        return $this->hasMany(Transaction::class);
-    }
 }

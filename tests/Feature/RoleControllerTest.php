@@ -96,8 +96,8 @@ class RoleControllerTest extends TestCase
         $this->actingAs($this->userWithRole($this->director))
             ->get("/roles/{$this->lector->id}/edit")
             ->assertOk()
-            ->assertSee('consult_catalog')
-            ->assertSee('read_in_room');
+            ->assertSee('Consultar catálogo')
+            ->assertSee('Lectura en sala');
     }
 
     public function test_bibliotecario_cannot_edit_role_permissions(): void

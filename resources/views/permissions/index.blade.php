@@ -24,7 +24,7 @@
                             @forelse ($permissions as $permission)
                                 <tr class="transition duration-150 hover:bg-paper">
                                     <td class="px-6 py-4 font-bold text-coffee">#{{ $permission->id }}</td>
-                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $permission->name }}</td>
+                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $permission->label() }}</td>
                                     <td class="px-6 py-4 text-sm text-coffee">{{ $permission->description }}</td>
                                     <td class="px-6 py-4">
                                         @if ($permission->roles->isEmpty())

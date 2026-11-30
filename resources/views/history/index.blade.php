@@ -84,7 +84,7 @@
                             <x-text-input id="history-entity" name="entidad" type="text" class="mt-1 block w-full"
                                           :value="old('entidad', $filtros['entidad'] ?? null)"
                                           placeholder="Clase o identificador" />
-                            <p class="mt-1 text-xs text-muted">Actividad: clase del modelo (p. ej. User). Dominio: ID del registro.</p>
+                            <p class="mt-1 text-xs text-muted">Actividad: tipo de registro (p. ej. Usuario). Dominio: ID del registro.</p>
                             <x-input-error :messages="$errors->get('entidad')" class="mt-2" name="entidad" />
                         </div>
                     </div>

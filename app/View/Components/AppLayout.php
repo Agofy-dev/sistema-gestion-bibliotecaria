@@ -75,27 +75,14 @@ class AppLayout extends Component
         'reports.index' => 'Reportes',
         'history.index' => 'Historial',
 
-        'locations.index' => 'Gestión de Ubicaciones',
-        'locations.create' => 'Crear Nueva Ubicación',
-        'locations.show' => 'Detalle de la Ubicación',
-        'locations.edit' => 'Editar Ubicación',
-
-        'book-cases.index' => 'Gestión de Estantes',
-        'book-cases.create' => 'Crear Nuevo Estante',
-        'book-cases.show' => 'Detalle del Estante',
-        'book-cases.edit' => 'Editar Estante',
-
         'users.index' => 'Gestión de Usuarios',
         'users.create' => 'Crear Nuevo Usuario',
         'users.edit' => 'Editar Usuario',
 
         'roles.index' => 'Roles del sistema',
-        'roles.create' => 'Crear Nuevo Rol',
         'roles.edit' => 'Editar Rol',
 
         'permissions.index' => 'Catálogo de permisos',
-        'permissions.create' => 'Crear Nuevo Permiso',
-        'permissions.edit' => 'Editar Permiso',
 
         'donors.index' => 'Gestión de Donantes',
         'donors.create' => 'Crear Nuevo Donante',
@@ -122,8 +109,6 @@ class AppLayout extends Component
         'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
         'reports.' => ['section' => 'Administración', 'index' => 'reports.index', 'label' => 'Reportes'],
         'history.' => ['section' => 'Administración', 'index' => 'history.index', 'label' => 'Historial'],
-        'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
-        'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],
         'users.' => ['section' => 'Administración', 'index' => 'users.index', 'label' => 'Usuarios'],
         'roles.' => ['section' => 'Administración', 'index' => 'roles.index', 'label' => 'Roles'],
         'permissions.' => ['section' => 'Administración', 'index' => 'permissions.index', 'label' => 'Permisos'],

@@ -65,8 +65,8 @@ class PermissionControllerTest extends TestCase
         $this->actingAs($this->userWithRole($this->director))
             ->get('/permissions')
             ->assertOk()
-            ->assertSee('consult_catalog')
-            ->assertSee('manage_sanction_rules');
+            ->assertSee('Consultar catálogo')
+            ->assertSee('Administrar reglas de sanción');
     }
 
     public function test_bibliotecario_cannot_view_permissions_index(): void

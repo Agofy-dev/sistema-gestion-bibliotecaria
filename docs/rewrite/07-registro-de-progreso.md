@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F6 mergeada en `develop` (siguiente: F7) |
-| Rama activa | `develop` |
-| Última tarea cerrada | F6-T6 |
-| Tareas cerradas | 50 / 56 |
-| Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 528/528 PostgreSQL 17.12 · 528 SQLite (519 pasan, 9 omitidos) |
-| Próxima tarea habilitada | F7-T1 |
+| Fase en curso | F7 (rama `rewrite/f7-cierre`) |
+| Rama activa | `rewrite/f7-cierre` |
+| Última tarea cerrada | F7-T6 (F7 completa) |
+| Tareas cerradas | 56 / 56 |
+| Tag de referencia | `legacy-lending` → `b2eb273`; cierre `rewrite-v1` |
+| Suite de tests | 520/520 PostgreSQL (2077 aserciones) · 520 SQLite (485 pasan, 35 omitidos, 0 risky) |
+| Próxima tarea habilitada | Ninguna: revisión del dueño y merge de `rewrite/f7-cierre` |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -87,6 +87,12 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F6-T4 | Completada | agente | `894d880` | `/my-status` aislado por `auth()->id()`, componente reutilizable y ficha del personal; sanciones, restricciones y lecturas; 9 tests; Playwright sin errores; suite 517 |
 | 2026-11-30 | F6-T5 | Completada | agente | `674641f` | Catálogo y ficha de solo lectura, búsqueda y disponibilidad derivada sin N+1; restringido «solo con el Director»; 9 tests; Playwright sin errores; suite 526 |
 | 2026-11-30 | F6-T6 | Completada | agente | `d5010ca` | Matriz 4 tipos × 2 formatos, historial Excel y Playwright de 6 pantallas; suite 528/528 SQLite y PostgreSQL 17.12 |
+| 2026-11-30 | F7-T1 | Completada | agente | `0c371bb` | Retiradas `locations`/`book_cases` con migración reversible, rutas, vistas, tests y acordeón; 3 acordeones y 404 verificados con Playwright; suite 502 |
+| 2026-11-30 | F7-T2 | Completada | agente | `d391d9d` | Retiradas 5 tablas legadas con migración reversible, modelos, resources, comandos y tests; relaciones limpias; suite 481 |
+| 2026-11-30 | F7-T3 | Completada | agente | `f7c5d76` | 11/11 dominios con CHECK, 5 FK restrict y condicionales; 22/22 tests PostgreSQL; catálogo SQLite y validación HTTP |
+| 2026-11-30 | F7-T4 | Completada | agente | `e5bbb18` | 13/13 RN con test; smoke 52 rutas × 3 roles; 509/509 en PostgreSQL y SQLite sin risky; código muerto retirado |
+| 2026-11-30 | F7-T5 | Completada | agente | `172bc18` | `schema-final.sql` con 21 tablas y 3 vistas; `v_valid_inspections` y retiro de `suspended_until`; 01/02/README al estado final |
+| 2026-11-30 | F7-T6 | Completada | agente | `e5a7689` | `SchemaAlignmentTest` 9/9 PostgreSQL; UNIQUE de categorías/colecciones; auditoría final sin diferencias; G7 aprobado con observaciones |
 | 2026-11-30 | F6 | Fase cerrada / G6 | agente | `fase-6-cierre.md` | G6 APROBADO CON OBSERVACIONES: reportes, historial, mi estado y catálogo operativos; deuda: validación 302 vs 422 y datos de demo temporales |
 | 2026-11-30 | F6 | Mergeada en `develop` | dueño | `de7d104` | `--no-ff` de `rewrite/f6-reportes` (21 commits); verificado en `develop`: 528 tests (519 pasan, 9 skip, 1 risky), 122 rutas, suite SQLite y PostgreSQL 17.12 verde |
 

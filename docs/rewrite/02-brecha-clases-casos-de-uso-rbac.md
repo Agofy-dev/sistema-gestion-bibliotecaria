@@ -4,6 +4,22 @@
 > **3 actores** y las **13 reglas de negocio**. Complementa a
 > [01](01-brecha-base-de-datos.md).
 
+## 0. Estado final (2026-11-30 · cierre F7)
+
+- **15/15 clases** del diagrama implementadas (las 5 nuevas: `Donation`,
+  `Reading`, `Inspection`, `Incident`, `SanctionRule`; `Sanction` sustituye a
+  `Fine`).
+- **21/21 CU + CU-A01** operables con ruta, controlador, Form Request y test.
+- **3 roles** fijos (`lector`, `bibliotecario`, `director`) y **19 permisos**
+  fijos asignados solo a roles.
+- **13/13 RN** demostradas por tests ([`cobertura-rn.md`](informes/cobertura-rn.md)).
+- Las clases del código que no estaban en el diagrama (`Transaction`, `Loan`,
+  `Reservation`, `Location`, `BookCase`, `RolePermission`, `LoanService`) se
+  retiraron en F7-T1/T2.
+
+> Las secciones 1–3 conservan el diagnóstico inicial; la tabla de CU de §2 ya
+> refleja el estado final.
+
 ---
 
 ## 1. Diagrama de clases v4.7 (15 entidades + reportes)
@@ -35,7 +51,10 @@
 | `GeneradorReportes` | `«Servicio»` | ❌ | F6-T1 |
 | `FormateadorReporte` | `«Interfaz»` | ❌ | F6-T1 |
 | `FormateadorPdf` | implementación | ❌ | F6-T1 |
-| `FormateadorExcel` | implementación | ❌ | F6-T1 |
+| `FormateadorExcel` | implementación | ✅ | F6-T1 |
+
+**Estado final:** las 4 clases de reporte existen en `app/Services/Reports/` y
+están cubiertas por `GeneradorReportesTest` y `FormateadoresTest`.
 
 Contrato objetivo (del diagrama):
 
@@ -48,8 +67,10 @@ FormateadorReporte.formatear(datos: Map): File
 
 `Transaction`, `TransactionDetail`, `Loan`, `Reservation`, `Location`,
 `BookCase`, `RolePermission`, `BookService`, `LoanService`, `UserService`.
-Las seis primeras se retiran (F4-T8, F7-T1, F7-T2); los servicios se renombran o
-se conservan como infraestructura interna.
+
+**Estado final:** las siete primeras se retiraron (F4-T8, F7-T1, F7-T2);
+`BookService` y `UserService` se conservan como infraestructura interna y
+`LoanService` ya no existe.
 
 ### 1.4 Atributos de las entidades nuevas (referencia rápida)
 
@@ -76,34 +97,36 @@ Actores y herencia estricta: **Director → Bibliotecario → Lector**. No hay
 asociación directa Director–Lector. `CU-10` no tiene actor directo: se ejecuta
 por `«include»` desde `CU-09`.
 
-| CU | Nombre | Estado actual | Qué falta / evidencia | Tarea |
-|---|---|---|---|---|
-| CU-01 | Registrar usuario | ✅ | Breeze + `RegisteredUserController`; asigna rol lector | — |
-| CU-02 | Iniciar sesión | ✅ | Breeze | F1-T7 (bloqueo de DESHABILITADA) |
-| CU-03 | Cerrar sesión | ✅ | Breeze | — |
-| CU-04 | Consultar catálogo bibliográfico | ⚠️ | Existe `books.index`, pero el rol `lector` no tiene permiso (solo `users.read` + `authors.read`) | F6-T5 |
-| CU-05 | Consultar disponibilidad de ejemplar | ⚠️ | Sin vista pública; `book_copies` es solo admin; disponibilidad almacenada, no derivada | F2-T7, F6-T5 |
-| CU-06 | Consultar información institucional | ✅ | `welcome.blade.php` | — |
-| CU-07 | Consultar estado del lector | ⚠️ | El perfil solo muestra datos personales; sin estado de cuenta, sanciones ni lecturas | F6-T4 |
-| CU-08 | Gestionar lectura en sala | ⚠️ | `transactions(type=prestamo)` con `due_date` y N ejemplares; sin RN-02/05/06 | F4-T4, F4-T6 |
-| CU-09 | Gestionar devolución del ejemplar | ⚠️ | `LoanService::processReturn`; no es devolución definitiva ni cierra lectura | F4-T4, F4-T6 |
-| CU-10 | Inspeccionar ejemplar devuelto | ❌ | Solo un flag `devuelto/dañado/perdido` en el detalle | F4-T5 |
-| CU-11 | Gestionar obra bibliográfica | ✅ | `BookController` (campos a alinear) | F2-T6 |
-| CU-12 | Gestionar ejemplares | ✅ | `BookCopyController` (modelo a alinear) | F2-T6 |
-| CU-13 | Gestionar categorías | ✅ | `BookCategoryController` | F2-T6 |
-| CU-14 | Gestionar donaciones | ❌ | Solo `Donor` CRUD; la donación es un `type` de transacción | F3 |
-| CU-15 | Gestionar usuarios | ✅ | `UserController` (RBAC a cambiar) | F1-T6 |
-| CU-16 | Gestionar roles | ✅ | `RoleController` | F1-T6 |
-| CU-17 | Gestionar permisos | ✅ | `PermissionController` (hoy permite CRUD de permisos; el RF dice catálogo fijo) | F1-T6 |
-| CU-18 | Gestionar reportes | ❌ | Sin librería, rutas, servicio ni vistas | F6-T1, F6-T2 |
-| CU-19 | Consultar información histórica | ❌ | `activity_log` a nivel modelo; sin UI | F6-T3 |
-| CU-20 | Gestionar sanciones | ⚠️ | `fines` CRUD con catálogo distinto; sin incidencia ni snapshots | F5-T7 |
-| CU-21 | Administrar reglas de sanción | ❌ | No existe catálogo | F5-T6 |
-| CU-A01 | Verificar disponibilidad (incluido por CU-08) | ⚠️ | Booleano `status`, no derivado de lectura activa + inspección | F2-T7, F4-T4 |
+| CU | Nombre | Estado | Evidencia |
+|---|---|---|---|
+| CU-01 | Registrar usuario | ✅ | `RegisteredUserController`; `RegistrationTest` |
+| CU-02 | Iniciar sesión | ✅ | Breeze; `AuthenticationTest` (incluye bloqueo `DESHABILITADA`) |
+| CU-03 | Cerrar sesión | ✅ | Breeze; `AuthenticationTest` |
+| CU-04 | Consultar catálogo bibliográfico | ✅ | `CatalogController`; `CatalogControllerTest` |
+| CU-05 | Consultar disponibilidad de ejemplar | ✅ | `BookCopy::available()` + `v_book_copy_status`; `BookCopyAvailabilityTest` |
+| CU-06 | Consultar información institucional | ✅ | `welcome.blade.php` |
+| CU-07 | Consultar estado del lector | ✅ | `MyStatusController`, `ReaderStatusController`; `ReaderStatusTest` |
+| CU-08 | Gestionar lectura en sala | ✅ | `ReadingController` + `ReadingService`; `ReadingControllerTest` |
+| CU-09 | Gestionar devolución del ejemplar | ✅ | Finalización con inspección; `BusinessRulesTest` (RN-04) |
+| CU-10 | Inspeccionar ejemplar devuelto | ✅ | `InspectionController` + `InspectionService`; `InspectionServiceTest` |
+| CU-11 | Gestionar obra bibliográfica | ✅ | `BookController`; `BookControllerTest` |
+| CU-12 | Gestionar ejemplares | ✅ | `BookCopyController`; `BookCopyControllerTest` |
+| CU-13 | Gestionar categorías | ✅ | `BookCategoryController`; `BookCategoryTest` |
+| CU-14 | Gestionar donaciones | ✅ | `DonationController` + `DonationService`; `DonationControllerTest` |
+| CU-15 | Gestionar usuarios | ✅ | `UserController`; `UserControllerTest` |
+| CU-16 | Gestionar roles | ✅ | `RoleController`; `RoleControllerTest` |
+| CU-17 | Gestionar permisos | ✅ | `PermissionController` (catálogo fijo de 19); `PermissionControllerTest` |
+| CU-18 | Gestionar reportes | ✅ | `ReportController` + `GeneradorReportes`; `ReportControllerTest` |
+| CU-19 | Consultar información histórica | ✅ | `HistoryController` + `HistoryService`; `HistoryControllerTest` |
+| CU-20 | Gestionar sanciones | ✅ | `SanctionController` + `SanctionService`; `SanctionControllerTest` |
+| CU-21 | Administrar reglas de sanción | ✅ | `SanctionRuleController`; `SanctionRuleControllerTest` |
+| CU-A01 | Verificar disponibilidad (incluido por CU-08) | ✅ | Scope `available()` + vista; `BookCopyAvailabilityTest` |
 
-**Resumen:** 10 completos (01, 02, 03, 06, 11, 12, 13, 15, 16, 17), 6 parciales
-(04, 05, 07, 08, 09, 20), 5 ausentes (10, 14, 18, 19, 21) y 1 parcial de apoyo
-(CU-A01).
+**Resumen final:** 21/21 CU + CU-A01 operables, con ruta, controlador, Form
+Request y test.
+
+**Diagnóstico inicial (histórico):** 10 completos, 6 parciales, 5 ausentes y 1
+parcial de apoyo.
 
 ### 2.1 Criterios transversales de CU
 
@@ -130,7 +153,7 @@ Cada CU debe cumplir, además de su flujo:
 La jerarquía es **funcional**, no necesariamente una herencia de clases PHP. Se
 implementa con la matriz de permisos: `director ⊇ bibliotecario ⊇ lector`.
 
-### 3.2 Problemas actuales del RBAC
+### 3.2 Problemas del RBAC inicial (histórico; resueltos en F1)
 
 1. `admin` tiene `users.read/update`, `roles.read`, `permissions.read` y
    `fines.*`, que el RF reserva al Director (RN-12, RN-10).
@@ -142,6 +165,10 @@ implementa con la matriz de permisos: `director ⊇ bibliotecario ⊇ lector`.
 5. No hay Policies ni Gates (`app/Policies/` no existe).
 6. `TransactionController` duplica la autorización con `HasMiddleware` +
    `abort(403)`.
+
+**Estado final:** los 6 problemas quedaron resueltos en F1: 19 permisos fijos,
+middleware de un solo argumento, `lector` con los 5 permisos de consulta y sin
+`TransactionController`.
 
 ---
 

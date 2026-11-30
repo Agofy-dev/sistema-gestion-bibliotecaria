@@ -29,10 +29,45 @@ class Permission extends Model
         'read_in_room',
     ];
 
+    /**
+     * Etiquetas en español para la UI.
+     *
+     * El código `name` sigue siendo el identificador canónico del RF y no se
+     * muestra en pantalla; las vistas usan `label()`.
+     *
+     * @var array<string, string>
+     */
+    public const LABELS = [
+        'consult_catalog' => 'Consultar catálogo',
+        'consult_availability' => 'Consultar disponibilidad',
+        'consult_institutional_info' => 'Consultar información institucional',
+        'consult_own_status' => 'Consultar estado propio',
+        'read_in_room' => 'Lectura en sala',
+        'manage_readings' => 'Gestionar lecturas',
+        'manage_returns' => 'Gestionar devoluciones',
+        'manage_books' => 'Gestionar obras y autores',
+        'manage_book_copies' => 'Gestionar ejemplares',
+        'manage_categories' => 'Gestionar categorías y colecciones',
+        'register_donations' => 'Registrar donaciones',
+        'decide_donations' => 'Decidir donaciones',
+        'manage_users' => 'Gestionar usuarios',
+        'manage_user_roles' => 'Gestionar roles',
+        'manage_role_permissions' => 'Gestionar permisos',
+        'manage_reports' => 'Gestionar reportes',
+        'consult_history' => 'Consultar historial',
+        'manage_incidents_sanctions' => 'Gestionar incidencias y sanciones',
+        'manage_sanction_rules' => 'Administrar reglas de sanción',
+    ];
+
     protected $fillable = [
         'name',
         'description',
     ];
+
+    public function label(): string
+    {
+        return self::LABELS[$this->name] ?? $this->description ?? $this->name;
+    }
 
     public function isLectorPermission(): bool
     {

@@ -46,16 +46,6 @@ class Book extends Model
         return $this->belongsToMany(BookCategory::class, 'book_category_book');
     }
 
-    public function loans(): HasMany
-    {
-        return $this->hasMany(Loan::class);
-    }
-
-    public function reservations(): HasMany
-    {
-        return $this->hasMany(Reservation::class);
-    }
-
     public function collections(): BelongsToMany
     {
         return $this->belongsToMany(BookCollection::class, 'book_book_collection')->withTrashed();

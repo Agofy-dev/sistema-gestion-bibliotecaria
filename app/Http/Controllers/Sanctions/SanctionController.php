@@ -97,7 +97,7 @@ class SanctionController extends Controller
 
         return redirect()
             ->route('sanctions.show', $sanction)
-            ->with('success', 'Sanción aplicada y registrada con su snapshot.');
+            ->with('success', 'Sanción aplicada y registrada con su instantánea.');
     }
 
     public function close(CloseSanctionRequest $request, Sanction $sanction): RedirectResponse
