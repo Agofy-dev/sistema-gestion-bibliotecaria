@@ -130,7 +130,7 @@ Detalle: [fase-4-lecturas-e-inspecciones.md](fase-4-lecturas-e-inspecciones.md)
 - [x] **F4-T6** · `ReadingController`, requests y rutas — deps: F4-T4, F4-T5 · `9724dbc`
 - [x] **F4-T7** · Vistas de lecturas e inspecciones — deps: F4-T6 · `9700289`
 - [x] **F4-T8** · Migrar datos de `transactions` a `readings` y conmutar la circulación (legacy dormido) — deps: F4-T6, F4-T7 · `fc5ef0b`
-- [~] **F4-T9** · Tests de RN-02/03/04/05/06 — deps: F4-T7, F4-T8 · @agente 2026-11-30
+- [x] **F4-T9** · Tests de RN-02/03/04/05/06 — deps: F4-T7, F4-T8 · `850ebc2`
 
 ## 8. Fase 5 — Incidencias y sanciones (10)
 
