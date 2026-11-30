@@ -130,12 +130,14 @@ class ReadingService
         /** @var InspectionService $inspections */
         $inspections = app(InspectionService::class);
 
-        return $inspections->inspect(
+        $inspections->inspect(
             $reading,
             $actor,
             $inspection['result'],
             $inspection['observations'] ?? null
         );
+
+        return $reading->refresh();
     }
 
     private function hasActiveReadingForReader(User $reader): bool
