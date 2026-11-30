@@ -65,6 +65,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F4-T5 | Completada | agente | `fce1123` | `inspect` sella la lectura, `correct` única y de la misma lectura; auditoría y 11 tests; 425/425 |
 | 2026-11-30 | F4-T6 | Completada | agente | `9724dbc` | 6 rutas con permisos de un argumento, controladores, 4 requests y 14 tests; 439/439 |
 | 2026-11-30 | F4-T7 | Completada | agente | `9700289` | Vistas lecturas, sidebar/breadcrumbs, dashboard; Playwright crear→finalizar→corregir sin errores; 448/448 |
+| 2026-11-30 | F4-T8 | Completada | agente | `fc5ef0b` | Comando idempotente de migración, `FineService`, legado retirado; PostgreSQL 3 lecturas/3 inspecciones y 404 en /transactions |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
