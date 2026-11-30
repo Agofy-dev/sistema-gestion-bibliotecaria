@@ -1,0 +1,129 @@
+# 07 · Registro de progreso
+
+> **Bitácora append-only.** Cada tarea cerrada agrega una fila al final.
+> No se editan filas anteriores; si hay una corrección, se agrega una fila nueva
+> que la referencia.
+
+---
+
+## 1. Estado actual
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-11-29 |
+| Fase en curso | F0 (decisiones) |
+| Rama activa | `t3/c03391f7` (corpus) → `rewrite/f0-decisiones` |
+| Última tarea cerrada | F0-T3 |
+| Tareas cerradas | 1 / 56 |
+| Tag de referencia | `legacy-lending` (pendiente de crear en F0-T1) |
+| Suite de tests | No ejecutada en este corpus (F0-T1 la registra) |
+| Próxima tarea habilitada | F0-T1 |
+
+Actualizar esta tabla **solo** al cerrar una tarea o fase.
+
+---
+
+## 2. Bitácora de tareas
+
+| Fecha | Tarea | Resultado | Agente | Commit | Notas |
+|---|---|---|---|---|---|
+| 2026-11-29 | — | Corpus documental creado | dueño | `docs(rewrite): corpus inicial` | 25 documentos Markdown + fuentes; diagramas movidos a `docs/diagramas-CU-Clases-ER-DB-png/`; normativa congelada |
+| 2026-11-29 | F0-T3 | Artefactos versionados | dueño | `docs(rewrite): corpus inicial` | 5 PNG + ZIP + RF v1.5.4 + RN v0.3 + RNF v0.6 + fuentes drawio |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+### Cómo agregar una fila
+
+```markdown
+| 2026-12-01 | F1-T1 | Completada | agente-x | `a1b2c3d` | 5 columnas renombradas; 42 tests verdes |
+```
+
+Si la tarea se bloquea:
+
+```markdown
+| 2026-12-01 | F1-T1 | Bloqueada | agente-x | `a1b2c3d` | Falta decisión D1 (soft deletes); pregunta en curso |
+```
+
+---
+
+## 3. Decisiones (ADR)
+
+| ID | Decisión | Estado | Documento |
+|---|---|---|---|
+| D1 | Soft deletes | Pendiente (F0-T2) | `adr/0001-alcance-del-rewrite.md` |
+| D2 | Extensiones (`barcode`, `telefono`, `imagen_portada`) | Pendiente (F0-T2) | ídem |
+| D3 | Naming inglés | Pendiente (F0-T2) | ídem |
+| D4 | Estrategia de datos | Pendiente (F0-T2) | ídem |
+| D5 | Sidebar de Donaciones/Reportes | Pendiente (F0-T2) | ídem |
+| D6 | Cobertura de `manage_books`/`manage_categories` | Pendiente (F0-T2) | ídem |
+| D7 | Roles fijos (sin CRUD de roles) | Pendiente (F0-T2) | ídem |
+| D8 | Verificación de correo | Pendiente (F0-T2) | ídem |
+
+---
+
+## 4. Incidencias y bloqueos
+
+| Fecha | Tarea | Descripción | Estado |
+|---|---|---|---|
+| 2026-11-29 | — | `docs/diagramas-CU-Clases-ER-DB-png` no existía en el worktree; se movió desde el checkout principal | Resuelto |
+| 2026-11-29 | — | La ruta de informes de `AGENTS.md` (`/home/angel-ocque/Downloads/`) no existe en este host; se versionan en `docs/rewrite/informes/` | Resuelto con desviación documentada |
+
+---
+
+## 5. Deuda aceptada
+
+| Fecha | Deuda | Motivo | Revisar en |
+|---|---|---|---|
+| 2026-11-29 | El diagrama de clases v4.7 no incluye `Transaction`/`Fine` (legacy) | Se retiran en F4/F5 | F7-T5 |
+| 2026-11-29 | `v_book_copy_status` se crea en F4-T3, no en F2-T7 | Depende de `readings`/`inspections` | F4-T3 |
+| 2026-11-29 | La matriz de 19 permisos es una interpretación del RF | El RF no enumera la matriz completa | F0-T2 |
+| 2026-11-29 | El catálogo inicial de reglas de sanción es técnico | RN-10 lo deja pendiente de validación institucional | F5-T4 |
+
+---
+
+## 6. Plantilla de cierre de tarea
+
+Al terminar, el agente agrega **una fila** y actualiza el estado actual:
+
+```markdown
+| {{FECHA}} | {{TASK_ID}} | Completada | {{AGENTE}} | `{{SHA}}` | {{RESUMEN_EN_UNA_LINEA}} |
+```
+
+Y en el informe (`docs/rewrite/informes/{{TASK_ID}}-<slug>.md`):
+
+```markdown
+# {{TASK_ID}} · {{TÍTULO}}
+
+- **Fecha:** {{FECHA}}
+- **Agente:** {{AGENTE}}
+- **Rama:** {{RAMA}}
+- **Commit(s):** {{SHA}}
+
+## Alcance ejecutado
+## Decisiones tomadas
+## Archivos
+- Creados:
+- Modificados:
+- Eliminados:
+
+## Verificación
+- `php -l`:
+- `route:list`:
+- `migrate:fresh --seed`:
+- `php artisan test`: X tests, Y assertions
+- Playwright:
+
+## Seeders
+## Deuda residual
+## Siguiente tarea habilitada
+```
+
+---
+
+## 7. Reglas
+
+1. Append-only: no se borran filas.
+2. Una fila por tarea, no por commit.
+3. El SHA es el del commit que cierra la tarea (el de código, no el de docs).
+4. Si una tarea se reabre, se agrega una fila nueva con `Reabierta` y el motivo.
+5. Este archivo se commitea junto con el cierre (`docs(rewrite): cerrar <ID>`).
