@@ -37,10 +37,10 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F4 | 9 | 9 |
 | F5 | 10 | 10 |
 | F6 | 6 | 6 |
-| F7 | 6 | 3 |
-| **Total** | **56** | **53** |
+| F7 | 6 | 4 |
+| **Total** | **56** | **54** |
 
-Última actualización: 2026-11-30 (F7-T3 cerrada; en curso F7-T4).
+Última actualización: 2026-11-30 (F7-T4 cerrada; en curso F7-T5).
 
 > Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
 > [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
@@ -168,7 +168,7 @@ Detalle: [fase-7-limpieza-y-cierre.md](fase-7-limpieza-y-cierre.md)
 - [x] **F7-T1** · Retirar `locations` y `book_cases` (modelos, rutas, vistas, permisos) — deps: G6 · `0c371bb`
 - [x] **F7-T2** · Retirar modelos y recursos del legado — deps: G6 · `d391d9d`
 - [x] **F7-T3** · `CHECK` de dominios e integridad referencial — deps: F7-T1, F7-T2 · `f7c5d76`
-- [~] **F7-T4** · Suite completa y cobertura de las 13 RN — deps: F7-T3 · @agente 2026-11-30
+- [x] **F7-T4** · Suite completa y cobertura de las 13 RN — deps: F7-T3 · `e5bbb18`
 - [ ] **F7-T5** · Regenerar diagramas y actualizar documentación — deps: F7-T4
 - [ ] **F7-T6** · Auditoría final esquema ↔ diccionario — deps: F7-T5
 

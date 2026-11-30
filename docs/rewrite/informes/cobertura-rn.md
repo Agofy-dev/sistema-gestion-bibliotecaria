@@ -30,7 +30,7 @@ comportamiento equivalente.
 | Motor | Tests | Pasan | Omitidos | Risky | Aserciones |
 |---|---|---|---|---|---|
 | SQLite `:memory:` | 509 | 478 | 31 (22 `@group pgsql` + 9 de vistas) | 0 | 1871 |
-| PostgreSQL 17.12 (`ramo_sucre_test`) | _pendiente de la corrida final_ | — | — | — | — |
+| PostgreSQL 17.12 (`ramo_sucre_test`) | 509 | 509 | 0 | 0 | 1916 |
 
 > Los 31 omitidos en SQLite son las pruebas que dependen de vistas, índices
 > parciales o `CHECK` de PostgreSQL y que sí corren en la instancia del tailnet
