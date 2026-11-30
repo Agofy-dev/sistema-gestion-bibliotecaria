@@ -106,7 +106,7 @@ Ver [`08`](08-linea-base-ui.md).
 
 | Fase | Objetivo | Tareas | Hechas | Gate de salida |
 |---|---|---|---|---|
-| 0 | Decisiones y línea base | 3 | 1 | ADR firmado + tag `legacy-lending` |
+| 0 | Decisiones y línea base | 3 | 2 | ADR firmado + tag `legacy-lending` |
 | 1 | Identidad, roles y 19 permisos | 7 | 0 | RBAC nuevo verde y sin referencias al viejo |
 | 2 | Catálogo alineado al ER | 8 | 0 | Tablas de catálogo con las columnas del diccionario |
 | 3 | Donantes y donaciones | 7 | 0 | CU-14 operable de punta a punta |

@@ -13,11 +13,11 @@
 | Fecha | 2026-11-29 |
 | Fase en curso | F0 (decisiones) |
 | Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F0-T3 |
-| Tareas cerradas | 1 / 56 |
-| Tag de referencia | `legacy-lending` (pendiente de crear en F0-T1) |
-| Suite de tests | 328/328, 859 aserciones en `develop` (baseline UI) |
-| Próxima tarea habilitada | F0-T1 |
+| Última tarea cerrada | F0-T1 |
+| Tareas cerradas | 2 / 56 |
+| Tag de referencia | `legacy-lending` → `b2eb273` |
+| Suite de tests | 328/328, 859 aserciones (baseline) |
+| Próxima tarea habilitada | F0-T2 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -32,6 +32,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | — | Precondición P0 documentada | dueño | `docs(rewrite): documentar P0 y merge de UI` | 08 + prompts + gates; el hilo de UI sigue `running` |
 | 2026-11-29 | — | P0 cerrada y docs reconciliadas | dueño | `docs(rewrite): reconciliar paleta oficial y P0` | UI `4100c93`; paleta teal/sage/carbon/stone; sidebar 4 acordeones; breadcrumbs |
 | 2026-11-29 | P0 | UI integrada en `develop` | dueño | `784c8d2` | Merge de `faa05e2`; neutrales finales `sage #d0cfca`, `parchment/stone-soft #faf7ef`, `surface-muted #ede9dc`; 328/328 tests |
+| 2026-11-29 | F0-T1 | Línea base sellada | dueño | `b2eb273` | Tag `legacy-lending`; `schema-legacy.sql` (SQLite, 438 líneas); 328/328 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

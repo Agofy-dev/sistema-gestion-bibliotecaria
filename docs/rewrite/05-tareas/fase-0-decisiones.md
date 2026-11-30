@@ -11,10 +11,20 @@
 
 ## F0-T1 · Sellar línea base
 
-- **Estado:** `[ ]`
+- **Estado:** `[x]` (2026-11-29)
 - **Depende de:** —
-- **Rama:** `rewrite/f0-decisiones`
+- **Rama:** `develop` / `t3/c03391f7`
 - **Objetivo:** poder volver exactamente al estado legacy si algo sale mal.
+
+**Resultado**
+
+- Tag `legacy-lending` → commit `b2eb273` (anotado).
+- Snapshot: `docs/rewrite/informes/schema-legacy.sql` (438 líneas).
+  La conexión de desarrollo es **SQLite**, así que se usó
+  `php artisan schema:dump`; si el entorno cambia a PostgreSQL, repetir con
+  `pg_dump --schema-only`.
+- Suite base: `docs/rewrite/informes/tests-legacy.txt` → 328/328 tests,
+  859 aserciones, 1 risky.
 
 **Alcance**
 
@@ -34,17 +44,26 @@ git tag -a legacy-lending -m "Último estado del modelo de préstamo circulante"
 git push origin legacy-lending
 
 # Snapshot de esquema (no leer .env; usar la conexión configurada)
-pg_dump --schema-only --no-owner --no-privileges "$DB_URL" > docs/rewrite/informes/schema-legacy.sql
+# Desarrollo actual (SQLite):
+php artisan schema:dump
+cp database/schema/sqlite-schema.sql docs/rewrite/informes/schema-legacy.sql
+rm -rf database/schema
+
+# Si el entorno es PostgreSQL:
+# pg_dump --schema-only --no-owner --no-privileges "$DB_URL" > docs/rewrite/informes/schema-legacy.sql
 
 php artisan test --compact | tee docs/rewrite/informes/tests-legacy.txt
 ```
 
 **Criterios de aceptación**
 
-- [ ] Tag `legacy-lending` existe local y remoto.
-- [ ] `docs/rewrite/informes/schema-legacy.sql` contiene las 18 tablas de dominio.
-- [ ] `docs/rewrite/informes/tests-legacy.txt` registra el resultado base.
-- [ ] Registro actualizado.
+- [x] Tag `legacy-lending` existe localmente en `b2eb273`.
+- [x] `docs/rewrite/informes/schema-legacy.sql` contiene las 18 tablas de dominio.
+- [x] `docs/rewrite/informes/tests-legacy.txt` registra el resultado base.
+- [x] Registro actualizado.
+
+**Nota:** el push del tag queda pendiente si el remoto no está configurado;
+no se ejecutó `git push` para no publicar sin autorización.
 
 **Riesgos**
 

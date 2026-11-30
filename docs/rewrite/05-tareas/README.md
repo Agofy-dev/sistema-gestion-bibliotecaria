@@ -30,7 +30,7 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 
 | Fase | Tareas | Hechas |
 |---|---|---|
-| F0 | 3 | 1 |
+| F0 | 3 | 2 |
 | F1 | 7 | 0 |
 | F2 | 8 | 0 |
 | F3 | 7 | 0 |
@@ -38,9 +38,9 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F5 | 10 | 0 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **1** |
+| **Total** | **56** | **2** |
 
-Última actualización: 2026-11-29 (corpus inicial).
+Última actualización: 2026-11-29 (F0-T1 cerrada).
 
 ---
 
@@ -69,7 +69,7 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada.
 
 Detalle: [fase-0-decisiones.md](fase-0-decisiones.md)
 
-- [ ] **F0-T1** · Sellar línea base: tag `legacy-lending`, snapshot de esquema, suite registrada — deps: —
+- [x] **F0-T1** · Sellar línea base: tag `legacy-lending`, snapshot de esquema, suite registrada — deps: — · `b2eb273`
 - [ ] **F0-T2** · ADR de alcance: soft deletes, extensiones (`barcode`, `telefono`, `imagen_portada`), naming, estrategia de datos — deps: F0-T1
 - [x] **F0-T3** · Versionar diagramas, normativa y diccionario en `docs/` — deps: — · *(hecho en el corpus inicial, 2026-11-29)*
 
