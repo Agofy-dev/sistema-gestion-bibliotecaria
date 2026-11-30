@@ -48,7 +48,9 @@ return new class extends Migration
         });
 
         DB::table('users')->update([
-            'status_text' => DB::raw("CASE WHEN status = 1 THEN 'ACTIVA' ELSE 'DESHABILITADA' END"),
+            // `status` es boolean en PostgreSQL y 0/1 en SQLite: evaluar la
+            // columna directamente es portable en ambos motores.
+            'status_text' => DB::raw("CASE WHEN status THEN 'ACTIVA' ELSE 'DESHABILITADA' END"),
         ]);
 
         Schema::table('users', function (Blueprint $table): void {
@@ -92,7 +94,7 @@ return new class extends Migration
         });
 
         DB::table('users')->update([
-            'status_bool' => DB::raw("CASE WHEN status = 'ACTIVA' THEN 1 ELSE 0 END"),
+            'status_bool' => DB::raw("CASE WHEN status = 'ACTIVA' THEN true ELSE false END"),
         ]);
 
         Schema::table('users', function (Blueprint $table): void {

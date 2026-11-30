@@ -9,7 +9,7 @@
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 rounded-md border border-[#c9dcc0] bg-[#e7f0e3] px-3 py-2 text-sm font-medium text-[#2d5227]" role="status">
+        <div class="mb-4 rounded-md border border-success-line bg-success-soft px-3 py-2 text-sm font-medium text-success" role="status">
             {{ __('Se envió un nuevo enlace de verificación a la dirección de correo que registraste.') }}
         </div>
     @endif

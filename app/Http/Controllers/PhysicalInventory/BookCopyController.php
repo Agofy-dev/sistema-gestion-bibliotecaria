@@ -10,6 +10,7 @@ use App\Http\Requests\PhysicalInventory\StoreBookCopyRequest;
 use App\Http\Requests\PhysicalInventory\UpdateBookCopyRequest;
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Donation;
 use App\Services\BookService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -40,8 +41,13 @@ class BookCopyController extends Controller
     public function create(): View
     {
         $books = Book::orderBy('title')->get();
+        $donations = Donation::query()
+            ->acceptedBibliographic()
+            ->with('donor')
+            ->orderByDesc('received_at')
+            ->get();
 
-        return view('book-copies.create', compact('books'));
+        return view('book-copies.create', compact('books', 'donations'));
     }
 
     public function store(StoreBookCopyRequest $request): RedirectResponse
@@ -56,7 +62,7 @@ class BookCopyController extends Controller
 
     public function show(BookCopy $book_copy): View
     {
-        $book_copy->load(['book']);
+        $book_copy->load(['book', 'donation.donor']);
 
         return view('book-copies.show', ['copy' => $book_copy]);
     }
@@ -64,8 +70,17 @@ class BookCopyController extends Controller
     public function edit(BookCopy $book_copy): View
     {
         $books = Book::orderBy('title')->get();
+        $donations = Donation::query()
+            ->acceptedBibliographic()
+            ->with('donor')
+            ->orderByDesc('received_at')
+            ->get();
 
-        return view('book-copies.edit', ['copy' => $book_copy, 'books' => $books]);
+        return view('book-copies.edit', [
+            'copy' => $book_copy,
+            'books' => $books,
+            'donations' => $donations,
+        ]);
     }
 
     public function update(UpdateBookCopyRequest $request, BookCopy $book_copy): RedirectResponse

@@ -33,6 +33,28 @@
                         <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $copy->book?->title ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Donación de procedencia</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">
+                            @if ($copy->donation)
+                                <span class="block font-semibold">
+                                    @if (Auth::user()->hasPermission('register_donations'))
+                                        <a href="{{ route('donations.show', $copy->donation) }}" class="text-coffee underline-offset-2 hover:underline">
+                                            Donación #{{ $copy->donation->id }}
+                                        </a>
+                                    @else
+                                        Donación #{{ $copy->donation->id }}
+                                    @endif
+                                    · {{ $copy->donation->donor?->name ?? '—' }}
+                                </span>
+                                <span class="block text-xs text-muted">
+                                    {{ $copy->donation->received_at?->format('d/m/Y') }} · {{ $copy->donation->typeLabel() }}
+                                </span>
+                            @else
+                                —
+                            @endif
+                        </dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código de barras</dt>
                         <dd class="text-sm text-ink sm:col-span-2">{{ $copy->barcode }}</dd>
                     </div>

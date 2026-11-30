@@ -505,8 +505,8 @@ class TransactionControllerTest extends TestCase
 
         $this->assertDatabaseHas('transactions', ['id' => $transaction->id, 'deleted_at' => null]);
 
-        $roleNoDelete = Role::create(['key' => 'no_delete', 'name' => 'NoDelete', 'description' => 'test', 'status' => true]);
-        $perms = Permission::where('module', 'transactions')->where('action', '!=', 'delete')->pluck('id');
+        $roleNoDelete = Role::create(['name' => 'NoDelete', 'description' => 'test']);
+        $perms = Permission::whereIn('name', ['manage_readings'])->pluck('id');
         $roleNoDelete->permissions()->sync($perms);
         $userNoDelete = User::factory()->create(['role_id' => $roleNoDelete->id]);
 

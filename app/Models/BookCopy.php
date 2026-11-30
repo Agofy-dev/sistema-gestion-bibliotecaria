@@ -21,6 +21,7 @@ class BookCopy extends Model
 
     protected $fillable = [
         'book_id',
+        'donation_id',
         'is_restricted',
         'operational_status',
         'barcode',
@@ -83,6 +84,11 @@ class BookCopy extends Model
     public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class)->withTrashed();
+    }
+
+    public function donation(): BelongsTo
+    {
+        return $this->belongsTo(Donation::class);
     }
 
     public function transactionDetails(): HasMany

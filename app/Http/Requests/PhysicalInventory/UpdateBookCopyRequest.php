@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\PhysicalInventory;
 
 use App\Models\BookCopy;
+use App\Models\Donation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,13 @@ class UpdateBookCopyRequest extends FormRequest
     {
         return [
             'book_id' => ['required', 'integer', Rule::exists('books', 'id')->whereNull('deleted_at')],
+            'donation_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('donations', 'id')
+                    ->where('donation_type', Donation::TYPE_BIBLIOGRAFICA)
+                    ->where('status', Donation::STATUS_ACEPTADA),
+            ],
             'is_restricted' => ['sometimes', 'boolean'],
             'operational_status' => [
                 'required',
@@ -46,6 +54,8 @@ class UpdateBookCopyRequest extends FormRequest
         return [
             'book_id.required' => 'El libro es obligatorio.',
             'book_id.exists' => 'El libro seleccionado no existe o está inactivo.',
+            'donation_id.integer' => 'La donación seleccionada no es válida.',
+            'donation_id.exists' => 'Solo se puede vincular una donación bibliográfica en estado aceptada.',
             'is_restricted.boolean' => 'La restricción del ejemplar no es válida.',
             'operational_status.required' => 'El estado operativo es obligatorio.',
             'operational_status.in' => 'El estado operativo seleccionado no es válido.',

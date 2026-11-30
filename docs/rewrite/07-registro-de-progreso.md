@@ -10,14 +10,14 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-11-29 |
-| Fase en curso | F2 cerrada (siguiente: F3) |
-| Rama activa | `rewrite/f2-catalogo` |
-| Última tarea cerrada | F2-T8 |
-| Tareas cerradas | 18 / 56 |
+| Fecha | 2026-11-30 |
+| Fase en curso | F3 cerrada (siguiente: F4) |
+| Rama activa | `rewrite/f3-donaciones` |
+| Última tarea cerrada | F3-T7 |
+| Tareas cerradas | 25 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 336/336, 897 aserciones (F2) |
-| Próxima tarea habilitada | F3-T1 (tras aprobación del dueño) |
+| Suite de tests | 382/382 SQLite · 382/382 PostgreSQL 17.12 (F3 + hardening) |
+| Próxima tarea habilitada | F4-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -46,6 +46,18 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | F2-T7 | Disponibilidad derivada | agente | `4ef09e7` | scope `available()` + accessor; vista F4-T3 pendiente; 4 tests |
 | 2026-11-29 | F2-T8 | Tests de catálogo | agente | `23ed214` | 116 tests de catálogo; suite 336/336, 897 aserciones |
 | 2026-11-29 | F2 | Fase cerrada / G2 | agente | `fase-2-cierre.md` | G2 APROBADO CON OBSERVACIONES: `barcode` D2, `donation_id` F3-T6, vista F4-T3 |
+| 2026-11-30 | F3-T1 | Completada | agente | `1002532` | `donor_type`/`phone`/`email`; retirados `status`/`disable`; CHECK pgsql; 339/339 tests |
+| 2026-11-30 | F3-T2 | Completada | agente | `0475e71` | Tabla `donations` con FKs, 4 CHECK pgsql y regla monetaria; 339/339 tests |
+| 2026-11-30 | F3-T3 | Completada | agente | `a66c0e5` | `Donation` con constantes/casts/scopes, relaciones y factories; 349/349 tests |
+| 2026-11-30 | F3-T4 | Completada | agente | `bd9d4be` | 5 rutas CU-14, permisos separados, `DonationService` y 12 tests; 361/361 |
+| 2026-11-30 | F3-T5 | Completada | agente | `8bc3fc7` | Vistas CU-14, sidebar Circulación, títulos/breadcrumbs; Playwright 17/17; 361/361 |
+| 2026-11-30 | F3-T6 | Completada | agente | `bac0d2d` | FK `book_copies.donation_id`, backfill idempotente y relación `donation()`; 1 fila sin mapear |
+| 2026-11-30 | F3-T7 | Completada | agente | `812f218` | 29 tests de CU-14, filtros, permisos y vínculo; suite 372/372, 1048 aserciones |
+| 2026-11-30 | F3 | Fase cerrada / G3 | agente | `fase-3-cierre.md` | G3 APROBADO CON OBSERVACIONES: PostgreSQL no disponible en el host, regla RF-12 pendiente de UI |
+| 2026-11-30 | G3 | PostgreSQL verificado / gate aprobado | agente | `f4e20e0` | 17.12 en Clementine; migraciones, 10/10 constraints, backfill y suite 372/372; fixes de portabilidad F1/circulación |
+| 2026-11-30 | H1 | RF-12: ejemplares ↔ donaciones aceptadas | agente | `a9de26d` | selector en create/edit, `Rule::exists` restringido, procedencia en ficha; 6 tests nuevos |
+| 2026-11-30 | H2 | Auditoría de donaciones del legado | agente | `2fe7402` | comando `donations:audit-legacy`, export CSV y `--fail-on-findings`; 4 tests |
+| 2026-11-30 | H3 | Playwright visual final P0 | agente | `c4acd35` | 361 comprobaciones, 0 fallos; 4 hex tokenizados; 3 títulos alineados; capturas versionadas |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

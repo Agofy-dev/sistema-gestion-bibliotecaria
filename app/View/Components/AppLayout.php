@@ -34,9 +34,9 @@ class AppLayout extends Component
         'authors.edit' => 'Editar autor',
 
         'book-copies.index' => 'Gestión de Ejemplares',
-        'book-copies.create' => 'Crear Nuevo Ejemplar',
+        'book-copies.create' => 'Registrar ejemplar',
         'book-copies.show' => 'Detalle del Ejemplar',
-        'book-copies.edit' => 'Editar Ejemplar',
+        'book-copies.edit' => 'Editar ejemplar',
 
         'book-categories.index' => 'Gestión de Categorías',
         'book-categories.create' => 'Crear Nueva Categoría',
@@ -51,6 +51,10 @@ class AppLayout extends Component
         'transactions.index' => 'Transacciones',
         'transactions.create' => 'Registrar Transacción',
         'transactions.show' => 'Detalle de la Transacción',
+
+        'donations.index' => 'Gestión de donaciones',
+        'donations.create' => 'Registrar donación',
+        'donations.show' => 'Detalle de la donación',
 
         'fines.index' => 'Sanciones',
         'fines.create' => 'Crear Nueva Sanción',
@@ -71,11 +75,11 @@ class AppLayout extends Component
         'users.create' => 'Crear Nuevo Usuario',
         'users.edit' => 'Editar Usuario',
 
-        'roles.index' => 'Gestión de Roles',
+        'roles.index' => 'Roles del sistema',
         'roles.create' => 'Crear Nuevo Rol',
         'roles.edit' => 'Editar Rol',
 
-        'permissions.index' => 'Gestión de Permisos',
+        'permissions.index' => 'Catálogo de permisos',
         'permissions.create' => 'Crear Nuevo Permiso',
         'permissions.edit' => 'Editar Permiso',
 
@@ -97,6 +101,7 @@ class AppLayout extends Component
         'book-categories.' => ['section' => 'Acervo y catálogo', 'index' => 'book-categories.index', 'label' => 'Categorías'],
         'book-collections.' => ['section' => 'Acervo y catálogo', 'index' => 'book-collections.index', 'label' => 'Colecciones'],
         'transactions.' => ['section' => 'Circulación', 'index' => 'transactions.index', 'label' => 'Transacciones'],
+        'donations.' => ['section' => 'Circulación', 'index' => 'donations.index', 'label' => 'Donaciones'],
         'fines.' => ['section' => 'Circulación', 'index' => 'fines.index', 'label' => 'Sanciones'],
         'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
         'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],

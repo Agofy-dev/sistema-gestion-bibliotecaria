@@ -67,7 +67,7 @@ class TransactionController extends Controller implements HasMiddleware
     // Formulario de creación de transacción
     public function create(): View
     {
-        $users = User::orderBy('name')->get();
+        $users = User::orderBy('first_name')->get();
         $donors = Donor::orderBy('name')->get();
         $copies = $this->loans->availableCopies();
 

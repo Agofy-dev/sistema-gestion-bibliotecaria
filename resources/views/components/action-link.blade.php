@@ -30,7 +30,7 @@
     $variants = [
         'view' => 'border-line-strong bg-parchment text-coffee hover:border-coffee hover:bg-surface-muted focus-visible:ring-coffee',
         'edit' => 'border-line-strong bg-paper text-primary hover:bg-surface-muted focus-visible:ring-primary',
-        'delete' => 'border-[#f5b5b5] bg-[#fde8e8] text-[#7f1d1d] hover:bg-red-100 focus-visible:ring-[#7f1d1d]',
+        'delete' => 'border-danger-line bg-danger-soft text-danger hover:bg-red-100 focus-visible:ring-danger',
     ];
 
     $classes = $base.' '.($variants[$variant] ?? $variants['view']);

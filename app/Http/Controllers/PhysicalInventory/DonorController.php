@@ -5,36 +5,46 @@ declare(strict_types=1);
 namespace App\Http\Controllers\PhysicalInventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PhysicalInventory\IndexDonorRequest;
 use App\Http\Requests\PhysicalInventory\StoreDonorRequest;
 use App\Http\Requests\PhysicalInventory\UpdateDonorRequest;
 use App\Models\Donor;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\PhysicalInventory\IndexDonorRequest;
-use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class DonorController extends Controller
 {
-    // Read: getAll() -> Lista paginada de donantes con búsqueda opcional (?search=...)
+    /**
+     * Lista paginada de donantes con búsqueda y filtro por tipo.
+     */
     public function index(IndexDonorRequest $request): View
     {
-        $search = trim((string) $request->validated('search') ?? '');
+        $search = trim((string) ($request->validated('search') ?? ''));
+        $donorType = (string) ($request->validated('donor_type') ?? '');
 
-        $donors = $this->filteredQuery($search)
+        $donors = Donor::query()
+            ->search($search)
+            ->byType($donorType)
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('donors.index', compact('donors', 'search'));
+        return view('donors.index', [
+            'donors' => $donors,
+            'search' => $search,
+            'donorType' => $donorType,
+            'donorTypes' => Donor::types(),
+        ]);
     }
 
-    // Formulario de creación
     public function create(): View
     {
-        return view('donors.create');
+        return view('donors.create', [
+            'donorTypes' => Donor::types(),
+        ]);
     }
 
-    // Create: create($datos) -> Guardar nuevo donante
     public function store(StoreDonorRequest $request): RedirectResponse
     {
         Donor::create($request->validated());
@@ -42,19 +52,19 @@ class DonorController extends Controller
         return redirect()->route('donors.index')->with('success', 'Donante creado exitosamente.');
     }
 
-    // Read: getById($id) -> Detalle del donante
     public function show(Donor $donor): View
     {
         return view('donors.show', compact('donor'));
     }
 
-    // Formulario de edición: getById($id)
     public function edit(Donor $donor): View
     {
-        return view('donors.edit', compact('donor'));
+        return view('donors.edit', [
+            'donor' => $donor,
+            'donorTypes' => Donor::types(),
+        ]);
     }
 
-    // Update: update($id, $datos) -> Actualizar donante
     public function update(UpdateDonorRequest $request, Donor $donor): RedirectResponse
     {
         $donor->update($request->validated());
@@ -62,7 +72,6 @@ class DonorController extends Controller
         return redirect()->route('donors.index')->with('success', 'Donante actualizado correctamente.');
     }
 
-    // Delete: delete($id) -> Eliminar donante (soft delete)
     public function destroy(Donor $donor): RedirectResponse
     {
         $donor->delete();
@@ -71,24 +80,10 @@ class DonorController extends Controller
     }
 
     /**
-     * Construye la consulta base con filtro de búsqueda opcional.
-     *
-     * Usa LOWER() + LIKE escapando comodines para un comportamiento
-     * insensible a mayúsculas idéntico en PostgreSQL y SQLite
-     * (LIKE es sensible a mayúsculas en PostgreSQL).
-     *
-     * @return \Illuminate\Database\Eloquent\Builder<Donor>
+     * @return Builder<Donor>
      */
-    protected function filteredQuery(string $search): \Illuminate\Database\Eloquent\Builder
+    protected function filteredQuery(string $search): Builder
     {
-        $query = Donor::query();
-
-        if ($search === '') {
-            return $query;
-        }
-
-        $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
-
-        return $query->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern]);
+        return Donor::query()->search($search);
     }
 }

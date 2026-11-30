@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Donation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,6 +25,16 @@ class BookCopyFactory extends Factory
             'operational_status' => BookCopy::STATUS_ACTIVO,
             'barcode' => fake()->unique()->bothify('BC-########'),
         ];
+    }
+
+    /**
+     * Indicate that the copy entered through a donation.
+     */
+    public function fromDonation(Donation $donation): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'donation_id' => $donation->id,
+        ]);
     }
 
     /**
