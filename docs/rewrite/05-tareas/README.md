@@ -167,7 +167,7 @@ Detalle: [fase-7-limpieza-y-cierre.md](fase-7-limpieza-y-cierre.md)
 
 - [x] **F7-T1** · Retirar `locations` y `book_cases` (modelos, rutas, vistas, permisos) — deps: G6 · `0c371bb`
 - [x] **F7-T2** · Retirar modelos y recursos del legado — deps: G6 · `d391d9d`
-- [ ] **F7-T3** · `CHECK` de dominios e integridad referencial — deps: F7-T1, F7-T2
+- [~] **F7-T3** · `CHECK` de dominios e integridad referencial — deps: F7-T1, F7-T2 · @agente 2026-11-30
 - [ ] **F7-T4** · Suite completa y cobertura de las 13 RN — deps: F7-T3
 - [ ] **F7-T5** · Regenerar diagramas y actualizar documentación — deps: F7-T4
 - [ ] **F7-T6** · Auditoría final esquema ↔ diccionario — deps: F7-T5
