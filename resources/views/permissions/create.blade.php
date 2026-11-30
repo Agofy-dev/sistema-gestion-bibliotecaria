@@ -1,38 +1,44 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <div class="bg-[#faf6ee] p-8 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div class="mb-6 border-b border-[#e2dcce] pb-4">
-                    <h2 class="text-2xl font-bold text-[#373222] font-serif">
-                        Crear Nuevo Permiso
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Defina un permiso indicando el módulo y la acción a la que corresponde.
-                    </p>
-                </div>
+            <x-page-header
+                eyebrow="Administración"
+                title="Crear Nuevo Permiso"
+                description="Defina un permiso indicando el módulo y la acción a la que corresponde.">
+                <x-slot:breadcrumb>
+                    <a href="{{ route('permissions.index') }}"
+                        class="inline-flex items-center gap-1.5 text-muted transition-colors duration-150 hover:text-coffee">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Volver a la gestión de permisos
+                    </a>
+                </x-slot:breadcrumb>
+            </x-page-header>
 
+            <x-panel :padded="false" class="p-6 sm:p-8">
                 <form method="POST" action="{{ route('permissions.store') }}" class="space-y-6">
                     @csrf
 
                     <div>
-                        <label for="name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Nombre *</label>
+                        <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Nombre *</label>
                         <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus placeholder="ej: Crear libro" />
                         <x-input-error :messages="$errors->get('name')" class="mt-2" />
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="module" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Módulo *</label>
+                            <label for="module" class="block text-xs font-bold uppercase tracking-wider text-coffee">Módulo *</label>
                             <x-text-input id="module" name="module" type="text" value="{{ old('module') }}" class="mt-1 block w-full" required placeholder="ej: books" />
-                            <p class="text-xs text-[#7c735a] mt-1">Nombre del módulo al que corresponde este permiso. Ejemplo: <code>books</code>, <code>authors</code>.</p>
+                            <p class="mt-1 text-xs text-muted">Nombre del módulo al que corresponde este permiso. Ejemplo: <code>books</code>, <code>authors</code>.</p>
                             <x-input-error :messages="$errors->get('module')" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="action" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Acción *</label>
+                            <label for="action" class="block text-xs font-bold uppercase tracking-wider text-coffee">Acción *</label>
                             <select id="action" name="action" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
+                                class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                                 <option value="create" {{ old('action') == 'create' ? 'selected' : '' }}>Crear (create)</option>
                                 <option value="read" {{ old('action') == 'read' ? 'selected' : '' }}>Leer (read)</option>
                                 <option value="update" {{ old('action') == 'update' ? 'selected' : '' }}>Actualizar (update)</option>
@@ -42,33 +48,33 @@
                         </div>
                     </div>
 
-                    <!-- Info Banner -->
-                    <div class="p-4 bg-[#f0ebe1] rounded-md border border-[#e2dcce]">
-                        <div class="flex items-start space-x-3">
-                            <svg class="w-5 h-5 text-[#5c3e21] mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    {{-- Nota informativa --}}
+                    <div class="rounded-md border border-line bg-guest-parchment p-4">
+                        <div class="flex items-start gap-3">
+                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <div class="text-xs text-[#6b634b]">
-                                <p class="font-semibold text-[#4a432e]">Nota importante</p>
-                                <p class="mt-1">Crear un permiso no lo asigna a ningún rol automáticamente. Después de crearlo, vaya a <strong>Roles</strong> para asignarlo al(los) rol(es) correspondiente(s).</p>
+                            <div class="text-xs text-muted">
+                                <p class="font-semibold text-ink">Nota importante</p>
+                                <p class="mt-1">Crear un permiso no lo asigna a ningún rol automáticamente. Después de crearlo, vaya a <strong class="font-semibold text-ink">Roles</strong> para asignarlo al(los) rol(es) correspondiente(s).</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Botones -->
-                    <div class="flex items-center justify-end space-x-4 pt-4 border-t border-[#e2dcce]">
+                    {{-- Botones --}}
+                    <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('permissions.index') }}"
-                            class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-guest-parchment hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 
                         <button type="submit"
-                                class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">
+                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                             Guardar Permiso
                         </button>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
         </div>
     </div>
