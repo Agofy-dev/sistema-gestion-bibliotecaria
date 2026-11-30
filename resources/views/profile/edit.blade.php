@@ -1,12 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-[#373222] leading-tight font-serif">
-            {{ __('Perfil') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12 bg-[#f7f5f0]">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
             @if (session('success'))
                 <x-alert type="success" :message="session('success')" />
             @endif
@@ -15,29 +9,35 @@
                 <x-alert type="error" :message="session('error')" />
             @endif
 
-            <div class="p-4 sm:p-8 bg-[#faf6ee] shadow border border-[#e2dcce] sm:rounded-lg">
+            <x-page-header
+                eyebrow="Cuenta"
+                title="Perfil"
+                description="Consulte y actualice sus datos personales, contraseña y preferencias de seguridad."
+            />
+
+            <x-panel>
                 <div class="max-w-xl">
                     @include('profile.partials.show-profile-information')
                 </div>
-            </div>
+            </x-panel>
 
-            <div class="p-4 sm:p-8 bg-[#faf6ee] shadow border border-[#e2dcce] sm:rounded-lg">
+            <x-panel>
                 <div class="max-w-xl">
                     @include('profile.partials.update-profile-information-form')
                 </div>
-            </div>
+            </x-panel>
 
-            <div class="p-4 sm:p-8 bg-[#faf6ee] shadow border border-[#e2dcce] sm:rounded-lg">
+            <x-panel>
                 <div class="max-w-xl">
                     @include('profile.partials.update-password-form')
                 </div>
-            </div>
+            </x-panel>
 
-            <div class="p-4 sm:p-8 bg-[#faf6ee] shadow border border-[#e2dcce] sm:rounded-lg">
+            <x-panel>
                 <div class="max-w-xl">
                     @include('profile.partials.delete-user-form')
                 </div>
-            </div>
+            </x-panel>
         </div>
     </div>
 </x-app-layout>

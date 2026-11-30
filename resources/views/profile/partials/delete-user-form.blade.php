@@ -1,10 +1,10 @@
 <section class="space-y-6">
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-lg font-medium font-serif text-ink">
             {{ __('Eliminar cuenta') }}
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-muted">
             {{ __('Una vez que se elimine su cuenta, todos sus recursos y datos se borrarán de forma permanente. Antes de eliminarla, descargue cualquier información que desee conservar.') }}
         </p>
     </header>
@@ -19,11 +19,11 @@
             @csrf
             @method('delete')
 
-            <h2 class="text-lg font-medium text-gray-900">
+            <h2 class="text-lg font-medium font-serif text-ink">
                 {{ __('¿Estás seguro de que quieres eliminar tu cuenta?') }}
             </h2>
 
-            <p class="mt-1 text-sm text-gray-600">
+            <p class="mt-1 text-sm text-muted">
                 {{ __('Una vez que se elimine su cuenta, todos sus recursos y datos se borrarán de forma permanente. Por favor, ingrese su contraseña para confirmar que desea eliminar permanentemente su cuenta.') }}
             </p>
 
