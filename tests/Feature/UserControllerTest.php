@@ -109,7 +109,7 @@ class UserControllerTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'email' => 'nuevo@example.com',
-            'cedula' => '99999999',
+            'identification_number' => '99999999',
             'role_id' => $this->lectorRole->id,
         ]);
     }
@@ -162,7 +162,7 @@ class UserControllerTest extends TestCase
             ->assertRedirect('/users')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('users', ['id' => $target->id, 'name' => 'Modificado', 'role_id' => $this->adminRole->id]);
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'first_name' => 'Modificado', 'role_id' => $this->adminRole->id]);
     }
 
     public function test_super_admin_can_soft_delete_a_user(): void

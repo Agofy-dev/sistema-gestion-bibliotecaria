@@ -33,7 +33,7 @@ class UpdateUserRequest extends FormRequest
             'second_name' => ['nullable', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'second_last_name' => ['nullable', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'cedula')->ignore($this->route('user')->id)->withoutTrashed()],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'identification_number')->ignore($this->route('user')->id)->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user')->id)->withoutTrashed()],
             'password' => ['nullable', 'string', 'confirmed', 'min:8'],

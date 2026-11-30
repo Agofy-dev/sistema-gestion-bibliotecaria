@@ -25,12 +25,11 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->firstName(),
-            'second_name' => fake()->optional()->firstName() ?? '',
-            'last_name' => fake()->lastName(),
-            'second_last_name' => fake()->optional()->lastName() ?? '',
-            'cedula' => fake()->unique()->numerify('V-########'),
-            'telefono' => fake()->unique()->numerify('0412#######'),
+            'first_name' => fake()->firstName(),
+            'middle_name' => fake()->optional()->firstName(),
+            'first_surname' => fake()->lastName(),
+            'second_surname' => fake()->optional()->lastName(),
+            'identification_number' => fake()->unique()->numerify('V-########'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= 'password',

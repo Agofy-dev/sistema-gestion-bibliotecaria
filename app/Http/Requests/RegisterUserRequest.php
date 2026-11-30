@@ -33,7 +33,7 @@ class RegisterUserRequest extends FormRequest
             'second_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'second_last_name' => ['required', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'cedula')->withoutTrashed()],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'identification_number')->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->withoutTrashed()],
             'password' => ['required', 'confirmed', 'min:8'],

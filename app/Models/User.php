@@ -28,7 +28,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'role_id', 'suspended_until'])
+            ->logOnly(['first_name', 'middle_name', 'first_surname', 'second_surname', 'email', 'role_id', 'suspended_until'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -36,19 +36,29 @@ class User extends Authenticatable
     /**
      * Atributos asignables de forma masiva.
      *
+     * Los alias `name`, `second_name`, `last_name`, `second_last_name`,
+     * `cedula` y `telefono` se conservan solo durante F1 para no romper las
+     * vistas y requests existentes; F1-T6 los retira.
+     *
      * @var array<int, string>
      */
     protected $fillable = [
+        'first_name',
+        'middle_name',
+        'first_surname',
+        'second_surname',
+        'identification_number',
+        'email',
+        'password',
+        'role_id',
+        'suspended_until',
+        // Alias transitorios (F1-T6 los elimina).
         'name',
         'second_name',
         'last_name',
         'second_last_name',
         'cedula',
         'telefono',
-        'email',
-        'password',
-        'role_id',
-        'suspended_until',
     ];
 
     /**
@@ -90,7 +100,58 @@ class User extends Authenticatable
     protected function fullName(): Attribute
     {
         return Attribute::make(
-            get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->name} {$this->second_name} {$this->last_name} {$this->second_last_name}"))
+            get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->first_name} {$this->middle_name} {$this->first_surname} {$this->second_surname}"))
+        );
+    }
+
+    /**
+     * Alias transitorios de los nombres antiguos (se retiran en F1-T6).
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->first_name,
+            set: fn (?string $value): array => ['first_name' => $value],
+        );
+    }
+
+    protected function secondName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->middle_name,
+            set: fn (?string $value): array => ['middle_name' => $value],
+        );
+    }
+
+    protected function lastName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->first_surname,
+            set: fn (?string $value): array => ['first_surname' => $value],
+        );
+    }
+
+    protected function secondLastName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->second_surname,
+            set: fn (?string $value): array => ['second_surname' => $value],
+        );
+    }
+
+    protected function cedula(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->identification_number,
+            set: fn (?string $value): array => ['identification_number' => $value],
+        );
+    }
+
+    protected function telefono(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => null,
+            set: fn (): array => [],
         );
     }
 

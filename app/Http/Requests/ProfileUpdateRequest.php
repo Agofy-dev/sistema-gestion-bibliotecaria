@@ -34,7 +34,7 @@ class ProfileUpdateRequest extends FormRequest
             'second_name' => ['nullable', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'second_last_name' => ['nullable', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'cedula')->ignore($this->user()->id)->withoutTrashed()],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('users', 'identification_number')->ignore($this->user()->id)->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
         ];
