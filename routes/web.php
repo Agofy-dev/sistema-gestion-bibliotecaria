@@ -15,6 +15,7 @@ use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\Sanctions\IncidentController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -135,6 +136,23 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('donations/{donation}/decide', [DonationController::class, 'decide'])
         ->middleware('check_permission:decide_donations')
         ->name('donations.decide');
+
+    // Incidencias y sanciones (RN-10, RN-11) - solo Director
+    Route::get('incidents', [IncidentController::class, 'index'])
+        ->middleware('check_permission:manage_incidents_sanctions')
+        ->name('incidents.index');
+    Route::get('incidents/create', [IncidentController::class, 'create'])
+        ->middleware('check_permission:manage_incidents_sanctions')
+        ->name('incidents.create');
+    Route::post('incidents', [IncidentController::class, 'store'])
+        ->middleware('check_permission:manage_incidents_sanctions')
+        ->name('incidents.store');
+    Route::get('incidents/{incident}', [IncidentController::class, 'show'])
+        ->middleware('check_permission:manage_incidents_sanctions')
+        ->name('incidents.show');
+    Route::patch('incidents/{incident}/dismiss', [IncidentController::class, 'dismiss'])
+        ->middleware('check_permission:manage_incidents_sanctions')
+        ->name('incidents.dismiss');
 
     // Fines (sanciones) - convención CRUD estándar
     Route::get('fines', [FineController::class, 'index'])

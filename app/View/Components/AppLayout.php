@@ -56,6 +56,10 @@ class AppLayout extends Component
         'donations.create' => 'Registrar donación',
         'donations.show' => 'Detalle de la donación',
 
+        'incidents.index' => 'Incidencias',
+        'incidents.create' => 'Registrar incidencia',
+        'incidents.show' => 'Detalle de la incidencia',
+
         'fines.index' => 'Sanciones',
         'fines.create' => 'Crear Nueva Sanción',
         'fines.show' => 'Detalle de la Sanción',
@@ -102,6 +106,7 @@ class AppLayout extends Component
         'book-collections.' => ['section' => 'Acervo y catálogo', 'index' => 'book-collections.index', 'label' => 'Colecciones'],
         'readings.' => ['section' => 'Circulación', 'index' => 'readings.index', 'label' => 'Lecturas'],
         'donations.' => ['section' => 'Circulación', 'index' => 'donations.index', 'label' => 'Donaciones'],
+        'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
         'fines.' => ['section' => 'Circulación', 'index' => 'fines.index', 'label' => 'Sanciones'],
         'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
         'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],
