@@ -64,8 +64,6 @@
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
                                 <th scope="col" class="px-6 py-4">Nombre</th>
-                                <th scope="col" class="px-6 py-4">Código</th>
-                                <th scope="col" class="px-6 py-4">Estado</th>
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
@@ -77,14 +75,6 @@
                                     </td>
                                     <td class="px-6 py-4 font-semibold text-primary-active">
                                         {{ $author->name }}
-                                    </td>
-                                    <td class="px-6 py-4 text-sm text-coffee">
-                                        {{ $author->code }}
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-status-badge :variant="$author->status ? 'success' : 'neutral'">
-                                            {{ $author->status ? 'Activo' : 'Inactivo' }}
-                                        </x-status-badge>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
@@ -111,7 +101,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-4">
+                                    <td colspan="3" class="px-6 py-4">
                                         @if ($hasFilters)
                                             <x-empty-state
                                                 title="Sin resultados"

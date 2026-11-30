@@ -26,18 +26,8 @@
                         <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $collection->name }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $collection->code }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">
-                            @if ($collection->status)
-                                <x-status-badge variant="success" dot>Activo</x-status-badge>
-                            @else
-                                <x-status-badge variant="neutral" dot>Inactivo</x-status-badge>
-                            @endif
-                        </dd>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $collection->description ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>
@@ -58,7 +48,6 @@
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Título</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ISBN</th>
-                                <th scope="col" class="whitespace-nowrap px-4 py-3">Estado</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -68,26 +57,15 @@
                                         #{{ $book->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $book->titulo }}
+                                        {{ $book->title }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $book->isbn }}
-                                    </td>
-                                    <td class="px-4 py-3">
-                                        @php
-                                            $estadoVariant = match ($book->estado) {
-                                                \App\Models\Book::STATUS_DISPONIBLE => 'success',
-                                                \App\Models\Book::STATUS_PRESTADO => 'info',
-                                                \App\Models\Book::STATUS_RESERVADO => 'warning',
-                                                default => 'neutral',
-                                            };
-                                        @endphp
-                                        <x-status-badge :variant="$estadoVariant">{{ ucfirst($book->estado) }}</x-status-badge>
+                                        {{ $book->isbn ?? '—' }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="p-0">
+                                    <td colspan="3" class="p-0">
                                         <x-empty-state
                                             title="Esta colección aún no tiene libros asociados"
                                             description="Asigne libros a la colección desde el catálogo para verlos reflejados aquí." />

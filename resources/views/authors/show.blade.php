@@ -29,18 +29,6 @@
                         <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $author->name }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código</dt>
-                        <dd class="text-sm text-coffee sm:col-span-2">{{ $author->code }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                        <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$author->status ? 'success' : 'neutral'">
-                                {{ $author->status ? 'Activo' : 'Inactivo' }}
-                            </x-status-badge>
-                        </dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>
                         <dd class="text-sm text-muted sm:col-span-2">{{ $author->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>

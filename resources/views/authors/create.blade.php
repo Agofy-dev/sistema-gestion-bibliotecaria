@@ -21,28 +21,6 @@
                                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
                             </div>
                         </div>
-
-                        <div>
-                            <label for="code" class="block text-xs font-bold uppercase tracking-wider text-primary">Código *</label>
-                            <x-text-input id="code" name="code" type="text" value="{{ old('code') }}" class="mt-1 block w-full" required
-                                aria-describedby="code-error" aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}" />
-                            <div id="code-error">
-                                <x-input-error :messages="$errors->get('code')" class="mt-2" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="status" class="block text-xs font-bold uppercase tracking-wider text-primary">Estado *</label>
-                            <select id="status" name="status" required
-                                class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-                                aria-describedby="status-error" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}">
-                                <option value="1" {{ old('status', '1') == '1' ? 'selected' : '' }}>Activo</option>
-                                <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Inactivo</option>
-                            </select>
-                            <div id="status-error">
-                                <x-input-error :messages="$errors->get('status')" class="mt-2" />
-                            </div>
-                        </div>
                     </div>
 
                     {{-- Botones --}}

@@ -13,16 +13,18 @@ use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookCollection;
 use App\Services\BookService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
 class BookController extends Controller
 {
     public function __construct(private BookService $books)
     {
     }
-    // Read: getAll() -> Lista paginada de libros con búsqueda y filtros opcionales
+
+    // Read: getAll() -> Lista paginada de obras con búsqueda y filtros opcionales
     public function index(IndexBookRequest $request): View
     {
         $filters = $request->validated();
@@ -30,17 +32,20 @@ class BookController extends Controller
         $search = trim((string) ($filters['search'] ?? ''));
         $authorId = isset($filters['author_id']) ? (int) $filters['author_id'] : null;
         $categoryId = isset($filters['category_id']) ? (int) $filters['category_id'] : null;
-        $estado = $filters['estado'] ?? null;
+        $collectionId = isset($filters['collection_id']) ? (int) $filters['collection_id'] : null;
 
-        $books = $this->books->filteredQuery($search, $authorId, $categoryId, $estado)
+        $books = $this->books->filteredQuery($search, $authorId, $categoryId, $collectionId)
+            ->withCount('copies')
+            ->with(['authors'])
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
         $authors = Author::hydrate(Cache::remember('catalog.authors', 1800, fn (): array => Author::orderBy('name')->get()->toArray()));
         $categories = BookCategory::hydrate(Cache::remember('catalog.categories', 1800, fn (): array => BookCategory::orderBy('name')->get()->toArray()));
+        $collections = BookCollection::hydrate(Cache::remember('catalog.collections', 1800, fn (): array => BookCollection::orderBy('name')->get()->toArray()));
 
-        return view('books.index', compact('books', 'search', 'authors', 'categories', 'authorId', 'categoryId', 'estado'));
+        return view('books.index', compact('books', 'search', 'authors', 'categories', 'collections', 'authorId', 'categoryId', 'collectionId'));
     }
 
     // Formulario de creación
@@ -53,7 +58,7 @@ class BookController extends Controller
         return view('books.create', compact('authors', 'categories', 'collections'));
     }
 
-    // Create: create($datos) -> Guardar nuevo libro con sus pivotes
+    // Create: create($datos) -> Guardar nueva obra con sus pivotes
     public function store(StoreBookRequest $request): RedirectResponse
     {
         $this->books->createBook($request->validated());
@@ -61,10 +66,10 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Libro creado exitosamente.');
     }
 
-    // Read: getById($id) -> Detalle del libro con sus ejemplares
+    // Read: getById($id) -> Detalle de la obra con sus ejemplares
     public function show(Book $book): View
     {
-        $book->load(['authors', 'categories', 'collection'])->loadCount('copies');
+        $book->load(['authors', 'categories', 'collections'])->loadCount('copies');
 
         $copies = $book->copies()->orderBy('id', 'desc')->paginate(10);
 
@@ -74,7 +79,7 @@ class BookController extends Controller
     // Formulario de edición: getById($id)
     public function edit(Book $book): View
     {
-        $book->load(['authors', 'categories']);
+        $book->load(['authors', 'categories', 'collections']);
 
         $authors = Author::hydrate(Cache::remember('catalog.authors', 1800, fn (): array => Author::orderBy('name')->get()->toArray()));
         $categories = BookCategory::hydrate(Cache::remember('catalog.categories', 1800, fn (): array => BookCategory::orderBy('name')->get()->toArray()));
@@ -83,7 +88,7 @@ class BookController extends Controller
         return view('books.edit', compact('book', 'authors', 'categories', 'collections'));
     }
 
-    // Update: update($id, $datos) -> Actualizar libro con sus pivotes
+    // Update: update($id, $datos) -> Actualizar obra con sus pivotes
     public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
         $this->books->updateBook($book, $request->validated());
@@ -91,7 +96,7 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Libro actualizado correctamente.');
     }
 
-    // Delete: delete($id) -> Eliminar libro (soft delete)
+    // Delete: delete($id) -> Eliminar obra (soft delete)
     public function destroy(Book $book): RedirectResponse
     {
         $book->delete();
@@ -102,10 +107,10 @@ class BookController extends Controller
     /**
      * Compatibilidad: delega al servicio (lógica en BookService).
      *
-     * @return \Illuminate\Database\Eloquent\Builder<Book>
+     * @return Builder<Book>
      */
-    protected function filteredQuery(string $search, ?int $authorId = null, ?int $categoryId = null, ?string $estado = null): \Illuminate\Database\Eloquent\Builder
+    protected function filteredQuery(string $search, ?int $authorId = null, ?int $categoryId = null, ?int $collectionId = null): Builder
     {
-        return $this->books->filteredQuery($search, $authorId, $categoryId, $estado);
+        return $this->books->filteredQuery($search, $authorId, $categoryId, $collectionId);
     }
 }

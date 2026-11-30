@@ -25,18 +25,8 @@
                         <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $category->name }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Código</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $category->code }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">
-                            @if ($category->status)
-                                <x-status-badge variant="success" dot>Activo</x-status-badge>
-                            @else
-                                <x-status-badge variant="neutral" dot>Inactivo</x-status-badge>
-                            @endif
-                        </dd>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $category->description ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>

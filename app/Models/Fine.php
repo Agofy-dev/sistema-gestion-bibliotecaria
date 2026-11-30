@@ -120,7 +120,7 @@ class Fine extends Model
     }
 
     /**
-     * Búsqueda por usuario (nombre/email), motivo y ejemplar (cota/barcode).
+     * Búsqueda por usuario (nombre/email), motivo y ejemplar (barcode).
      * Portable a SQLite en tests usando LOWER() + LIKE con ESCAPE.
      */
     public function scopeSearch(Builder $query, ?string $search): Builder
@@ -139,8 +139,7 @@ class Fine extends Model
                         ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$pattern]);
                 })
                 ->orWhereHas('bookCopy', function (Builder $copyQuery) use ($pattern): void {
-                    $copyQuery->whereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
-                        ->orWhereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern]);
+                    $copyQuery->whereRaw("LOWER(barcode) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
         });
     }

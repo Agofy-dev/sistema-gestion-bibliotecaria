@@ -1,21 +1,19 @@
 <x-app-layout>
     @php
-        $estadoVariants = [
-            'disponible' => 'success',
-            'prestado' => 'warning',
-            'reservado' => 'info',
-            'inactivo' => 'neutral',
+        $statusVariants = [
+            \App\Models\BookCopy::STATUS_ACTIVO => 'success',
+            \App\Models\BookCopy::STATUS_PERDIDO => 'danger',
+            \App\Models\BookCopy::STATUS_DE_BAJA => 'neutral',
         ];
     @endphp
 
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            {{-- Encabezado de la página --}}
             <x-page-header
                 eyebrow="Acervo y catálogo"
                 title="Detalle del libro"
-                description="Información registrada del libro en la biblioteca.">
+                description="Ficha bibliográfica registrada en la biblioteca.">
 
                 @if (Auth::user()->hasPermission('manage_books'))
                     @slot('actions')
@@ -27,23 +25,47 @@
                 @endif
             </x-page-header>
 
-            {{-- Ficha del libro --}}
             <x-panel
-                :title="$book->titulo"
+                :title="$book->title"
                 :description="'Libro #'.$book->id.' · '.$book->copies_count.' '.($book->copies_count === 1 ? 'ejemplar registrado' : 'ejemplares registrados')"
                 :padded="false">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Título</dt>
-                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $book->titulo }}</dd>
+                        <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $book->title }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">ISBN</dt>
-                        <dd class="text-sm text-coffee sm:col-span-2">{{ $book->isbn }}</dd>
+                        <dd class="text-sm text-coffee sm:col-span-2">{{ $book->isbn ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->descripcion ?? '—' }}</dd>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Edición</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->edition ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Publicación</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">
+                            {{ $book->publication_city ?? '—' }}
+                            @if ($book->publisher)
+                                · {{ $book->publisher }}
+                            @endif
+                            @if ($book->publication_year)
+                                · {{ $book->publication_year }}
+                            @endif
+                        </dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Páginas / Tomo</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">
+                            {{ $book->page_count ?? '—' }}
+                            @if ($book->volume)
+                                · {{ $book->volume }}
+                            @endif
+                        </dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Dewey / Cutter</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->dewey_cutter ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Autores</dt>
@@ -58,20 +80,14 @@
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Colección</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->collection?->name ?? '—' }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Stock</dt>
-                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->stock }}</dd>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
-                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                        <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$estadoVariants[$book->estado] ?? 'neutral'">
-                                {{ ucfirst($book->estado) }}
-                            </x-status-badge>
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Colecciones</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">
+                            {{ $book->collections->isNotEmpty() ? $book->collections->pluck('name')->join(', ') : '—' }}
                         </dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Observaciones</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $book->observations ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>
@@ -84,17 +100,16 @@
                 </dl>
             </x-panel>
 
-            {{-- Ejemplares asociados --}}
             <x-panel :title="'Ejemplares asociados ('.$book->copies_count.')'" :padded="false">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-ink">
-                        <caption class="sr-only">Ejemplares físicos asociados a este libro</caption>
+                        <caption class="sr-only">Ejemplares físicos asociados a esta obra</caption>
                         <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
-                                <th scope="col" class="px-6 py-4">Cota</th>
                                 <th scope="col" class="px-6 py-4">Código de barras</th>
-                                <th scope="col" class="px-6 py-4">Estante</th>
+                                <th scope="col" class="px-6 py-4">Restringido</th>
+                                <th scope="col" class="px-6 py-4">Estado operativo</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -103,14 +118,18 @@
                                     <td class="px-6 py-4 font-bold text-coffee">
                                         #{{ $copy->id }}
                                     </td>
-                                    <td class="px-6 py-4 font-semibold text-primary-active">
-                                        {{ $copy->cota }}
-                                    </td>
                                     <td class="px-6 py-4 text-sm text-coffee">
                                         {{ $copy->barcode }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-ink">
-                                        {{ $copy->bookCase?->name ?? '—' }}
+                                    <td class="px-6 py-4">
+                                        <x-status-badge :variant="$copy->is_restricted ? 'warning' : 'neutral'">
+                                            {{ $copy->is_restricted ? 'Sí' : 'No' }}
+                                        </x-status-badge>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <x-status-badge :variant="$statusVariants[$copy->operational_status] ?? 'neutral'">
+                                            {{ $copy->operational_status }}
+                                        </x-status-badge>
                                     </td>
                                 </tr>
                             @empty
@@ -127,7 +146,6 @@
                 </div>
             </x-panel>
 
-            {{-- Paginación de ejemplares --}}
             @if($copies->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
                     {{ $copies->links() }}

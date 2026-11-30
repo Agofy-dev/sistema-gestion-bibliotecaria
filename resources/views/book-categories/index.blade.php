@@ -31,7 +31,7 @@
                 <form action="{{ route('book-categories.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
                     <label for="book-categories-search" class="sr-only">Buscar categorías</label>
                     <input id="book-categories-search" type="text" name="search" value="{{ $search ?? request('search') }}"
-                           placeholder="Buscar por nombre o código..."
+                           placeholder="Buscar por nombre..."
                            class="w-full flex-1 rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                     <div class="flex gap-2">
                         <button type="submit"
@@ -55,8 +55,7 @@
                             <tr>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Nombre</th>
-                                <th scope="col" class="whitespace-nowrap px-4 py-3">Código</th>
-                                <th scope="col" class="whitespace-nowrap px-4 py-3">Estado</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Descripción</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">Acciones</th>
                             </tr>
                         </thead>
@@ -70,14 +69,7 @@
                                         {{ $category->name }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $category->code }}
-                                    </td>
-                                    <td class="px-4 py-3">
-                                        @if ($category->status)
-                                            <x-status-badge variant="success" dot>Activo</x-status-badge>
-                                        @else
-                                            <x-status-badge variant="neutral" dot>Inactivo</x-status-badge>
-                                        @endif
+                                        {{ $category->description ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
@@ -96,7 +88,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="p-0">
+                                    <td colspan="4" class="p-0">
                                         @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
                                             <x-empty-state
                                                 title="Sin categorías para esta búsqueda"
