@@ -54,17 +54,14 @@
                                     return;
                                 }
 
-                                const first = items[0];
-                                const last = items[items.length - 1];
                                 const active = document.activeElement;
+                                const currentIndex = items.indexOf(active);
+                                const nextIndex = event.shiftKey
+                                    ? (currentIndex <= 0 ? items.length - 1 : currentIndex - 1)
+                                    : (currentIndex < 0 ? 0 : (currentIndex + 1) % items.length);
 
-                                if (event.shiftKey && (active === first || active === dialog || ! dialog.contains(active))) {
-                                    event.preventDefault();
-                                    last.focus();
-                                } else if (! event.shiftKey && (active === last || active === dialog || ! dialog.contains(active))) {
-                                    event.preventDefault();
-                                    first.focus();
-                                }
+                                event.preventDefault();
+                                items[nextIndex].focus();
                             },
                             hideBackground(dialog) {
                                 if (this.backgroundHidden.length > 0) {
