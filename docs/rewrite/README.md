@@ -2,8 +2,8 @@
 
 > **Audiencia:** agentes de IA (y humanos) que van a ejecutar la convergencia del
 > código actual hacia los diagramas y la normativa vigente del sistema.
-> **Estado:** implementación en curso (F6 cerrada; siguiente F7).
-> **Fecha de este corpus:** 29 de noviembre de 2026.
+> **Estado:** rewrite completo (F0–F7 ejecutadas; cierre en revisión).
+> **Fecha de este corpus:** 29 de noviembre de 2026 (actualizado 2026-11-30).
 > **Dueño del proyecto:** persona que spawnea los agentes. Este README es el
 > punto de entrada obligatorio de cada sesión.
 
@@ -114,10 +114,12 @@ Ver [`08`](08-linea-base-ui.md).
 | 4 | Lecturas e inspecciones | 9 | 9 | RN-01…RN-06 demostradas con tests |
 | 5 | Incidencias y sanciones | 10 | 10 | RN-10/RN-11 demostradas con tests |
 | 6 | Reportes, historial y lector | 6 | 6 | CU-04/05/07/18/19 operables |
-| 7 | Limpieza y cierre | 6 | 0 | Auditoría contra diccionario sin diferencias |
+| 7 | Limpieza y cierre | 6 | 6 | Auditoría contra diccionario sin diferencias |
 
-**Total: 56 tareas.** Estimación agregada: 30–40 jornadas-equivalentes; con
-agentes, el cuello de botella es la revisión humana entre fases.
+**Total: 56 tareas, 56 completadas.** El esquema final coincide con el
+diccionario salvo las extensiones D1/D2 del ADR-0001; la evidencia está en
+[`informes/schema-final.sql`](informes/schema-final.sql) y
+[`informes/auditoria-final.md`](informes/auditoria-final.md).
 
 ---
 

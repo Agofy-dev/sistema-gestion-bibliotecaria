@@ -4,11 +4,27 @@
 > ER lógico v1.0.1**, con el detalle de columnas del
 > [diccionario de datos](normativa/diccionario-de-datos.md).
 > Referencia obligatoria para F1–F5.
->
-> **Actualización F1 (2026-11-29):** `users`, `roles`, `permissions` y
-> `role_permissions` ya están alineados (`4d6e43a`, `853c241`). Las secciones
-> 3.1–3.4 se conservan como registro de la brecha inicial; el resto sigue
-> vigente hasta F2–F5.
+
+## 0. Estado final (2026-11-30 · cierre F7)
+
+**Brecha cerrada.** El esquema final coincide con el diccionario salvo las
+extensiones aprobadas en el ADR-0001:
+
+- **21/21 tablas** del modelo, sin tablas ausentes ni sobrantes.
+- **3/3 vistas**: `v_valid_inspections`, `v_book_copy_status`,
+  `v_active_restrictions` (la primera se completó en F7-T5).
+- **11/11 `CHECK`** de dominio y las reglas condicionales (F7-T3).
+- **0 columnas pendientes**; sólo se conservan `deleted_at` (D1),
+  `books.imagen_portada` y `book_copies.barcode` (D2).
+- `users.suspended_until`, transitoria hasta F5, se retiró en F7-T5.
+
+Evidencia: [`schema-final.sql`](informes/schema-final.sql) (pg_dump de
+PostgreSQL 17.12), `SchemaAlignmentTest` (F7-T6) y
+[`auditoria-final.md`](informes/auditoria-final.md).
+
+> Las secciones 2–6 conservan el **diagnóstico inicial** y se leen como
+> historia del rewrite; los estados por tarea indican cuándo se cerró cada
+> brecha.
 
 ---
 
@@ -25,18 +41,25 @@ comparte, `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`,
 
 ## 2. Resumen
 
-| Métrica | Objetivo | Actual | Cobertura |
+| Métrica | Objetivo | Actual (cierre F7) | Cobertura |
 |---|---|---|---|
-| Tablas del modelo | 21 | 12 nombres exactos + `fines` (sustituto) | 13/21 |
-| Tablas ausentes | — | `donations`, `book_book_collection`, `readings`, `inspections`, `incidents`, `sanction_rules`, `sanction_rule_permissions`, `sanction_permissions` | 8 |
-| Tablas sobrantes | — | `locations`, `book_cases`, `loans`, `reservations`, `transactions`, `transaction_details` | 6 |
-| Vistas derivadas | 3 | 0 | 0/3 |
-| Columnas alineadas exactamente | — | 0 tablas con el 100 % | — |
+| Tablas del modelo | 21 | 21 | 21/21 |
+| Tablas ausentes | — | 0 | — |
+| Tablas sobrantes | — | 0 (legado retirado en F7-T1/T2) | — |
+| Vistas derivadas | 3 | 3 | 3/3 |
+| Columnas alineadas exactamente | 21 | 21 (con D1/D2) | 21/21 |
 | `CHECK` de dominio | 11 | 11 (F7-T3) | 11/11 |
 
-Ninguna tabla coincide columna por columna. Las más cercanas son `authors`,
-`book_categories` y `book_collections` (solo sobran `code`, `status`,
-`deleted_at`).
+La tabla siguiente es el diagnóstico inicial (pre-rewrite) y se conserva como
+registro histórico:
+
+| Métrica inicial | Valor |
+|---|---|
+| Tablas del modelo | 12 nombres exactos + `fines` (sustituto) → 13/21 |
+| Tablas ausentes | 8 |
+| Tablas sobrantes | 6 |
+| Vistas derivadas | 0/3 |
+| Columnas alineadas | 0 tablas con el 100 % |
 
 ## 3. Comparación tabla por tabla
 
@@ -207,10 +230,12 @@ Leyenda: ✅ alineada · 🟡 existe, estructura distinta · ❌ ausente · ➕ 
 | `v_book_copy_status` | Condición física + disponibilidad derivadas: `operational_status = ACTIVO`, sin lectura activa y última inspección válida en BUENAS_CONDICIONES | F4-T3 |
 | `v_active_restrictions` | Permisos restringidos por sanciones en estado `VIGENTE` | F5-T8 |
 
-Las vistas son **solo PostgreSQL**. En SQLite (tests) deben implementarse como
-scopes/consultas Eloquent equivalentes o saltarse con guarda de driver.
+**Estado final:** las tres vistas existen en PostgreSQL. `v_valid_inspections`
+se completó en F7-T5 (`2026_12_06_000001_create_v_valid_inspections_view.php`);
+las otras dos ya existían. En SQLite los tests usan scopes/consultas Eloquent
+equivalentes o se saltan con guarda de driver.
 
-## 4. Tablas sobrantes que se retiran
+## 4. Tablas sobrantes retiradas (estado final)
 
 | Tabla | Motivo | Fase |
 |---|---|---|
@@ -220,7 +245,10 @@ scopes/consultas Eloquent equivalentes o saltarse con guarda de driver.
 | `reservations` | Ídem | F4-T8 / F7-T2 |
 | `transactions` | Sustituida por `readings` | F4-T8 |
 | `transaction_details` | Sustituida por la relación 1:1 lectura-ejemplar | F4-T8 |
-| `fines` | Sustituida por `sanctions` | F5-T9 |
+| `fines` | Sustituida por `sanctions`; archivada en F5-T9 y retirada en F7-T2 | F5-T9 / F7-T2 |
+
+Todas fueron eliminadas en F7-T1 (`locations`, `book_cases`) y F7-T2
+(`loans`, `reservations`, `transactions`, `transaction_details`, `fines`).
 
 No se tocan: `activity_log` (auditoría, se conserva), `sessions`, `cache*`,
 `jobs*`, `password_reset_tokens`, `migrations`.
