@@ -21,7 +21,7 @@
         openCirculation: {{ request()->routeIs('readings.*', 'donations.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
         openCatalog: {{ request()->routeIs('books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'true' : 'false' }},
         openInfra: {{ request()->routeIs('locations.*', 'book-cases.*') ? 'true' : 'false' }},
-        openAdmin: {{ request()->routeIs('users.*', 'roles.*', 'permissions.*', 'donors.*', 'reports.*') ? 'true' : 'false' }}
+        openAdmin: {{ request()->routeIs('users.*', 'roles.*', 'permissions.*', 'donors.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
     :inert="! isDesktop && ! sidebarOpen"
@@ -253,7 +253,7 @@
         @endif
 
         {{-- Administración --}}
-        @if(Auth::user()->hasPermission('manage_users') || Auth::user()->hasPermission('manage_user_roles') || Auth::user()->hasPermission('manage_role_permissions') || Auth::user()->hasPermission('register_donations') || Auth::user()->hasPermission('manage_reports'))
+        @if(Auth::user()->hasPermission('manage_users') || Auth::user()->hasPermission('manage_user_roles') || Auth::user()->hasPermission('manage_role_permissions') || Auth::user()->hasPermission('register_donations') || Auth::user()->hasPermission('manage_reports') || Auth::user()->hasPermission('consult_history'))
             <div>
                 <button type="button"
                     @click="openAdmin = ! openAdmin"
@@ -310,6 +310,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                             </svg>
                             <span>Reportes</span>
+                        </a>
+                    @endif
+                    @if(Auth::user()->hasPermission('consult_history'))
+                        <a href="{{ route('history.index') }}"
+                           @if (request()->routeIs('history.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('history.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('history.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Historial</span>
                         </a>
                     @endif
                     @if(Auth::user()->hasPermission('register_donations'))

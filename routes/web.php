@@ -13,6 +13,7 @@ use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Reports\HistoryController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Sanctions\IncidentController;
@@ -194,6 +195,14 @@ Route::middleware(['auth'])->group(function () {
     Route::post('reports/export', [ReportController::class, 'export'])
         ->middleware('check_permission:manage_reports')
         ->name('reports.export');
+
+    // Historial (CU-19) - solo Director
+    Route::get('history', [HistoryController::class, 'index'])
+        ->middleware('check_permission:consult_history')
+        ->name('history.index');
+    Route::post('history/export', [HistoryController::class, 'export'])
+        ->middleware('check_permission:consult_history')
+        ->name('history.export');
 
     // Roles (fijos: solo edición de descripción y permisos)
     Route::get('roles', [RoleController::class, 'index'])

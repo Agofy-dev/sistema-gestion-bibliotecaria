@@ -9,6 +9,7 @@ use App\Models\Donation;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Sanction;
+use App\Services\History\HistoryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
@@ -29,8 +30,14 @@ final class GeneradorReportes
     public const TIPO_INVENTORY = 'inventory';
     public const TIPO_DONATIONS = 'donations';
     public const TIPO_SANCTIONS = 'sanctions';
+    public const TIPO_HISTORY = 'history';
 
     /**
+     * Tipos visibles en la pantalla de reportes (CU-18).
+     *
+     * `history` es un tipo de exportación interno de CU-19: reutiliza el mismo
+     * generador pero no aparece en el selector de reportes.
+     *
      * @var array<string, string>
      */
     public const TIPOS = [
@@ -56,6 +63,10 @@ final class GeneradorReportes
         BookCopy::STATUS_PERDIDO => 'Perdido',
         BookCopy::STATUS_DE_BAJA => 'De baja',
     ];
+
+    public function __construct(private ?HistoryService $history = null)
+    {
+    }
 
     /**
      * @param array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null} $filtros
@@ -87,6 +98,7 @@ final class GeneradorReportes
             self::TIPO_INVENTORY => $this->inventory($filtros),
             self::TIPO_DONATIONS => $this->donations($filtros),
             self::TIPO_SANCTIONS => $this->sanctions($filtros),
+            self::TIPO_HISTORY => $this->historyService()->exportData($filtros),
             default => throw new InvalidArgumentException("Tipo de reporte no soportado: {$tipo}"),
         };
 
@@ -119,6 +131,11 @@ final class GeneradorReportes
             self::TIPO_SANCTIONS => Sanction::statuses(),
             default => [],
         };
+    }
+
+    private function historyService(): HistoryService
+    {
+        return $this->history ??= app(HistoryService::class);
     }
 
     /**
