@@ -26,16 +26,16 @@
     {{-- Monograma RS: evita la caja cuadrada del logotipo oficial, que a 256 px deja la marca diminuta. --}}
     <div {{ $attributes->class(['flex items-center gap-3 text-left']) }}>
         <span aria-hidden="true"
-              class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4a432e] font-serif text-base font-bold text-[#faf6ee] shadow-sm">
+              class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-base font-bold text-parchment shadow-sm">
             RS
         </span>
 
         <span class="min-w-0">
-            <span class="block font-serif text-sm font-bold leading-snug text-[#373222]">Biblioteca Literaria</span>
-            <span class="mt-0.5 block font-serif text-sm font-bold leading-snug text-[#5c3e21]">Casa Ramos Sucre</span>
+            <span class="block font-serif text-sm font-bold leading-snug text-ink">Biblioteca Literaria</span>
+            <span class="mt-0.5 block font-serif text-sm font-bold leading-snug text-coffee">Casa Ramos Sucre</span>
 
             @if ($showAffiliation)
-                <span class="mt-1 block truncate text-[0.7rem] font-semibold text-[#7c735a]">
+                <span class="mt-1 block truncate text-[0.7rem] font-semibold text-muted">
                     {{ $affiliation }}
                 </span>
             @endif
@@ -55,7 +55,7 @@
             @endif
 
             {{-- El logotipo trae su propio campo pergamino; el marco lo presenta como etiqueta de archivo. --}}
-            <span class="inline-flex shrink-0 overflow-hidden rounded-md border border-[#d1c9b8]">
+            <span class="inline-flex shrink-0 overflow-hidden rounded-md border border-line-strong">
                 <img src="{{ asset('images/LOGO-CASA-RAMOS-SUCRE.png') }}"
                      alt="Logotipo de Casa Ramos Sucre"
                      width="1008"
@@ -66,14 +66,14 @@
         </div>
 
         <div class="space-y-1">
-            <p class="text-balance font-serif text-xl font-bold leading-tight text-[#373222] sm:text-2xl">{{ $name }}</p>
-            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[#7c735a]">{{ $descriptor }}</p>
+            <p class="text-balance font-serif text-xl font-bold leading-tight text-ink sm:text-2xl">{{ $name }}</p>
+            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted">{{ $descriptor }}</p>
 
             @if ($showAffiliation)
-                <p class="pt-1 text-xs font-semibold text-[#5c3e21]">{{ $affiliation }}</p>
+                <p class="pt-1 text-xs font-semibold text-coffee">{{ $affiliation }}</p>
             @endif
 
-            <p class="text-xs text-[#7c735a]">{{ $location }}</p>
+            <p class="text-xs text-muted">{{ $location }}</p>
         </div>
     </div>
 @endif
