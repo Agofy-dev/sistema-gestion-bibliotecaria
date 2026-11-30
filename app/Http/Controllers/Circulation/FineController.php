@@ -36,7 +36,9 @@ class FineController extends Controller
 
     public function create(): View
     {
-        $users = User::select(['id', 'name', 'cedula'])->orderBy('name')->get();
+        $users = User::select(['id', 'first_name', 'identification_number'])
+            ->orderBy('first_name')
+            ->get();
 
         return view('fines.create', compact('users'));
     }
@@ -60,7 +62,9 @@ class FineController extends Controller
 
     public function edit(Fine $fine): View
     {
-        $users = User::select(['id', 'name', 'cedula'])->orderBy('name')->get();
+        $users = User::select(['id', 'first_name', 'identification_number'])
+            ->orderBy('first_name')
+            ->get();
 
         return view('fines.edit', compact('fine', 'users'));
     }
