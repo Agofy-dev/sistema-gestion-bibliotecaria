@@ -107,7 +107,7 @@ Detalle: [fase-3-donaciones.md](fase-3-donaciones.md)
 - [x] **F3-T3** · Modelos `Donor` y `Donation` — deps: F3-T1, F3-T2 · `a66c0e5`
 - [x] **F3-T4** · `DonationController`, requests y rutas — deps: F3-T3, F1-T5 · `bd9d4be`
 - [x] **F3-T5** · Vistas de donaciones y entrada en sidebar — deps: F3-T4 · `8bc3fc7`
-- [ ] **F3-T6** · FK `book_copies.donation_id` y backfill desde `transactions` — deps: F3-T2, F2-T4
+- [~] **F3-T6** · FK `book_copies.donation_id` y backfill desde `transactions` — deps: F3-T2, F2-T4 · @agente 2026-11-30
 - [ ] **F3-T7** · Tests de CU-14 y permisos — deps: F3-T5, F3-T6
 
 ## 7. Fase 4 — Lecturas e inspecciones (9)
