@@ -19,15 +19,17 @@
                 eyebrow="Administración"
                 title="Gestión de Donantes"
                 description="Administre los donantes registrados en la biblioteca.">
-                <x-slot:actions>
-                    <a href="{{ route('donors.create') }}"
-                        class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Nuevo Donante
-                    </a>
-                </x-slot:actions>
+                @if (Auth::user()->hasPermission('donors', 'create'))
+                    @slot('actions')
+                        <a href="{{ route('donors.create') }}"
+                            class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Nuevo Donante
+                        </a>
+                    @endslot
+                @endif
             </x-page-header>
 
             {{-- Buscador de donantes --}}
@@ -80,18 +82,24 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            <x-action-link :href="route('donors.show', $donor)">
-                                                Ver
-                                            </x-action-link>
+                                            @if (Auth::user()->hasPermission('donors', 'read'))
+                                                <x-action-link :href="route('donors.show', $donor)">
+                                                    Ver
+                                                </x-action-link>
+                                            @endif
 
-                                            <x-action-link :href="route('donors.edit', $donor)" variant="edit">
-                                                Editar
-                                            </x-action-link>
+                                            @if (Auth::user()->hasPermission('donors', 'update'))
+                                                <x-action-link :href="route('donors.edit', $donor)" variant="edit">
+                                                    Editar
+                                                </x-action-link>
+                                            @endif
 
-                                            <x-action-link :href="route('donors.destroy', $donor)" variant="delete"
-                                                method="DELETE" confirm="¿Está seguro de eliminar este donante?">
-                                                Eliminar
-                                            </x-action-link>
+                                            @if (Auth::user()->hasPermission('donors', 'delete'))
+                                                <x-action-link :href="route('donors.destroy', $donor)" variant="delete"
+                                                    method="DELETE" confirm="¿Está seguro de eliminar este donante?">
+                                                    Eliminar
+                                                </x-action-link>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -113,12 +121,14 @@
                                             <x-empty-state
                                                 title="Aún no hay donantes registrados"
                                                 description="No se encontraron donantes registrados en la base de datos.">
-                                                <x-slot:action>
-                                                    <a href="{{ route('donors.create') }}"
-                                                        class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                                                        Registrar el primer donante
-                                                    </a>
-                                                </x-slot:action>
+                                                @if (Auth::user()->hasPermission('donors', 'create'))
+                                                    <x-slot:action>
+                                                        <a href="{{ route('donors.create') }}"
+                                                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                                                            Registrar el primer donante
+                                                        </a>
+                                                    </x-slot:action>
+                                                @endif
                                             </x-empty-state>
                                         @endif
                                     </td>

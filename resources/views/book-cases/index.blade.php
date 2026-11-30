@@ -14,21 +14,24 @@
                 eyebrow="Infraestructura"
                 title="Gestión de Estantes"
                 description="Administre los estantes registrados en las ubicaciones de la biblioteca.">
-                <x-slot:actions>
-                    <a href="{{ route('book-cases.create') }}"
-                        class="inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                        <svg class="me-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                        Nuevo Estante
-                    </a>
-                </x-slot:actions>
+                @if (Auth::user()->hasPermission('book_cases', 'create'))
+                    @slot('actions')
+                        <a href="{{ route('book-cases.create') }}"
+                            class="inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                            <svg class="me-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Nuevo Estante
+                        </a>
+                    @endslot
+                @endif
             </x-page-header>
 
             <!-- Buscador de Estantes -->
             <x-panel :padded="false" class="p-4">
                 <form action="{{ route('book-cases.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
-                    <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Buscar por nombre, código o tipo..."
+                    <label for="book-cases-search" class="sr-only">Buscar estantes por nombre, código o tipo</label>
+                    <input type="text" id="book-cases-search" name="search" value="{{ $search ?? request('search') }}" placeholder="Buscar por nombre, código o tipo..."
                         class="flex-1 rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                     <div class="flex gap-2">
                         <button type="submit"
@@ -51,12 +54,14 @@
                     <x-empty-state
                         title="Sin estantes registrados"
                         :description="request()->filled('search') ? 'No se encontraron estantes para «'.request('search').'».' : 'Aún no se han registrado estantes en la biblioteca.'">
-                        <x-slot:action>
-                            <a href="{{ route('book-cases.create') }}"
-                                class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Nuevo Estante
-                            </a>
-                        </x-slot:action>
+                        @if (Auth::user()->hasPermission('book_cases', 'create'))
+                            <x-slot:action>
+                                <a href="{{ route('book-cases.create') }}"
+                                    class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                                    Nuevo Estante
+                                </a>
+                            </x-slot:action>
+                        @endif
                     </x-empty-state>
                 </x-panel>
             @else
@@ -104,10 +109,16 @@
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             <div class="flex flex-wrap items-center justify-center gap-2">
-                                                <x-action-link :href="route('book-cases.show', $case)" variant="view">Ver</x-action-link>
-                                                <x-action-link :href="route('book-cases.edit', $case)" variant="edit">Editar</x-action-link>
-                                                <x-action-link :href="route('book-cases.destroy', $case)" variant="delete"
-                                                    method="DELETE" confirm="¿Está seguro de eliminar este estante?">Eliminar</x-action-link>
+                                                @if (Auth::user()->hasPermission('book_cases', 'read'))
+                                                    <x-action-link :href="route('book-cases.show', $case)" variant="view">Ver</x-action-link>
+                                                @endif
+                                                @if (Auth::user()->hasPermission('book_cases', 'update'))
+                                                    <x-action-link :href="route('book-cases.edit', $case)" variant="edit">Editar</x-action-link>
+                                                @endif
+                                                @if (Auth::user()->hasPermission('book_cases', 'delete'))
+                                                    <x-action-link :href="route('book-cases.destroy', $case)" variant="delete"
+                                                        method="DELETE" confirm="¿Está seguro de eliminar este estante?">Eliminar</x-action-link>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>

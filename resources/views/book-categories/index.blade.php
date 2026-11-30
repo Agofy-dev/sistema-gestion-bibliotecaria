@@ -14,15 +14,17 @@
                 eyebrow="Acervo y catálogo"
                 title="Gestión de Categorías"
                 description="Administre las categorías bibliográficas registradas en la biblioteca.">
-                <x-slot name="actions">
-                    <a href="{{ route('book-categories.create') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Nueva Categoría
-                    </a>
-                </x-slot>
+                @if (Auth::user()->hasPermission('book_categories', 'create'))
+                    <x-slot name="actions">
+                        <a href="{{ route('book-categories.create') }}"
+                           class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Nueva Categoría
+                        </a>
+                    </x-slot>
+                @endif
             </x-page-header>
 
             <x-panel>
@@ -79,10 +81,16 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
-                                            <x-action-link :href="route('book-categories.show', $category)" variant="view">Ver</x-action-link>
-                                            <x-action-link :href="route('book-categories.edit', $category)" variant="edit">Editar</x-action-link>
-                                            <x-action-link :href="route('book-categories.destroy', $category)" variant="delete"
-                                                           method="DELETE" confirm="¿Está seguro de eliminar esta categoría?">Eliminar</x-action-link>
+                                            @if (Auth::user()->hasPermission('book_categories', 'read'))
+                                                <x-action-link :href="route('book-categories.show', $category)" variant="view">Ver</x-action-link>
+                                            @endif
+                                            @if (Auth::user()->hasPermission('book_categories', 'update'))
+                                                <x-action-link :href="route('book-categories.edit', $category)" variant="edit">Editar</x-action-link>
+                                            @endif
+                                            @if (Auth::user()->hasPermission('book_categories', 'delete'))
+                                                <x-action-link :href="route('book-categories.destroy', $category)" variant="delete"
+                                                               method="DELETE" confirm="¿Está seguro de eliminar esta categoría?">Eliminar</x-action-link>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -97,12 +105,14 @@
                                             <x-empty-state
                                                 title="Aún no hay categorías registradas"
                                                 description="Cree la primera categoría bibliográfica para clasificar el acervo de la biblioteca.">
-                                                <x-slot name="action">
-                                                    <a href="{{ route('book-categories.create') }}"
-                                                       class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                                                        Crear categoría
-                                                    </a>
-                                                </x-slot>
+                                                @if (Auth::user()->hasPermission('book_categories', 'create'))
+                                                    <x-slot name="action">
+                                                        <a href="{{ route('book-categories.create') }}"
+                                                           class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
+                                                            Crear categoría
+                                                        </a>
+                                                    </x-slot>
+                                                @endif
                                             </x-empty-state>
                                         @endif
                                     </td>
