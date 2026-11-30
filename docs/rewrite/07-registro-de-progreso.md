@@ -73,6 +73,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F5-T2 | Completada | agente | `628eb69` | `sanction_rules` + pivote con PK compuesta y cascada; 3 CHECK pgsql (dominios y duración condicional); `LectorPermissionRule` y 9 tests |
 | 2026-11-30 | F5-T3 | Completada | agente | `58ec9b0` | `sanctions` con `incident_id` UNIQUE, snapshots, 3 CHECK pgsql (estado, `expires_at`, cierre con excepción de vencimiento) y pivote; 7 tests |
 | 2026-11-30 | F5-T4 | Completada | agente | `9e3eef7` | `Incident`/`SanctionRule`/`Sanction` con constantes, scopes y relaciones; 3 factories con estados; `SanctionRuleSeeder` idempotente (5 reglas, 7 restricciones); 7 tests |
+| 2026-11-30 | F5-T5 | Completada | agente | `da199dc` | 5 rutas de incidencias con `manage_incidents_sanctions`; alta/consulta/cierre sin sanción; coherencia lectura↔ejemplar↔lector; Playwright alta→cierre OK; 11 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
