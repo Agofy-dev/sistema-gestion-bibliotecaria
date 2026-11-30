@@ -145,7 +145,12 @@
                                             @endif
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <x-action-link :href="route('readings.show', $reading)">Ver</x-action-link>
+                                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                                @if ($reading->reader !== null)
+                                                    <x-action-link :href="route('readers.status', $reading->reader)">Estado</x-action-link>
+                                                @endif
+                                                <x-action-link :href="route('readings.show', $reading)">Ver</x-action-link>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -36,11 +36,11 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F3 | 7 | 7 |
 | F4 | 9 | 9 |
 | F5 | 10 | 10 |
-| F6 | 6 | 0 |
+| F6 | 6 | 6 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **44** |
+| **Total** | **56** | **50** |
 
-Última actualización: 2026-11-30 (F5 cerrada, G5 aprobado; PostgreSQL 17.12 verificado).
+Última actualización: 2026-11-30 (F6 cerrada, G6 aprobado con observaciones).
 
 > Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
 > [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
@@ -154,12 +154,12 @@ Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 
 Detalle: [fase-6-reportes-historial-y-lector.md](fase-6-reportes-historial-y-lector.md)
 
-- [ ] **F6-T1** · Contratos `GeneradorReportes` / `FormateadorReporte` + PDF/Excel — deps: G5
-- [ ] **F6-T2** · `ReportController`, rutas y vistas — deps: F6-T1
-- [ ] **F6-T3** · CU-19: historial consultable sobre `activity_log` — deps: G5
-- [ ] **F6-T4** · CU-07: estado del lector en el perfil — deps: G5
-- [ ] **F6-T5** · CU-04/05: catálogo y disponibilidad para el Lector — deps: F2-T7, F1-T5
-- [ ] **F6-T6** · Tests y verificación Playwright de las pantallas nuevas — deps: F6-T2…F6-T5
+- [x] **F6-T1** · Contratos `GeneradorReportes` / `FormateadorReporte` + PDF/Excel — deps: G5 · `4f55166`
+- [x] **F6-T2** · `ReportController`, rutas y vistas — deps: F6-T1 · `fe0e415`
+- [x] **F6-T3** · CU-19: historial consultable sobre `activity_log` — deps: G5 · `bf147e8`
+- [x] **F6-T4** · CU-07: estado del lector en el perfil — deps: G5 · `894d880`
+- [x] **F6-T5** · CU-04/05: catálogo y disponibilidad para el Lector — deps: F2-T7, F1-T5 · `674641f`
+- [x] **F6-T6** · Tests y verificación Playwright de las pantallas nuevas — deps: F6-T2…F6-T5 · `d5010ca`
 
 ## 10. Fase 7 — Limpieza y cierre (6)
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Catalog\AuthorController;
 use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
+use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Circulation\InspectionController;
 use App\Http\Controllers\Circulation\ReadingController;
 use App\Http\Controllers\Donations\DonationController;
@@ -13,6 +14,10 @@ use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Readers\MyStatusController;
+use App\Http\Controllers\Readers\ReaderStatusController;
+use App\Http\Controllers\Reports\HistoryController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Sanctions\IncidentController;
 use App\Http\Controllers\Sanctions\SanctionController;
@@ -101,6 +106,14 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('check_permission:manage_books')
         ->name('books.destroy');
 
+    // Catálogo y disponibilidad para el Lector (CU-04/CU-05, RN-08)
+    Route::get('catalog', [CatalogController::class, 'index'])
+        ->middleware('check_permission:consult_catalog')
+        ->name('catalog.index');
+    Route::get('catalog/{book}', [CatalogController::class, 'show'])
+        ->middleware('check_permission:consult_catalog')
+        ->name('catalog.show');
+
     // Readings (lectura en sala) - permisos de un solo argumento
     Route::get('readings', [ReadingController::class, 'index'])
         ->middleware('check_permission:manage_readings')
@@ -120,6 +133,14 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('inspections/{inspection}/correct', [InspectionController::class, 'correct'])
         ->middleware('check_permission:manage_returns')
         ->name('inspections.correct');
+
+    // Estado del lector (CU-07): cada Lector ve solo su propio estado.
+    Route::get('my-status', [MyStatusController::class, 'show'])
+        ->middleware('check_permission:consult_own_status')
+        ->name('my-status');
+    Route::get('readers/{user}/status', [ReaderStatusController::class, 'show'])
+        ->middleware('check_permission:manage_readings')
+        ->name('readers.status');
 
     // Donations (CU-14) - registrar y decidir con permisos separados
     Route::get('donations', [DonationController::class, 'index'])
@@ -185,6 +206,22 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('sanctions/{sanction}/close', [SanctionController::class, 'close'])
         ->middleware('check_permission:manage_incidents_sanctions')
         ->name('sanctions.close');
+
+    // Reportes (CU-18) - solo Director
+    Route::get('reports', [ReportController::class, 'index'])
+        ->middleware('check_permission:manage_reports')
+        ->name('reports.index');
+    Route::post('reports/export', [ReportController::class, 'export'])
+        ->middleware('check_permission:manage_reports')
+        ->name('reports.export');
+
+    // Historial (CU-19) - solo Director
+    Route::get('history', [HistoryController::class, 'index'])
+        ->middleware('check_permission:consult_history')
+        ->name('history.index');
+    Route::post('history/export', [HistoryController::class, 'export'])
+        ->middleware('check_permission:consult_history')
+        ->name('history.export');
 
     // Roles (fijos: solo edición de descripción y permisos)
     Route::get('roles', [RoleController::class, 'index'])

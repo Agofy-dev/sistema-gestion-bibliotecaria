@@ -90,6 +90,12 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
+                                            @if (Auth::user()->hasPermission('manage_readings'))
+                                                <x-action-link :href="route('readers.status', $user)">
+                                                    Estado
+                                                </x-action-link>
+                                            @endif
+
                                             @if (Auth::user()->hasPermission('manage_users'))
                                                 <x-action-link :href="route('users.edit', $user->id)" variant="edit">
                                                     Editar

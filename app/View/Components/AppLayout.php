@@ -22,6 +22,11 @@ class AppLayout extends Component
     private const PAGE_TITLES = [
         'dashboard' => 'Panel de control',
         'profile.edit' => 'Perfil',
+        'my-status' => 'Mi estado',
+        'readers.status' => 'Estado del lector',
+
+        'catalog.index' => 'Catálogo',
+        'catalog.show' => 'Ficha de la obra',
 
         'books.index' => 'Gestión de libros',
         'books.create' => 'Registrar un libro',
@@ -67,6 +72,9 @@ class AppLayout extends Component
         'sanctions.index' => 'Sanciones',
         'sanctions.show' => 'Detalle de la sanción',
 
+        'reports.index' => 'Reportes',
+        'history.index' => 'Historial',
+
         'locations.index' => 'Gestión de Ubicaciones',
         'locations.create' => 'Crear Nueva Ubicación',
         'locations.show' => 'Detalle de la Ubicación',
@@ -101,6 +109,7 @@ class AppLayout extends Component
      * @var array<string, array{section: string, index: string, label: string}>
      */
     private const BREADCRUMB_MODULES = [
+        'catalog.' => ['section' => 'Acervo y catálogo', 'index' => 'catalog.index', 'label' => 'Catálogo'],
         'books.' => ['section' => 'Acervo y catálogo', 'index' => 'books.index', 'label' => 'Libros'],
         'authors.' => ['section' => 'Acervo y catálogo', 'index' => 'authors.index', 'label' => 'Autores'],
         'book-copies.' => ['section' => 'Acervo y catálogo', 'index' => 'book-copies.index', 'label' => 'Ejemplares'],
@@ -111,7 +120,8 @@ class AppLayout extends Component
         'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
         'sanction-rules.' => ['section' => 'Circulación', 'index' => 'sanction-rules.index', 'label' => 'Reglas de sanción'],
         'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
-        'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
+        'reports.' => ['section' => 'Administración', 'index' => 'reports.index', 'label' => 'Reportes'],
+        'history.' => ['section' => 'Administración', 'index' => 'history.index', 'label' => 'Historial'],
         'locations.' => ['section' => 'Infraestructura', 'index' => 'locations.index', 'label' => 'Ubicaciones'],
         'book-cases.' => ['section' => 'Infraestructura', 'index' => 'book-cases.index', 'label' => 'Estantes'],
         'users.' => ['section' => 'Administración', 'index' => 'users.index', 'label' => 'Usuarios'],
@@ -161,6 +171,19 @@ class AppLayout extends Component
 
         if ($routeName === 'profile.edit') {
             $trail[] = ['label' => 'Perfil', 'url' => null];
+
+            return $trail;
+        }
+
+        if ($routeName === 'my-status') {
+            $trail[] = ['label' => 'Mi estado', 'url' => null];
+
+            return $trail;
+        }
+
+        if ($routeName === 'readers.status') {
+            $trail[] = ['label' => 'Circulación', 'url' => null];
+            $trail[] = ['label' => 'Estado del lector', 'url' => null];
 
             return $trail;
         }

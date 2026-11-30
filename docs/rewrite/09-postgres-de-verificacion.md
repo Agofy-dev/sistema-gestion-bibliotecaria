@@ -123,6 +123,7 @@ ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre
 | 2026-11-30 | F3 + hardening (G3) | 372/372, backfill y 10 constraints (ver [`informes/F3-verificacion-postgresql.md`](informes/F3-verificacion-postgresql.md)) |
 | 2026-11-30 | F4 completa (G4) | 52 migraciones, 432/432 (1274 aserciones), `readings`, `inspections` y `v_book_copy_status` verificadas (ver [`informes/fase-4-cierre.md`](informes/fase-4-cierre.md)) |
 | 2026-11-30 | Revalidación F4 sobre HEAD `695653e` | `migrate:fresh --seed` en `ramo_sucre` y `ramo_sucre_test`; suite **432/432**; 5/5 constraints: únicos parciales de lector/ejemplar, FK compuesta de corrección, corrección doble y `CHECK` de resultado |
+| 2026-11-30 | F6 completa (G6) | `migrate:fresh --seed` en `ramo_sucre_test` (52 migraciones, sin cambios de esquema en F6); suite **528/528**, 1846 aserciones, 1 risky, 0 fallos (772 s); los 9 tests `@group pgsql` se ejecutaron |
 
 ---
 

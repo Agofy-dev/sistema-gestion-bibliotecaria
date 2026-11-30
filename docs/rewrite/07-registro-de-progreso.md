@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F5 cerrada (siguiente: F6) |
-| Rama activa | `develop` (F5 mergeada) |
-| Última tarea cerrada | F5-T10 |
-| Tareas cerradas | 44 / 56 |
+| Fase en curso | F6 cerrada (siguiente: F7) |
+| Rama activa | `rewrite/f6-reportes` (pendiente de revisión) |
+| Última tarea cerrada | F6-T6 |
+| Tareas cerradas | 50 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 480/480 SQLite · 480/480 PostgreSQL 17.12 (F5) |
-| Próxima tarea habilitada | F6-T1 |
+| Suite de tests | 528/528 PostgreSQL 17.12 · 528 SQLite (519 pasan, 9 omitidos) |
+| Próxima tarea habilitada | F7-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -81,8 +81,13 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F5-T10 | Completada | agente | `0723ff1` | 9 casos de aceptación RN-10/RN-11 por HTTP y servicio; suite 480/480 en SQLite y PostgreSQL |
 | 2026-11-30 | F5 | Fase cerrada / G5 | agente | `fase-5-cierre.md` | G5 APROBADO CON OBSERVACIONES: 5 tablas + 5 CHECK + PK compuestas, Director exclusivo, RN-10/11 verdes, `fines` archivada y restricciones efectivas; deuda: catálogo provisional y FK legadas F7-T2 |
 | 2026-11-30 | F5 | Mergeada en `develop` | dueño | `f40f4d7` | `--no-ff` de `rewrite/f5-sanciones` (31 commits); verificado en `develop`: 480 tests (471 pasan, 9 skip, 1 risky), 114 rutas, `legacy_fines` presente y `fines` ausente |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-11-30 | F6-T1 | Completada | agente | `4f55166` | `GeneradorReportes` + `FormateadorPdf`/`FormateadorExcel`; 4 tipos y filtros; `dompdf/dompdf` y `phpspreadsheet`; 8 tests; suite 488 (479 pasan, 9 skip) |
+| 2026-11-30 | F6-T2 | Completada | agente | `fe0e415` | 2 rutas `manage_reports`; `ExportReportRequest`; vista con filtros Alpine; auditoría de exportación; Playwright PDF 33 KB sin errores; 10 tests; suite 498 |
+| 2026-11-30 | F6-T3 | Completada | agente | `bf147e8` | 6 categorías históricas, filtros y detalle saneado; export PDF/Excel vía `GeneradorReportes`; 10 tests; Playwright 28 KB sin errores; suite 508 |
+| 2026-11-30 | F6-T4 | Completada | agente | `894d880` | `/my-status` aislado por `auth()->id()`, componente reutilizable y ficha del personal; sanciones, restricciones y lecturas; 9 tests; Playwright sin errores; suite 517 |
+| 2026-11-30 | F6-T5 | Completada | agente | `674641f` | Catálogo y ficha de solo lectura, búsqueda y disponibilidad derivada sin N+1; restringido «solo con el Director»; 9 tests; Playwright sin errores; suite 526 |
+| 2026-11-30 | F6-T6 | Completada | agente | `d5010ca` | Matriz 4 tipos × 2 formatos, historial Excel y Playwright de 6 pantallas; suite 528/528 SQLite y PostgreSQL 17.12 |
+| 2026-11-30 | F6 | Fase cerrada / G6 | agente | `fase-6-cierre.md` | G6 APROBADO CON OBSERVACIONES: reportes, historial, mi estado y catálogo operativos; deuda: validación 302 vs 422 y datos de demo temporales |
 
 ### Cómo agregar una fila
 

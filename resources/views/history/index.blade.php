@@ -1,0 +1,202 @@
+<x-app-layout>
+    @php
+        $categoriaActual = old('categoria', $categoria);
+        $eventos = $eventos ?? collect();
+    @endphp
+
+    <div class="min-h-screen bg-paper py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+
+            <x-page-header
+                eyebrow="Administración"
+                title="Historial"
+                description="Consulta de solo lectura de la actividad administrativa y de las operaciones de dominio: lecturas finalizadas, inspecciones, incidencias, sanciones y donaciones decididas.">
+                <x-slot name="actions">
+                    <x-status-badge variant="neutral">Solo lectura</x-status-badge>
+                </x-slot>
+            </x-page-header>
+
+            @if ($errors->any())
+                <x-alert type="error" message="Revise los filtros: hay datos inválidos para consultar el historial." />
+            @endif
+
+            <x-panel title="Filtros" description="Los filtros son opcionales y se combinan entre sí.">
+                <form method="GET" action="{{ route('history.index') }}" class="space-y-4"
+                      x-data="{ categoria: @js($categoriaActual) }">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                            <x-input-label for="history-category" value="Categoría" />
+                            <select id="history-category" name="categoria" x-model="categoria"
+                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                @foreach ($categorias as $value => $label)
+                                    <option value="{{ $value }}" @selected($categoriaActual === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('categoria')" class="mt-2" name="categoria" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="history-user" value="Usuario" />
+                            <select id="history-user" name="usuario"
+                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                <option value="">Todos los usuarios</option>
+                                @foreach ($usuarios as $usuario)
+                                    <option value="{{ $usuario->id }}" @selected((string) old('usuario') === (string) $usuario->id)>
+                                        {{ $usuario->full_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('usuario')" class="mt-2" name="usuario" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="history-event" value="Tipo de evento" />
+                            <select id="history-event" name="evento"
+                                    x-show="categoria === 'activity'" :disabled="categoria !== 'activity'" x-cloak
+                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                                <option value="">Todos los eventos</option>
+                                @foreach ($eventos as $evento)
+                                    <option value="{{ $evento }}" @selected(old('evento') === $evento)>
+                                        {{ $evento }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <p x-show="categoria === 'activity'" class="mt-1 text-xs text-muted">Aplica solo a la actividad administrativa.</p>
+                            <x-input-error :messages="$errors->get('evento')" class="mt-2" name="evento" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="history-from" value="Desde" />
+                            <x-text-input id="history-from" name="desde" type="date" class="mt-1 block w-full"
+                                          :value="old('desde', $filtros['desde'] ?? null)" />
+                            <x-input-error :messages="$errors->get('desde')" class="mt-2" name="desde" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="history-to" value="Hasta" />
+                            <x-text-input id="history-to" name="hasta" type="date" class="mt-1 block w-full"
+                                          :value="old('hasta', $filtros['hasta'] ?? null)" />
+                            <x-input-error :messages="$errors->get('hasta')" class="mt-2" name="hasta" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="history-entity" value="Entidad" />
+                            <x-text-input id="history-entity" name="entidad" type="text" class="mt-1 block w-full"
+                                          :value="old('entidad', $filtros['entidad'] ?? null)"
+                                          placeholder="Clase o identificador" />
+                            <p class="mt-1 text-xs text-muted">Actividad: clase del modelo (p. ej. User). Dominio: ID del registro.</p>
+                            <x-input-error :messages="$errors->get('entidad')" class="mt-2" name="entidad" />
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-primary-button>Filtrar</x-primary-button>
+                        <a href="{{ route('history.index') }}"
+                           class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
+                            Limpiar
+                        </a>
+                        <span class="text-xs text-muted">{{ $entries->total() }} registro(s) en esta categoría.</span>
+                    </div>
+                </form>
+            </x-panel>
+
+            <div class="grid grid-cols-1 gap-6 xl:grid-cols-4">
+                <div class="space-y-6 xl:col-span-3">
+                    <x-panel :padded="false">
+                        @if ($entries->isEmpty())
+                            <x-empty-state
+                                title="Sin registros históricos"
+                                description="No hay antecedentes para la categoría y los filtros seleccionados. El sistema no inventa datos que nunca se registraron." />
+                        @else
+                            <ul class="divide-y divide-line">
+                                @foreach ($entries as $entry)
+                                    <li class="px-6 py-5">
+                                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                            <div class="min-w-0 space-y-1.5">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <x-status-badge :variant="$entry->badgeVariant">{{ $entry->badgeLabel }}</x-status-badge>
+                                                    <span class="text-xs font-semibold text-muted">{{ $entry->fecha }}</span>
+                                                    <span class="text-xs text-muted">· {{ $entry->categoria }}</span>
+                                                </div>
+                                                <h3 class="text-sm font-bold text-ink">{{ $entry->titulo }}</h3>
+                                                <p class="text-sm text-muted">{{ $entry->detalle }}</p>
+                                                <p class="text-xs text-muted">Responsable: {{ $entry->actor }}</p>
+                                            </div>
+
+                                            @if ($entry->url)
+                                                <div class="shrink-0">
+                                                    <x-action-link :href="$entry->url">Ver registro</x-action-link>
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        @if ($entry->cambios !== [])
+                                            <details class="mt-3 rounded-md border border-line bg-surface-muted/50 px-4 py-3">
+                                                <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-coffee">
+                                                    Ver cambios registrados
+                                                </summary>
+                                                <div class="mt-3 overflow-x-auto">
+                                                    <table class="min-w-full text-left text-xs text-ink">
+                                                        <thead class="border-b border-line-strong text-xs font-bold uppercase text-primary">
+                                                            <tr>
+                                                                <th scope="col" class="px-3 py-2">Campo</th>
+                                                                <th scope="col" class="px-3 py-2">Anterior</th>
+                                                                <th scope="col" class="px-3 py-2">Nuevo</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="divide-y divide-line">
+                                                            @foreach ($entry->cambios as $cambio)
+                                                                <tr>
+                                                                    <td class="px-3 py-2 font-semibold">{{ $cambio['etiqueta'] }}</td>
+                                                                    <td class="px-3 py-2 text-muted">{{ $cambio['antiguo'] }}</td>
+                                                                    <td class="px-3 py-2">{{ $cambio['nuevo'] }}</td>
+                                                                </tr>
+                                                            @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </details>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </x-panel>
+
+                    @if ($entries->hasPages())
+                        <x-panel :padded="false" class="px-6 py-4">
+                            {{ $entries->links() }}
+                        </x-panel>
+                    @endif
+                </div>
+
+                <x-panel title="Exportar historial" description="Se exporta la categoría y los filtros actuales.">
+                    <form method="POST" action="{{ route('history.export') }}" class="space-y-4">
+                        @csrf
+                        <input type="hidden" name="categoria" value="{{ $categoriaActual }}">
+                        <input type="hidden" name="desde" value="{{ $filtros['desde'] ?? '' }}">
+                        <input type="hidden" name="hasta" value="{{ $filtros['hasta'] ?? '' }}">
+                        <input type="hidden" name="usuario" value="{{ $filtros['usuario'] ?? '' }}">
+                        <input type="hidden" name="evento" value="{{ $filtros['evento'] ?? '' }}">
+                        <input type="hidden" name="entidad" value="{{ $filtros['entidad'] ?? '' }}">
+
+                        <x-input-error :messages="$errors->get('formato')" name="formato" />
+
+                        <div class="space-y-2">
+                            <x-primary-button type="submit" name="formato" value="pdf" class="w-full justify-center">
+                                Descargar PDF
+                            </x-primary-button>
+                            <x-secondary-button type="submit" name="formato" value="excel" class="w-full justify-center">
+                                Descargar Excel
+                            </x-secondary-button>
+                        </div>
+
+                        <p class="text-xs text-muted">
+                            El historial es inmutable: la exportación no modifica ni elimina registros. Cada descarga queda auditada.
+                        </p>
+                    </form>
+                </x-panel>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

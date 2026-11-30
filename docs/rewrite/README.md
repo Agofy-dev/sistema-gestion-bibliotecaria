@@ -2,7 +2,7 @@
 
 > **Audiencia:** agentes de IA (y humanos) que van a ejecutar la convergencia del
 > código actual hacia los diagramas y la normativa vigente del sistema.
-> **Estado:** implementación en curso (F5 cerrada; siguiente F6).
+> **Estado:** implementación en curso (F6 cerrada; siguiente F7).
 > **Fecha de este corpus:** 29 de noviembre de 2026.
 > **Dueño del proyecto:** persona que spawnea los agentes. Este README es el
 > punto de entrada obligatorio de cada sesión.
@@ -113,7 +113,7 @@ Ver [`08`](08-linea-base-ui.md).
 | 3 | Donantes y donaciones | 7 | 7 | CU-14 operable de punta a punta |
 | 4 | Lecturas e inspecciones | 9 | 9 | RN-01…RN-06 demostradas con tests |
 | 5 | Incidencias y sanciones | 10 | 10 | RN-10/RN-11 demostradas con tests |
-| 6 | Reportes, historial y lector | 6 | 0 | CU-04/05/07/18/19 operables |
+| 6 | Reportes, historial y lector | 6 | 6 | CU-04/05/07/18/19 operables |
 | 7 | Limpieza y cierre | 6 | 0 | Auditoría contra diccionario sin diferencias |
 
 **Total: 56 tareas.** Estimación agregada: 30–40 jornadas-equivalentes; con
