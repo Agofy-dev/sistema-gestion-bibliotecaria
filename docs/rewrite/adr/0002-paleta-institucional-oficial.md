@@ -1,5 +1,10 @@
 # ADR-0002 · Paleta institucional oficial
 
+> **Actualización:** los neutrales de esta decisión fueron ajustados por
+> [ADR-0003](0003-neutrales-definitivos.md) (`sage #d0cfca`,
+> `parchment/stone-soft #faf7ef`, `surface-muted #ede9dc`). El teal, carbón,
+> stone y los estados se mantienen.
+
 - **Estado:** aprobado
 - **Fecha:** 2026-11-29
 - **Decisores:** dueño del proyecto

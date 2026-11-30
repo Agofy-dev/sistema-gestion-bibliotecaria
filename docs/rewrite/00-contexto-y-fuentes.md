@@ -118,7 +118,8 @@ Tabla completa de columnas: [`normativa/diccionario-de-datos.md`](normativa/dicc
 - Despliegue, backups y hardening (RNF-01/02) — se documentan, no se ejecutan.
 - Diagramas de secuencia (existen aparte; se usan como apoyo, no como gate).
 - Rediseño visual. Se integra como **P0** desde la rama de UI, ya cerrada
-  (`4100c93`); el rewrite no rediseña, solo consume el sistema resultante
+  (`faa05e2`, merge `784c8d2`); el rewrite no rediseña, solo consume el sistema
+  resultante
   ([`08`](08-linea-base-ui.md)).
 - Multi-sede, multitenancy, API pública, aplicación móvil.
 

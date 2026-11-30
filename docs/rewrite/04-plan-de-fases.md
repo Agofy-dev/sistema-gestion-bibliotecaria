@@ -33,11 +33,12 @@ F0 (decisiones) ───────┴─> F1 (identidad + RBAC)
 
 ### 2.1 P0 — Línea base de UI (precondición, no fase)
 
-- **Qué:** mergear la rama del rediseño institucional (`{{UI_BASELINE_REF}}`,
-  HEAD `4100c93`) a `develop` y a la rama de cada fase.
+- **Qué:** mergear la rama del rediseño institucional (`faa05e2`) a `develop`
+  y a la rama de cada fase.
 - **Quién:** el dueño mergea a `develop`; cada agente sincroniza su rama antes
   de la primera tarea (paso 0 del prompt B).
-- **Estado:** hilo `completed`, worktree limpio, 328/328 tests.
+- **Estado:** hilo `completed`, worktree limpio, 328/328 tests; merge
+  `784c8d2` en `develop`.
 - **Detalle:** [`08-linea-base-ui.md`](08-linea-base-ui.md).
 - **Si falta:** F1 no empieza. No hay excepción.
 
@@ -71,17 +72,18 @@ humana: 4–6 semanas si se revisa a diario.
 ## 4. Gates de calidad
 
 ### G-UI — Línea base de UI (antes de F1)
-- [x] El hilo de rediseño está `completed`, con HEAD `4100c93`.
+- [x] El hilo de rediseño está `completed`, con HEAD `faa05e2`.
 - [x] Worktree de UI limpio y 328/328 tests.
-- [ ] `develop` contiene `4100c93` (o el merge acordado).
-- [ ] Existen `institutional-brand`, `page-header`, `panel`, `status-badge`,
+- [x] `develop` contiene `784c8d2` (merge de `faa05e2`).
+- [x] Existen `institutional-brand`, `page-header`, `panel`, `status-badge`,
       `empty-state` y `action-link`.
-- [ ] `tailwind.config.js` define `institutional`, `sage`, `carbon`, `stone`,
-      `stone-soft` y los aliases.
-- [ ] El sidebar tiene **4 acordeones** (sin “Principal”).
-- [ ] `AppLayout` resuelve `PAGE_TITLES` y `BREADCRUMB_MODULES`.
-- [ ] `npm run build` y `php artisan test` pasan tras el merge.
-- [ ] [`08`](08-linea-base-ui.md) actualizado a “integrada”.
+- [x] `tailwind.config.js` define `institutional`, `sage`, `carbon`, `stone`,
+      `surface-muted`, `stone-soft` y los aliases.
+- [x] El sidebar tiene **4 acordeones** (sin “Principal”).
+- [x] `AppLayout` resuelve `PAGE_TITLES` y `BREADCRUMB_MODULES`.
+- [x] `npm run build` OK y `php artisan test` 328/328 tras el merge.
+- [x] [`08`](08-linea-base-ui.md) actualizado a “integrada”.
+- [ ] Playwright visual final sobre los neutrales definitivos.
 
 ### G0 — Línea base
 - [ ] Tag `legacy-lending` creado y pusheado.

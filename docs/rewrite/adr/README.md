@@ -11,7 +11,8 @@
 | ADR | Título | Estado | Fecha |
 |---|---|---|---|
 | [0001](0001-alcance-del-rewrite.md) | Alcance y decisiones del rewrite | Pendiente (F0-T2) | — |
-| [0002](0002-paleta-institucional-oficial.md) | Paleta institucional oficial | Aprobado | 2026-11-29 |
+| [0002](0002-paleta-institucional-oficial.md) | Paleta institucional oficial | Aprobado (neutrales ajustados por 0003) | 2026-11-29 |
+| [0003](0003-neutrales-definitivos.md) | Neutrales definitivos de la paleta | Aprobado | 2026-11-29 |
 
 ---
 

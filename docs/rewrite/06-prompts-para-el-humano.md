@@ -31,11 +31,11 @@ Nunca dejes que el agente mergee a `develop`.
 | `{{RAMA}}` | `rewrite/f{{FASE}}-<slug>` |
 | `{{FECHA}}` | `2026-12-01` |
 | `{{COMENTARIOS}}` | hallazgos de tu revisión |
-| `{{UI_BASELINE_REF}}` | `4100c93` (o `t3/d72d54a3` / `develop` si ya se mergeó) |
+| `{{UI_BASELINE_REF}}` | `faa05e2` (o `develop`, que ya contiene `784c8d2`) |
 
 > **P0 — Línea base de UI.** El rediseño ya cerró (`completed`, HEAD
-> `4100c93`, 328/328 tests). Antes de F1, mergear ese ref en `develop` y en la
-> rama de fase. Detalle: [`08-linea-base-ui.md`](08-linea-base-ui.md).
+> `faa05e2`, 328/328 tests) y está mergeado en `develop` (`784c8d2`). Detalle:
+> [`08-linea-base-ui.md`](08-linea-base-ui.md).
 
 ### Matriz de uso
 
@@ -75,6 +75,7 @@ Después, sin tocar código, responde:
 - ¿La línea base de UI está integrada en este checkout? Comprueba el marcador:
   `test -f resources/views/components/institutional-brand.blade.php`,
   `grep -q "institutional:" tailwind.config.js`,
+  `grep -q "surface-muted" tailwind.config.js`,
   `grep -q "stone-soft" tailwind.config.js` y la existencia de `status-badge`.
   Si no está, di qué falta.
 - ¿La documentación es suficiente para ejecutar F1-T1 sin preguntar nada?
@@ -108,13 +109,14 @@ PASO 0 — LÍNEA BASE DE UI (obligatorio, antes de leer o tocar código)
 0.1. Comprueba el marcador técnico:
      test -f resources/views/components/institutional-brand.blade.php
      grep -q "institutional:" tailwind.config.js
+     grep -q "surface-muted" tailwind.config.js
      grep -q "stone-soft" tailwind.config.js
      test -f resources/views/components/status-badge.blade.php
      grep -q "BREADCRUMB_MODULES" app/View/Components/AppLayout.php
 0.2. Si alguno falla, la UI no está integrada. Mergea el ref acordado en tu
      rama de trabajo (nunca en develop):
        git fetch origin
-       git merge --no-ff {{UI_BASELINE_REF}}   # por defecto: 4100c93
+       git merge --no-ff {{UI_BASELINE_REF}}   # por defecto: faa05e2
 0.3. Resuelve conflictos con esta regla:
      - gana la UI nueva en layouts, sidebar, componentes y vistas existentes;
      - gana el rewrite en migraciones, modelos, controladores y rutas;
@@ -235,8 +237,8 @@ No corrijas nada; solo audita.
 La sesión anterior se interrumpió. Reconstruye el estado sin asumir nada.
 
 1. git status, git log --oneline -10, git branch --show-current.
-2. Comprueba la línea base de UI (marcador de 08 §4). Si no está, mergea
-   {{UI_BASELINE_REF}} antes de continuar; si el hilo sigue abierto, detente.
+2. Comprueba la línea base de UI (marcador de 08 §4). Si falta, mergea
+   {{UI_BASELINE_REF}} antes de continuar; el hilo ya cerró.
 3. Lee docs/rewrite/07-registro-de-progreso.md (últimas filas) y el tablero.
 4. Identifica la tarea marcada [~] y su informe si existe.
 5. Revisa si el trabajo quedó a medias (migraciones sin commit, tests rojos,
@@ -305,7 +307,7 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 - [ ] La tarea elegida es la primera `[ ]` con dependencias `[x]`.
 - [ ] La rama de la fase existe y está al día.
 - [ ] La línea base de UI está integrada ([`08 §4`](08-linea-base-ui.md#4-procedimiento-p0))
-      y el hilo de rediseño ya cerró (`4100c93`).
+      y el hilo de rediseño ya cerró (`faa05e2`).
 - [ ] No hay cambios sin commitear en el checkout del agente.
 - [ ] El prompt tiene el `{{TASK_ID}}` correcto.
 - [ ] Sabes qué comando usarás para verificar el resultado.

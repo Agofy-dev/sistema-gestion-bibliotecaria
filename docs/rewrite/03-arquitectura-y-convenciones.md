@@ -188,11 +188,9 @@ Verificación: `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
 
 ## 6. UI y sistema visual (línea base institucional)
 
-> ✅ **P0 cerrada en la rama de UI (`4100c93`), pendiente de merge.** Esta
+> ✅ **P0 integrada:** UI `faa05e2` mergeada en `develop` (`784c8d2`). Esta
 > sección describe la **paleta oficial** y el sistema que el rewrite debe
-> consumir. Detalle: [`08-linea-base-ui.md`](08-linea-base-ui.md). Mientras el
-> merge no ocurra, este checkout conserva la UI vieja; el código nuevo se
-> escribe contra el sistema de `08`.
+> consumir. Detalle: [`08-linea-base-ui.md`](08-linea-base-ui.md).
 
 ### 6.1 Paleta obligatoria (oficial)
 
@@ -202,13 +200,15 @@ la rama de UI:
 | Uso | Hex |
 |---|---|
 | Fondo principal (`paper`) | `#f7f5f0` |
-| Tarjetas / navbar (`parchment`) | `#faf6ee` |
+| Tarjetas / navbar (`parchment`) | `#faf7ef` |
 | Superficies institucionales / invitado (`stone`, `guest-parchment`) | `#D9D0C6` |
-| Panel de cuenta aclarado (`stone-soft`) | `#DDD5CD` |
+| Tablas y fondos interactivos (`surface-muted`) | `#ede9dc` |
+| Panel de cuenta aclarado (`stone-soft`) | `#faf7ef` |
+| Sage (`sage`, `line-strong`) | `#d0cfca` |
 | Acento teal (`institutional`, `coffee`, `primary`, `muted`) | `#295458` |
 | Botón primario | `#295458` → hover `#0A0A0A` → active `#0A0A0A` |
 | Texto primario / secundario | `#0A0A0A` / `#295458` |
-| Bordes de tarjeta / inputs (`line` / `line-strong`) | `#D9D0C6` / `#A4AD8D` |
+| Bordes de tarjeta / inputs (`line` / `line-strong`) | `#D9D0C6` / `#d0cfca` |
 | Superficie de input | `#ffffff` |
 | Éxito | badge `#e7f0e3` / `#2d5227` / borde `#b8d8b0` |
 | Advertencia | badge `#fef3c7` / `#78350f` / borde `#f59e0b` |
@@ -218,8 +218,8 @@ la rama de UI:
 
 > ⚠️ **La paleta ya no es sepia.** `coffee`, `primary` y `muted` son el teal
 > `#295458`; `ink` es carbón `#0A0A0A`; `line` es stone `#D9D0C6`;
-> `guest-parchment` es stone. No reintroducir `#4a432e`, `#5c3e21`, `#373222`,
-> `#f3edd9` ni `#e2dcce`.
+> `guest-parchment` es stone. El sage vigente es `#d0cfca`. No reintroducir
+> `#4a432e`, `#5c3e21`, `#373222`, `#f3edd9`, `#e2dcce`, `#A4AD8D` ni `#DDD5CD`.
 
 Tipografías: **Figtree** (cuerpo) y **Playfair Display** (`font-serif`,
 títulos), vía Bunny Fonts. Sin modo oscuro.
@@ -260,11 +260,12 @@ títulos), vía Bunny Fonts. Sin modo oscuro.
 
 ### 6.4 Tokens y componentes institucionales (post P0)
 
-Tokens oficiales: `institutional`, `sage`, `carbon`, `stone`, `stone-soft`.
-Aliases estables: `paper`, `parchment`, `guest-parchment` (stone), `ink`
-(carbon), `muted` (teal), `coffee` (teal), `primary` (teal), `line` (stone),
-`line-strong` (sage), `input` (`#fff`), `placeholder` (teal). Las vistas nuevas
-**no** escriben hex: usan la utilidad del token.
+Tokens oficiales: `institutional`, `sage`, `carbon`, `stone`, `surface-muted`,
+`stone-soft`. Aliases estables: `paper`, `parchment` (`#faf7ef`),
+`guest-parchment` (stone), `ink` (carbon), `muted` (teal), `coffee` (teal),
+`primary` (teal), `line` (stone), `line-strong` (sage `#d0cfca`), `input`
+(`#fff`), `placeholder` (teal). Las vistas nuevas **no** escriben hex: usan la
+utilidad del token.
 
 Componentes obligatorios para módulos nuevos:
 

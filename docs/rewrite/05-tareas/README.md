@@ -11,15 +11,16 @@
 
 ## 0. Precondición P0
 
-- [x] El hilo de rediseño institucional está `completed` (HEAD `4100c93`).
+- [x] El hilo de rediseño institucional está `completed` (HEAD `faa05e2`).
 - [x] Worktree de UI limpio y 328/328 tests.
-- [ ] `develop` (o la rama de fase) contiene `4100c93` / `{{UI_BASELINE_REF}}`.
-- [ ] Marcador verificado: `institutional-brand`, `page-header`, `panel`,
-      `status-badge`, `empty-state`, `action-link`, tokens `institutional` y
-      `stone-soft` en `tailwind.config.js`.
-- [ ] `AppLayout` resuelve `PAGE_TITLES` y `BREADCRUMB_MODULES`; sidebar de 4
+- [x] `develop` (o la rama de fase) contiene `faa05e2` / `784c8d2`.
+- [x] Marcador verificado: `institutional-brand`, `page-header`, `panel`,
+      `status-badge`, `empty-state`, `action-link`, tokens `institutional`,
+      `surface-muted` y `stone-soft` en `tailwind.config.js`.
+- [x] `AppLayout` resuelve `PAGE_TITLES` y `BREADCRUMB_MODULES`; sidebar de 4
       acordeones.
-- [ ] `npm run build` y `php artisan test` pasan tras el merge.
+- [x] `npm run build` OK y `php artisan test` 328/328 tras el merge.
+- [ ] Playwright visual final sobre los neutrales definitivos.
 
 Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 

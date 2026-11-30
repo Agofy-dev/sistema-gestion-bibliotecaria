@@ -33,14 +33,16 @@ Por eso **P0 se ejecuta antes de F1**.
 | Rama | `t3/d72d54a3` |
 | Worktree | `/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-d72d54a3-2b6426043dd324d7` |
 | Estado del hilo | `completed` |
-| HEAD estable | `4100c933d4fadc8d5977d3cc5667f4de7d024633` (`4100c93`) |
+| HEAD estable | `faa05e2bbc6eb90f5d571f58d4a3c315c5ccdfe8` (`faa05e2`) |
+| Merge en `develop` | `784c8d2104e4ea4bbdf5c85d14972157e4833419` (`784c8d2`) |
 | Worktree | limpio |
 | Tests | 328/328, 859 aserciones |
-| Ref para el merge | `{{UI_BASELINE_REF}}` = `4100c93` (o la rama `t3/d72d54a3`) |
+| Ref para el merge | `faa05e2` (o la rama `t3/d72d54a3`) |
 
-> El dueño puede mergear `4100c93` o `t3/d72d54a3` a `develop`. Si lo hace, el
-> ref efectivo pasa a ser `develop`. Este checkout **todavía no** contiene la
-> UI: el merge es el paso 2 de P0.
+> La rama está mergeada en `develop` mediante `784c8d2`. El ref `4100c93`
+> corresponde al cierre inicial; los 5 commits posteriores ajustaron los
+> neutrales (`sage #d0cfca`, `parchment/stone-soft #faf7ef`, `surface-muted
+> #ede9dc`) y el logotipo compacto.
 
 ## 3. Qué contiene la rama (inventario verificado)
 
@@ -51,18 +53,19 @@ Se deja de escribir hex suelto en las vistas. Los nombres son de uso:
 | Token | Valor | Uso |
 |---|---|---|
 | `institutional` | `#295458` | Teal institucional (alias de `coffee` y `primary`) |
-| `sage` | `#A4AD8D` | Bordes fuertes, outlines y tablas |
+| `sage` | `#d0cfca` | Bordes fuertes, outlines y tablas |
 | `carbon` | `#0A0A0A` | Texto y titulares (alias de `ink`) |
 | `stone` | `#D9D0C6` | Superficies y bordes (alias de `line` y `guest-parchment`) |
-| `stone-soft` | `#DDD5CD` | Panel de cuenta aclarado (stone + 10 % blanco) |
+| `surface-muted` | `#ede9dc` | Fondos de tablas y superficies interactivas |
+| `stone-soft` | `#faf7ef` | Panel de cuenta y superficies claras |
 | `paper` | `#f7f5f0` | Fondo de página |
-| `parchment` | `#faf6ee` | Tarjetas, navbar, superficies |
+| `parchment` | `#faf7ef` | Tarjetas, navbar, superficies |
 | `guest-parchment` | `#D9D0C6` | Layouts invitado (stone) |
 | `ink` | `#0A0A0A` | Texto primario |
 | `muted` | `#295458` | Texto secundario y metadatos |
 | `coffee` | `#295458` | Enlaces, foco y acentos |
 | `primary` | `#295458` / hover `#0A0A0A` / active `#0A0A0A` | Botón primario |
-| `line` | `#D9D0C6` / strong `#A4AD8D` | Bordes |
+| `line` | `#D9D0C6` / strong `#d0cfca` | Bordes |
 | `input` | `#ffffff` | Superficie de campos |
 | `placeholder` | `#295458` | Placeholder |
 | `success` | `#2d5227` / soft `#e7f0e3` / line `#b8d8b0` | Éxito |
@@ -94,8 +97,8 @@ Además se tokenizaron `alert`, `text-input`, `input-label`, `input-error`,
 
 ### 3.3 Otros cambios integrados
 
-- **Paleta oficial aplicada**: `#295458`, `#A4AD8D`, `#0A0A0A`, `#D9D0C6` y
-  `#DDD5CD` (stone-soft), con alias semánticos estables.
+- **Paleta oficial aplicada**: `#295458`, `#d0cfca`, `#0A0A0A`, `#D9D0C6`,
+  `#ede9dc` y `#faf7ef`, con alias semánticos estables.
 - Sidebar de **4 acordeones** (Circulación, Acervo y Catálogo, Infraestructura,
   Administración); Inicio y Perfil son enlaces directos.
 - **Breadcrumbs globales** en la topbar de escritorio
@@ -119,7 +122,8 @@ Además se tokenizaron `alert`, `text-input`, `input-label`, `input-error`,
 ### Paso 1 — Confirmar el cierre (hecho)
 
 - [x] El hilo de UI está `completed`.
-- [x] HEAD estable: `4100c933d4fadc8d5977d3cc5667f4de7d024633`.
+- [x] HEAD estable: `faa05e2bbc6eb90f5d571f58d4a3c315c5ccdfe8`.
+- [x] Merge en `develop`: `784c8d2104e4ea4bbdf5c85d14972157e4833419`.
 - [x] `git -C <worktree-ui> status` limpio.
 - [x] 328/328 tests, 859 aserciones.
 - [x] `AGENTS.md` actualizado con la paleta oficial y el sidebar de 4
@@ -129,12 +133,12 @@ Además se tokenizaron `alert`, `text-input`, `input-label`, `input-error`,
 
 ```bash
 git checkout develop
-git merge --no-ff 4100c93 -m "merge: integrar rediseño institucional de UI"
+git merge --no-ff faa05e2 -m "merge: integrar rediseño institucional de UI"
 git push origin develop
 ```
 
-También es válido `git merge --no-ff t3/d72d54a3`. Si se mergea a `develop`, el
-ref efectivo para los agentes pasa a ser `develop`.
+También es válido `git merge --no-ff t3/d72d54a3`. El merge ya se hizo en este
+repo con `784c8d2`; si trabajas desde `develop`, el ref efectivo es `develop`.
 
 ### Paso 3 — Verificar el marcador en la rama del agente
 
@@ -144,6 +148,7 @@ sin depender del nombre de la rama:
 ```bash
 test -f resources/views/components/institutional-brand.blade.php
 grep -q "institutional:" tailwind.config.js
+grep -q "surface-muted" tailwind.config.js
 grep -q "stone-soft" tailwind.config.js
 grep -q "status-badge" resources/views/components/status-badge.blade.php
 grep -q "BREADCRUMB_MODULES" app/View/Components/AppLayout.php
@@ -156,7 +161,7 @@ Los cinco deben pasar. Si alguno falla, la UI no está integrada.
 ```bash
 git fetch origin
 git switch rewrite/f1-rbac
-git merge --no-ff 4100c93 -m "chore(ui): integrar línea base institucional (P0)"
+git merge --no-ff faa05e2 -m "chore(ui): integrar línea base institucional (P0)"
 ```
 
 Reglas de conflicto:
@@ -201,9 +206,9 @@ sueltos, grises de Breeze ni tablas sin tokens.
 
 Reglas:
 
-- Usar `bg-paper`, `bg-parchment`, `bg-stone-soft`, `text-ink`, `text-muted`,
-  `border-line`, `border-line-strong`, `text-coffee`, `bg-primary`,
-  `text-success`, `bg-danger-soft`, etc.
+- Usar `bg-paper`, `bg-parchment`, `bg-surface-muted`, `bg-stone-soft`,
+  `text-ink`, `text-muted`, `border-line`, `border-line-strong`, `text-coffee`,
+  `bg-primary`, `text-success`, `bg-danger-soft`, etc.
 - **La paleta es teal/sage/carbon/stone**: `coffee` y `primary` ya **no** son
   marrones; son el teal `#295458`. No asumir la paleta sepia anterior.
 - No reintroducir `bg-[#...]` ni `text-gray-*` en vistas nuevas.
@@ -248,21 +253,19 @@ Ejemplo para lecturas:
 
 El rediseño ya cerró. Estado de la reconciliación:
 
-- [x] `{{UI_BASELINE_REF}}` actualizado a `4100c93`.
-- [x] Estado de esta página: **cerrada, pendiente de merge**.
+- [x] `{{UI_BASELINE_REF}}` actualizado a `faa05e2`.
+- [x] Estado de esta página: **integrada** (`784c8d2`).
 - [x] `03 §6` actualizado a la paleta oficial (teal/sage/carbon/stone), sidebar
       de 4 acordeones y breadcrumbs.
 - [x] Contrato de UI por módulo nuevo (F3–F6) actualizado.
 - [x] `AGENTS.md` de la rama de UI refleja la paleta y el sidebar nuevos.
-- [ ] **Merge de P0** a `develop` y a la rama de fase (paso 2/4).
-- [ ] Tras el merge, reemplazar el estado por **integrada** y anotar el SHA del
-      merge.
-- [ ] Playwright visual en el checkout integrado (topbar con miga, 4
-      acordeones, paleta oficial, sin hex sueltos).
+- [x] **Merge de P0** a `develop` y a la rama de fase (`784c8d2`).
+- [x] `npm run build` OK y `php artisan test` 328/328, 859 aserciones.
+- [ ] Playwright visual final (topbar con miga, 4 acordeones, paleta oficial,
+      sin hex sueltos) sobre los neutrales definitivos.
 - [ ] Revisar las capturas finales con el dueño y cerrar P0 en el registro.
 
-> **No editar `AGENTS.md` en este worktree antes del merge.** La rama de UI ya
-> trae la versión nueva; editarlo aquí solo produce conflictos.
+> `AGENTS.md` ya está integrado; no reintroducir la paleta anterior.
 
 ## 7. Riesgos
 

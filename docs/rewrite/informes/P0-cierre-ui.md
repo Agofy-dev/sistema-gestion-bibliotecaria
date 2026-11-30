@@ -6,6 +6,10 @@
 - **Commit:** `docs(rewrite): reconciliar paleta oficial y P0` (este informe va en él)
 - **Tipo:** documentación (no toca código)
 
+> **Actualización:** la integración final se completó en
+> [`P0-integracion-ui.md`](P0-integracion-ui.md) (`faa05e2` → `784c8d2`). Este
+> documento describe el cierre inicial en `4100c93`.
+
 ## 1. Estado final del hilo de UI
 
 | Campo | Valor |
