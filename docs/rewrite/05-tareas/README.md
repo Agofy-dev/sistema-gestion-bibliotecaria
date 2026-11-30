@@ -35,12 +35,12 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | F2 | 8 | 8 |
 | F3 | 7 | 7 |
 | F4 | 9 | 9 |
-| F5 | 10 | 0 |
+| F5 | 10 | 10 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **34** |
+| **Total** | **56** | **44** |
 
-Última actualización: 2026-11-30 (F4 cerrada, G4 aprobado con observaciones; PostgreSQL 17.12 verificado).
+Última actualización: 2026-11-30 (F5 cerrada, G5 aprobado; PostgreSQL 17.12 verificado).
 
 > Verificación PostgreSQL obligatoria antes de cerrar tareas con BD:
 > [`../09-postgres-de-verificacion.md`](../09-postgres-de-verificacion.md).
@@ -139,16 +139,16 @@ Detalle: [fase-4-lecturas-e-inspecciones.md](fase-4-lecturas-e-inspecciones.md)
 
 Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 
-- [ ] **F5-T1** · Crear `incidents` — deps: G4
-- [ ] **F5-T2** · Crear `sanction_rules` y `sanction_rule_permissions` — deps: G4
-- [ ] **F5-T3** · Crear `sanctions` y `sanction_permissions` — deps: F5-T1, F5-T2
-- [ ] **F5-T4** · Modelos de sanciones y `SanctionRuleSeeder` — deps: F5-T1…F5-T3
-- [ ] **F5-T5** · `IncidentController` y vistas (solo Director) — deps: F5-T4, F1-T5
-- [ ] **F5-T6** · `SanctionRuleController` y matriz de permisos restringidos — deps: F5-T4, F5-T5
-- [ ] **F5-T7** · `SanctionService`, `SanctionController` y vistas con snapshots — deps: F5-T4, F5-T6
-- [ ] **F5-T8** · Aplicar restricciones de sanciones `VIGENTE` en autorización — deps: F5-T7
-- [ ] **F5-T9** · Migrar `fines` a `sanctions` o archivar `legacy_fines` — deps: F5-T7
-- [ ] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9
+- [x] **F5-T1** · Crear `incidents` — deps: G4 · `e4cef73`
+- [x] **F5-T2** · Crear `sanction_rules` y `sanction_rule_permissions` — deps: G4 · `628eb69`
+- [x] **F5-T3** · Crear `sanctions` y `sanction_permissions` — deps: F5-T1, F5-T2 · `58ec9b0`
+- [x] **F5-T4** · Modelos de sanciones y `SanctionRuleSeeder` — deps: F5-T1…F5-T3 · `9e3eef7`
+- [x] **F5-T5** · `IncidentController` y vistas (solo Director) — deps: F5-T4, F1-T5 · `da199dc`
+- [x] **F5-T6** · `SanctionRuleController` y matriz de permisos restringidos — deps: F5-T4, F5-T5 · `d81b45f`
+- [x] **F5-T7** · `SanctionService`, `SanctionController` y vistas con snapshots — deps: F5-T4, F5-T6 · `34e0e4b`
+- [x] **F5-T8** · Aplicar restricciones de sanciones `VIGENTE` en autorización — deps: F5-T7 · `26f458c`
+- [x] **F5-T9** · Migrar `fines` a `sanctions` o archivar `legacy_fines` — deps: F5-T7 · `20458ba`
+- [x] **F5-T10** · Tests de RN-10/RN-11 — deps: F5-T8, F5-T9 · `0723ff1`
 
 ## 9. Fase 6 — Reportes, historial y lector (6)
 

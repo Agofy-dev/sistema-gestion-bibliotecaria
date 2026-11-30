@@ -11,13 +11,13 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-11-30 |
-| Fase en curso | F4 cerrada (siguiente: F5) |
-| Rama activa | `rewrite/f4-lecturas` |
-| Última tarea cerrada | F4-T9 |
-| Tareas cerradas | 34 / 56 |
+| Fase en curso | F5 cerrada (siguiente: F6) |
+| Rama activa | `rewrite/f5-sanciones` |
+| Última tarea cerrada | F5-T10 |
+| Tareas cerradas | 44 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 428/428 SQLite · 432/432 PostgreSQL 17.12 (F4) |
-| Próxima tarea habilitada | F5-T1 |
+| Suite de tests | 480/480 SQLite · 480/480 PostgreSQL 17.12 (F5) |
+| Próxima tarea habilitada | F6-T1 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -69,6 +69,17 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F4-T9 | Completada | agente | `850ebc2` | 11 tests RN-02…RN-07; retirada la última lectura de transacciones en sanciones; 428/428 |
 | 2026-11-30 | F4 | Fase cerrada / G4 | agente | `fase-4-cierre.md` | G4 APROBADO CON OBSERVACIONES: PostgreSQL 17.12 432/432, vista y constraints verificados, Playwright sin errores; deuda RN-04 (devolución inmediata) y archivo legado F5/F7 |
 | 2026-11-30 | G4 | Revalidación PostgreSQL sobre HEAD `695653e` | agente | `09-postgres-de-verificacion.md` | 52 migraciones en `ramo_sucre` y `ramo_sucre_test`; suite 432/432 (1274 aserciones); 5/5 constraints directos; guía de conexión documentada para futuras sesiones |
+| 2026-11-30 | F5-T1 | Completada | agente | `e4cef73` | `incidents` con 5 FK (incl. compuesta lectura↔ejemplar), CHECK `status` pgsql e índices; verificado en PostgreSQL 17.12; 4 tests de esquema |
+| 2026-11-30 | F5-T2 | Completada | agente | `628eb69` | `sanction_rules` + pivote con PK compuesta y cascada; 3 CHECK pgsql (dominios y duración condicional); `LectorPermissionRule` y 9 tests |
+| 2026-11-30 | F5-T3 | Completada | agente | `58ec9b0` | `sanctions` con `incident_id` UNIQUE, snapshots, 3 CHECK pgsql (estado, `expires_at`, cierre con excepción de vencimiento) y pivote; 7 tests |
+| 2026-11-30 | F5-T4 | Completada | agente | `9e3eef7` | `Incident`/`SanctionRule`/`Sanction` con constantes, scopes y relaciones; 3 factories con estados; `SanctionRuleSeeder` idempotente (5 reglas, 7 restricciones); 7 tests |
+| 2026-11-30 | F5-T5 | Completada | agente | `da199dc` | 5 rutas de incidencias con `manage_incidents_sanctions`; alta/consulta/cierre sin sanción; coherencia lectura↔ejemplar↔lector; Playwright alta→cierre OK; 11 tests |
+| 2026-11-30 | F5-T6 | Completada | agente | `d81b45f` | 5 rutas de reglas con `manage_sanction_rules` sin `destroy`; solo 5 permisos Lector; duración Alpine condicional; desactivación con historial de actividad; Playwright 6 pasos; 9 tests |
+| 2026-11-30 | F5-T7 | Completada | agente | `34e0e4b` | `SanctionService` apply/close/expire, 4 rutas, comando `sanctions:expire` diario y vistas con snapshots; Playwright aplicar→levantar; 20 tests |
+| 2026-11-30 | F5-T8 | Completada | agente | `26f458c` | Vista `v_active_restrictions`, `User::activeRestrictions/effectivePermissions`, `hasPermission` resta restricciones y `ReadingService` bloquea con mensaje específico; UI marca RESTRINGIDO; 12 tests |
+| 2026-11-30 | F5-T9 | Completada | agente | `20458ba` | Rename a `legacy_fines` con conteo conservado (2→2 en PostgreSQL); retirados modelo, controlador, requests, resource, servicio, factory, vistas, rutas y tests; dashboard apunta a `sanctions.index`; `/fines` 404 |
+| 2026-11-30 | F5-T10 | Completada | agente | `0723ff1` | 9 casos de aceptación RN-10/RN-11 por HTTP y servicio; suite 480/480 en SQLite y PostgreSQL |
+| 2026-11-30 | F5 | Fase cerrada / G5 | agente | `fase-5-cierre.md` | G5 APROBADO CON OBSERVACIONES: 5 tablas + 5 CHECK + PK compuestas, Director exclusivo, RN-10/11 verdes, `fines` archivada y restricciones efectivas; deuda: catálogo provisional y FK legadas F7-T2 |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

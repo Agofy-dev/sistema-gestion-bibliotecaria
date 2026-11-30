@@ -79,9 +79,9 @@
 
                 if ($user->hasPermission('manage_incidents_sanctions')) {
                     $modules[] = [
-                        'url' => route('fines.index'),
+                        'url' => route('sanctions.index'),
                         'title' => 'Sanciones',
-                        'description' => 'Consulte y gestione las sanciones asociadas a la circulación.',
+                        'description' => 'Consulte las incidencias y las sanciones disciplinarias aplicadas por la Dirección.',
                         'action' => 'Ver sanciones',
                         'icon' => $icons['warning'],
                     ];

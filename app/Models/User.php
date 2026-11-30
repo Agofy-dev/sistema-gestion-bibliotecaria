@@ -28,6 +28,13 @@ class User extends Authenticatable
     /** @var array<string, bool> */
     private array $permissionMemo = [];
 
+    /**
+     * Permisos retirados por sanciones vigentes del usuario como Lector.
+     *
+     * @var array<int, string>|null
+     */
+    private ?array $activeRestrictionMemo = null;
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -234,7 +241,6 @@ class User extends Authenticatable
             'manage_readings' => ['transactions.read', 'transactions.create'],
             'manage_returns' => ['transactions.update', 'transactions.delete'],
             'register_donations' => ['donors'],
-            'manage_incidents_sanctions' => ['fines'],
             'manage_sanction_rules' => ['sanction_rules'],
             'manage_reports' => ['reports'],
             'consult_history' => ['history'],
@@ -288,10 +294,67 @@ class User extends Authenticatable
                 ->exists();
         }
 
+        // Una sanción VIGENTE retira el permiso en tiempo de autorización
+        // (RF-20); no se escriben columnas en `users`.
+        if ($result && in_array($code, $this->activeRestrictions(), true)) {
+            $result = false;
+        }
+
         $memo[$code] = $result;
         $this->permissionMemo = $memo;
 
         return $result;
+    }
+
+    /**
+     * Permisos que las sanciones `VIGENTE` del usuario retiran como Lector.
+     *
+     * Equivalente Eloquent de `v_active_restrictions`. Se memoiza por request
+     * para no repetir la consulta en tablas, menús y servicios.
+     *
+     * @return array<int, string>
+     */
+    public function activeRestrictions(): array
+    {
+        if ($this->activeRestrictionMemo !== null) {
+            return $this->activeRestrictionMemo;
+        }
+
+        $this->activeRestrictionMemo = Permission::query()
+            ->join('sanction_permissions', 'sanction_permissions.permission_id', '=', 'permissions.id')
+            ->join('sanctions', 'sanctions.id', '=', 'sanction_permissions.sanction_id')
+            ->join('incidents', 'incidents.id', '=', 'sanctions.incident_id')
+            ->where('incidents.reader_user_id', $this->getKey())
+            ->where('sanctions.status', Sanction::STATUS_VIGENTE)
+            ->distinct()
+            ->orderBy('permissions.name')
+            ->pluck('permissions.name')
+            ->all();
+
+        return $this->activeRestrictionMemo;
+    }
+
+    /**
+     * Comprueba si una sanción vigente retira un permiso concreto.
+     */
+    public function hasActiveRestriction(string $permission): bool
+    {
+        return in_array($permission, $this->activeRestrictions(), true);
+    }
+
+    /**
+     * Permisos efectivos del Lector: los de su rol menos las restricciones
+     * vigentes. No incluye alias legados.
+     *
+     * @return array<int, string>
+     */
+    public function effectivePermissions(): array
+    {
+        $this->loadMissing('role.permissions');
+
+        $rolePermissions = $this->role?->permissions->pluck('name')->all() ?? [];
+
+        return array_values(array_diff($rolePermissions, $this->activeRestrictions()));
     }
 
     /**
@@ -308,7 +371,6 @@ class User extends Authenticatable
             'book_copies' => 'manage_book_copies',
             'book_categories' => 'manage_categories',
             'book_collections' => 'manage_categories',
-            'fines' => 'manage_incidents_sanctions',
             'donors' => 'register_donations',
             'locations' => 'manage_book_copies',
             'book_cases' => 'manage_book_copies',

@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Resources;
 
 use App\Http\Resources\BookResource;
-use App\Http\Resources\FineResource;
 use App\Http\Resources\UserResource;
 use App\Models\Book;
-use App\Models\Fine;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -52,14 +50,5 @@ class ResourceTest extends TestCase
 
         $this->assertEquals($book->titulo, $array['titulo']);
         $this->assertEquals($book->isbn, $array['isbn']);
-    }
-
-    public function test_fine_resource_maps_suspension_fields(): void
-    {
-        $fine = Fine::factory()->suspensionTemporal(7)->create();
-        $array = (new FineResource($fine))->toArray(new Request);
-
-        $this->assertEquals($fine->tipo, $array['tipo']);
-        $this->assertEquals($fine->status, $array['status']);
     }
 }

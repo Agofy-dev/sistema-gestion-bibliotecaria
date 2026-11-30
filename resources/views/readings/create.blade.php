@@ -73,11 +73,17 @@
                                     aria-describedby="reader_user_id-error" aria-invalid="{{ $errors->has('reader_user_id') ? 'true' : 'false' }}">
                                     <option value="">Seleccione un lector</option>
                                     @foreach ($readers as $reader)
-                                        <option value="{{ $reader->id }}" @selected(old('reader_user_id') == $reader->id)>
-                                            {{ $reader->full_name }} — {{ $reader->identification_number }}
+                                        @php($restricted = in_array($reader->id, $restrictedReaderIds ?? [], true))
+                                        <option value="{{ $reader->id }}" @selected(old('reader_user_id') == $reader->id) @disabled($restricted)>
+                                            {{ $reader->full_name }} — {{ $reader->identification_number }}{{ $restricted ? ' · RESTRINGIDO por sanción' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
+                                @if (! empty($restrictedReaderIds))
+                                    <p class="mt-2 text-xs font-semibold text-danger">
+                                        Los lectores marcados como RESTRINGIDO tienen una sanción vigente que les retira la lectura en sala (RF-20).
+                                    </p>
+                                @endif
                                 <div id="reader_user_id-error">
                                     <x-input-error :messages="$errors->get('reader_user_id')" class="mt-2" />
                                 </div>

@@ -4,7 +4,6 @@ use App\Http\Controllers\Catalog\AuthorController;
 use App\Http\Controllers\Catalog\BookCategoryController;
 use App\Http\Controllers\Catalog\BookCollectionController;
 use App\Http\Controllers\Catalog\BookController;
-use App\Http\Controllers\Circulation\FineController;
 use App\Http\Controllers\Circulation\InspectionController;
 use App\Http\Controllers\Circulation\ReadingController;
 use App\Http\Controllers\Donations\DonationController;
@@ -15,6 +14,9 @@ use App\Http\Controllers\PhysicalInventory\LocationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\Sanctions\IncidentController;
+use App\Http\Controllers\Sanctions\SanctionController;
+use App\Http\Controllers\Sanctions\SanctionRuleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -136,34 +138,53 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('check_permission:decide_donations')
         ->name('donations.decide');
 
-    // Fines (sanciones) - convención CRUD estándar
-    Route::get('fines', [FineController::class, 'index'])
+    // Incidencias y sanciones (RN-10, RN-11) - solo Director
+    Route::get('incidents', [IncidentController::class, 'index'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.index');
-    Route::get('fines/create', [FineController::class, 'create'])
+        ->name('incidents.index');
+    Route::get('incidents/create', [IncidentController::class, 'create'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.create');
-    Route::post('fines', [FineController::class, 'store'])
+        ->name('incidents.create');
+    Route::post('incidents', [IncidentController::class, 'store'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.store');
-    Route::get('fines/{fine}', [FineController::class, 'show'])
+        ->name('incidents.store');
+    Route::get('incidents/{incident}', [IncidentController::class, 'show'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.show');
-    Route::get('fines/{fine}/edit', [FineController::class, 'edit'])
+        ->name('incidents.show');
+    Route::patch('incidents/{incident}/dismiss', [IncidentController::class, 'dismiss'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.edit');
-    Route::put('fines/{fine}', [FineController::class, 'update'])
+        ->name('incidents.dismiss');
+
+    // Reglas de sanción (RF-21) - solo Director, sin borrado
+    Route::get('sanction-rules', [SanctionRuleController::class, 'index'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.index');
+    Route::get('sanction-rules/create', [SanctionRuleController::class, 'create'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.create');
+    Route::post('sanction-rules', [SanctionRuleController::class, 'store'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.store');
+    Route::get('sanction-rules/{sanctionRule}/edit', [SanctionRuleController::class, 'edit'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.edit');
+    Route::put('sanction-rules/{sanctionRule}', [SanctionRuleController::class, 'update'])
+        ->middleware('check_permission:manage_sanction_rules')
+        ->name('sanction-rules.update');
+
+    // Sanciones aplicadas (RF-20) - solo Director
+    Route::get('sanctions', [SanctionController::class, 'index'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.update');
-    Route::delete('fines/{fine}', [FineController::class, 'destroy'])
+        ->name('sanctions.index');
+    Route::get('sanctions/{sanction}', [SanctionController::class, 'show'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.destroy');
-    Route::post('fines/{fine}/pay', [FineController::class, 'pay'])
+        ->name('sanctions.show');
+    Route::post('sanctions', [SanctionController::class, 'store'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.pay');
-    Route::post('fines/{fine}/waive', [FineController::class, 'waive'])
+        ->name('sanctions.store');
+    Route::patch('sanctions/{sanction}/close', [SanctionController::class, 'close'])
         ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('fines.waive');
+        ->name('sanctions.close');
 
     // Roles (fijos: solo edición de descripción y permisos)
     Route::get('roles', [RoleController::class, 'index'])
