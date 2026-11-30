@@ -3,7 +3,7 @@
 - **Fecha:** 2026-11-30
 - **Agente:** OpenCode (DeepSeek V4.1 Flash)
 - **Rama:** `rewrite/f7-cierre`
-- **Commit:** _(ver cierre)_
+- **Commits:** `172bc18` (esquema), `1960793` (documentación)
 
 ## Alcance ejecutado
 
