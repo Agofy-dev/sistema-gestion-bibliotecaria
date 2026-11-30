@@ -4,6 +4,11 @@
 > ER lógico v1.0.1**, con el detalle de columnas del
 > [diccionario de datos](normativa/diccionario-de-datos.md).
 > Referencia obligatoria para F1–F5.
+>
+> **Actualización F1 (2026-11-29):** `users`, `roles`, `permissions` y
+> `role_permissions` ya están alineados (`4d6e43a`, `853c241`). Las secciones
+> 3.1–3.4 se conservan como registro de la brecha inicial; el resto sigue
+> vigente hasta F2–F5.
 
 ---
 

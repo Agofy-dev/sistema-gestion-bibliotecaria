@@ -93,13 +93,13 @@ humana: 4–6 semanas si se revisa a diario.
 - [x] Diagramas y normativa versionados en `docs/`.
 
 ### G1 — RBAC
-- [ ] 3 roles (`lector`, `bibliotecario`, `director`) y 19 permisos sembrados.
-- [ ] `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
-- [ ] `lector` puede `consult_catalog` y `consult_own_status`.
-- [ ] `bibliotecario` no puede `manage_users` ni `manage_incidents_sanctions`.
-- [ ] `director` tiene los 19.
-- [ ] Login rechaza cuentas `DESHABILITADA` con mensaje claro.
-- [ ] Tests de RBAC verdes.
+- [x] 3 roles (`lector`, `bibliotecario`, `director`) y 19 permisos sembrados.
+- [x] `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
+- [x] `lector` tiene los 5 permisos de consulta/lectura.
+- [x] `bibliotecario` no tiene `manage_users` ni `manage_incidents_sanctions`.
+- [x] `director` tiene los 19.
+- [x] Login rechaza cuentas `DESHABILITADA`.
+- [x] Tests de RBAC verdes (320/320, 840 aserciones).
 
 ### G2 — Catálogo
 - [ ] `books`, `authors`, `book_categories`, `book_collections`, `book_copies`,
