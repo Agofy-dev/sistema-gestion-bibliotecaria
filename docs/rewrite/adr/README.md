@@ -11,6 +11,7 @@
 | ADR | Título | Estado | Fecha |
 |---|---|---|---|
 | [0001](0001-alcance-del-rewrite.md) | Alcance y decisiones del rewrite | Pendiente (F0-T2) | — |
+| [0002](0002-paleta-institucional-oficial.md) | Paleta institucional oficial | Aprobado | 2026-11-29 |
 
 ---
 

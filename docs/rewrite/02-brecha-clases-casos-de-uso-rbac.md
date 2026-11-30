@@ -242,6 +242,6 @@ Cada par CU-nn/RF-nn comparte número (RF-01 ↔ CU-01 … RF-21 ↔ CU-21).
 | CRUD de catálogo (autores, libros, categorías, colecciones, ejemplares) | Se conserva la estructura; cambian campos y validaciones |
 | Patrón Form Request + Service + Blade | Se mantiene |
 | `activity_log` (Spatie) | Se mantiene y se expone en CU-19 |
-| Sistema visual sepia, sidebar, componentes | Se mantiene intacto |
+| Sistema visual institucional (teal/sage/carbon/stone), sidebar, breadcrumbs y componentes | Se conserva y se extiende con tokens oficiales |
 | Factories y arnés de tests | Se reutiliza la infraestructura; se reescriben los casos |
 | `app/Http/Resources/*` | No se usan; se retiran si siguen huérfanos (F7-T2) |

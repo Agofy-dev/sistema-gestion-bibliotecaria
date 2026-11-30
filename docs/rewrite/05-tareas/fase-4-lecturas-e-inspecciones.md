@@ -229,6 +229,7 @@ PATCH /inspections/{inspection}/correct inspections.correct manage_returns
   - Sidebar: “Circulación → Lecturas” reemplaza “Transacciones”.
   - Usar tokens y `x-page-header`, `x-panel`, `x-status-badge`, `x-empty-state`
     de [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+    Registrar `readings.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - **Criterios**
   - [ ] Crear → finalizar → corregir en navegador.
   - [ ] La disponibilidad se refleja al instante.

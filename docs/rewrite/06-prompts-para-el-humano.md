@@ -31,12 +31,11 @@ Nunca dejes que el agente mergee a `develop`.
 | `{{RAMA}}` | `rewrite/f{{FASE}}-<slug>` |
 | `{{FECHA}}` | `2026-12-01` |
 | `{{COMENTARIOS}}` | hallazgos de tu revisión |
-| `{{UI_BASELINE_REF}}` | `t3/d72d54a3` mientras el hilo de UI no cierre; luego el commit/tag/`develop` confirmado |
+| `{{UI_BASELINE_REF}}` | `4100c93` (o `t3/d72d54a3` / `develop` si ya se mergeó) |
 
-> **P0 — Línea base de UI.** Antes de F1, el rediseño institucional debe estar
-> integrado. Mientras el hilo de UI siga `running`, **no spawnees el Prompt B**:
-> usa el Prompt A para verificar el estado. Detalle:
-> [`08-linea-base-ui.md`](08-linea-base-ui.md).
+> **P0 — Línea base de UI.** El rediseño ya cerró (`completed`, HEAD
+> `4100c93`, 328/328 tests). Antes de F1, mergear ese ref en `develop` y en la
+> rama de fase. Detalle: [`08-linea-base-ui.md`](08-linea-base-ui.md).
 
 ### Matriz de uso
 
@@ -75,8 +74,9 @@ Lee, en este orden:
 Después, sin tocar código, responde:
 - ¿La línea base de UI está integrada en este checkout? Comprueba el marcador:
   `test -f resources/views/components/institutional-brand.blade.php`,
-  `grep -q "paper:" tailwind.config.js` y la existencia de `status-badge`.
-  Si no está, di qué falta y si el hilo de UI sigue abierto.
+  `grep -q "institutional:" tailwind.config.js`,
+  `grep -q "stone-soft" tailwind.config.js` y la existencia de `status-badge`.
+  Si no está, di qué falta.
 - ¿La documentación es suficiente para ejecutar F1-T1 sin preguntar nada?
 - ¿Qué contradicciones detectas entre los documentos y la normativa?
 - ¿Qué decisión de F0-T2 falta o está ambigua?
@@ -107,19 +107,21 @@ No hagas nada más. No adelantes tareas. No refactorices de paso.
 PASO 0 — LÍNEA BASE DE UI (obligatorio, antes de leer o tocar código)
 0.1. Comprueba el marcador técnico:
      test -f resources/views/components/institutional-brand.blade.php
-     grep -q "paper:" tailwind.config.js
+     grep -q "institutional:" tailwind.config.js
+     grep -q "stone-soft" tailwind.config.js
      test -f resources/views/components/status-badge.blade.php
+     grep -q "BREADCRUMB_MODULES" app/View/Components/AppLayout.php
 0.2. Si alguno falla, la UI no está integrada. Mergea el ref acordado en tu
      rama de trabajo (nunca en develop):
        git fetch origin
-       git merge --no-ff {{UI_BASELINE_REF}}   # por defecto: t3/d72d54a3
+       git merge --no-ff {{UI_BASELINE_REF}}   # por defecto: 4100c93
 0.3. Resuelve conflictos con esta regla:
      - gana la UI nueva en layouts, sidebar, componentes y vistas existentes;
      - gana el rewrite en migraciones, modelos, controladores y rutas;
-     - no reviertas tokens, componentes ni accesibilidad para "resolver".
+     - no reviertas tokens, breadcrumbs ni accesibilidad para "resolver".
 0.4. Verifica: npm run build && php artisan test --compact.
-0.5. Si el merge no es limpio, si hay conflictos estructurales o si el hilo de
-     UI sigue abierto, DETENTE y reporta. No empieces la tarea.
+0.5. Si el merge no es limpio o hay conflictos estructurales, DETENTE y reporta.
+     No empieces la tarea.
 
 ANTES DE TOCAR CÓDIGO
 1. Lee docs/rewrite/README.md y docs/rewrite/03-arquitectura-y-convenciones.md.
@@ -134,8 +136,8 @@ IMPLEMENTACIÓN
 6. Ejecuta exactamente el alcance de la tarea. Si algo del alcance es ambiguo,
    DETENTE y pregunta; no inventes reglas de negocio.
 7. Respeta: no préstamo circulante, una lectura = un ejemplar, inspección
-   obligatoria en la devolución, solo el Director sanciona, Tailwind v3 y paleta
-   sepia intacta, sin API REST.
+   obligatoria en la devolución, solo el Director sanciona, Tailwind v3 y la
+   paleta institucional oficial (teal/sage/carbon/stone), sin API REST.
 8. Migraciones nuevas y reversibles; nunca edites una migración ya aplicada.
 
 VERIFICACIÓN
@@ -145,7 +147,8 @@ VERIFICACIÓN
 12. php artisan test (o el filtro que indique la tarea), sin romper el resto.
 13. Si la tarea toca vistas: verificación Playwright y revisión de consola.
 14. Si la tarea crea o modifica vistas: confirma que usan tokens y componentes
-    de docs/rewrite/08-linea-base-ui.md §5, sin bg-[#...] ni text-gray-*.
+    de docs/rewrite/08-linea-base-ui.md §5, sin bg-[#...] ni text-gray-*, y que
+    las rutas nuevas están en AppLayout::PAGE_TITLES y BREADCRUMB_MODULES (§5.1).
 
 CIERRE
 15. Marca [x] en el tablero y agrega el SHA corto.
@@ -204,8 +207,9 @@ Lee docs/rewrite/04-plan-de-fases.md (gate G{{FASE}}) y el tablero
 docs/rewrite/05-tareas/README.md.
 
 Verifica, con evidencia:
-- la línea base de UI está integrada (G-UI en 04 / 08) y no se perdió en los
-  merges de la fase;
+- la línea base de UI está integrada (G-UI en 04 / 08), conserva la paleta
+  oficial (teal/sage/carbon/stone), el sidebar de 4 acordeones y los
+  breadcrumbs, y no se perdió en los merges de la fase;
 - todas las tareas de la fase están [x] y con informe;
 - los criterios del gate se cumplen (ejecuta los comandos que hagan falta,
   incluido php artisan test);
@@ -258,9 +262,10 @@ Ejecuta:
 3. El test de alineación de esquema (F7-T6) si existe.
 4. Un smoke de rutas GET con los 3 roles.
 5. Comparación del esquema real contra docs/rewrite/normativa/diccionario-de-datos.md.
-6. Auditoría visual: la línea base de UI sigue integrada; las vistas nuevas usan
-   tokens y componentes de 08 §5; no hay bg-[#...] ni text-gray-* en módulos
-   nuevos.
+6. Auditoría visual: la línea base de UI sigue integrada (paleta oficial
+   teal/sage/carbon/stone, sidebar de 4 acordeones, breadcrumbs); las vistas
+   nuevas usan tokens y componentes de 08 §5; no hay bg-[#...] ni text-gray-* en
+   módulos nuevos.
 
 Entrega docs/rewrite/informes/auditoria-final.md con:
 - tablas/columnas faltantes o sobrantes (y si están aprobadas en el ADR);
@@ -300,7 +305,7 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 - [ ] La tarea elegida es la primera `[ ]` con dependencias `[x]`.
 - [ ] La rama de la fase existe y está al día.
 - [ ] La línea base de UI está integrada ([`08 §4`](08-linea-base-ui.md#4-procedimiento-p0))
-      y el hilo de rediseño ya cerró.
+      y el hilo de rediseño ya cerró (`4100c93`).
 - [ ] No hay cambios sin commitear en el checkout del agente.
 - [ ] El prompt tiene el `{{TASK_ID}}` correcto.
 - [ ] Sabes qué comando usarás para verificar el resultado.
@@ -337,5 +342,5 @@ Cierra documentalmente la fase {{FASE}}. No cambies código de dominio.
 6. **Spawnear F4 antes de cerrar G2.** Las dependencias existen por algo.
 7. **Pedir “arregla todo lo que veas”.** El rewrite se hace por tareas, no por
    inspiración.
-8. **Empezar F1 con el hilo de UI corriendo.** Los nuevos módulos nacerían con
-   el diseño viejo y habría que rehacerlos ([`08`](08-linea-base-ui.md)).
+8. **Empezar F1 sin mergear P0.** Los nuevos módulos nacerían con el diseño
+   viejo y habría que rehacerlos ([`08`](08-linea-base-ui.md)).

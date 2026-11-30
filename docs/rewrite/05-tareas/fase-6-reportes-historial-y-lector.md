@@ -66,6 +66,7 @@ final class GeneradorReportes
   6. Registrar en `activity_log` cada exportación (RN-07).
 7. Vistas con `x-page-header`, `x-panel` y los campos tokenizados
    ([08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos)).
+   Registrar `reports.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - **Criterios**
   - [ ] Bibliotecario/Lector → 403.
   - [ ] PDF y Excel descargan con `Content-Type` correcto.
@@ -94,6 +95,7 @@ final class GeneradorReportes
 6. Sin edición ni borrado: solo lectura.
 7. Usar `x-page-header`, `x-panel`, `x-status-badge` y `x-empty-state` de
    [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+   Registrar `history.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 
 **Criterios**
 
@@ -126,6 +128,8 @@ final class GeneradorReportes
 5. Enlace en el dropdown de usuario y en el sidebar.
 6. Usar `x-page-header`, `x-panel` y `x-status-badge` de
    [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+   Ruta `my-status`: agregar entrada en `PAGE_TITLES` y caso explícito en
+   `AppLayout::breadcrumbs()`.
 
 **Criterios**
 
@@ -157,6 +161,7 @@ final class GeneradorReportes
 5. No duplicar lógica: extraer un `CatalogQuery` o reutilizar `BookService`.
 6. Usar `x-page-header`, `x-panel`, `x-empty-state` y `x-action-link` de
    [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+   Registrar `catalog.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 
 **Criterios**
 

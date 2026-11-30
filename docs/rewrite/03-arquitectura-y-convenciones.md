@@ -188,27 +188,38 @@ Verificación: `grep -rn "check_permission:[a-z_]*," routes/` sin resultados.
 
 ## 6. UI y sistema visual (línea base institucional)
 
-> ⚠️ **P0.** El rediseño institucional se está integrando desde otra rama
-> ([`08-linea-base-ui.md`](08-linea-base-ui.md)). Hasta que P0 cierre, esta
-> sección describe los **valores fuente**; después de P0, el código debe usar
-> **tokens semánticos** (`bg-paper`, `text-ink`, `border-line`, …) y los
-> componentes compartidos, no hex sueltos.
+> ✅ **P0 cerrada en la rama de UI (`4100c93`), pendiente de merge.** Esta
+> sección describe la **paleta oficial** y el sistema que el rewrite debe
+> consumir. Detalle: [`08-linea-base-ui.md`](08-linea-base-ui.md). Mientras el
+> merge no ocurra, este checkout conserva la UI vieja; el código nuevo se
+> escribe contra el sistema de `08`.
 
-### 6.1 Paleta obligatoria
+### 6.1 Paleta obligatoria (oficial)
 
-Los valores siguientes son la fuente de los tokens de `tailwind.config.js`:
+Los valores siguientes son la fuente de los tokens de `tailwind.config.js` en
+la rama de UI:
 
 | Uso | Hex |
 |---|---|
-| Fondo principal | `#f7f5f0` |
-| Tarjetas / navbar | `#faf6ee`, `#f3edd9` |
-| Acento café (links, focus) | `#5c3e21` |
-| Botón primario | `#4a432e` → hover `#373222` → active `#2c281d` |
-| Texto primario / secundario | `#373222` / `#6b634b` (token `muted`, contraste AA) |
-| Bordes de tarjeta / inputs | `#e2dcce` / `#d1c9b8` |
-| Éxito | `emerald-50/700/900` o badge `#e7f0e3`/`#2d5227` |
-| Peligro | `red-50…900` |
+| Fondo principal (`paper`) | `#f7f5f0` |
+| Tarjetas / navbar (`parchment`) | `#faf6ee` |
+| Superficies institucionales / invitado (`stone`, `guest-parchment`) | `#D9D0C6` |
+| Panel de cuenta aclarado (`stone-soft`) | `#DDD5CD` |
+| Acento teal (`institutional`, `coffee`, `primary`, `muted`) | `#295458` |
+| Botón primario | `#295458` → hover `#0A0A0A` → active `#0A0A0A` |
+| Texto primario / secundario | `#0A0A0A` / `#295458` |
+| Bordes de tarjeta / inputs (`line` / `line-strong`) | `#D9D0C6` / `#A4AD8D` |
+| Superficie de input | `#ffffff` |
+| Éxito | badge `#e7f0e3` / `#2d5227` / borde `#b8d8b0` |
+| Advertencia | badge `#fef3c7` / `#78350f` / borde `#f59e0b` |
+| Peligro | badge `#fde8e8` / `#7f1d1d` o botones rojos |
+| Info | badge `#dbeafe` / `#1e40af` / borde `#93c5fd` |
 | Badge SuperAdmin (→ Director) | `#fef3c7` / `#78350f` / borde `#f59e0b` ⭐ |
+
+> ⚠️ **La paleta ya no es sepia.** `coffee`, `primary` y `muted` son el teal
+> `#295458`; `ink` es carbón `#0A0A0A`; `line` es stone `#D9D0C6`;
+> `guest-parchment` es stone. No reintroducir `#4a432e`, `#5c3e21`, `#373222`,
+> `#f3edd9` ni `#e2dcce`.
 
 Tipografías: **Figtree** (cuerpo) y **Playfair Display** (`font-serif`,
 títulos), vía Bunny Fonts. Sin modo oscuro.
@@ -216,25 +227,32 @@ títulos), vía Bunny Fonts. Sin modo oscuro.
 ### 6.2 Estructura
 
 - `layouts/app.blade.php` (autenticado), `layouts/guest.blade.php` (invitado).
-- Sidebar fijo `w-64` con 5 acordeones Alpine (`Principal`, `Circulación`,
-  `Acervo y Catálogo`, `Infraestructura`, `Administración`).
-  - En F7-T1 desaparece **Infraestructura**.
+- Sidebar fijo `w-64` con **4 acordeones** Alpine (`Circulación`,
+  `Acervo y Catálogo`, `Infraestructura`, `Administración`). **Inicio** y
+  **Perfil** son enlaces directos, no acordeones.
+  - En F7-T1 desaparece **Infraestructura** (quedan 3).
   - En F3 aparece **Donaciones** dentro de Circulación o Acervo (decidir en
     F0-T2 y documentar).
-  - En F5 aparece **Sanciones** con Incidencias y Reglas.
-  - En F6 aparece **Reportes**.
-- Topbar `navigation.blade.php` con hamburguesa móvil y dropdown de usuario.
+  - En F5 aparece **Sanciones** con Incidencias y Reglas dentro de Circulación.
+  - En F6 aparecen **Reportes** e **Historial** en Administración.
+- Topbar `navigation.blade.php` con hamburguesa móvil, dropdown accesible y
+  **breadcrumbs en escritorio** (`Inicio › Sección › Módulo`). En móvil no se
+  muestra la miga.
+- Breadcrumbs y títulos resueltos en `AppLayout` (`PAGE_TITLES`,
+  `BREADCRUMB_MODULES`); las vistas no los duplican.
 - Estados activos tipo píldora con `request()->routeIs()`.
 - Iconografía: Heroicons inline 24×24 stroke.
 - Mensajes con `<x-alert>`; no crear banners ad hoc.
-- Componentes existentes: `x-alert`, `x-text-input`, `x-input-label`,
-  `x-input-error`, `x-primary-button`, `x-secondary-button`,
-  `x-danger-button`, `x-modal`, `x-dropdown`.
+- Componentes: `x-alert`, `x-text-input`, `x-input-label`, `x-input-error`,
+  `x-primary-button`, `x-secondary-button`, `x-danger-button`, `x-modal`,
+  `x-dropdown`, `x-institutional-brand`, `x-page-header`, `x-panel`,
+  `x-status-badge`, `x-empty-state`, `x-action-link`.
 
 ### 6.3 Prohibiciones visuales
 
 - No migrar a Tailwind v4, no tocar `@tailwindcss/vite`, no cambiar PostCSS.
-- No introducir colores fuera de la paleta.
+- No introducir colores fuera de la paleta oficial.
+- No reintroducir la paleta sepia anterior.
 - No reemplazar Blade por Livewire/Inertia/React.
 - No reescribir layouts completos para una tarea funcional.
 - No usar `bg-[#...]`, `text-gray-*` ni componentes Breeze sin tokenizar en
@@ -242,23 +260,42 @@ títulos), vía Bunny Fonts. Sin modo oscuro.
 
 ### 6.4 Tokens y componentes institucionales (post P0)
 
-La rama de UI introduce los tokens `paper`, `parchment`, `guest-parchment`,
-`ink`, `muted`, `coffee`, `primary`, `line`, `input`, `placeholder`, `success`,
-`warning`, `danger`, `info`. Las vistas nuevas **no** escriben hex: usan la
-utilidad del token.
+Tokens oficiales: `institutional`, `sage`, `carbon`, `stone`, `stone-soft`.
+Aliases estables: `paper`, `parchment`, `guest-parchment` (stone), `ink`
+(carbon), `muted` (teal), `coffee` (teal), `primary` (teal), `line` (stone),
+`line-strong` (sage), `input` (`#fff`), `placeholder` (teal). Las vistas nuevas
+**no** escriben hex: usan la utilidad del token.
 
 Componentes obligatorios para módulos nuevos:
 
 | Componente | Uso |
 |---|---|
-| `<x-page-header>` | Título, subtítulo y acciones de pantalla |
+| `<x-page-header>` | Título, subtítulo, acciones y miga local opcional |
 | `<x-panel>` | Tarjeta/superficie |
 | `<x-status-badge>` | Estado (activo, vencido, sancionado, etc.) |
 | `<x-empty-state>` | Tabla o lista vacía |
 | `<x-action-link>` | Acciones compactas de tabla |
 | `<x-institutional-brand>` | Marca (solo layouts; `compact` en sidebar) |
 
-Detalle y contrato por módulo: [`08 §5`](08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+Detalle y contrato por módulo:
+[`08 §5`](08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+
+### 6.5 Títulos y breadcrumbs
+
+- `AppLayout::PAGE_TITLES` mapea `nombre.de.ruta` → título visible y alimenta el
+  `<title>` del documento.
+- `AppLayout::BREADCRUMB_MODULES` mapea `'prefijo.'` → sección, ruta índice y
+  etiqueta; `breadcrumbs()` arma `Inicio › Sección › Módulo`.
+- `navigation.blade.php` renderiza la miga en la topbar de escritorio.
+- Toda ruta nueva de F3–F6 **debe** registrarse en ambos mapas; si no encaja en
+  un prefijo (p. ej. `my-status`), se agrega un caso explícito en
+  `breadcrumbs()`.
+- El `h1` de `x-page-header` debe coincidir con el título de `PAGE_TITLES`.
+- `x-page-header` acepta un slot `breadcrumb`, pero **no** se usa para duplicar
+  la miga global.
+
+Ejemplo y checklist completo:
+[`08 §5.1`](08-linea-base-ui.md#51-títulos-y-breadcrumbs-obligatorio-para-rutas-nuevas).
 
 ---
 

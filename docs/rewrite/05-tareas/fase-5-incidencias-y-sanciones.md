@@ -162,6 +162,7 @@ sanction_permissions (sanction_id, permission_id)              -- PK compuesta
   6. `activity_log`.
   7. Usar `x-page-header`, `x-panel`, `x-status-badge`, `x-empty-state` y
      `x-action-link` de [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+     Registrar `incidents.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - **Criterios**
   - [ ] Bibliotecario/Lector → 403.
   - [ ] Director registra y consulta.
@@ -184,6 +185,7 @@ sanction_permissions (sanction_id, permission_id)              -- PK compuesta
   5. Vista índice con filtros por gravedad/medida/estado.
   6. Usar `x-page-header`, `x-panel` y `x-status-badge` de
      [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+     Registrar `sanction-rules.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - **Criterios**
   - [ ] No se puede asociar un permiso de personal.
   - [ ] Regla inactiva no puede usarse para sancionar.
@@ -226,6 +228,7 @@ close(Sanction $sanction, User $director, string $outcome): Sanction
    panel de cierre.
 6. Usar `x-page-header`, `x-panel`, `x-status-badge` y `x-empty-state` de
    [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
+   Registrar `sanctions.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - **Criterios**
   - [ ] Snapshot inmutable aunque la regla cambie después.
   - [ ] `expires_at` solo en suspensión temporal.

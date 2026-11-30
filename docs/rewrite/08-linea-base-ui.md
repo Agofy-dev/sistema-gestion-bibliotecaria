@@ -1,7 +1,7 @@
 # 08 · Línea base de UI (precondición P0)
 
-> **Estado:** la rama de rediseño **todavía no está cerrada**. No iniciar F1
-> hasta que el dueño confirme el merge y esta página pase a `integrada`.
+> **Estado:** la rama de rediseño **está cerrada** (`completed`, limpia,
+> 328/328 tests). Falta el merge a `develop` y a las ramas de fase.
 >
 > Esta precondición **no cuenta como tarea** de las 56: la ejecuta el dueño (o
 > el primer agente, si el dueño lo autoriza) antes de F1.
@@ -10,10 +10,10 @@
 
 ## 1. Qué es y por qué bloquea el rewrite
 
-En paralelo a este plan se está ejecutando un rediseño de la interfaz para
-llevar la identidad institucional (papel envejecido, tipografía, marca UDO /
-Casa Ramos Sucre) a toda la aplicación. Ese trabajo vive en otra rama y cambia
-layouts, sidebar, componentes compartidos y todas las vistas CRUD.
+Se ejecutó un rediseño de la interfaz para llevar la identidad institucional
+(paleta oficial, tipografía, marca UDO / Casa Ramos Sucre, breadcrumbs y
+componentes compartidos) a toda la aplicación. Ese trabajo vive en otra rama y
+cambia layouts, sidebar, componentes compartidos y todas las vistas CRUD.
 
 Si el rewrite empieza antes de integrarlo:
 
@@ -32,13 +32,15 @@ Por eso **P0 se ejecuta antes de F1**.
 | Hilo | [look at the images at disenios para el proyecto an...](t3-thread://v2/2e3154fa-ed8a-4b28-b4be-32787dd04328/df596729-e8a2-4f64-b95f-a21fb6e10284) |
 | Rama | `t3/d72d54a3` |
 | Worktree | `/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-d72d54a3-2b6426043dd324d7` |
-| Estado del hilo | `running` (ronda final de QA) |
-| Ref para el merge | `{{UI_BASELINE_REF}}` = `t3/d72d54a3` (actualizar al cerrar) |
+| Estado del hilo | `completed` |
+| HEAD estable | `4100c933d4fadc8d5977d3cc5667f4de7d024633` (`4100c93`) |
+| Worktree | limpio |
+| Tests | 328/328, 859 aserciones |
+| Ref para el merge | `{{UI_BASELINE_REF}}` = `4100c93` (o la rama `t3/d72d54a3`) |
 
-> Cuando el hilo termine, el dueño confirmará el commit/tag definitivo y
-> reemplazará `{{UI_BASELINE_REF}}` aquí y en
-> [`06-prompts-para-el-humano.md`](06-prompts-para-el-humano.md). Si el dueño
-> mergea la rama a `develop`, el ref efectivo pasa a ser `develop`.
+> El dueño puede mergear `4100c93` o `t3/d72d54a3` a `develop`. Si lo hace, el
+> ref efectivo pasa a ser `develop`. Este checkout **todavía no** contiene la
+> UI: el merge es el paso 2 de P0.
 
 ## 3. Qué contiene la rama (inventario verificado)
 
@@ -48,22 +50,32 @@ Se deja de escribir hex suelto en las vistas. Los nombres son de uso:
 
 | Token | Valor | Uso |
 |---|---|---|
+| `institutional` | `#295458` | Teal institucional (alias de `coffee` y `primary`) |
+| `sage` | `#A4AD8D` | Bordes fuertes, outlines y tablas |
+| `carbon` | `#0A0A0A` | Texto y titulares (alias de `ink`) |
+| `stone` | `#D9D0C6` | Superficies y bordes (alias de `line` y `guest-parchment`) |
+| `stone-soft` | `#DDD5CD` | Panel de cuenta aclarado (stone + 10 % blanco) |
 | `paper` | `#f7f5f0` | Fondo de página |
 | `parchment` | `#faf6ee` | Tarjetas, navbar, superficies |
-| `guest-parchment` | `#f3edd9` | Layouts invitado |
-| `ink` | `#373222` | Texto primario |
-| `muted` | `#6b634b` | Texto secundario (contraste AA) |
-| `coffee` | `#5c3e21` | Enlaces, foco, acentos |
-| `primary` | `#4a432e` / hover `#373222` / active `#2c281d` | Botón primario |
-| `line` | `#e2dcce` / `strong #d1c9b8` | Bordes |
-| `input` | `#fcfbfa` | Superficie de campos |
-| `placeholder` | `#a39a83` | Placeholder |
+| `guest-parchment` | `#D9D0C6` | Layouts invitado (stone) |
+| `ink` | `#0A0A0A` | Texto primario |
+| `muted` | `#295458` | Texto secundario y metadatos |
+| `coffee` | `#295458` | Enlaces, foco y acentos |
+| `primary` | `#295458` / hover `#0A0A0A` / active `#0A0A0A` | Botón primario |
+| `line` | `#D9D0C6` / strong `#A4AD8D` | Bordes |
+| `input` | `#ffffff` | Superficie de campos |
+| `placeholder` | `#295458` | Placeholder |
 | `success` | `#2d5227` / soft `#e7f0e3` / line `#b8d8b0` | Éxito |
 | `warning` | `#78350f` / soft `#fef3c7` / line `#f59e0b` | Advertencia |
 | `danger` | `#7f1d1d` / soft `#fde8e8` / line `#f5b5b5` / solid `#dc2626` | Peligro |
 | `info` | `#1e40af` / soft `#dbeafe` / line `#93c5fd` | Información |
 
-Tipografías: `font-sans` = Figtree; `font-serif` = Playfair Display.
+La paleta oficial es **teal / sage / carbon / stone**; las superficies de papel
+(`paper`, `parchment`) se conservan para legibilidad operativa. Los alias
+mantienen estables las clases Blade existentes.
+
+Tipografías: `font-sans` = Figtree; `font-serif` = Playfair Display. Sin modo
+oscuro.
 
 ### 3.2 Componentes compartidos nuevos
 
@@ -82,6 +94,17 @@ Además se tokenizaron `alert`, `text-input`, `input-label`, `input-error`,
 
 ### 3.3 Otros cambios integrados
 
+- **Paleta oficial aplicada**: `#295458`, `#A4AD8D`, `#0A0A0A`, `#D9D0C6` y
+  `#DDD5CD` (stone-soft), con alias semánticos estables.
+- Sidebar de **4 acordeones** (Circulación, Acervo y Catálogo, Infraestructura,
+  Administración); Inicio y Perfil son enlaces directos.
+- **Breadcrumbs globales** en la topbar de escritorio
+  (`Inicio › Sección › Módulo`), resueltos por `AppLayout` y renderizados en
+  `navigation.blade.php`; ocultos en móvil.
+- **Títulos de página centralizados** en `AppLayout::PAGE_TITLES` y secciones en
+  `AppLayout::BREADCRUMB_MODULES`.
+- `x-page-header` con `eyebrow`, `description`, slot `actions` y slot
+  `breadcrumb` opcional (sin duplicar la miga global).
 - Layout autenticado y sidebar con marca, foco visible y accesibilidad.
 - Layout invitado con lockup y metadatos institucionales.
 - Paginación en español (`resources/views/vendor/pagination/*`).
@@ -89,28 +112,29 @@ Además se tokenizaron `alert`, `text-input`, `input-label`, `input-error`,
 - Variantes WebP de las imágenes institucionales y su documentación.
 - `APP_NAME` y locale español por defecto.
 - Corrección de tests de búsqueda (urlencode) y foco en WebKit.
+- `AGENTS.md` actualizado con la paleta oficial y la estructura del sidebar.
 
 ## 4. Procedimiento P0
 
-### Paso 1 — Confirmar que el hilo cerró
+### Paso 1 — Confirmar el cierre (hecho)
 
-- [ ] El hilo de UI está `completed` (no `running`).
-- [ ] El dueño confirmó el commit/tag final.
-- [ ] `git -C <worktree-ui> status` está limpio.
-
-Si el hilo sigue corriendo, **no empezar F1**. Es la única excepción a “un
-agente puede empezar cuando quiera”.
+- [x] El hilo de UI está `completed`.
+- [x] HEAD estable: `4100c933d4fadc8d5977d3cc5667f4de7d024633`.
+- [x] `git -C <worktree-ui> status` limpio.
+- [x] 328/328 tests, 859 aserciones.
+- [x] `AGENTS.md` actualizado con la paleta oficial y el sidebar de 4
+      acordeones.
 
 ### Paso 2 — Mergear a `develop` (dueño)
 
 ```bash
 git checkout develop
-git merge --no-ff t3/d72d54a3 -m "merge: integrar rediseño institucional de UI"
+git merge --no-ff 4100c93 -m "merge: integrar rediseño institucional de UI"
 git push origin develop
 ```
 
-Si el dueño prefiere no mergear todavía, debe entregar un **ref estable**
-(rama o tag) en `{{UI_BASELINE_REF}}`.
+También es válido `git merge --no-ff t3/d72d54a3`. Si se mergea a `develop`, el
+ref efectivo para los agentes pasa a ser `develop`.
 
 ### Paso 3 — Verificar el marcador en la rama del agente
 
@@ -119,27 +143,31 @@ sin depender del nombre de la rama:
 
 ```bash
 test -f resources/views/components/institutional-brand.blade.php
-grep -q "paper:" tailwind.config.js
+grep -q "institutional:" tailwind.config.js
+grep -q "stone-soft" tailwind.config.js
 grep -q "status-badge" resources/views/components/status-badge.blade.php
+grep -q "BREADCRUMB_MODULES" app/View/Components/AppLayout.php
 ```
 
-Los tres deben pasar. Si alguno falla, la UI no está integrada.
+Los cinco deben pasar. Si alguno falla, la UI no está integrada.
 
 ### Paso 4 — Mergear dentro de la rama de fase
 
 ```bash
 git fetch origin
 git switch rewrite/f1-rbac
-git merge --no-ff origin/develop -m "chore(ui): integrar línea base institucional (P0)"
+git merge --no-ff 4100c93 -m "chore(ui): integrar línea base institucional (P0)"
 ```
 
 Reglas de conflicto:
 
 1. Gana la **UI nueva** en layouts, sidebar, componentes y vistas existentes.
 2. Gana el **rewrite** en migraciones, modelos, controladores y rutas.
-3. Nunca revertir tokens, componentes ni accesibilidad para “resolver” un
-   conflicto.
-4. Si el conflicto es estructural (por ejemplo, el sidebar cambió de
+3. Nunca revertir tokens, componentes, breadcrumbs ni accesibilidad para
+   “resolver” un conflicto.
+4. El sidebar tiene **4 acordeones** (no 5). Si un conflicto intenta reintroducir
+   “Principal”, se resuelve a favor de la UI nueva.
+5. Si el conflicto es estructural (por ejemplo, el sidebar cambió de
    acordeones), **detenerse** y reportar; no improvisar.
 
 ### Paso 5 — Verificación mínima
@@ -150,7 +178,9 @@ php artisan test --compact
 php artisan route:list > /dev/null
 ```
 
-Si algo falla por la UI y no por la tarea, se reporta como bloqueo de P0.
+Smoke manual: `dashboard`, `books.index` y `login` deben renderizar con la
+paleta oficial y la miga de pan en la topbar. Si algo falla por la UI y no por
+la tarea, se reporta como bloqueo de P0.
 
 ## 5. Contrato de UI para los módulos nuevos
 
@@ -171,36 +201,75 @@ sueltos, grises de Breeze ni tablas sin tokens.
 
 Reglas:
 
-- Usar `bg-paper`, `bg-parchment`, `text-ink`, `text-muted`, `border-line`,
-  `text-coffee`, `bg-primary`, `text-success`, `bg-danger-soft`, etc.
+- Usar `bg-paper`, `bg-parchment`, `bg-stone-soft`, `text-ink`, `text-muted`,
+  `border-line`, `border-line-strong`, `text-coffee`, `bg-primary`,
+  `text-success`, `bg-danger-soft`, etc.
+- **La paleta es teal/sage/carbon/stone**: `coffee` y `primary` ya **no** son
+  marrones; son el teal `#295458`. No asumir la paleta sepia anterior.
 - No reintroducir `bg-[#...]` ni `text-gray-*` en vistas nuevas.
 - Los estados usan `<x-status-badge>`; no badges ad hoc.
 - Las tablas vacías usan `<x-empty-state>`.
-- Los encabezados usan `<x-page-header>`.
+- Los encabezados usan `<x-page-header>` con `eyebrow`, `title`, `description`
+  y slot `actions`.
 - La paginación es la del vendor en español; no crear otra.
+
+### 5.1 Títulos y breadcrumbs (obligatorio para rutas nuevas)
+
+El shell resuelve el título del documento y la miga de pan en un único punto:
+
+- `AppLayout::PAGE_TITLES` → `nombre.de.ruta => 'Título visible'`.
+- `AppLayout::BREADCRUMB_MODULES` → `'prefijo.' => ['section', 'index', 'label']`.
+- `navigation.blade.php` renderiza `Inicio › Sección › Módulo` en la topbar de
+  escritorio; en móvil no se muestra.
+- `page-header` puede recibir un slot `breadcrumb` para una miga local, pero
+  **no se duplica** la global.
+
+Toda ruta nueva de F3–F6 debe:
+
+1. agregar sus entradas a `PAGE_TITLES`;
+2. agregar su prefijo a `BREADCRUMB_MODULES` (sección, ruta índice y etiqueta);
+3. si la ruta no encaja en un prefijo (p. ej. `my-status`), agregar un caso
+   explícito en `AppLayout::breadcrumbs()`;
+4. verificar que el `h1` de `page-header` coincide con `PAGE_TITLES`.
+
+Ejemplo para lecturas:
+
+```php
+// PAGE_TITLES
+'readings.index' => 'Lecturas en sala',
+'readings.create' => 'Registrar lectura',
+'readings.show' => 'Detalle de la lectura',
+
+// BREADCRUMB_MODULES
+'readings.' => ['section' => 'Circulación', 'index' => 'readings.index', 'label' => 'Lecturas'],
+```
 
 ## 6. Qué actualizar cuando la UI cierre
 
-Cuando el dueño avise que el rediseño terminó:
+El rediseño ya cerró. Estado de la reconciliación:
 
-- [ ] Reemplazar `{{UI_BASELINE_REF}}` por el commit/tag/`develop`.
-- [ ] Cambiar el estado de esta página a **integrada**.
-- [ ] Actualizar [`03 §6`](03-arquitectura-y-convenciones.md#6-ui-y-sistema-visual-línea-base-institucional)
-      para que la paleta se describa como tokens (no como hex inline).
-- [ ] Revisar las vistas de los módulos existentes que el rewrite toca
-      (catálogo, usuarios, roles, permisos) para no duplicar componentes.
-- [ ] Agregar a cada tarea de vista nueva (F3-T5, F4-T7, F5-T5, F5-T6, F5-T7,
-      F6-T2, F6-T3, F6-T4, F6-T5) el componente concreto a reutilizar.
-- [ ] Añadir una verificación Playwright visual (sin snapshots frágiles:
-      presencia de `page-header`, `panel`, tokens y jerarquía de títulos).
-- [ ] Registrar la decisión en [`07`](07-registro-de-progreso.md).
+- [x] `{{UI_BASELINE_REF}}` actualizado a `4100c93`.
+- [x] Estado de esta página: **cerrada, pendiente de merge**.
+- [x] `03 §6` actualizado a la paleta oficial (teal/sage/carbon/stone), sidebar
+      de 4 acordeones y breadcrumbs.
+- [x] Contrato de UI por módulo nuevo (F3–F6) actualizado.
+- [x] `AGENTS.md` de la rama de UI refleja la paleta y el sidebar nuevos.
+- [ ] **Merge de P0** a `develop` y a la rama de fase (paso 2/4).
+- [ ] Tras el merge, reemplazar el estado por **integrada** y anotar el SHA del
+      merge.
+- [ ] Playwright visual en el checkout integrado (topbar con miga, 4
+      acordeones, paleta oficial, sin hex sueltos).
+- [ ] Revisar las capturas finales con el dueño y cerrar P0 en el registro.
+
+> **No editar `AGENTS.md` en este worktree antes del merge.** La rama de UI ya
+> trae la versión nueva; editarlo aquí solo produce conflictos.
 
 ## 7. Riesgos
 
 | Riesgo | Mitigación |
 |---|---|
-| El hilo cambia la rama después del merge | Esperar a `completed`; usar tag/commit final |
 | Conflictos masivos en vistas | Mergear P0 primero, antes de cualquier tarea de UI |
 | Se pierde el rediseño al resolver conflictos | Regla “gana UI en vistas, gana rewrite en dominio” |
-| Nuevos módulos con hex sueltos | Contrato §5 + revisión del gate |
+| Nuevos módulos con hex sueltos o paleta sepia | Contrato §5 + revisión del gate |
+| Rutas nuevas sin breadcrumb/título | Registrar en `PAGE_TITLES` y `BREADCRUMB_MODULES` (§5.1) |
 | El dueño mergea a `develop` y el agente no actualiza | Paso 3/4 obligatorio en el prompt |

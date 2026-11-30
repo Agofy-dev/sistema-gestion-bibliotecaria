@@ -34,10 +34,10 @@ F0 (decisiones) ───────┴─> F1 (identidad + RBAC)
 ### 2.1 P0 — Línea base de UI (precondición, no fase)
 
 - **Qué:** mergear la rama del rediseño institucional (`{{UI_BASELINE_REF}}`,
-  hoy `t3/d72d54a3`) a `develop` y a la rama de cada fase.
+  HEAD `4100c93`) a `develop` y a la rama de cada fase.
 - **Quién:** el dueño mergea a `develop`; cada agente sincroniza su rama antes
   de la primera tarea (paso 0 del prompt B).
-- **Cuándo:** cuando el hilo de UI esté `completed` y su worktree limpio.
+- **Estado:** hilo `completed`, worktree limpio, 328/328 tests.
 - **Detalle:** [`08-linea-base-ui.md`](08-linea-base-ui.md).
 - **Si falta:** F1 no empieza. No hay excepción.
 
@@ -71,12 +71,15 @@ humana: 4–6 semanas si se revisa a diario.
 ## 4. Gates de calidad
 
 ### G-UI — Línea base de UI (antes de F1)
-- [ ] El hilo de rediseño está `completed` y su worktree limpio.
-- [ ] `develop` contiene `{{UI_BASELINE_REF}}` (o el ref estable acordado).
-- [ ] Existen `institutional-brand.blade.php`, `page-header`, `panel`,
-      `status-badge`, `empty-state`, `action-link`.
-- [ ] `tailwind.config.js` define los tokens semánticos (`paper`, `ink`,
-      `coffee`, `primary`, `line`, `success`, `danger`, …).
+- [x] El hilo de rediseño está `completed`, con HEAD `4100c93`.
+- [x] Worktree de UI limpio y 328/328 tests.
+- [ ] `develop` contiene `4100c93` (o el merge acordado).
+- [ ] Existen `institutional-brand`, `page-header`, `panel`, `status-badge`,
+      `empty-state` y `action-link`.
+- [ ] `tailwind.config.js` define `institutional`, `sage`, `carbon`, `stone`,
+      `stone-soft` y los aliases.
+- [ ] El sidebar tiene **4 acordeones** (sin “Principal”).
+- [ ] `AppLayout` resuelve `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - [ ] `npm run build` y `php artisan test` pasan tras el merge.
 - [ ] [`08`](08-linea-base-ui.md) actualizado a “integrada”.
 

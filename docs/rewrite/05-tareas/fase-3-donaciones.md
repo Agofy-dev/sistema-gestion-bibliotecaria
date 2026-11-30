@@ -132,9 +132,9 @@ PATCH  /donations/{donation}/decide donations.decide     decide_donations
   - `donations/show`: detalle + panel de decisión (solo Director) + ejemplares
     vinculados.
   - Entrada en el sidebar (según D5) con `@if(Auth::user()->hasPermission(...))`.
-  - Badges de estado con la paleta sepia.
+  - Badges de estado con la paleta institucional oficial.
   - Usar `x-page-header`, `x-panel`, `x-status-badge`, `x-empty-state` y
-    `x-action-link` de [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos); sin hex sueltos.
+    `x-action-link` de [08 §5](../08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos); sin hex sueltos. Registrar `donations.*` en `PAGE_TITLES` y `BREADCRUMB_MODULES`.
 - **Criterios**
   - [ ] Formulario alterna campos monetarios sin JS complejo (Alpine).
   - [ ] Sin errores de consola.
