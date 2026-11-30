@@ -154,7 +154,7 @@ Detalle: [fase-5-incidencias-y-sanciones.md](fase-5-incidencias-y-sanciones.md)
 
 Detalle: [fase-6-reportes-historial-y-lector.md](fase-6-reportes-historial-y-lector.md)
 
-- [ ] **F6-T1** · Contratos `GeneradorReportes` / `FormateadorReporte` + PDF/Excel — deps: G5
+- [~] **F6-T1** · Contratos `GeneradorReportes` / `FormateadorReporte` + PDF/Excel — deps: G5 · @agente 2026-11-30
 - [ ] **F6-T2** · `ReportController`, rutas y vistas — deps: F6-T1
 - [ ] **F6-T3** · CU-19: historial consultable sobre `activity_log` — deps: G5
 - [ ] **F6-T4** · CU-07: estado del lector en el perfil — deps: G5
