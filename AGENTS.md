@@ -29,12 +29,14 @@ ID card fields (format `V-xxxxxxxx`) and mobile phone numbers `04xx`.
 - Full Breeze auth: registration (compound name, ID number, phone, email), login/logout, password reset & email verification, password confirmation.
 - Profile management (edit info, change password, delete account).
 - Users CRUD (`UserController`, admin/super_admin only, soft-deletes).
-- Authors CRUD (`AuthorController`, soft-deletes) — first module of the bibliographic catalog.
-- Seeded RBAC: `roles`, `permissions`, pivot `role_permissions` tables + middleware alias `'admin'`.
+- Authors CRUD (`AuthorController`, soft-deletes).
+- Bibliographic catalog: books, copies, categories and collections CRUD.
+- Circulation: transactions, returns and fines/sanctions.
+- Infrastructure: locations and book-cases.
+- Donors, users, roles and permissions CRUD with seeded RBAC and `check_permission` middleware.
+- Institutional design system: semantic Tailwind tokens, shared Blade components, accessible shell, Spanish pagination and optimized WebP assets.
 
-**NOT implemented yet (roadmap):** books, catalog, loans, returns, fines,
-reports. Dashboard texts describe them as plans, not as existing code.
-`RoleController` and `PermissionController` are empty scaffolds.
+**Roadmap / residual:** reports and advanced dashboard metrics remain pending.
 
 ## Development Rules
 
@@ -54,9 +56,9 @@ reports. Dashboard texts describe them as plans, not as existing code.
 
 ### 3. Frontend Conventions (Blade & Tailwind)
 - Respect existing layouts: `layouts/app.blade.php` (authenticated) and `layouts/guest.blade.php` (login/register).
-- Sidebar fijo en `layouts/sidebar.blade.php` (`w-64`, 5 acordeones Alpine con `x-show`+`x-transition`: Principal, Circulación, Acervo y Catálogo, Infraestructura, Administración); topbar delgada en `navigation.blade.php` (hamburger móvil + dropdown usuario); role-conditional links con los mismos gates `hasPermission` del navbar anterior; activo tipo 'pill' vía `request()->routeIs()`.
+- Sidebar fijo en `layouts/sidebar.blade.php` (`w-64`, 4 acordeones Alpine con `x-show`+`x-transition`: Circulación, Acervo y Catálogo, Infraestructura, Administración; Inicio y Perfil son enlaces directos). Topbar delgada en `navigation.blade.php` (hamburger móvil + dropdown usuario accesible); role-conditional links con los mismos gates `hasPermission`; activo tipo 'pill' vía `request()->routeIs()`.
 - Iconography: inline Heroicons SVGs (24×24 stroke style).
-- The palette lives as arbitrary hex utility classes inline in templates (tailwind.config.js defines no custom colors). Use exactly the tones defined below.
+- The palette is centralized as semantic Tailwind v3 tokens in `tailwind.config.js` (`paper`, `parchment`, `guest-parchment`, `ink`, `muted`, `coffee`, `primary`, `line`, `input`, `placeholder`, `success`, `warning`, `danger`, `info`). Prefer tokens over arbitrary hex; the canonical values remain below.
 
 ### 4. Visual Identity ("aged paper" sepia palette — do NOT break it)
 | Usage | Hex |
@@ -65,10 +67,13 @@ reports. Dashboard texts describe them as plans, not as existing code.
 | Cards/navbar | `#faf6ee`, `#f3edd9` (guest parchment) |
 | Coffee-brown accent (links, focus) | `#5c3e21` |
 | Primary button | `#4a432e` → hover `#373222` → active `#2c281d` |
-| Primary/secondary text | `#373222` / `#7c735a` |
+| Primary/secondary text | `#373222` / `#6b634b` |
 | Card borders / table-input borders | `#e2dcce` / `#d1c9b8` |
-| Success | emerald-50/700/900 or badge `#e7f0e3`/`#2d5227` |
-| Danger | red-50…900, red Tailwind buttons |
+| Input surface / placeholder | `#fcfbfa` / `#a39a83` |
+| Success | badge `#e7f0e3`/`#2d5227`/border `#b8d8b0` |
+| Warning | badge `#fef3c7`/`#78350f`/border `#f59e0b` |
+| Danger | badge `#fde8e8`/`#7f1d1d` or red Tailwind buttons |
+| Info | badge `#dbeafe`/`#1e40af`/border `#93c5fd` |
 | SuperAdmin badge | gold `#fef3c7` / `#78350f` / border `#f59e0b` ⭐ |
 
 Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Display**
@@ -112,8 +117,6 @@ Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para prev
 **Documentación completa**: Ver `scripts/README.md` o invocar el skill `zenbu-workflow`.
 
 ## Known Technical Debt (do not add more)
-1. `nav-link.blade.php` still uses Breeze's indigo/gray colors (only visual inconsistency).
-2. Duplicated brown palette: `welcome.blade.php` uses `#4a422d` vs `#4a432e` everywhere else.
-3. Magic fallback `?? 3` for role_id in `UserController::store`.
-4. `.env` contains real PostgreSQL credentials (gitignored; never expose or log them).
-5. `package-lock.json` mixes unused Tailwind v4 Vite plugin with Tailwind v3.
+1. Magic fallback `?? 3` for role_id in `UserController::store`.
+2. `.env` contains real PostgreSQL credentials (gitignored; never expose or log them).
+3. `package-lock.json` mixes unused Tailwind v4 Vite plugin with Tailwind v3.
