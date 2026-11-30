@@ -23,7 +23,7 @@ class FineControllerTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::where('key', $roleKey)->first()->id,
+            'role_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -154,9 +154,9 @@ class FineControllerTest extends TestCase
     // B. Lectura con permiso (4 tests)
     // ─────────────────────────────────────────────
 
-    public function test_admin_can_view_index(): void
+    public function test_director_can_view_index(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         Fine::factory()->count(3)->create(['created_by' => $admin->id]);
 
         $this->actingAs($admin)
@@ -165,9 +165,9 @@ class FineControllerTest extends TestCase
             ->assertSee('Sanciones');
     }
 
-    public function test_admin_can_view_create(): void
+    public function test_director_can_view_create(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
 
         $this->actingAs($admin)
             ->get('/fines/create')
@@ -175,9 +175,9 @@ class FineControllerTest extends TestCase
             ->assertSee('Nueva Sanción');
     }
 
-    public function test_admin_can_view_show(): void
+    public function test_director_can_view_show(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $fine = Fine::factory()->monetaria()->create(['created_by' => $admin->id, 'motivo' => 'Multa visible']);
 
         $this->actingAs($admin)
@@ -186,9 +186,9 @@ class FineControllerTest extends TestCase
             ->assertSee('Multa visible');
     }
 
-    public function test_admin_can_view_edit(): void
+    public function test_director_can_view_edit(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $fine = Fine::factory()->monetaria()->create(['created_by' => $admin->id]);
 
         $this->actingAs($admin)
@@ -203,7 +203,7 @@ class FineControllerTest extends TestCase
 
     public function test_store_creates_monetaria_pendiente(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
 
         $response = $this->actingAs($admin)
             ->post('/fines', [
@@ -229,7 +229,7 @@ class FineControllerTest extends TestCase
 
     public function test_store_creates_suspension_temporal_and_syncs_suspended_until(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
 
         $response = $this->actingAs($admin)
@@ -255,7 +255,7 @@ class FineControllerTest extends TestCase
 
     public function test_store_creates_suspension_permanente_with_far_future(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
         $farFuture = Carbon::create(2099, 12, 31, 23, 59, 59);
 
@@ -273,7 +273,7 @@ class FineControllerTest extends TestCase
 
     public function test_store_validation_fails_without_required_fields(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
 
         $this->actingAs($admin)
             ->post('/fines', [])
@@ -284,7 +284,7 @@ class FineControllerTest extends TestCase
 
     public function test_store_validation_requires_monto_for_monetaria(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
 
         $this->actingAs($admin)
             ->post('/fines', [
@@ -298,7 +298,7 @@ class FineControllerTest extends TestCase
 
     public function test_store_validation_requires_dias_for_temporal(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
 
         $this->actingAs($admin)
             ->post('/fines', [
@@ -312,7 +312,7 @@ class FineControllerTest extends TestCase
 
     public function test_update_modifies_fine_and_recalculates_suspension(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
         $fine = Fine::factory()->suspensionTemporal(10)->forUser($user)->create(['created_by' => $admin->id]);
 
@@ -333,7 +333,7 @@ class FineControllerTest extends TestCase
 
     public function test_destroy_soft_deletes_and_recalculates(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
         $fine = Fine::factory()->suspensionTemporal(15)->forUser($user)->create(['created_by' => $admin->id]);
 
@@ -353,7 +353,7 @@ class FineControllerTest extends TestCase
 
     public function test_pay_transitions_to_pagada_and_sets_fecha_pago(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
         $fine = Fine::factory()->activa()->monetaria()->forUser($user)->create(['created_by' => $admin->id]);
 
@@ -370,7 +370,7 @@ class FineControllerTest extends TestCase
 
     public function test_pay_temporal_clears_suspension_when_no_other_active(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
 
         $this->actingAs($admin)
@@ -394,7 +394,7 @@ class FineControllerTest extends TestCase
 
     public function test_waive_transitions_to_condonada_and_recalculates(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
         $fine = Fine::factory()->activa()->monetaria()->forUser($user)->create(['created_by' => $admin->id]);
 
@@ -409,7 +409,7 @@ class FineControllerTest extends TestCase
 
     public function test_pay_returns_422_if_already_pagada(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $fine = Fine::factory()->pagada()->monetaria()->create(['created_by' => $admin->id]);
 
         $this->actingAs($admin)
@@ -419,7 +419,7 @@ class FineControllerTest extends TestCase
 
     public function test_pay_returns_422_if_already_condonada(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $fine = Fine::factory()->condonada()->monetaria()->create(['created_by' => $admin->id]);
 
         $this->actingAs($admin)
@@ -429,7 +429,7 @@ class FineControllerTest extends TestCase
 
     public function test_waive_returns_422_if_already_pagada(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $fine = Fine::factory()->pagada()->monetaria()->create(['created_by' => $admin->id]);
 
         $this->actingAs($admin)
@@ -443,7 +443,7 @@ class FineControllerTest extends TestCase
 
     public function test_temporal_keeps_max_when_multiple_fines(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
 
         $this->actingAs($admin)
@@ -480,7 +480,7 @@ class FineControllerTest extends TestCase
 
     public function test_permanente_overrides_temporal(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
         $farFuture = Carbon::create(2099, 12, 31, 23, 59, 59);
 
@@ -506,7 +506,7 @@ class FineControllerTest extends TestCase
 
     public function test_update_changing_user_recalculates_both_users(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $userA = $this->createUserWithRole('lector');
         $userB = $this->createUserWithRole('lector');
 
@@ -540,7 +540,7 @@ class FineControllerTest extends TestCase
 
     public function test_soft_deleted_fine_excluded_from_recalculate(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $user = $this->createUserWithRole('lector');
 
         $this->actingAs($admin)
@@ -568,7 +568,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_filters_by_search_motivo(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $match = $this->createFineForUser($admin, ['motivo' => 'Motivo Unicornio XYZ123']);
         $other = $this->createFineForUser($admin, ['motivo' => 'Motivo Comun Sin Coincidencia']);
 
@@ -584,7 +584,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_filters_by_search_user_name(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $buscable = User::factory()->create(['name' => 'Usuario Buscable Filtros']);
         $match = $this->createFineForUser($buscable, ['motivo' => 'Multa buscable', 'created_by' => $admin->id]);
         $other = $this->createFineForUser($admin, ['motivo' => 'Multa no relacionada']);
@@ -602,7 +602,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_filters_by_search_user_email(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $buscable = User::factory()->create(['email' => 'buscable.filtros@example.com']);
         $match = $this->createFineForUser($buscable, ['motivo' => 'Multa por email', 'created_by' => $admin->id]);
         $other = $this->createFineForUser($admin, ['motivo' => 'Otra multa']);
@@ -619,7 +619,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_filters_by_tipo(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $monetaria = $this->createFineForUser($admin, ['tipo' => Fine::TYPE_MONETARY]);
         $temporal = Fine::factory()->suspensionTemporal(10)->forUser($admin)->create(['created_by' => $admin->id]);
 
@@ -635,7 +635,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_filters_by_status(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $pendiente = $this->createFineForUser($admin, ['status' => Fine::STATUS_PENDING]);
         $pagada = Fine::factory()->pagada()->monetaria()->forUser($admin)->create(['created_by' => $admin->id]);
 
@@ -651,7 +651,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_combines_search_tipo_and_status(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
         $match = $this->createFineForUser($admin, [
             'motivo' => 'Combinada Dragonfly 789',
             'tipo' => Fine::TYPE_MONETARY,
@@ -687,7 +687,7 @@ class FineControllerTest extends TestCase
 
     public function test_index_validates_filters(): void
     {
-        $admin = $this->createUserWithRole('admin');
+        $admin = $this->createUserWithRole('director');
 
         $this->actingAs($admin)
             ->get('/fines?tipo=INVALIDO')

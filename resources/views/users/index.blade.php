@@ -14,7 +14,7 @@
                 eyebrow="Administración"
                 title="Gestión de Usuarios"
                 description="Administre las cuentas, roles y accesos del personal y lectores de la biblioteca.">
-                @if (Auth::user()->hasPermission('users', 'create'))
+                @if (Auth::user()->hasPermission('manage_users'))
                     <x-slot:actions>
                         <a href="{{ route('users.create') }}"
                             class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
@@ -90,13 +90,13 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            @if (Auth::user()->hasPermission('users', 'update'))
+                                            @if (Auth::user()->hasPermission('manage_users'))
                                                 <x-action-link :href="route('users.edit', $user->id)" variant="edit">
                                                     Editar
                                                 </x-action-link>
                                             @endif
 
-                                            @if (Auth::user()->hasPermission('users', 'delete'))
+                                            @if (Auth::user()->hasPermission('manage_users'))
                                                 <x-action-link :href="route('users.destroy', $user->id)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este usuario?">
                                                     Eliminar
@@ -111,7 +111,7 @@
                                         <x-empty-state
                                             title="Sin usuarios registrados"
                                             description="No se encontraron usuarios registrados en la base de datos.">
-                                            @if (Auth::user()->hasPermission('users', 'create'))
+                                            @if (Auth::user()->hasPermission('manage_users'))
                                                 <x-slot:action>
                                                     <a href="{{ route('users.create') }}"
                                                         class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">

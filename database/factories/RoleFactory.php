@@ -13,8 +13,6 @@ class RoleFactory extends Factory
     protected static int $counter = 0;
 
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array
@@ -22,20 +20,8 @@ class RoleFactory extends Factory
         self::$counter++;
 
         return [
-            'key' => 'role_'.self::$counter.'_'.strtolower(fake()->unique()->bothify('####')),
-            'name' => fake()->unique()->jobTitle(),
+            'name' => 'role_'.self::$counter.'_'.strtolower(fake()->unique()->bothify('####')),
             'description' => fake()->sentence(),
-            'status' => true,
         ];
-    }
-
-    /**
-     * Indicate that the role is inactive.
-     */
-    public function inactive(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => false,
-        ]);
     }
 }

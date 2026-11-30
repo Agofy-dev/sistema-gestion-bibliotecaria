@@ -63,7 +63,7 @@
         </a>
 
         {{-- Circulación --}}
-        @if(Auth::user()->hasPermission('transactions', 'read') || Auth::user()->hasPermission('fines', 'read'))
+        @if(Auth::user()->hasPermission('manage_readings') || Auth::user()->hasPermission('manage_incidents_sanctions'))
             <div>
                 <button type="button"
                     @click="openCirculation = ! openCirculation"
@@ -81,7 +81,7 @@
                     </svg>
                 </button>
                 <div id="nav-circulacion" x-show="openCirculation" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
-                    @if(Auth::user()->hasPermission('transactions', 'read'))
+                    @if(Auth::user()->hasPermission('manage_readings'))
                         <a href="{{ route('transactions.index') }}"
                            @if (request()->routeIs('transactions.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('transactions.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -91,7 +91,7 @@
                             <span>Transacciones</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('fines', 'read'))
+                    @if(Auth::user()->hasPermission('manage_incidents_sanctions'))
                         <a href="{{ route('fines.index') }}"
                            @if (request()->routeIs('fines.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('fines.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -106,7 +106,7 @@
         @endif
 
         {{-- Acervo y Catálogo --}}
-        @if(Auth::user()->hasPermission('books', 'read') || Auth::user()->hasPermission('book_copies', 'read') || Auth::user()->hasPermission('authors', 'read') || Auth::user()->hasPermission('book_categories', 'read') || Auth::user()->hasPermission('book_collections', 'read'))
+        @if(Auth::user()->hasPermission('manage_books') || Auth::user()->hasPermission('manage_book_copies') || Auth::user()->hasPermission('manage_books') || Auth::user()->hasPermission('manage_categories') || Auth::user()->hasPermission('manage_categories'))
             <div>
                 <button type="button"
                     @click="openCatalog = ! openCatalog"
@@ -124,7 +124,7 @@
                     </svg>
                 </button>
                 <div id="nav-acervo" x-show="openCatalog" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
-                    @if(Auth::user()->hasPermission('books', 'read'))
+                    @if(Auth::user()->hasPermission('manage_books'))
                         <a href="{{ route('books.index') }}"
                            @if (request()->routeIs('books.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('books.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -134,7 +134,7 @@
                             <span>Libros</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('book_copies', 'read'))
+                    @if(Auth::user()->hasPermission('manage_book_copies'))
                         <a href="{{ route('book-copies.index') }}"
                            @if (request()->routeIs('book-copies.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('book-copies.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -144,7 +144,7 @@
                             <span>Ejemplares</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('authors', 'read'))
+                    @if(Auth::user()->hasPermission('manage_books'))
                         <a href="{{ route('authors.index') }}"
                            @if (request()->routeIs('authors.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('authors.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -154,7 +154,7 @@
                             <span>Autores</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('book_categories', 'read'))
+                    @if(Auth::user()->hasPermission('manage_categories'))
                         <a href="{{ route('book-categories.index') }}"
                            @if (request()->routeIs('book-categories.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('book-categories.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -164,7 +164,7 @@
                             <span>Categorías</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('book_collections', 'read'))
+                    @if(Auth::user()->hasPermission('manage_categories'))
                         <a href="{{ route('book-collections.index') }}"
                            @if (request()->routeIs('book-collections.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('book-collections.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -179,7 +179,7 @@
         @endif
 
         {{-- Infraestructura --}}
-        @if(Auth::user()->hasPermission('locations', 'read') || Auth::user()->hasPermission('book_cases', 'read'))
+        @if(Auth::user()->hasPermission('manage_book_copies') || Auth::user()->hasPermission('manage_book_copies'))
             <div>
                 <button type="button"
                     @click="openInfra = ! openInfra"
@@ -197,7 +197,7 @@
                     </svg>
                 </button>
                 <div id="nav-infraestructura" x-show="openInfra" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
-                    @if(Auth::user()->hasPermission('locations', 'read'))
+                    @if(Auth::user()->hasPermission('manage_book_copies'))
                         <a href="{{ route('locations.index') }}"
                            @if (request()->routeIs('locations.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('locations.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -208,7 +208,7 @@
                             <span>Ubicaciones</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('book_cases', 'read'))
+                    @if(Auth::user()->hasPermission('manage_book_copies'))
                         <a href="{{ route('book-cases.index') }}"
                            @if (request()->routeIs('book-cases.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('book-cases.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -223,7 +223,7 @@
         @endif
 
         {{-- Administración --}}
-        @if(Auth::user()->hasPermission('users', 'read') || Auth::user()->hasPermission('roles', 'read') || Auth::user()->hasPermission('permissions', 'read') || Auth::user()->hasPermission('donors', 'read'))
+        @if(Auth::user()->hasPermission('manage_users') || Auth::user()->hasPermission('manage_user_roles') || Auth::user()->hasPermission('manage_role_permissions') || Auth::user()->hasPermission('register_donations'))
             <div>
                 <button type="button"
                     @click="openAdmin = ! openAdmin"
@@ -242,7 +242,7 @@
                     </svg>
                 </button>
                 <div id="nav-administracion" x-show="openAdmin" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
-                    @if(Auth::user()->hasPermission('users', 'read'))
+                    @if(Auth::user()->hasPermission('manage_users'))
                         <a href="{{ route('users.index') }}"
                            @if (request()->routeIs('users.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('users.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -252,7 +252,7 @@
                             <span>Gestión de Usuarios</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('roles', 'read'))
+                    @if(Auth::user()->hasPermission('manage_user_roles'))
                         <a href="{{ route('roles.index') }}"
                            @if (request()->routeIs('roles.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('roles.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -262,7 +262,7 @@
                             <span>Roles</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('permissions', 'read'))
+                    @if(Auth::user()->hasPermission('manage_role_permissions'))
                         <a href="{{ route('permissions.index') }}"
                            @if (request()->routeIs('permissions.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('permissions.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
@@ -272,7 +272,7 @@
                             <span>Permisos</span>
                         </a>
                     @endif
-                    @if(Auth::user()->hasPermission('donors', 'read'))
+                    @if(Auth::user()->hasPermission('register_donations'))
                         <a href="{{ route('donors.index') }}"
                            @if (request()->routeIs('donors.*')) aria-current="page" @endif
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $focusRing }} {{ request()->routeIs('donors.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">

@@ -15,7 +15,19 @@ class UserTest extends TestCase
 
     private function role(string $key = 'lector'): Role
     {
-        return Role::firstOrCreate(['key' => $key], ['name' => ucfirst($key), 'description' => 'Test', 'status' => true]);
+        $map = [
+            'super_admin' => 'director',
+            'superadmin' => 'director',
+            'director' => 'director',
+            'admin' => 'bibliotecario',
+            'bibliotecario' => 'bibliotecario',
+            'lector' => 'lector',
+        ];
+
+        return Role::firstOrCreate(
+            ['name' => $map[$key] ?? $key],
+            ['description' => 'Test']
+        );
     }
 
     public function test_has_role_normalizes_keys(): void

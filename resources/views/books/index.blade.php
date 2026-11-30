@@ -34,7 +34,7 @@
                 eyebrow="Acervo y catálogo"
                 title="Gestión de libros"
                 description="Administre el catálogo de libros registrados en la biblioteca.">
-                @if (Auth::user()->hasPermission('books', 'create'))
+                @if (Auth::user()->hasPermission('manage_books'))
                     @slot('actions')
                         <a href="{{ route('books.create') }}"
                             class="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
@@ -145,19 +145,19 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            @if(Auth::user()->hasPermission('books', 'read'))
+                                            @if(Auth::user()->hasPermission('manage_books'))
                                                 <x-action-link :href="route('books.show', $book)">
                                                     Ver
                                                 </x-action-link>
                                             @endif
 
-                                            @if(Auth::user()->hasPermission('books', 'update'))
+                                            @if(Auth::user()->hasPermission('manage_books'))
                                                 <x-action-link :href="route('books.edit', $book)" variant="edit">
                                                     Editar
                                                 </x-action-link>
                                             @endif
 
-                                            @if(Auth::user()->hasPermission('books', 'delete'))
+                                            @if(Auth::user()->hasPermission('manage_books'))
                                                 <x-action-link :href="route('books.destroy', $book)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este libro?">
                                                     Eliminar
@@ -177,7 +177,7 @@
                                             <x-empty-state
                                                 title="Aún no hay libros registrados"
                                                 description="No se encontraron libros registrados en la base de datos.">
-                                                @if (Auth::user()->hasPermission('books', 'create'))
+                                                @if (Auth::user()->hasPermission('manage_books'))
                                                     @slot('action')
                                                         <a href="{{ route('books.create') }}"
                                                             class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">

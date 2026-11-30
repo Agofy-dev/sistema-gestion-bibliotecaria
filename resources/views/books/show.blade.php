@@ -17,7 +17,7 @@
                 title="Detalle del libro"
                 description="Información registrada del libro en la biblioteca.">
 
-                @if (Auth::user()->hasPermission('books', 'update'))
+                @if (Auth::user()->hasPermission('manage_books'))
                     @slot('actions')
                         <a href="{{ route('books.edit', $book) }}"
                             class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">

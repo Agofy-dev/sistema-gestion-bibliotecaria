@@ -32,11 +32,9 @@ class RegisteredUserController extends Controller
         $validated = $request->validated();
 
         $lectorRole = Role::firstOrCreate(
-            ['key' => 'lector'],
+            ['name' => 'lector'],
             [
-                'name' => 'Lector (Usuario Normal)',
-                'description' => 'Usuario registrado para consulta de catálogo y solicitudes de préstamo.',
-                'status' => true,
+                'description' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
             ]
         );
 

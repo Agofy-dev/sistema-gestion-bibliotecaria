@@ -14,7 +14,7 @@
                 eyebrow="Infraestructura"
                 title="Gestión de Estantes"
                 description="Administre los estantes registrados en las ubicaciones de la biblioteca.">
-                @if (Auth::user()->hasPermission('book_cases', 'create'))
+                @if (Auth::user()->hasPermission('manage_book_copies'))
                     @slot('actions')
                         <a href="{{ route('book-cases.create') }}"
                             class="inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
@@ -54,7 +54,7 @@
                     <x-empty-state
                         title="Sin estantes registrados"
                         :description="request()->filled('search') ? 'No se encontraron estantes para «'.request('search').'».' : 'Aún no se han registrado estantes en la biblioteca.'">
-                        @if (Auth::user()->hasPermission('book_cases', 'create'))
+                        @if (Auth::user()->hasPermission('manage_book_copies'))
                             <x-slot:action>
                                 <a href="{{ route('book-cases.create') }}"
                                     class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
@@ -109,13 +109,13 @@
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             <div class="flex flex-wrap items-center justify-center gap-2">
-                                                @if (Auth::user()->hasPermission('book_cases', 'read'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-action-link :href="route('book-cases.show', $case)" variant="view">Ver</x-action-link>
                                                 @endif
-                                                @if (Auth::user()->hasPermission('book_cases', 'update'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-action-link :href="route('book-cases.edit', $case)" variant="edit">Editar</x-action-link>
                                                 @endif
-                                                @if (Auth::user()->hasPermission('book_cases', 'delete'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-action-link :href="route('book-cases.destroy', $case)" variant="delete"
                                                         method="DELETE" confirm="¿Está seguro de eliminar este estante?">Eliminar</x-action-link>
                                                 @endif

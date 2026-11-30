@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\Role;
@@ -9,21 +11,22 @@ use Illuminate\Database\Seeder;
 class UserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Crea/actualiza la cuenta directiva inicial.
      */
     public function run(): void
     {
+        $director = Role::byKey('director');
+
         User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'angelgabrielocquefigueroa123@gmail.com')],
             [
-                'name' => env('ADMIN_NAME', 'Admin'),
-                'second_name' => '',
-                'last_name' => '',
-                'second_last_name' => '',
-                'cedula' => env('ADMIN_CEDULA', '00000000'),
-                'telefono' => env('ADMIN_TELEFONO', '0000-0000000'),
+                'first_name' => env('ADMIN_NAME', 'Admin'),
+                'middle_name' => null,
+                'first_surname' => env('ADMIN_LASTNAME', 'Sistema'),
+                'second_surname' => null,
+                'identification_number' => env('ADMIN_CEDULA', '00000000'),
                 'password' => env('ADMIN_PASSWORD', env('ADMIN_INITIAL_PASSWORD', 'password')) ?: 'password',
-                'role_id' => Role::byKey('super_admin')?->id,
+                'role_id' => $director?->id,
             ]
         );
     }

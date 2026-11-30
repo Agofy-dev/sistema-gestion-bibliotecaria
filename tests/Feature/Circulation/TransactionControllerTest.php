@@ -26,32 +26,40 @@ class TransactionControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
-        $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
-        $this->lectorRole = Role::create(['key' => 'lector', 'name' => 'Lector (Usuario Normal)', 'description' => 'Consulta', 'status' => true]);
+        $this->superAdminRole = Role::create(['name' => 'director', 'description' => 'Acceso total']);
+        $this->adminRole = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
+        $this->lectorRole = Role::create(['name' => 'lector', 'description' => 'Consulta']);
 
         $this->seedPermissions();
     }
 
     private function seedPermissions(): void
     {
-        $modules = ['users', 'book_cases', 'donors', 'transactions'];
-        $actions = ['create', 'read', 'update', 'delete'];
-        $allPermissions = [];
+        $lector = [
+            'consult_catalog', 'consult_availability', 'consult_institutional_info',
+            'consult_own_status', 'read_in_room',
+        ];
 
-        foreach ($modules as $module) {
-            foreach ($actions as $action) {
-                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
-                $allPermissions[] = $perm->id;
-            }
+        $bibliotecario = array_merge($lector, [
+            'manage_readings', 'manage_returns', 'manage_books',
+            'manage_book_copies', 'manage_categories', 'register_donations',
+        ]);
+
+        $director = array_merge($bibliotecario, [
+            'decide_donations', 'manage_users', 'manage_user_roles',
+            'manage_role_permissions', 'manage_reports', 'consult_history',
+            'manage_incidents_sanctions', 'manage_sanction_rules',
+        ]);
+
+        foreach ($director as $code) {
+            Permission::firstOrCreate(['name' => $code], ['description' => $code]);
         }
 
-        $this->superAdminRole->permissions()->sync($allPermissions);
-        $this->adminRole->permissions()->sync($allPermissions);
-
-        $lectorPerms = Permission::where('module', 'users')->where('action', 'read')->pluck('id');
-        $this->lectorRole->permissions()->sync($lectorPerms);
+        $this->superAdminRole->permissions()->sync(Permission::whereIn('name', $director)->pluck('id'));
+        $this->adminRole->permissions()->sync(Permission::whereIn('name', $bibliotecario)->pluck('id'));
+        $this->lectorRole->permissions()->sync(Permission::whereIn('name', $lector)->pluck('id'));
     }
+
 
     private function userWithRole(Role $role): User
     {

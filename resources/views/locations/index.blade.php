@@ -14,7 +14,7 @@
                 eyebrow="Infraestructura"
                 title="Gestión de Ubicaciones"
                 description="Administre las ubicaciones registradas en la biblioteca.">
-                @if (Auth::user()->hasPermission('locations', 'create'))
+                @if (Auth::user()->hasPermission('manage_book_copies'))
                     @slot('actions')
                         <a href="{{ route('locations.create') }}"
                             class="inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
@@ -54,7 +54,7 @@
                     <x-empty-state
                         title="Sin ubicaciones registradas"
                         :description="request()->filled('search') ? 'No se encontraron ubicaciones para «'.request('search').'».' : 'Aún no se han registrado ubicaciones en la biblioteca.'">
-                        @if (Auth::user()->hasPermission('locations', 'create'))
+                        @if (Auth::user()->hasPermission('manage_book_copies'))
                             <x-slot:action>
                                 <a href="{{ route('locations.create') }}"
                                     class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
@@ -98,13 +98,13 @@
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             <div class="flex flex-wrap items-center justify-center gap-2">
-                                                @if (Auth::user()->hasPermission('locations', 'read'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-action-link :href="route('locations.show', $location)" variant="view">Ver</x-action-link>
                                                 @endif
-                                                @if (Auth::user()->hasPermission('locations', 'update'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-action-link :href="route('locations.edit', $location)" variant="edit">Editar</x-action-link>
                                                 @endif
-                                                @if (Auth::user()->hasPermission('locations', 'delete'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-action-link :href="route('locations.destroy', $location)" variant="delete"
                                                         method="DELETE" confirm="¿Está seguro de eliminar esta ubicación?">Eliminar</x-action-link>
                                                 @endif

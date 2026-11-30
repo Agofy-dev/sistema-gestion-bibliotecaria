@@ -14,7 +14,7 @@
                 eyebrow="Acervo y catálogo"
                 title="Gestión de Colecciones"
                 description="Administre las colecciones bibliográficas registradas en la biblioteca.">
-                @if (Auth::user()->hasPermission('book_collections', 'create'))
+                @if (Auth::user()->hasPermission('manage_categories'))
                     <x-slot name="actions">
                         <a href="{{ route('book-collections.create') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
@@ -81,13 +81,13 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
-                                            @if (Auth::user()->hasPermission('book_collections', 'read'))
+                                            @if (Auth::user()->hasPermission('manage_categories'))
                                                 <x-action-link :href="route('book-collections.show', $collection)" variant="view">Ver</x-action-link>
                                             @endif
-                                            @if (Auth::user()->hasPermission('book_collections', 'update'))
+                                            @if (Auth::user()->hasPermission('manage_categories'))
                                                 <x-action-link :href="route('book-collections.edit', $collection)" variant="edit">Editar</x-action-link>
                                             @endif
-                                            @if (Auth::user()->hasPermission('book_collections', 'delete'))
+                                            @if (Auth::user()->hasPermission('manage_categories'))
                                                 <x-action-link :href="route('book-collections.destroy', $collection)" variant="delete"
                                                                method="DELETE" confirm="¿Está seguro de eliminar esta colección?">Eliminar</x-action-link>
                                             @endif
@@ -105,7 +105,7 @@
                                             <x-empty-state
                                                 title="Aún no hay colecciones registradas"
                                                 description="Cree la primera colección bibliográfica para agrupar el acervo de la biblioteca.">
-                                                @if (Auth::user()->hasPermission('book_collections', 'create'))
+                                                @if (Auth::user()->hasPermission('manage_categories'))
                                                     <x-slot name="action">
                                                         <a href="{{ route('book-collections.create') }}"
                                                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">

@@ -15,7 +15,7 @@
                 title="Sanciones"
                 description="Gestión de multas y suspensiones de la biblioteca.">
                 <x-slot:actions>
-                    @if(Auth::user()->hasPermission('fines', 'create'))
+                    @if(Auth::user()->hasPermission('manage_incidents_sanctions'))
                         <a href="{{ route('fines.create') }}"
                             class="inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-parchment shadow transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                             <svg class="me-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -137,10 +137,10 @@
                                         <td class="px-6 py-4 text-sm text-muted">{{ $fine->created_at?->format('d/m/Y') ?? '—' }}</td>
                                         <td class="px-6 py-4 text-center">
                                             <div class="flex flex-wrap items-center justify-center gap-2">
-                                                @if(Auth::user()->hasPermission('fines', 'read'))
+                                                @if(Auth::user()->hasPermission('manage_incidents_sanctions'))
                                                     <x-action-link :href="route('fines.show', $fine)" variant="view">Ver</x-action-link>
                                                 @endif
-                                                @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'update'))
+                                                @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('manage_incidents_sanctions'))
                                                     <form action="{{ route('fines.pay', $fine) }}" method="POST" onsubmit="return confirm('¿Confirmar pago de la sanción?');" class="inline-flex">
                                                         @csrf
                                                         <button type="submit" class="inline-flex items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-800 shadow-sm transition hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2">
@@ -148,7 +148,7 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('fines', 'update'))
+                                                @if(!in_array($fine->status, ['PAGADA','CONDONADA','CUMPLIDA']) && Auth::user()->hasPermission('manage_incidents_sanctions'))
                                                     <form action="{{ route('fines.waive', $fine) }}" method="POST" onsubmit="return confirm('¿Confirmar condonación?');" class="inline-flex">
                                                         @csrf
                                                         <button type="submit" class="inline-flex items-center justify-center rounded-md border border-line-strong bg-paper px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary shadow-sm transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
@@ -156,7 +156,7 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                @if(Auth::user()->hasPermission('fines', 'delete'))
+                                                @if(Auth::user()->hasPermission('manage_incidents_sanctions'))
                                                     <form action="{{ route('fines.destroy', $fine) }}" method="POST" onsubmit="return confirm('¿Eliminar sanción?');" class="inline-flex">
                                                         @csrf @method('DELETE')
                                                         <button type="submit" class="inline-flex items-center justify-center rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-red-800 shadow-sm transition hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-800 focus-visible:ring-offset-2">

@@ -14,7 +14,7 @@
                 eyebrow="Acervo y catálogo"
                 title="Gestión de Ejemplares"
                 description="Administre los ejemplares físicos en las ubicaciones de la biblioteca.">
-                @if (Auth::user()->hasPermission('book_copies', 'create'))
+                @if (Auth::user()->hasPermission('manage_book_copies'))
                     <x-slot name="actions">
                         <a href="{{ route('book-copies.create') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
@@ -94,13 +94,13 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
-                                            @if (Auth::user()->hasPermission('book_copies', 'read'))
+                                            @if (Auth::user()->hasPermission('manage_book_copies'))
                                                 <x-action-link :href="route('book-copies.show', $copy)" variant="view">Ver</x-action-link>
                                             @endif
-                                            @if (Auth::user()->hasPermission('book_copies', 'update'))
+                                            @if (Auth::user()->hasPermission('manage_book_copies'))
                                                 <x-action-link :href="route('book-copies.edit', $copy)" variant="edit">Editar</x-action-link>
                                             @endif
-                                            @if (Auth::user()->hasPermission('book_copies', 'delete'))
+                                            @if (Auth::user()->hasPermission('manage_book_copies'))
                                                 <x-action-link :href="route('book-copies.destroy', $copy)" variant="delete"
                                                                method="DELETE" confirm="¿Está seguro de eliminar este ejemplar?">Eliminar</x-action-link>
                                             @endif
@@ -118,7 +118,7 @@
                                             <x-empty-state
                                                 title="Aún no hay ejemplares registrados"
                                                 description="Registre el primer ejemplar físico para comenzar a controlar el acervo de la biblioteca.">
-                                                @if (Auth::user()->hasPermission('book_copies', 'create'))
+                                                @if (Auth::user()->hasPermission('manage_book_copies'))
                                                     <x-slot name="action">
                                                         <a href="{{ route('book-copies.create') }}"
                                                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">

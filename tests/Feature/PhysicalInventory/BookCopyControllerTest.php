@@ -26,7 +26,7 @@ class BookCopyControllerTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::where('key', $roleKey)->first()->id,
+            'role_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
