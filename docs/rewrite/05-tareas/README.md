@@ -31,16 +31,16 @@ Detalle: [`../08-linea-base-ui.md`](../08-linea-base-ui.md).
 | Fase | Tareas | Hechas |
 |---|---|---|
 | F0 | 3 | 3 |
-| F1 | 7 | 0 |
+| F1 | 7 | 1 |
 | F2 | 8 | 0 |
 | F3 | 7 | 0 |
 | F4 | 9 | 0 |
 | F5 | 10 | 0 |
 | F6 | 6 | 0 |
 | F7 | 6 | 0 |
-| **Total** | **56** | **3** |
+| **Total** | **56** | **4** |
 
-Última actualización: 2026-11-29 (F0 cerrada).
+Última actualización: 2026-11-29 (F1-T1 cerrada).
 
 ---
 
@@ -77,7 +77,7 @@ Detalle: [fase-0-decisiones.md](fase-0-decisiones.md)
 
 Detalle: [fase-1-identidad-rbac.md](fase-1-identidad-rbac.md)
 
-- [ ] **F1-T1** · Migración de `users` al esquema objetivo — deps: F0-T2
+- [x] **F1-T1** · Migración de `users` al esquema objetivo — deps: F0-T2 · `4d6e43a`
 - [ ] **F1-T2** · Migración de `roles` y `permissions` (19 códigos) — deps: F0-T2
 - [ ] **F1-T3** · Migración de `role_permissions` con PK compuesta — deps: F1-T2
 - [ ] **F1-T4** · Seeders: 3 roles + 19 permisos + matriz — deps: F1-T2, F1-T3

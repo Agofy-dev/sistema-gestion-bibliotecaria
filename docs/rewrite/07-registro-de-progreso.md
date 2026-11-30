@@ -13,11 +13,11 @@
 | Fecha | 2026-11-29 |
 | Fase en curso | F0 (decisiones) |
 | Rama activa | `develop` + `t3/c03391f7` |
-| Última tarea cerrada | F0-T2 |
-| Tareas cerradas | 3 / 56 |
+| Última tarea cerrada | F1-T1 |
+| Tareas cerradas | 4 / 56 |
 | Tag de referencia | `legacy-lending` → `b2eb273` |
-| Suite de tests | 328/328, 859 aserciones (baseline) |
-| Próxima tarea habilitada | F1-T1 |
+| Suite de tests | 328/328, 859 aserciones (F1-T1) |
+| Próxima tarea habilitada | F1-T2 |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -34,6 +34,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-29 | P0 | UI integrada en `develop` | dueño | `784c8d2` | Merge de `faa05e2`; neutrales finales `sage #d0cfca`, `parchment/stone-soft #faf7ef`, `surface-muted #ede9dc`; 328/328 tests |
 | 2026-11-29 | F0-T1 | Línea base sellada | dueño | `b2eb273` | Tag `legacy-lending`; `schema-legacy.sql` (SQLite, 438 líneas); 328/328 tests |
 | 2026-11-29 | F0-T2 | ADR de alcance aprobado | dueño | `ADR-0001` | D1 conservar soft deletes; D2 barcode+portada, sin teléfono; D4 migrate:fresh |
+| 2026-11-29 | F1-T1 | `users` alineado al ER | agente | `4d6e43a` | 5 renombres; status textual; sin teléfono; role_id NOT NULL; 328/328 tests |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 

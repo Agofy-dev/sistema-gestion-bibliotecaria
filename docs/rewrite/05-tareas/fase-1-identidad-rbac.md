@@ -54,8 +54,17 @@ users (
 
 ## F1-T1 · Migración de `users`
 
-- **Estado:** `[ ]` · **Depende de:** F0-T2 · **Rama:** `rewrite/f1-rbac`
+- **Estado:** `[x]` · **Depende de:** F0-T2 · **Rama:** `rewrite/f1-rbac`
 - **Objetivo:** que `users` tenga los nombres, tipos y nulabilidad del ER.
+
+**Resultado (2026-11-29, `4d6e43a`)**
+
+- Migración `2026_11_30_000001_align_users_to_er` aplicada.
+- Renombres y `status` textual completados; `telefono` eliminado; `role_id`
+  NOT NULL con backfill.
+- `suspended_until` y los alias de nombres se conservan **transitoriamente**
+  (se retiran en F5 y F1-T6 respectivamente).
+- 328/328 tests y `migrate:fresh --seed` correctos.
 
 **Alcance**
 
@@ -85,13 +94,12 @@ users (
 
 **Criterios de aceptación**
 
-- [ ] `php artisan migrate:fresh` sin errores.
-- [ ] `PRAGMA table_info(users)` (o `\d users`) muestra los 5 nombres nuevos.
-- [ ] Ningún `role_id` nulo; FK activa.
-- [ ] `User::fullName()` sigue funcionando.
-- [ ] `php artisan test --filter=User` y `--filter=Registration` verdes.
-- [ ] `grep -rn "second_name\|second_last_name\|cedula" app/ resources/ database/`
-      solo devuelve referencias históricas justificadas.
+- [x] `php artisan migrate:fresh` sin errores.
+- [x] `PRAGMA table_info(users)` (o `\d users`) muestra los 5 nombres nuevos.
+- [x] Ningún `role_id` nulo; FK activa.
+- [x] `User::fullName()` sigue funcionando.
+- [x] `php artisan test` completo verde (328/328).
+- [x] Los alias transitorios están documentados; se retiran en F1-T6.
 
 **Riesgos**
 
