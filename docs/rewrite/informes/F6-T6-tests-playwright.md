@@ -44,10 +44,10 @@
 
 - `php -l`: sin errores en los tests modificados.
 - `php artisan test --compact` (SQLite): **528 tests, 519 pasan, 9 omitidos,
-  1 risky, 1821 aserciones, 0 fallos**.
+  1 risky, 1823 aserciones, 0 fallos**.
 - PostgreSQL 17.12 (ver [`09`](../09-postgres-de-verificacion.md)):
-  `migrate:fresh --seed` en `ramo_sucre_test` y suite **528/528**, 1844
-  aserciones, 1 risky, 0 fallos (781 s; los tests `@group pgsql` se ejecutan
+  `migrate:fresh --seed` en `ramo_sucre_test` y suite **528/528**, 1846
+  aserciones, 1 risky, 0 fallos (772 s; los tests `@group pgsql` se ejecutan
   realmente).
 - Playwright (Chromium, `http://127.0.0.1:8001`):
   - Director: `/reports`, `/history`, `/catalog`, `/catalog/4`,

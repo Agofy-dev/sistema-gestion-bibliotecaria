@@ -84,10 +84,10 @@ Capturas versionadas en [`capturas-f6/`](capturas-f6/).
 ## 3. Suite
 
 - **SQLite `:memory:`:** 528 tests, 519 pasan, 9 omitidos, 1 risky,
-  1821 aserciones, **0 fallos**.
+  1823 aserciones, **0 fallos**.
 - **PostgreSQL 17.12** (`ramo_sucre_test`, guía [`09`](../09-postgres-de-verificacion.md)):
-  `migrate:fresh --seed` limpio y suite **528/528**, 1844 aserciones, 1 risky,
-  0 fallos (781 s). Los tests `@group pgsql` se ejecutaron realmente.
+  `migrate:fresh --seed` limpio y suite **528/528**, 1846 aserciones, 1 risky,
+  0 fallos (772 s). Los tests `@group pgsql` se ejecutaron realmente.
 - `php artisan route:list`: 122 rutas, sin excepciones; 8 rutas nuevas de F6.
 - No hay migraciones nuevas en F6; el esquema queda como en F5.
 
