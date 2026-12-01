@@ -4,115 +4,112 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreUserRequest;
-use App\Http\Requests\UpdateUserRequest;
-use App\Models\Role;
-use App\Models\User;
-use App\Services\UserService;
+use App\Http\Requests\ActualizarUsuarioRequest;
+use App\Http\Requests\GuardarUsuarioRequest;
+use App\Models\Rol;
+use App\Models\Usuario;
+use App\Services\ServicioUsuarios;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
-class UserController extends Controller implements HasMiddleware
+class UsuarioController extends Controller implements HasMiddleware
 {
     /**
-     * Defensa en profundidad: los mismos permisos del módulo users
-     * declarados en routes/web.php, aplicados también a nivel de
-     * controlador (solo: limita cada permiso a sus métodos).
+     * Defensa en profundidad: el mismo permiso del módulo usuarios declarado
+     * en `routes/web.php`, aplicado también a nivel de controlador.
      *
      * @return array<int, Middleware|string>
      */
     public static function middleware(): array
     {
         return [
-            new Middleware('verificar_permiso:users,read', only: ['index']),
-            new Middleware('verificar_permiso:users,create', only: ['create', 'store']),
-            new Middleware('verificar_permiso:users,update', only: ['edit', 'update']),
-            new Middleware('verificar_permiso:users,delete', only: ['destroy']),
+            new Middleware('verificar_permiso:gestionar_usuarios'),
         ];
     }
 
-    public function __construct(private UserService $users)
+    public function __construct(private ServicioUsuarios $usuarios)
     {
     }
+
     /**
      * Muestra la lista general de usuarios.
      */
-    public function index(): View
+    public function listar(): View
     {
-        $users = User::with('role')->orderBy('id', 'desc')->paginate(15)->withQueryString();
+        $usuarios = Usuario::with('rol')->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
-        return view('users.index', compact('users'));
+        return view('usuarios.listar', compact('usuarios'));
     }
 
     /**
      * Muestra el formulario para crear un nuevo usuario.
      */
-    public function create(): View
+    public function crear(): View
     {
-        $roles = Role::hydrate(Cache::remember('roles.todos', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
-        $lectorRole = $this->users->lectorRole();
+        $roles = Rol::hydrate(Cache::remember('roles.todos', 3600, fn (): array => Rol::orderBy('id')->get()->toArray()));
+        $rolLector = $this->usuarios->rolLector();
 
-        return view('users.create', compact('roles', 'lectorRole'));
+        return view('usuarios.crear', compact('roles', 'rolLector'));
     }
 
     /**
      * Registra un nuevo usuario en la base de datos.
      */
-    public function store(StoreUserRequest $request): RedirectResponse
+    public function guardar(GuardarUsuarioRequest $request): RedirectResponse
     {
-        $isSuperAdmin = auth()->user()->hasRole('super_admin');
-        $roleId = $this->users->resolveRoleId(
+        $esSuperAdmin = auth()->user()->tieneRol('super_admin');
+        $rolId = $this->usuarios->resolverRolId(
             $request->input('rol_id') !== null ? (int) $request->input('rol_id') : null,
-            $isSuperAdmin
+            $esSuperAdmin
         );
 
-        $this->users->createUser($request->validated(), $roleId);
+        $this->usuarios->crearUsuario($request->validated(), $rolId);
 
-        return redirect()->route('users.index')->with('success', 'Usuario registrado correctamente.');
+        return redirect()->route('usuarios.listar')->with('success', 'Usuario registrado correctamente.');
     }
 
     /**
      * Muestra el formulario para editar un usuario existente.
      */
-    public function edit(User $user): View
+    public function editar(Usuario $usuario): View
     {
-        $roles = Role::hydrate(Cache::remember('roles.todos', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
+        $roles = Rol::hydrate(Cache::remember('roles.todos', 3600, fn (): array => Rol::orderBy('id')->get()->toArray()));
 
-        return view('users.edit', compact('user', 'roles'));
+        return view('usuarios.editar', compact('usuario', 'roles'));
     }
 
     /**
      * Actualiza los datos del usuario especificado.
      */
-    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    public function actualizar(ActualizarUsuarioRequest $request, Usuario $usuario): RedirectResponse
     {
-        $isSuperAdmin = auth()->user()->hasRole('super_admin');
-        $roleId = $this->users->resolveRoleId(
+        $esSuperAdmin = auth()->user()->tieneRol('super_admin');
+        $rolId = $this->usuarios->resolverRolId(
             $request->input('rol_id') !== null ? (int) $request->input('rol_id') : null,
-            $isSuperAdmin,
-            $user->rol_id
+            $esSuperAdmin,
+            $usuario->rol_id
         );
 
-        $this->users->updateUser(
-            $user,
+        $this->usuarios->actualizarUsuario(
+            $usuario,
             $request->validated(),
-            $roleId,
+            $rolId,
             $request->input('password')
         );
 
-        return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
+        return redirect()->route('usuarios.listar')->with('success', 'Usuario actualizado correctamente.');
     }
 
     /**
      * Elimina a un usuario de la base de datos.
      */
-    public function destroy(User $user): RedirectResponse
+    public function eliminar(Usuario $usuario): RedirectResponse
     {
-        $user->delete();
+        $usuario->delete();
 
-        return redirect()->route('users.index')->with('success', 'Usuario eliminado correctamente.');
+        return redirect()->route('usuarios.listar')->with('success', 'Usuario eliminado correctamente.');
     }
 }

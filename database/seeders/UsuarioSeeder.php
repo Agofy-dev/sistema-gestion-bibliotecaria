@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Database\Seeder;
 
-class UserSeeder extends Seeder
+class UsuarioSeeder extends Seeder
 {
     /**
      * Crea/actualiza la cuenta directiva inicial.
      */
     public function run(): void
     {
-        $director = Role::byKey('director');
+        $director = Rol::porClave('director');
 
-        User::updateOrCreate(
+        Usuario::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'angelgabrielocquefigueroa123@gmail.com')],
             [
                 'primer_nombre' => env('ADMIN_NAME', 'Admin'),

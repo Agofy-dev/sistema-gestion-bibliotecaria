@@ -8,13 +8,13 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreUserRequest extends FormRequest
+class GuardarUsuarioRequest extends FormRequest
 {
     /**
      * Determina si el usuario esta autorizado para realizar esta solicitud.
      *
-     * La autorizacion real la aplican el middleware 'administrador' de la ruta y
-     * el middleware del controlador; aqui se permite el paso para validar.
+     * La autorizacion real la aplican el middleware `verificar_permiso` de la
+     * ruta y el middleware del controlador; aqui se permite el paso para validar.
      */
     public function authorize(): bool
     {

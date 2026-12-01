@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use Illuminate\View\View;
 
-class PermissionController extends Controller
+class PermisoController extends Controller
 {
     /**
      * Catálogo fijo de permisos (solo lectura).
      */
-    public function index(): View
+    public function listar(): View
     {
-        $permissions = Permission::with('roles')
+        $permisos = Permiso::with('roles')
             ->withCount('roles')
             ->orderBy('codigo')
             ->paginate(15)
             ->withQueryString();
 
-        return view('permissions.index', compact('permissions'));
+        return view('permisos.listar', compact('permisos'));
     }
 }

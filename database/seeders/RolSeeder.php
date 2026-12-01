@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Role;
+use App\Models\Rol;
 use Illuminate\Database\Seeder;
 
-class RoleSeeder extends Seeder
+class RolSeeder extends Seeder
 {
     /**
      * Siembra los tres roles fijos del sistema.
@@ -29,10 +29,10 @@ class RoleSeeder extends Seeder
             ],
         ];
 
-        foreach ($roles as $role) {
-            Role::updateOrCreate(
-                ['nombre' => $role['nombre']],
-                ['descripcion' => $role['descripcion']]
+        foreach ($roles as $rol) {
+            Rol::updateOrCreate(
+                ['nombre' => $rol['nombre']],
+                ['descripcion' => $rol['descripcion']]
             );
         }
     }

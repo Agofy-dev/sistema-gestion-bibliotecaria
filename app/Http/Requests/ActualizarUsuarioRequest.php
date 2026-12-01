@@ -8,13 +8,13 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateUserRequest extends FormRequest
+class ActualizarUsuarioRequest extends FormRequest
 {
     /**
      * Determina si el usuario esta autorizado para realizar esta solicitud.
      *
-     * La autorizacion real la aplican el middleware 'administrador' de la ruta y
-     * el middleware del controlador; aqui se permite el paso para validar.
+     * La autorizacion real la aplican el middleware `verificar_permiso` de la
+     * ruta y el middleware del controlador; aqui se permite el paso para validar.
      */
     public function authorize(): bool
     {
@@ -33,9 +33,9 @@ class UpdateUserRequest extends FormRequest
             'segundo_nombre' => ['nullable', 'string', 'max:255'],
             'primer_apellido' => ['required', 'string', 'max:255'],
             'segundo_apellido' => ['nullable', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20', Rule::unique('usuarios', 'cedula')->ignore($this->route('user')->id)->withoutTrashed()],
+            'cedula' => ['required', 'string', 'max:20', Rule::unique('usuarios', 'cedula')->ignore($this->route('usuario')->id)->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios', 'email')->ignore($this->route('user')->id)->withoutTrashed()],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios', 'email')->ignore($this->route('usuario')->id)->withoutTrashed()],
             'password' => ['nullable', 'string', 'confirmed', 'min:8'],
             'rol_id' => ['required', 'exists:roles,id'],
         ];

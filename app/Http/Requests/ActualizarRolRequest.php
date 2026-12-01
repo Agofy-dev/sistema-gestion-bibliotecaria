@@ -7,7 +7,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateRoleRequest extends FormRequest
+class ActualizarRolRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -21,8 +21,8 @@ class UpdateRoleRequest extends FormRequest
     {
         return [
             'descripcion' => ['required', 'string', 'max:255'],
-            'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['integer', 'exists:permisos,id'],
+            'permisos' => ['sometimes', 'array'],
+            'permisos.*' => ['integer', 'exists:permisos,id'],
         ];
     }
 
@@ -34,8 +34,8 @@ class UpdateRoleRequest extends FormRequest
         return [
             'descripcion.required' => 'La descripción es obligatoria.',
             'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
-            'permissions.array' => 'Los permisos deben ser un arreglo.',
-            'permissions.*.exists' => 'Uno o más permisos seleccionados no son válidos.',
+            'permisos.array' => 'Los permisos deben ser un arreglo.',
+            'permisos.*.exists' => 'Uno o más permisos seleccionados no son válidos.',
         ];
     }
 }

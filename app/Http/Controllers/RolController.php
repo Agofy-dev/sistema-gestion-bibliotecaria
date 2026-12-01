@@ -4,69 +4,69 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\UpdateRoleRequest;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Services\UserService;
+use App\Http\Requests\ActualizarRolRequest;
+use App\Models\Permiso;
+use App\Models\Rol;
+use App\Services\ServicioUsuarios;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
-class RoleController extends Controller
+class RolController extends Controller
 {
-    public function __construct(private UserService $users)
+    public function __construct(private ServicioUsuarios $usuarios)
     {
     }
 
     /**
      * Lista los tres roles fijos con sus conteos.
      */
-    public function index(): View
+    public function listar(): View
     {
-        $roles = Role::withCount(['users', 'permissions'])->orderBy('id')->paginate(15)->withQueryString();
+        $roles = Rol::withCount(['usuarios', 'permisos'])->orderBy('id')->paginate(15)->withQueryString();
 
-        return view('roles.index', compact('roles'));
+        return view('roles.listar', compact('roles'));
     }
 
     /**
      * Edita la descripción y los permisos de un rol fijo.
      */
-    public function edit(Role $role): View
+    public function editar(Rol $rol): View
     {
-        $role->load('permissions');
+        $rol->load('permisos');
 
-        $permissions = Permission::orderBy('codigo')->get()->groupBy(function (Permission $permission): string {
+        $permisos = Permiso::orderBy('codigo')->get()->groupBy(function (Permiso $permiso): string {
             return match (true) {
-                str_starts_with($permission->codigo, 'consult_'),
-                $permission->codigo === 'read_in_room' => 'Consulta y lectura',
-                in_array($permission->codigo, ['manage_readings', 'manage_returns'], true) => 'Circulación',
-                in_array($permission->codigo, ['manage_books', 'manage_book_copies', 'manage_categories'], true) => 'Acervo y catálogo',
-                in_array($permission->codigo, ['register_donations', 'decide_donations'], true) => 'Donaciones',
-                in_array($permission->codigo, ['manage_users', 'manage_user_roles', 'manage_role_permissions'], true) => 'Administración',
-                in_array($permission->codigo, ['manage_reports', 'consult_history'], true) => 'Reportes e historial',
+                str_starts_with($permiso->codigo, 'consultar_'),
+                $permiso->codigo === 'leer_en_sala' => 'Consulta y lectura',
+                in_array($permiso->codigo, ['gestionar_lecturas', 'gestionar_devoluciones'], true) => 'Circulación',
+                in_array($permiso->codigo, ['gestionar_libros', 'gestionar_ejemplares', 'gestionar_categorias'], true) => 'Acervo y catálogo',
+                in_array($permiso->codigo, ['registrar_donaciones', 'decidir_donaciones'], true) => 'Donaciones',
+                in_array($permiso->codigo, ['gestionar_usuarios', 'gestionar_roles_usuarios', 'gestionar_permisos_roles'], true) => 'Administración',
+                in_array($permiso->codigo, ['gestionar_reportes', 'consultar_historial'], true) => 'Reportes e historial',
                 default => 'Sanciones',
             };
         });
 
-        return view('roles.edit', compact('role', 'permissions'));
+        return view('roles.editar', compact('rol', 'permisos'));
     }
 
     /**
      * Actualiza la descripción y sincroniza los permisos del rol.
      */
-    public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
+    public function actualizar(ActualizarRolRequest $request, Rol $rol): RedirectResponse
     {
-        $validated = $request->validated();
+        $datos = $request->validated();
 
-        $role->update([
-            'descripcion' => $validated['descripcion'] ?? $role->descripcion,
+        $rol->update([
+            'descripcion' => $datos['descripcion'] ?? $rol->descripcion,
         ]);
 
-        $this->users->syncRolePermissions($role, $request->input('permissions', []));
+        $this->usuarios->sincronizarPermisosRol($rol, $request->input('permisos', []));
 
         Cache::forget('roles.todos');
         Cache::forget('permisos.agrupados');
 
-        return redirect()->route('roles.index')->with('success', 'Rol actualizado correctamente.');
+        return redirect()->route('roles.listar')->with('success', 'Rol actualizado correctamente.');
     }
 }

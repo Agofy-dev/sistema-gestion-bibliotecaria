@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 
-class UserService
+class ServicioUsuarios
 {
-    public function lectorRole(): Role
+    /**
+     * Devuelve el rol Lector, creándolo si la instalación aún no lo tiene.
+     */
+    public function rolLector(): Rol
     {
-        return Role::firstOrCreate(
+        return Rol::firstOrCreate(
             ['nombre' => 'lector'],
             [
                 'descripcion' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
@@ -19,67 +22,70 @@ class UserService
         );
     }
 
-    public function resolveRoleId(?int $requestedRoleId, bool $isSuperAdmin, ?int $currentRoleId = null): int
+    /**
+     * Resuelve el rol que se asignará: solo un SuperAdmin puede elegir otro.
+     */
+    public function resolverRolId(?int $rolSolicitado, bool $esSuperAdmin, ?int $rolActual = null): int
     {
-        if ($isSuperAdmin && $requestedRoleId !== null) {
-            return $requestedRoleId;
+        if ($esSuperAdmin && $rolSolicitado !== null) {
+            return $rolSolicitado;
         }
 
-        if ($currentRoleId !== null) {
-            return $currentRoleId;
+        if ($rolActual !== null) {
+            return $rolActual;
         }
 
-        return $this->lectorRole()->id;
+        return $this->rolLector()->id;
     }
 
     /**
-     * @param array<string, mixed> $validated
+     * @param array<string, mixed> $datos
      */
-    public function createUser(array $validated, int $roleId): User
+    public function crearUsuario(array $datos, int $rolId): Usuario
     {
-        return User::create([
-            'primer_nombre' => $validated['primer_nombre'],
-            'segundo_nombre' => $validated['segundo_nombre'] ?? '',
-            'primer_apellido' => $validated['primer_apellido'],
-            'segundo_apellido' => $validated['segundo_apellido'] ?? '',
-            'cedula' => $validated['cedula'],
-            'telefono' => $validated['telefono'] ?? null,
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'rol_id' => $roleId,
+        return Usuario::create([
+            'primer_nombre' => $datos['primer_nombre'],
+            'segundo_nombre' => $datos['segundo_nombre'] ?? '',
+            'primer_apellido' => $datos['primer_apellido'],
+            'segundo_apellido' => $datos['segundo_apellido'] ?? '',
+            'cedula' => $datos['cedula'],
+            'telefono' => $datos['telefono'] ?? null,
+            'email' => $datos['email'],
+            'password' => $datos['password'],
+            'rol_id' => $rolId,
         ]);
     }
 
     /**
-     * @param array<string, mixed> $validated
+     * @param array<string, mixed> $datos
      */
-    public function updateUser(User $user, array $validated, int $roleId, mixed $plainPassword = null): User
+    public function actualizarUsuario(Usuario $usuario, array $datos, int $rolId, mixed $contrasenaPlana = null): Usuario
     {
-        $data = [
-            'primer_nombre' => $validated['primer_nombre'],
-            'segundo_nombre' => $validated['segundo_nombre'] ?? '',
-            'primer_apellido' => $validated['primer_apellido'],
-            'segundo_apellido' => $validated['segundo_apellido'] ?? '',
-            'cedula' => $validated['cedula'],
-            'telefono' => $validated['telefono'] ?? null,
-            'email' => $validated['email'],
-            'rol_id' => $roleId,
+        $actualizacion = [
+            'primer_nombre' => $datos['primer_nombre'],
+            'segundo_nombre' => $datos['segundo_nombre'] ?? '',
+            'primer_apellido' => $datos['primer_apellido'],
+            'segundo_apellido' => $datos['segundo_apellido'] ?? '',
+            'cedula' => $datos['cedula'],
+            'telefono' => $datos['telefono'] ?? null,
+            'email' => $datos['email'],
+            'rol_id' => $rolId,
         ];
 
-        if ($plainPassword !== null && $plainPassword !== '') {
-            $data['password'] = $plainPassword;
+        if ($contrasenaPlana !== null && $contrasenaPlana !== '') {
+            $actualizacion['password'] = $contrasenaPlana;
         }
 
-        $user->update($data);
+        $usuario->update($actualizacion);
 
-        return $user->refresh();
+        return $usuario->refresh();
     }
 
     /**
-     * @param array<int> $permissionIds
+     * @param array<int> $idsPermisos
      */
-    public function syncRolePermissions(Role $role, array $permissionIds): void
+    public function sincronizarPermisosRol(Rol $rol, array $idsPermisos): void
     {
-        $role->permissions()->sync($permissionIds);
+        $rol->permisos()->sync($idsPermisos);
     }
 }
