@@ -599,25 +599,27 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
   - `AutorTest`, `LibroTest`, `CategoriaLibroTest`, `ColeccionLibroTest`, `EjemplarTest`, `CatalogoTest`.
   - E2E de catálogo y disponibilidad.
 
-### F5 — Donaciones (5 tareas)
+### F5 — Donaciones (5 tareas) — ✅ cerrada 2026-11-30, G5 con reserva PostgreSQL
 
-- [ ] **F5-T1 — Modelos `Donante` y `Donacion`.**
+> Commits: `b0ec014` (modelos), `6a25225` (controladores/requests/servicio), `e4fe739` (rutas/vistas/navegación), `2951d55` (tests). `Donante`, `Donacion`, `ServicioDonaciones`; rutas `/donantes`, `/donaciones`; `PhysicalInventory` eliminado; 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); guard 1.776 (−621). **Reserva:** PostgreSQL 17.12 sigue pendiente.
+
+- [x] **F5-T1 — Modelos `Donante` y `Donacion`.**
   - `tipo_donante`, `tipo_donacion`, `estado`, `monto`, `moneda`.
   - Relaciones `donante()`, `registradoPor()`, `decididoPor()`.
 
-- [ ] **F5-T2 — `ServicioDonaciones`.**
+- [x] **F5-T2 — `ServicioDonaciones`.**
   - Flujo `RECIBIDA → ACEPTADA/RECHAZADA`.
   - Checks y transacciones.
 
-- [ ] **F5-T3 — Requests y controladores.**
+- [x] **F5-T3 — Requests y controladores.**
   - `GuardarDonanteRequest`, `ActualizarDonanteRequest`, `GuardarDonacionRequest`, `DecidirDonacionRequest`.
   - `DonanteController`, `DonacionController`.
 
-- [ ] **F5-T4 — Rutas y vistas.**
+- [x] **F5-T4 — Rutas y vistas.**
   - `/donantes`, `/donaciones`, acciones `decidir`.
   - Vistas `donantes/`, `donaciones/`.
 
-- [ ] **F5-T5 — Tests y E2E.**
+- [x] **F5-T5 — Tests y E2E.**
   - `DonanteTest`, `DonacionTest`, `CU14Test`.
 
 ### F6 — Lecturas e inspecciones (6 tareas)
