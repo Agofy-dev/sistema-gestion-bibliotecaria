@@ -6,12 +6,12 @@
       "test",
       "casos-de-uso.spec.ts"
     ],
-    "configFile": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/playwright.config.ts",
-    "rootDir": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e",
+    "configFile": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/playwright.config.ts",
+    "rootDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
-    "globalSetup": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/global-setup.ts",
+    "globalSetup": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/global-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -23,7 +23,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/Users/alpha/work/sistema-gestion-bibliotecaria/test-results",
+        "outputDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -31,7 +31,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e",
+        "testDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -43,15 +43,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "/Users/alpha/work/sistema-gestion-bibliotecaria/test-results",
+        "outputDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e",
-        "snapshotDir": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e",
+        "testDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
+        "snapshotDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 120000,
@@ -93,7 +93,7 @@
     "version": "1.65.1",
     "workers": 1,
     "webServer": {
-      "command": "php artisan serve --host=127.0.0.1 --port=8000",
+      "command": "cd .. && php artisan serve --host=127.0.0.1 --port=8000",
       "url": "http://127.0.0.1:8000/login",
       "reuseExistingServer": true,
       "timeout": 120000
@@ -117,7 +117,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -131,17 +131,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1432,
+                  "duration": 1221,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:10.479Z",
+                  "startTime": "2026-12-01T01:57:30.758Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -155,7 +155,7 @@
           ],
           "id": "9f517915edabb761ca4e-330bfaf5da49e96c0624",
           "file": "casos-de-uso.spec.ts",
-          "line": 102,
+          "line": 104,
           "column": 1
         },
         {
@@ -169,7 +169,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -183,17 +183,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 45,
+                  "duration": 43,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:12.485Z",
+                  "startTime": "2026-12-01T01:57:32.616Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -207,7 +207,7 @@
           ],
           "id": "9f517915edabb761ca4e-75bdf198e2c56936c12e",
           "file": "casos-de-uso.spec.ts",
-          "line": 119,
+          "line": 121,
           "column": 1
         },
         {
@@ -221,7 +221,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -235,17 +235,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 140,
+                  "duration": 143,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:12.539Z",
+                  "startTime": "2026-12-01T01:57:32.670Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -259,7 +259,7 @@
           ],
           "id": "9f517915edabb761ca4e-dd51ca039fdddce27b83",
           "file": "casos-de-uso.spec.ts",
-          "line": 125,
+          "line": 127,
           "column": 1
         },
         {
@@ -273,7 +273,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -287,17 +287,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1014,
+                  "duration": 1057,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:12.695Z",
+                  "startTime": "2026-12-01T01:57:32.830Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -311,7 +311,7 @@
           ],
           "id": "9f517915edabb761ca4e-58c2a6b11011e7f0bb33",
           "file": "casos-de-uso.spec.ts",
-          "line": 130,
+          "line": 132,
           "column": 1
         },
         {
@@ -325,7 +325,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -339,17 +339,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2286,
+                  "duration": 2308,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:13.730Z",
+                  "startTime": "2026-12-01T01:57:33.904Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -363,7 +363,7 @@
           ],
           "id": "9f517915edabb761ca4e-88e29e24875bb44ed446",
           "file": "casos-de-uso.spec.ts",
-          "line": 136,
+          "line": 138,
           "column": 1
         },
         {
@@ -377,7 +377,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -391,17 +391,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 784,
+                  "duration": 805,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:16.033Z",
+                  "startTime": "2026-12-01T01:57:36.228Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -415,7 +415,7 @@
           ],
           "id": "9f517915edabb761ca4e-506330865193a3502a66",
           "file": "casos-de-uso.spec.ts",
-          "line": 178,
+          "line": 180,
           "column": 1
         },
         {
@@ -429,7 +429,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -443,17 +443,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 104,
+                  "duration": 107,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:16.828Z",
+                  "startTime": "2026-12-01T01:57:37.045Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -467,7 +467,7 @@
           ],
           "id": "9f517915edabb761ca4e-34a54350dcdc1230acf9",
           "file": "casos-de-uso.spec.ts",
-          "line": 190,
+          "line": 192,
           "column": 1
         },
         {
@@ -481,7 +481,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -495,17 +495,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1526,
+                  "duration": 1567,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:16.943Z",
+                  "startTime": "2026-12-01T01:57:37.164Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -519,7 +519,7 @@
           ],
           "id": "9f517915edabb761ca4e-8cc8e74e42df06931b7c",
           "file": "casos-de-uso.spec.ts",
-          "line": 200,
+          "line": 202,
           "column": 1
         },
         {
@@ -533,7 +533,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -547,17 +547,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1019,
+                  "duration": 1016,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:18.478Z",
+                  "startTime": "2026-12-01T01:57:38.742Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -571,7 +571,7 @@
           ],
           "id": "9f517915edabb761ca4e-d0a4322e8c99b7f0ffae",
           "file": "casos-de-uso.spec.ts",
-          "line": 223,
+          "line": 225,
           "column": 1
         },
         {
@@ -585,7 +585,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -599,17 +599,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 796,
+                  "duration": 834,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:19.509Z",
+                  "startTime": "2026-12-01T01:57:39.769Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -623,7 +623,7 @@
           ],
           "id": "9f517915edabb761ca4e-3ed4583dd86838d7bf34",
           "file": "casos-de-uso.spec.ts",
-          "line": 247,
+          "line": 249,
           "column": 1
         },
         {
@@ -637,7 +637,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -651,17 +651,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1395,
+                  "duration": 1470,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:20.318Z",
+                  "startTime": "2026-12-01T01:57:40.616Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -675,7 +675,7 @@
           ],
           "id": "9f517915edabb761ca4e-2bee89dedc0e0b17759f",
           "file": "casos-de-uso.spec.ts",
-          "line": 262,
+          "line": 264,
           "column": 1
         },
         {
@@ -689,7 +689,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -703,17 +703,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1089,
+                  "duration": 1195,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:21.727Z",
+                  "startTime": "2026-12-01T01:57:42.109Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -727,7 +727,7 @@
           ],
           "id": "9f517915edabb761ca4e-27b43680a3690d677063",
           "file": "casos-de-uso.spec.ts",
-          "line": 303,
+          "line": 305,
           "column": 1
         },
         {
@@ -741,7 +741,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -755,17 +755,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 253,
+                  "duration": 260,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:22.832Z",
+                  "startTime": "2026-12-01T01:57:43.327Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -779,7 +779,7 @@
           ],
           "id": "9f517915edabb761ca4e-5a866d33c69b6e7e202d",
           "file": "casos-de-uso.spec.ts",
-          "line": 316,
+          "line": 318,
           "column": 1
         },
         {
@@ -793,7 +793,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -807,17 +807,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 183,
+                  "duration": 185,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:23.099Z",
+                  "startTime": "2026-12-01T01:57:43.606Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -831,7 +831,7 @@
           ],
           "id": "9f517915edabb761ca4e-12d3f58470d805724849",
           "file": "casos-de-uso.spec.ts",
-          "line": 335,
+          "line": 337,
           "column": 1
         },
         {
@@ -845,7 +845,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -859,17 +859,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 399,
+                  "duration": 411,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:23.293Z",
+                  "startTime": "2026-12-01T01:57:43.806Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -883,7 +883,7 @@
           ],
           "id": "9f517915edabb761ca4e-888ffe006acc4cf15eda",
           "file": "casos-de-uso.spec.ts",
-          "line": 346,
+          "line": 351,
           "column": 1
         },
         {
@@ -897,7 +897,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -911,17 +911,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 666,
+                  "duration": 684,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:23.701Z",
+                  "startTime": "2026-12-01T01:57:44.227Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -935,7 +935,7 @@
           ],
           "id": "9f517915edabb761ca4e-54363113ea2153c7d5c8",
           "file": "casos-de-uso.spec.ts",
-          "line": 374,
+          "line": 379,
           "column": 1
         },
         {
@@ -949,7 +949,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -963,17 +963,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 218,
+                  "duration": 246,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:24.378Z",
+                  "startTime": "2026-12-01T01:57:44.922Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -987,7 +987,7 @@
           ],
           "id": "9f517915edabb761ca4e-feea7d12cebf59ebc374",
           "file": "casos-de-uso.spec.ts",
-          "line": 408,
+          "line": 413,
           "column": 1
         },
         {
@@ -1001,7 +1001,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1015,17 +1015,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 196,
+                  "duration": 198,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:24.607Z",
+                  "startTime": "2026-12-01T01:57:45.181Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1039,7 +1039,7 @@
           ],
           "id": "9f517915edabb761ca4e-76799736934db309e8df",
           "file": "casos-de-uso.spec.ts",
-          "line": 419,
+          "line": 425,
           "column": 1
         },
         {
@@ -1053,7 +1053,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1067,17 +1067,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 281,
+                  "duration": 286,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:24.826Z",
+                  "startTime": "2026-12-01T01:57:45.422Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1091,7 +1091,7 @@
           ],
           "id": "9f517915edabb761ca4e-d380c7716b1bf64a0093",
           "file": "casos-de-uso.spec.ts",
-          "line": 430,
+          "line": 436,
           "column": 1
         },
         {
@@ -1105,7 +1105,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1119,17 +1119,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 318,
+                  "duration": 310,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:25.117Z",
+                  "startTime": "2026-12-01T01:57:45.718Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1143,7 +1143,7 @@
           ],
           "id": "9f517915edabb761ca4e-5f05a0ba700ea153d47b",
           "file": "casos-de-uso.spec.ts",
-          "line": 447,
+          "line": 453,
           "column": 1
         },
         {
@@ -1157,7 +1157,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1171,17 +1171,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 267,
+                  "duration": 288,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:25.448Z",
+                  "startTime": "2026-12-01T01:57:46.040Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1195,7 +1195,7 @@
           ],
           "id": "9f517915edabb761ca4e-6700b48ac0495952681f",
           "file": "casos-de-uso.spec.ts",
-          "line": 468,
+          "line": 474,
           "column": 1
         },
         {
@@ -1209,7 +1209,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1223,17 +1223,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 134,
+                  "duration": 130,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:25.728Z",
+                  "startTime": "2026-12-01T01:57:46.339Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1247,7 +1247,7 @@
           ],
           "id": "9f517915edabb761ca4e-b19c8ea41707cb819431",
           "file": "casos-de-uso.spec.ts",
-          "line": 484,
+          "line": 490,
           "column": 1
         },
         {
@@ -1261,7 +1261,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1275,17 +1275,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1474,
+                  "duration": 1617,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:25.875Z",
+                  "startTime": "2026-12-01T01:57:46.482Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1299,7 +1299,7 @@
           ],
           "id": "9f517915edabb761ca4e-cc9922d161dd9f006bf3",
           "file": "casos-de-uso.spec.ts",
-          "line": 496,
+          "line": 502,
           "column": 1
         },
         {
@@ -1313,7 +1313,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1327,17 +1327,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 159,
+                  "duration": 194,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:27.362Z",
+                  "startTime": "2026-12-01T01:57:48.111Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1351,7 +1351,7 @@
           ],
           "id": "9f517915edabb761ca4e-5947d5cfa71a59ad51dc",
           "file": "casos-de-uso.spec.ts",
-          "line": 515,
+          "line": 521,
           "column": 1
         },
         {
@@ -1365,7 +1365,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1379,17 +1379,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 617,
+                  "duration": 636,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:27.533Z",
+                  "startTime": "2026-12-01T01:57:48.324Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1403,7 +1403,7 @@
           ],
           "id": "9f517915edabb761ca4e-4d0bc6abbb5e11e17fc7",
           "file": "casos-de-uso.spec.ts",
-          "line": 527,
+          "line": 533,
           "column": 1
         },
         {
@@ -1417,7 +1417,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1431,17 +1431,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 139,
+                  "duration": 151,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T16:26:28.162Z",
+                  "startTime": "2026-12-01T01:57:48.976Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/work/sistema-gestion-bibliotecaria/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1455,7 +1455,7 @@
           ],
           "id": "9f517915edabb761ca4e-8b6d4dc6dbc10d2e800b",
           "file": "casos-de-uso.spec.ts",
-          "line": 546,
+          "line": 552,
           "column": 1
         }
       ]
@@ -1463,8 +1463,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-30T16:26:08.808Z",
-    "duration": 19699.411,
+    "startTime": "2026-12-01T01:57:28.204Z",
+    "duration": 21171.564,
     "expected": 26,
     "skipped": 0,
     "unexpected": 0,
