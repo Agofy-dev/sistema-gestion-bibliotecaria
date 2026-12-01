@@ -9,7 +9,7 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Catálogo"
                 description="Consulte las obras registradas en la biblioteca y la disponibilidad actual de sus ejemplares. La consulta no autoriza por sí sola el uso del ejemplar." />
@@ -108,25 +108,25 @@
                                             @if ($book->copies_count === 0)
                                                 <span class="text-xs text-muted">Sin ejemplares</span>
                                             @elseif (($book->available_copies_count ?? 0) > 0)
-                                                <x-status-badge variant="success">{{ $book->available_copies_count }} disponible(s)</x-status-badge>
+                                                <x-etiqueta-estado variant="success">{{ $book->available_copies_count }} disponible(s)</x-etiqueta-estado>
                                             @else
-                                                <x-status-badge variant="warning">Sin disponibilidad</x-status-badge>
+                                                <x-etiqueta-estado variant="warning">Sin disponibilidad</x-etiqueta-estado>
                                             @endif
                                         </td>
                                     @endif
                                     <td class="px-6 py-4 text-center">
-                                        <x-action-link :href="route('catalog.show', $book)">Ver ficha</x-action-link>
+                                        <x-enlace-accion :href="route('catalog.show', $book)">Ver ficha</x-enlace-accion>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="{{ $canSeeAvailability ? 6 : 5 }}" class="px-6 py-4">
                                         @if ($hasFilters)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin resultados"
                                                 description="No se encontraron obras para los filtros aplicados. Ajuste la búsqueda o límpiela para ver todo el catálogo." />
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay obras registradas"
                                                 description="El catálogo bibliográfico está vacío." />
                                         @endif

@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Editar regla de sanción"
                 description="Los cambios no alteran las sanciones ya aplicadas: cada una conserva su instantánea.">
@@ -10,14 +10,14 @@
                     <a href="{{ route('sanction-rules.index') }}" class="hover:text-coffee">← Volver a reglas</a>
                 </x-slot>
                 <x-slot name="actions">
-                    <x-status-badge :variant="$sanctionRule->isActive() ? 'success' : 'neutral'" dot>
+                    <x-etiqueta-estado :variant="$sanctionRule->isActive() ? 'success' : 'neutral'" dot>
                         {{ $sanctionRule->isActive() ? 'Activa' : 'Inactiva' }}
-                    </x-status-badge>
+                    </x-etiqueta-estado>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             @if ($errors->any())
-                <x-alert type="error" message="Revise los datos del formulario antes de continuar." />
+                <x-alerta type="error" message="Revise los datos del formulario antes de continuar." />
             @endif
 
             @include('sanction-rules._form', [

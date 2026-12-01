@@ -19,14 +19,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Gestión de Ejemplares"
                 description="Administre los ejemplares físicos del acervo y su estado operativo.">
@@ -41,7 +41,7 @@
                         </a>
                     </x-slot>
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('book-copies.index') }}" method="GET" class="flex flex-col gap-3">
@@ -115,27 +115,27 @@
                                         {{ $copy->codigo_barras }}
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$copy->es_restringido ? 'warning' : 'neutral'">
+                                        <x-etiqueta-estado :variant="$copy->es_restringido ? 'warning' : 'neutral'">
                                             {{ $copy->es_restringido ? 'Sí' : 'No' }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'" dot>
+                                        <x-etiqueta-estado :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'" dot>
                                             {{ $copy->estado_operativo }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$copy->is_available ? 'success' : 'neutral'" dot>
+                                        <x-etiqueta-estado :variant="$copy->is_available ? 'success' : 'neutral'" dot>
                                             {{ $copy->is_available ? 'Disponible' : 'No disponible' }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             @if (Auth::user()->hasPermission('manage_book_copies'))
-                                                <x-action-link :href="route('book-copies.show', $copy)" variant="view">Ver</x-action-link>
-                                                <x-action-link :href="route('book-copies.edit', $copy)" variant="edit">Editar</x-action-link>
-                                                <x-action-link :href="route('book-copies.destroy', $copy)" variant="delete"
-                                                               method="DELETE" confirm="¿Está seguro de eliminar este ejemplar?">Eliminar</x-action-link>
+                                                <x-enlace-accion :href="route('book-copies.show', $copy)" variant="view">Ver</x-enlace-accion>
+                                                <x-enlace-accion :href="route('book-copies.edit', $copy)" variant="edit">Editar</x-enlace-accion>
+                                                <x-enlace-accion :href="route('book-copies.destroy', $copy)" variant="delete"
+                                                               method="DELETE" confirm="¿Está seguro de eliminar este ejemplar?">Eliminar</x-enlace-accion>
                                             @endif
                                         </div>
                                     </td>
@@ -144,11 +144,11 @@
                                 <tr>
                                     <td colspan="7" class="p-0">
                                         @if ($hasFilters)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin ejemplares para esta búsqueda"
                                                 description="No se encontraron ejemplares con los filtros aplicados. Revise el término o limpie los filtros." />
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay ejemplares registrados"
                                                 description="Registre el primer ejemplar físico para comenzar a controlar el acervo de la biblioteca.">
                                                 @if (Auth::user()->hasPermission('manage_book_copies'))
@@ -159,7 +159,7 @@
                                                         </a>
                                                     </x-slot>
                                                 @endif
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @endif
                                     </td>
                                 </tr>

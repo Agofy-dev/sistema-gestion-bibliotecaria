@@ -13,13 +13,13 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Reportes"
                 description="Seleccione un tipo de reporte, ajuste los filtros disponibles y descárguelo en PDF o Excel. Los reportes se construyen en el momento a partir de los registros existentes." />
 
             @if ($errors->any())
-                <x-alert type="error" message="Revise los campos marcados: hay datos inválidos para generar el reporte." />
+                <x-alerta type="error" message="Revise los campos marcados: hay datos inválidos para generar el reporte." />
             @endif
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -123,7 +123,7 @@
                                         <h3 class="text-sm font-bold text-ink">{{ $label }}</h3>
                                         <p class="mt-1 text-xs text-muted">{{ $descripciones[$value] ?? '' }}</p>
                                     </div>
-                                    <x-status-badge variant="info">PDF · Excel</x-status-badge>
+                                    <x-etiqueta-estado variant="info">PDF · Excel</x-etiqueta-estado>
                                 </div>
                             </li>
                         @endforeach

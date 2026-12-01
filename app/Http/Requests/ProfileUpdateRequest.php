@@ -14,7 +14,7 @@ class ProfileUpdateRequest extends FormRequest
     /**
      * Determina si el usuario esta autorizado para realizar esta solicitud.
      *
-     * La autorizacion real la aplican el middleware 'admin' de la ruta y
+     * La autorizacion real la aplican el middleware 'administrador' de la ruta y
      * el middleware del controlador; aqui se permite el paso para validar.
      */
     public function authorize(): bool

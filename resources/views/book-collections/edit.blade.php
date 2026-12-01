@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Editar Colección: {{ $collection->nombre }}"
                 description="Modifique los datos de la colección bibliográfica registrada.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form method="POST" action="{{ route('book-collections.update', $collection) }}" class="space-y-6">

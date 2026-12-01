@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class CheckPermission
+class VerificarPermiso
 {
     public function handle(Request $request, Closure $next, string $permission, ?string $action = null): Response
     {

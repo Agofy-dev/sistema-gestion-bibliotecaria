@@ -31,9 +31,9 @@
             </div>
 
             <div class="shrink-0">
-                <x-status-badge :variant="$status->isAccountActive() ? 'success' : 'danger'" dot>
+                <x-etiqueta-estado :variant="$status->isAccountActive() ? 'success' : 'danger'" dot>
                     Cuenta {{ $status->isAccountActive() ? 'ACTIVA' : 'DESHABILITADA' }}
-                </x-status-badge>
+                </x-etiqueta-estado>
             </div>
         </div>
     </x-panel>
@@ -49,7 +49,7 @@
                     @foreach ($status->activeSanctions as $sanction)
                         <li class="rounded-md border border-danger-line bg-danger-soft/40 p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <x-status-badge variant="danger" dot>{{ $sanction->statusLabel() }}</x-status-badge>
+                                <x-etiqueta-estado variant="danger" dot>{{ $sanction->statusLabel() }}</x-etiqueta-estado>
                                 <span class="text-xs text-muted">
                                     Aplicada: {{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}
                                 </span>
@@ -111,7 +111,7 @@
                     </div>
                     @if ($copy?->es_restringido)
                         <div class="flex items-end">
-                            <x-status-badge variant="warning">Ejemplar restringido</x-status-badge>
+                            <x-etiqueta-estado variant="warning">Ejemplar restringido</x-etiqueta-estado>
                         </div>
                     @endif
                 </dl>
@@ -169,9 +169,9 @@
                                 <td class="px-6 py-3">{{ $sanction->conducta_instantanea }}</td>
                                 <td class="px-6 py-3 text-muted">{{ $sanction->measureLabel() }}</td>
                                 <td class="px-6 py-3">
-                                    <x-status-badge :variant="$sanction->estado === \App\Models\Sanction::STATUS_LEVANTADA ? 'warning' : 'success'">
+                                    <x-etiqueta-estado :variant="$sanction->estado === \App\Models\Sanction::STATUS_LEVANTADA ? 'warning' : 'success'">
                                         {{ $sanction->statusLabel() }}
-                                    </x-status-badge>
+                                    </x-etiqueta-estado>
                                 </td>
                                 <td class="px-6 py-3 text-muted">{{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}</td>
                                 <td class="px-6 py-3 text-muted">{{ $sanction->cerrada_en?->format('d/m/Y') ?? '—' }}</td>

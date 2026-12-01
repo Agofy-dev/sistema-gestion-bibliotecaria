@@ -3,14 +3,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Gestión de Usuarios"
                 description="Administre las cuentas, roles y accesos del personal y lectores de la biblioteca.">
@@ -25,7 +25,7 @@
                         </a>
                     </x-slot:actions>
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
@@ -70,43 +70,43 @@
 
                                         @if (str_contains($roleSlug, 'super') || str_contains($roleSlug, 'director'))
                                             {{-- SuperAdmin (Director): insignia dorada con estrella. --}}
-                                            <x-status-badge variant="warning" class="tracking-wide">
+                                            <x-etiqueta-estado variant="warning" class="tracking-wide">
                                                 <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                                 </svg>
                                                 {{ $roleText }}
-                                            </x-status-badge>
+                                            </x-etiqueta-estado>
                                         @elseif (str_contains($roleSlug, 'admin') || str_contains($roleSlug, 'bibliotecario'))
                                             {{-- Admin (Bibliotecario): insignia informativa. --}}
-                                            <x-status-badge variant="info">
+                                            <x-etiqueta-estado variant="info">
                                                 {{ $roleText }}
-                                            </x-status-badge>
+                                            </x-etiqueta-estado>
                                         @else
                                             {{-- Lector: insignia neutra. --}}
-                                            <x-status-badge variant="neutral">
+                                            <x-etiqueta-estado variant="neutral">
                                                 {{ $roleText }}
-                                            </x-status-badge>
+                                            </x-etiqueta-estado>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
                                             @if (Auth::user()->hasPermission('manage_readings'))
-                                                <x-action-link :href="route('readers.status', $user)">
+                                                <x-enlace-accion :href="route('readers.status', $user)">
                                                     Estado
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
 
                                             @if (Auth::user()->hasPermission('manage_users'))
-                                                <x-action-link :href="route('users.edit', $user->id)" variant="edit">
+                                                <x-enlace-accion :href="route('users.edit', $user->id)" variant="edit">
                                                     Editar
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
 
                                             @if (Auth::user()->hasPermission('manage_users'))
-                                                <x-action-link :href="route('users.destroy', $user->id)" variant="delete"
+                                                <x-enlace-accion :href="route('users.destroy', $user->id)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este usuario?">
                                                     Eliminar
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
                                         </div>
                                     </td>
@@ -114,7 +114,7 @@
                             @empty
                                 <tr>
                                     <td colspan="5" class="px-6 py-4">
-                                        <x-empty-state
+                                        <x-estado-vacio
                                             title="Sin usuarios registrados"
                                             description="No se encontraron usuarios registrados en la base de datos.">
                                             @if (Auth::user()->hasPermission('manage_users'))
@@ -125,7 +125,7 @@
                                                     </a>
                                                 </x-slot:action>
                                             @endif
-                                        </x-empty-state>
+                                        </x-estado-vacio>
                                     </td>
                                 </tr>
                             @endforelse

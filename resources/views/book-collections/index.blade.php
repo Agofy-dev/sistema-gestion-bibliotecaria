@@ -3,14 +3,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Gestión de Colecciones"
                 description="Administre las colecciones bibliográficas registradas en la biblioteca.">
@@ -25,7 +25,7 @@
                         </a>
                     </x-slot>
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('book-collections.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
@@ -78,14 +78,14 @@
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             @if (Auth::user()->hasPermission('manage_categories'))
-                                                <x-action-link :href="route('book-collections.show', $collection)" variant="view">Ver</x-action-link>
+                                                <x-enlace-accion :href="route('book-collections.show', $collection)" variant="view">Ver</x-enlace-accion>
                                             @endif
                                             @if (Auth::user()->hasPermission('manage_categories'))
-                                                <x-action-link :href="route('book-collections.edit', $collection)" variant="edit">Editar</x-action-link>
+                                                <x-enlace-accion :href="route('book-collections.edit', $collection)" variant="edit">Editar</x-enlace-accion>
                                             @endif
                                             @if (Auth::user()->hasPermission('manage_categories'))
-                                                <x-action-link :href="route('book-collections.destroy', $collection)" variant="delete"
-                                                               method="DELETE" confirm="¿Está seguro de eliminar esta colección?">Eliminar</x-action-link>
+                                                <x-enlace-accion :href="route('book-collections.destroy', $collection)" variant="delete"
+                                                               method="DELETE" confirm="¿Está seguro de eliminar esta colección?">Eliminar</x-enlace-accion>
                                             @endif
                                         </div>
                                     </td>
@@ -94,11 +94,11 @@
                                 <tr>
                                     <td colspan="5" class="p-0">
                                         @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin colecciones para esta búsqueda"
                                                 description="No se encontraron colecciones para «{{ $search ?? request('search') }}». Revise el término o limpie el filtro." />
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay colecciones registradas"
                                                 description="Cree la primera colección bibliográfica para agrupar el acervo de la biblioteca.">
                                                 @if (Auth::user()->hasPermission('manage_categories'))
@@ -109,7 +109,7 @@
                                                         </a>
                                                     </x-slot>
                                                 @endif
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @endif
                                     </td>
                                 </tr>

@@ -10,7 +10,7 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Detalle del libro"
                 description="Ficha bibliográfica registrada en la biblioteca.">
@@ -23,7 +23,7 @@
                         </a>
                     @endslot
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel
                 :title="$book->titulo"
@@ -122,20 +122,20 @@
                                         {{ $copy->codigo_barras }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :variant="$copy->es_restringido ? 'warning' : 'neutral'">
+                                        <x-etiqueta-estado :variant="$copy->es_restringido ? 'warning' : 'neutral'">
                                             {{ $copy->es_restringido ? 'Sí' : 'No' }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'">
+                                        <x-etiqueta-estado :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'">
                                             {{ $copy->estado_operativo }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="4" class="px-6 py-4">
-                                        <x-empty-state
+                                        <x-estado-vacio
                                             title="Sin ejemplares asociados"
                                             description="Este libro aún no tiene ejemplares registrados en el inventario." />
                                     </td>

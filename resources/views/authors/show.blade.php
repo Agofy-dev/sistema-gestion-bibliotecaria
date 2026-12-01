@@ -3,7 +3,7 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             {{-- Encabezado de la página --}}
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Detalle del autor"
                 description="Información registrada del autor en la biblioteca.">
@@ -16,7 +16,7 @@
                         </a>
                     @endslot
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             {{-- Ficha del autor --}}
             <x-panel

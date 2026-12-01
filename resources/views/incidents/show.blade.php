@@ -12,14 +12,14 @@
         <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la incidencia"
                 description="{{ $incident->reader?->full_name ?? 'Lector' }} · {{ $incident->ocurrida_en?->format('d/m/Y H:i') }}">
@@ -27,15 +27,15 @@
                     <a href="{{ route('incidents.index') }}" class="hover:text-coffee">← Volver a incidencias</a>
                 </x-slot>
                 <x-slot name="actions">
-                    <x-status-badge :variant="$statusVariant" dot>{{ $incident->statusLabel() }}</x-status-badge>
+                    <x-etiqueta-estado :variant="$statusVariant" dot>{{ $incident->statusLabel() }}</x-etiqueta-estado>
                     @if ($incident->isPending() && $sanction === null)
-                        <x-action-link :href="route('incidents.dismiss', $incident)" variant="edit"
+                        <x-enlace-accion :href="route('incidents.dismiss', $incident)" variant="edit"
                             method="PATCH" confirm="¿Cerrar esta incidencia sin sanción? La decisión queda registrada.">
                             Cerrar sin sanción
-                        </x-action-link>
+                        </x-enlace-accion>
                     @endif
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="space-y-6 lg:col-span-2">
@@ -102,7 +102,7 @@
                         <p class="mt-1 text-sm text-muted">{{ $incident->reader?->cedula ?? '—' }}</p>
                         @if ($incident->reader)
                             <div class="mt-4">
-                                <x-action-link :href="route('users.index')">Ver usuarios</x-action-link>
+                                <x-enlace-accion :href="route('users.index')">Ver usuarios</x-enlace-accion>
                             </div>
                         @endif
                     </x-panel>
@@ -116,11 +116,11 @@
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                                    <dd class="mt-1"><x-status-badge :variant="$sanction->isActive() ? 'danger' : 'neutral'" dot>{{ $sanction->statusLabel() }}</x-status-badge></dd>
+                                    <dd class="mt-1"><x-etiqueta-estado :variant="$sanction->isActive() ? 'danger' : 'neutral'" dot>{{ $sanction->statusLabel() }}</x-etiqueta-estado></dd>
                                 </div>
                             </dl>
                             <div class="mt-4">
-                                <x-action-link :href="route('sanctions.show', $sanction)">Ver sanción</x-action-link>
+                                <x-enlace-accion :href="route('sanctions.show', $sanction)">Ver sanción</x-enlace-accion>
                             </div>
                         </x-panel>
                     @elseif ($incident->isPending())

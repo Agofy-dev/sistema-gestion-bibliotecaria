@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Incident;
 use App\Models\Permission;
 use App\Models\Sanction;
@@ -97,7 +97,7 @@ class SanctionServiceTest extends TestCase
 
         $this->service->apply($incident, $rule, $this->director());
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->apply($incident->fresh(), $rule, $this->director());
     }
@@ -106,7 +106,7 @@ class SanctionServiceTest extends TestCase
     {
         $rule = SanctionRule::factory()->inactive()->create();
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->apply($this->pendingIncident(), $rule, $this->director());
     }
@@ -115,7 +115,7 @@ class SanctionServiceTest extends TestCase
     {
         $incident = Incident::factory()->withoutSanction()->create();
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->apply($incident, SanctionRule::factory()->create(), $this->director());
     }
@@ -160,7 +160,7 @@ class SanctionServiceTest extends TestCase
             $director
         );
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->close($sanction, $director, Sanction::STATUS_CUMPLIDA);
     }

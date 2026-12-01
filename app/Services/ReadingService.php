@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\BookCopy;
 use App\Models\Reading;
 use App\Models\User;
@@ -22,7 +22,7 @@ class ReadingService
     /**
      * Registra una lectura en sala.
      *
-     * @throws BusinessRuleException si el lector o el ejemplar no pueden usarse
+     * @throws ExcepcionReglaNegocio si el lector o el ejemplar no pueden usarse
      */
     public function register(User $reader, BookCopy $copy, User $registeredBy): Reading
     {
@@ -41,46 +41,46 @@ class ReadingService
                     ->first();
 
                 if ($lockedReader === null || $lockedReader->estado !== User::STATUS_ACTIVA) {
-                    throw new BusinessRuleException(
+                    throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector no existe o su cuenta está deshabilitada.'
                     );
                 }
 
                 if ($lockedReader->hasActiveRestriction('read_in_room')) {
-                    throw new BusinessRuleException(
+                    throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector tiene una sanción vigente que restringe la lectura en sala (RF-20).'
                     );
                 }
 
                 if (! $lockedReader->hasPermission('read_in_room')) {
-                    throw new BusinessRuleException(
+                    throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector no tiene habilitada la lectura en sala.'
                     );
                 }
 
                 if ($lockedCopy === null) {
-                    throw new BusinessRuleException('ejemplar_id', 'El ejemplar no existe.');
+                    throw new ExcepcionReglaNegocio('ejemplar_id', 'El ejemplar no existe.');
                 }
 
                 if ($lockedCopy->estado_operativo !== BookCopy::STATUS_ACTIVO) {
-                    throw new BusinessRuleException(
+                    throw new ExcepcionReglaNegocio(
                         'ejemplar_id',
                         'El ejemplar no está operativo para lectura en sala.'
                     );
                 }
 
                 if ($this->hasActiveReadingForReader($lockedReader)) {
-                    throw new BusinessRuleException(
+                    throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector ya tiene una lectura en sala activa. Debe finalizarla antes de registrar otra (RN-02).'
                     );
                 }
 
                 if ($this->hasActiveReadingForCopy($lockedCopy)) {
-                    throw new BusinessRuleException(
+                    throw new ExcepcionReglaNegocio(
                         'ejemplar_id',
                         'El ejemplar está siendo usado en otra lectura activa.'
                     );
@@ -117,7 +117,7 @@ class ReadingService
             // Carrera entre dos peticiones: los índices únicos parciales son la
             // última defensa de RN-02.
             if ($this->isActiveReadingCollision($exception)) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'ejemplar_id',
                     'Ya existe una lectura activa para este lector o ejemplar (RN-02).'
                 );

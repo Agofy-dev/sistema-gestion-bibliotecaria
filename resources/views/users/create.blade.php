@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Crear Nuevo Usuario"
                 description="Complete los campos requeridos para registrar un nuevo usuario en la plataforma.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" class="p-6 sm:p-8">
                 <form method="POST" action="{{ route('users.store') }}" class="space-y-6">

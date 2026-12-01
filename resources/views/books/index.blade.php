@@ -15,14 +15,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Gestión de libros"
                 description="Administre la ficha bibliográfica de las obras registradas en la biblioteca.">
@@ -37,7 +37,7 @@
                         </a>
                     @endslot
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" class="p-4">
                 <form action="{{ route('books.index') }}" method="GET" class="flex flex-col gap-3">
@@ -135,18 +135,18 @@
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
                                             @if(Auth::user()->hasPermission('manage_books'))
-                                                <x-action-link :href="route('books.show', $book)">
+                                                <x-enlace-accion :href="route('books.show', $book)">
                                                     Ver
-                                                </x-action-link>
+                                                </x-enlace-accion>
 
-                                                <x-action-link :href="route('books.edit', $book)" variant="edit">
+                                                <x-enlace-accion :href="route('books.edit', $book)" variant="edit">
                                                     Editar
-                                                </x-action-link>
+                                                </x-enlace-accion>
 
-                                                <x-action-link :href="route('books.destroy', $book)" variant="delete"
+                                                <x-enlace-accion :href="route('books.destroy', $book)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este libro?">
                                                     Eliminar
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
                                         </div>
                                     </td>
@@ -155,11 +155,11 @@
                                 <tr>
                                     <td colspan="6" class="px-6 py-4">
                                         @if ($hasFilters)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin resultados"
                                                 description="No se encontraron obras para los filtros aplicados. Ajuste la búsqueda o límpiela para ver todo el catálogo." />
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay libros registrados"
                                                 description="No se encontraron obras registradas en la base de datos.">
                                                 @if (Auth::user()->hasPermission('manage_books'))
@@ -170,7 +170,7 @@
                                                         </a>
                                                     @endslot
                                                 @endif
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @endif
                                     </td>
                                 </tr>

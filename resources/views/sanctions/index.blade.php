@@ -10,10 +10,10 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Sanciones"
                 description="Sanciones aplicadas por el Director. Cada registro conserva la regla que se usó al momento de sancionar.">
@@ -23,7 +23,7 @@
                         Ver incidencias
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('sanctions.index') }}" method="GET" class="space-y-3">
@@ -73,7 +73,7 @@
 
             <x-panel :padded="false">
                 @if ($sanctions->isEmpty())
-                    <x-empty-state
+                    <x-estado-vacio
                         title="No hay sanciones registradas"
                         description="Las sanciones se aplican desde una incidencia pendiente, con una regla activa.">
                         <x-slot name="action">
@@ -82,7 +82,7 @@
                                 Ver incidencias
                             </a>
                         </x-slot>
-                    </x-empty-state>
+                    </x-estado-vacio>
                 @else
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-line">
@@ -122,10 +122,10 @@
                                                     default => 'success',
                                                 };
                                             @endphp
-                                            <x-status-badge :variant="$variant" dot>{{ $sanction->statusLabel() }}</x-status-badge>
+                                            <x-etiqueta-estado :variant="$variant" dot>{{ $sanction->statusLabel() }}</x-etiqueta-estado>
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <x-action-link :href="route('sanctions.show', $sanction)">Ver</x-action-link>
+                                            <x-enlace-accion :href="route('sanctions.show', $sanction)">Ver</x-enlace-accion>
                                         </td>
                                     </tr>
                                 @endforeach

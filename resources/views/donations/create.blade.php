@@ -2,15 +2,15 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Registrar donación"
                 description="Documente la donación recibida. El Director decidirá su aceptación o rechazo.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             @if ($donors->isEmpty())
                 <x-panel>
-                    <x-empty-state
+                    <x-estado-vacio
                         title="No hay donantes registrados"
                         description="Antes de registrar una donación debe existir el donante que la realiza.">
                         <x-slot name="action">
@@ -19,7 +19,7 @@
                                 Registrar donante
                             </a>
                         </x-slot>
-                    </x-empty-state>
+                    </x-estado-vacio>
                 </x-panel>
             @else
                 <x-panel>

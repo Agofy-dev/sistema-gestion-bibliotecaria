@@ -7,17 +7,17 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Historial"
                 description="Consulta de solo lectura de la actividad administrativa y de las operaciones de dominio: lecturas finalizadas, inspecciones, incidencias, sanciones y donaciones decididas.">
                 <x-slot name="actions">
-                    <x-status-badge variant="neutral">Solo lectura</x-status-badge>
+                    <x-etiqueta-estado variant="neutral">Solo lectura</x-etiqueta-estado>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             @if ($errors->any())
-                <x-alert type="error" message="Revise los filtros: hay datos inválidos para consultar el historial." />
+                <x-alerta type="error" message="Revise los filtros: hay datos inválidos para consultar el historial." />
             @endif
 
             <x-panel title="Filtros" description="Los filtros son opcionales y se combinan entre sí.">
@@ -104,7 +104,7 @@
                 <div class="space-y-6 xl:col-span-3">
                     <x-panel :padded="false">
                         @if ($entries->isEmpty())
-                            <x-empty-state
+                            <x-estado-vacio
                                 title="Sin registros históricos"
                                 description="No hay antecedentes para la categoría y los filtros seleccionados. El sistema no inventa datos que nunca se registraron." />
                         @else
@@ -114,7 +114,7 @@
                                         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                             <div class="min-w-0 space-y-1.5">
                                                 <div class="flex flex-wrap items-center gap-2">
-                                                    <x-status-badge :variant="$entry->badgeVariant">{{ $entry->badgeLabel }}</x-status-badge>
+                                                    <x-etiqueta-estado :variant="$entry->badgeVariant">{{ $entry->badgeLabel }}</x-etiqueta-estado>
                                                     <span class="text-xs font-semibold text-muted">{{ $entry->fecha }}</span>
                                                     <span class="text-xs text-muted">· {{ $entry->categoria }}</span>
                                                 </div>
@@ -125,7 +125,7 @@
 
                                             @if ($entry->url)
                                                 <div class="shrink-0">
-                                                    <x-action-link :href="$entry->url">Ver registro</x-action-link>
+                                                    <x-enlace-accion :href="$entry->url">Ver registro</x-enlace-accion>
                                                 </div>
                                             @endif
                                         </div>

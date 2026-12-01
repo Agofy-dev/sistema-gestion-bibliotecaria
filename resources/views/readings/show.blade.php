@@ -16,30 +16,30 @@
         <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
             @if ($errors->any())
-                <x-alert type="error" :message="$errors->first()" />
+                <x-alerta type="error" :message="$errors->first()" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la lectura"
                 :description="'Lectura #'.$reading->id.' · '.($reading->reader?->full_name ?? 'Lector eliminado')">
                 <x-slot name="actions">
                     @if ($reading->isActive())
-                        <x-status-badge variant="info" dot>Activa</x-status-badge>
+                        <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
                     @else
-                        <x-status-badge variant="success" dot>Finalizada</x-status-badge>
+                        <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
                     @endif
 
                     @if ($copy?->es_restringido)
-                        <x-status-badge variant="warning">Restringido</x-status-badge>
+                        <x-etiqueta-estado variant="warning">Restringido</x-etiqueta-estado>
                     @endif
 
                     <a href="{{ route('readings.index') }}"
@@ -47,7 +47,7 @@
                         Volver al listado
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="space-y-6 lg:col-span-2">
@@ -86,9 +86,9 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Condición física</dt>
                                 <dd class="text-sm text-ink sm:col-span-2">
-                                    <x-status-badge :variant="$condition === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : ($condition === null ? 'neutral' : 'success')">
+                                    <x-etiqueta-estado :variant="$condition === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : ($condition === null ? 'neutral' : 'success')">
                                         {{ $conditionLabel }}
-                                    </x-status-badge>
+                                    </x-etiqueta-estado>
                                 </dd>
                             </div>
                         </dl>
@@ -98,7 +98,7 @@
                         title="Cronología de inspecciones"
                         description="La inspección válida es la que ninguna corrección posterior reemplaza.">
                         @if ($reading->inspections->isEmpty())
-                            <x-empty-state
+                            <x-estado-vacio
                                 title="Sin inspecciones registradas"
                                 description="La lectura sigue activa o su cierre no dejó inspección. Finalice la lectura para registrar la devolución física." />
                         @else
@@ -108,18 +108,18 @@
                                         <span class="absolute -left-2 top-1.5 h-3 w-3 rounded-full border border-line-strong bg-coffee ring-4 ring-parchment" aria-hidden="true"></span>
 
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <x-status-badge :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
+                                            <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
                                                 {{ $inspection->resultLabel() }}
-                                            </x-status-badge>
+                                            </x-etiqueta-estado>
 
                                             @if ($inspection->isCorrection())
-                                                <x-status-badge variant="info">Corrección de #{{ $inspection->corrige_inspeccion_id }}</x-status-badge>
+                                                <x-etiqueta-estado variant="info">Corrección de #{{ $inspection->corrige_inspeccion_id }}</x-etiqueta-estado>
                                             @else
-                                                <x-status-badge variant="neutral">Original</x-status-badge>
+                                                <x-etiqueta-estado variant="neutral">Original</x-etiqueta-estado>
                                             @endif
 
                                             @if ($inspection->isValid())
-                                                <x-status-badge variant="success" dot>Válida</x-status-badge>
+                                                <x-etiqueta-estado variant="success" dot>Válida</x-etiqueta-estado>
                                             @endif
                                         </div>
 
@@ -145,11 +145,11 @@
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Disponibilidad</dt>
                                 <dd class="mt-1">
                                     @if ($copyAvailable)
-                                        <x-status-badge variant="success" dot>Disponible</x-status-badge>
+                                        <x-etiqueta-estado variant="success" dot>Disponible</x-etiqueta-estado>
                                     @elseif ($copyBusy)
-                                        <x-status-badge variant="info" dot>En uso</x-status-badge>
+                                        <x-etiqueta-estado variant="info" dot>En uso</x-etiqueta-estado>
                                     @else
-                                        <x-status-badge variant="danger" dot>No disponible</x-status-badge>
+                                        <x-etiqueta-estado variant="danger" dot>No disponible</x-etiqueta-estado>
                                     @endif
                                 </dd>
                             </div>

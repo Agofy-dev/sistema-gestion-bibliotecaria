@@ -9,14 +9,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Incidencias"
                 description="Registro de hechos ocurridos en la biblioteca. Una incidencia no genera sanción automáticamente: el Director decide.">
@@ -29,7 +29,7 @@
                         Registrar incidencia
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('incidents.index') }}" method="GET" class="space-y-3">
@@ -69,7 +69,7 @@
 
             <x-panel :padded="false">
                 @if ($incidents->isEmpty())
-                    <x-empty-state
+                    <x-estado-vacio
                         title="No hay incidencias registradas"
                         description="Registre la primera incidencia cuando el Director detecte un hecho relevante.">
                         <x-slot name="action">
@@ -78,7 +78,7 @@
                                 Registrar incidencia
                             </a>
                         </x-slot>
-                    </x-empty-state>
+                    </x-estado-vacio>
                 @else
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-line">
@@ -112,10 +112,10 @@
                                                     default => 'warning',
                                                 };
                                             @endphp
-                                            <x-status-badge :variant="$variant" dot>{{ $incident->statusLabel() }}</x-status-badge>
+                                            <x-etiqueta-estado :variant="$variant" dot>{{ $incident->statusLabel() }}</x-etiqueta-estado>
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <x-action-link :href="route('incidents.show', $incident)">Ver</x-action-link>
+                                            <x-enlace-accion :href="route('incidents.show', $incident)">Ver</x-enlace-accion>
                                         </td>
                                     </tr>
                                 @endforeach

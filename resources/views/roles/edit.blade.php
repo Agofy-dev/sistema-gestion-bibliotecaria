@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Editar rol: {{ $role->nombre }}"
                 description="El nombre del rol es fijo. Puede ajustar su descripción y los permisos asignados.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" class="p-6 sm:p-8">
                 <form method="POST" action="{{ route('roles.update', $role) }}" class="space-y-6">

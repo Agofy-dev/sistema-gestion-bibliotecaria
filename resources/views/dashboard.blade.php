@@ -4,11 +4,11 @@
 
             {{-- Alertas de sesión --}}
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
             @if (session('status') || session('success'))
-                <x-alert type="success" :message="session('status') ?? session('success')" />
+                <x-alerta type="success" :message="session('status') ?? session('success')" />
             @endif
 
             @php

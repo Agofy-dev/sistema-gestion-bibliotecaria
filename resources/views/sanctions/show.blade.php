@@ -12,14 +12,14 @@
         <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if ($errors->any())
-                <x-alert type="error" message="No se pudo completar la operación." />
+                <x-alerta type="error" message="No se pudo completar la operación." />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la sanción"
                 description="{{ $sanction->conducta_instantanea }} · {{ $sanction->incident?->reader?->full_name ?? 'Lector' }}">
@@ -27,9 +27,9 @@
                     <a href="{{ route('sanctions.index') }}" class="hover:text-coffee">← Volver a sanciones</a>
                 </x-slot>
                 <x-slot name="actions">
-                    <x-status-badge :variant="$variant" dot>{{ $sanction->statusLabel() }}</x-status-badge>
+                    <x-etiqueta-estado :variant="$variant" dot>{{ $sanction->statusLabel() }}</x-etiqueta-estado>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="space-y-6 lg:col-span-2">
@@ -98,7 +98,7 @@
                         <p class="text-sm text-ink">Incidencia #{{ $sanction->incidencia_id }}</p>
                         <p class="mt-1 text-sm text-muted">{{ $sanction->incident?->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}</p>
                         <div class="mt-4">
-                            <x-action-link :href="route('incidents.show', $sanction->incidencia_id)">Ver incidencia</x-action-link>
+                            <x-enlace-accion :href="route('incidents.show', $sanction->incidencia_id)">Ver incidencia</x-enlace-accion>
                         </div>
                     </x-panel>
 

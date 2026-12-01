@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Incident;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -25,7 +25,7 @@ class SanctionService
     /**
      * Aplica una regla activa a una incidencia pendiente.
      *
-     * @throws BusinessRuleException si la incidencia no es sancionable o la regla está inactiva
+     * @throws ExcepcionReglaNegocio si la incidencia no es sancionable o la regla está inactiva
      */
     public function apply(Incident $incident, SanctionRule $rule, User $director): Sanction
     {
@@ -37,18 +37,18 @@ class SanctionService
                 ->first();
 
             if ($locked === null) {
-                throw new BusinessRuleException('incidencia_id', 'La incidencia ya no existe.');
+                throw new ExcepcionReglaNegocio('incidencia_id', 'La incidencia ya no existe.');
             }
 
             if (! $locked->isPending()) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'incidencia_id',
                     'Solo una incidencia pendiente puede sancionarse.'
                 );
             }
 
             if ($locked->sanction()->exists()) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'incidencia_id',
                     'La incidencia ya tiene una sanción registrada.'
                 );
@@ -61,11 +61,11 @@ class SanctionService
                 ->first();
 
             if ($lockedRule === null) {
-                throw new BusinessRuleException('regla_sancion_id', 'La regla seleccionada ya no existe.');
+                throw new ExcepcionReglaNegocio('regla_sancion_id', 'La regla seleccionada ya no existe.');
             }
 
             if (! $lockedRule->isActive()) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'regla_sancion_id',
                     'La regla seleccionada está deshabilitada y no puede aplicarse.'
                 );
@@ -119,12 +119,12 @@ class SanctionService
     /**
      * Cierra manualmente una sanción vigente.
      *
-     * @throws BusinessRuleException si la sanción no está vigente o el cierre no corresponde a la medida
+     * @throws ExcepcionReglaNegocio si la sanción no está vigente o el cierre no corresponde a la medida
      */
     public function close(Sanction $sanction, User $director, string $outcome): Sanction
     {
         if (! in_array($outcome, [Sanction::STATUS_LEVANTADA, Sanction::STATUS_CUMPLIDA], true)) {
-            throw new BusinessRuleException(
+            throw new ExcepcionReglaNegocio(
                 'outcome',
                 'El cierre debe ser LEVANTADA o CUMPLIDA.'
             );
@@ -138,16 +138,16 @@ class SanctionService
                 ->first();
 
             if ($locked === null) {
-                throw new BusinessRuleException('outcome', 'La sanción ya no existe.');
+                throw new ExcepcionReglaNegocio('outcome', 'La sanción ya no existe.');
             }
 
             if (! $locked->isActive()) {
-                throw new BusinessRuleException('outcome', 'Solo una sanción vigente puede cerrarse.');
+                throw new ExcepcionReglaNegocio('outcome', 'Solo una sanción vigente puede cerrarse.');
             }
 
             if ($outcome === Sanction::STATUS_CUMPLIDA
                 && $locked->medida_instantanea === SanctionRule::MEASURE_BLOQUEO_DEFINITIVO) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'outcome',
                     'El bloqueo definitivo solo puede terminar mediante LEVANTADA.'
                 );

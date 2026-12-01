@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Detalle de la Colección"
                 description="Información registrada de la colección bibliográfica.">
@@ -16,7 +16,7 @@
                         Editar
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" :title="$collection->nombre"
                      :description="'Colección #'.$collection->id.' · '.$collection->books_count.' '.($collection->books_count === 1 ? 'libro asociado' : 'libros asociados')">
@@ -66,7 +66,7 @@
                             @empty
                                 <tr>
                                     <td colspan="3" class="p-0">
-                                        <x-empty-state
+                                        <x-estado-vacio
                                             title="Esta colección aún no tiene libros asociados"
                                             description="Asigne libros a la colección desde el catálogo para verlos reflejados aquí." />
                                     </td>

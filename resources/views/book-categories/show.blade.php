@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Detalle de la Categoría"
                 description="Información registrada de la categoría bibliográfica.">
@@ -16,7 +16,7 @@
                         Editar
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" :title="$category->nombre" :description="'Categoría #'.$category->id">
                 <dl class="divide-y divide-line">

@@ -11,14 +11,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Lecturas en sala"
                 description="Una lectura vincula a un lector con un único ejemplar y permanece activa hasta su devolución con inspección física.">
@@ -31,7 +31,7 @@
                         Registrar lectura
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('readings.index') }}" method="GET" class="space-y-3">
@@ -82,7 +82,7 @@
 
             <x-panel :padded="false">
                 @if ($readings->isEmpty())
-                    <x-empty-state
+                    <x-estado-vacio
                         title="No hay lecturas registradas"
                         description="Registre la primera lectura en sala para comenzar el historial de circulación.">
                         <x-slot name="action">
@@ -91,7 +91,7 @@
                                 Registrar lectura
                             </a>
                         </x-slot>
-                    </x-empty-state>
+                    </x-estado-vacio>
                 @else
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-line">
@@ -132,14 +132,14 @@
                                         </td>
                                         <td class="px-6 py-4">
                                             @if ($reading->isActive())
-                                                <x-status-badge variant="info" dot>Activa</x-status-badge>
+                                                <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
                                             @else
                                                 <div class="space-y-1">
-                                                    <x-status-badge variant="success" dot>Finalizada</x-status-badge>
+                                                    <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
                                                     @if ($inspection)
-                                                        <x-status-badge :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
+                                                        <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
                                                             {{ $inspection->resultLabel() }}
-                                                        </x-status-badge>
+                                                        </x-etiqueta-estado>
                                                     @endif
                                                 </div>
                                             @endif
@@ -147,9 +147,9 @@
                                         <td class="px-6 py-4 text-right">
                                             <div class="flex flex-wrap items-center justify-end gap-2">
                                                 @if ($reading->reader !== null)
-                                                    <x-action-link :href="route('readers.status', $reading->reader)">Estado</x-action-link>
+                                                    <x-enlace-accion :href="route('readers.status', $reading->reader)">Estado</x-enlace-accion>
                                                 @endif
-                                                <x-action-link :href="route('readings.show', $reading)">Ver</x-action-link>
+                                                <x-enlace-accion :href="route('readings.show', $reading)">Ver</x-enlace-accion>
                                             </div>
                                         </td>
                                     </tr>

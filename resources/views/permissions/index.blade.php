@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Catálogo de permisos"
                 description="Catálogo fijo de 19 permisos. Se asignan a los roles, no a usuarios individuales.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
@@ -32,7 +32,7 @@
                                         @else
                                             <div class="flex flex-wrap gap-1.5">
                                                 @foreach ($permission->roles as $role)
-                                                    <x-status-badge variant="neutral">{{ $role->nombre }}</x-status-badge>
+                                                    <x-etiqueta-estado variant="neutral">{{ $role->nombre }}</x-etiqueta-estado>
                                                 @endforeach
                                             </div>
                                         @endif
@@ -41,10 +41,10 @@
                             @empty
                                 <tr>
                                     <td colspan="4" class="px-6 py-4">
-                                        <x-empty-state
+                                        <x-estado-vacio
                                             title="Sin permisos registrados"
                                             description="El catálogo se crea con el seeder de la aplicación.">
-                                        </x-empty-state>
+                                        </x-estado-vacio>
                                     </td>
                                 </tr>
                             @endforelse

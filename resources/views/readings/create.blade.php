@@ -3,10 +3,10 @@
         <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if ($errors->any())
-                <x-alert type="error" :message="$errors->first()" />
+                <x-alerta type="error" :message="$errors->first()" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Registrar lectura"
                 description="Seleccione al lector y el ejemplar que consultará en sala. Una lectura solo puede tener un ejemplar y un lector a la vez.">
@@ -16,7 +16,7 @@
                         Volver al listado
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel
                 title="Buscar lector y ejemplar"
@@ -53,12 +53,12 @@
 
             @if ($readers->isEmpty() || $copies->isEmpty())
                 <x-panel>
-                    <x-empty-state
+                    <x-estado-vacio
                         title="{{ $readers->isEmpty() ? 'Sin lectores disponibles' : 'Sin ejemplares disponibles' }}"
                         description="{{ $readers->isEmpty()
                             ? 'No hay cuentas activas que coincidan con la búsqueda. Registre o habilite al lector antes de continuar.'
                             : 'No hay ejemplares disponibles que coincidan con la búsqueda. Verifique el estado operativo o finalice la lectura en curso.' }}">
-                    </x-empty-state>
+                    </x-estado-vacio>
                 </x-panel>
             @else
                 <x-panel title="Datos de la lectura">

@@ -10,7 +10,7 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Detalle del Ejemplar"
                 description="Información registrada del ejemplar físico.">
@@ -24,7 +24,7 @@
                         Editar
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" :title="$copy->codigo_barras" :description="'Ejemplar #'.$copy->id.' — '.($copy->book?->titulo ?? '—')">
                 <dl class="divide-y divide-line">
@@ -61,25 +61,25 @@
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Restringido</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$copy->es_restringido ? 'warning' : 'neutral'">
+                            <x-etiqueta-estado :variant="$copy->es_restringido ? 'warning' : 'neutral'">
                                 {{ $copy->es_restringido ? 'Sí, uso restringido' : 'No' }}
-                            </x-status-badge>
+                            </x-etiqueta-estado>
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado operativo</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'" dot>
+                            <x-etiqueta-estado :variant="$statusVariants[$copy->estado_operativo] ?? 'neutral'" dot>
                                 {{ $copy->estado_operativo }}
-                            </x-status-badge>
+                            </x-etiqueta-estado>
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Disponibilidad</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$copy->is_available ? 'success' : 'neutral'" dot>
+                            <x-etiqueta-estado :variant="$copy->is_available ? 'success' : 'neutral'" dot>
                                 {{ $copy->is_available ? 'Disponible' : 'No disponible' }}
-                            </x-status-badge>
+                            </x-etiqueta-estado>
                         </dd>
                     </div>
                 </dl>

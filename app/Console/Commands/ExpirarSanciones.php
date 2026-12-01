@@ -13,17 +13,17 @@ use Illuminate\Console\Command;
  * La sanción vence sola por `vence_en`: no se sella `cerrada_en` ni
  * `cerrado_por_id` porque no interviene el Director.
  */
-class SanctionsExpire extends Command
+class ExpirarSanciones extends Command
 {
-    protected $signature = 'sanctions:expire';
+    protected $signature = 'sanciones:expirar';
 
     protected $description = 'Marca como CUMPLIDA las suspensiones temporales vencidas (RF-20).';
 
-    public function handle(SanctionService $sanctions): int
+    public function handle(SanctionService $sanciones): int
     {
-        $count = $sanctions->expireOverdue();
+        $cantidad = $sanciones->expireOverdue();
 
-        $this->info("Sanciones vencidas actualizadas: {$count}.");
+        $this->info("Sanciones vencidas actualizadas: {$cantidad}.");
 
         return self::SUCCESS;
     }

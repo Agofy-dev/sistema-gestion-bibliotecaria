@@ -3,18 +3,18 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Roles del sistema"
                 description="Los tres roles son fijos. Puede ajustar su descripción y los permisos asignados.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
@@ -37,26 +37,26 @@
                                     <td class="px-6 py-4 font-semibold text-primary-active">{{ $role->nombre }}</td>
                                     <td class="px-6 py-4 text-sm text-coffee">{{ $role->descripcion }}</td>
                                     <td class="px-6 py-4 text-center">
-                                        <x-status-badge variant="info">{{ $role->users_count }}</x-status-badge>
+                                        <x-etiqueta-estado variant="info">{{ $role->users_count }}</x-etiqueta-estado>
                                     </td>
                                     <td class="px-6 py-4 text-center">
-                                        <x-status-badge variant="success">{{ $role->permissions_count }}</x-status-badge>
+                                        <x-etiqueta-estado variant="success">{{ $role->permissions_count }}</x-etiqueta-estado>
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         @if (Auth::user()->hasPermission('manage_role_permissions'))
-                                            <x-action-link :href="route('roles.edit', $role)" variant="edit">
+                                            <x-enlace-accion :href="route('roles.edit', $role)" variant="edit">
                                                 Editar permisos
-                                            </x-action-link>
+                                            </x-enlace-accion>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="6" class="px-6 py-4">
-                                        <x-empty-state
+                                        <x-estado-vacio
                                             title="Sin roles registrados"
                                             description="Los roles se crean con el seeder de la aplicación.">
-                                        </x-empty-state>
+                                        </x-estado-vacio>
                                     </td>
                                 </tr>
                             @endforelse

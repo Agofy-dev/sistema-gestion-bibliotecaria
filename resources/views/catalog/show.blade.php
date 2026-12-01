@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Ficha de la obra"
                 description="Datos bibliográficos registrados y disponibilidad actual de los ejemplares.">
@@ -12,7 +12,7 @@
                         Volver al catálogo
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel
                 :title="$book->titulo"
@@ -82,7 +82,7 @@
                     </div>
 
                     @if ($copies->isEmpty())
-                        <x-empty-state
+                        <x-estado-vacio
                             title="Obra sin ejemplares registrados"
                             description="No hay ejemplares físicos asociados a esta obra; por tanto, no existe disponibilidad actual." />
                     @else
@@ -118,11 +118,11 @@
                                         <tr class="transition hover:bg-paper">
                                             <td class="px-6 py-3 font-semibold text-ink">#{{ $copy->id }}</td>
                                             <td class="px-6 py-3">
-                                                <x-status-badge :variant="$variant" dot>{{ $estado }}</x-status-badge>
+                                                <x-etiqueta-estado :variant="$variant" dot>{{ $estado }}</x-etiqueta-estado>
                                             </td>
                                             <td class="px-6 py-3">
                                                 @if ($copy->es_restringido)
-                                                    <x-status-badge variant="warning">Solo consulta con el Director</x-status-badge>
+                                                    <x-etiqueta-estado variant="warning">Solo consulta con el Director</x-etiqueta-estado>
                                                 @else
                                                     <span class="text-xs text-muted">Consulta ordinaria</span>
                                                 @endif

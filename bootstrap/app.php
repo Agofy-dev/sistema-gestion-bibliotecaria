@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Middleware\AdminMiddleware;
-use App\Http\Middleware\CheckPermission;
-use App\Http\Middleware\PermissionMiddleware;
-use App\Http\Middleware\SecurityHeaders;
-use App\Http\Middleware\SuperAdminMiddleware;
+use App\Http\Middleware\MiddlewareAdministrador;
+use App\Http\Middleware\VerificarPermiso;
+use App\Http\Middleware\MiddlewarePermiso;
+use App\Http\Middleware\CabecerasSeguridad;
+use App\Http\Middleware\MiddlewareSuperAdministrador;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,13 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'admin' => AdminMiddleware::class,
-            'super_admin' => SuperAdminMiddleware::class,
-            'check_permission' => CheckPermission::class,
-            'permission' => PermissionMiddleware::class,
+            'administrador' => MiddlewareAdministrador::class,
+            'super_administrador' => MiddlewareSuperAdministrador::class,
+            'verificar_permiso' => VerificarPermiso::class,
+            'permiso' => MiddlewarePermiso::class,
         ]);
 
-        $middleware->append(SecurityHeaders::class);
+        $middleware->append(CabecerasSeguridad::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

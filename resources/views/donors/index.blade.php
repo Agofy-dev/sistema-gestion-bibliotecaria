@@ -10,14 +10,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Gestión de Donantes"
                 description="Administre las personas naturales y jurídicas que realizan donaciones a la biblioteca.">
@@ -32,7 +32,7 @@
                         </a>
                     @endslot
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('donors.index') }}" method="GET" class="flex flex-col gap-3">
@@ -90,9 +90,9 @@
                                         {{ $donor->nombre }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :variant="$donor->tipo_donante === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
+                                        <x-etiqueta-estado :variant="$donor->tipo_donante === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
                                             {{ $types[$donor->tipo_donante] ?? $donor->tipo_donante }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="px-6 py-4 text-muted">
                                         <span class="block">{{ $donor->telefono ?: '—' }}</span>
@@ -100,10 +100,10 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            <x-action-link :href="route('donors.show', $donor)">Ver</x-action-link>
-                                            <x-action-link :href="route('donors.edit', $donor)" variant="edit">Editar</x-action-link>
-                                            <x-action-link :href="route('donors.destroy', $donor)" variant="delete"
-                                                method="DELETE" confirm="¿Está seguro de eliminar este donante?">Eliminar</x-action-link>
+                                            <x-enlace-accion :href="route('donors.show', $donor)">Ver</x-enlace-accion>
+                                            <x-enlace-accion :href="route('donors.edit', $donor)" variant="edit">Editar</x-enlace-accion>
+                                            <x-enlace-accion :href="route('donors.destroy', $donor)" variant="delete"
+                                                method="DELETE" confirm="¿Está seguro de eliminar este donante?">Eliminar</x-enlace-accion>
                                         </div>
                                     </td>
                                 </tr>
@@ -111,7 +111,7 @@
                                 <tr>
                                     <td colspan="5" class="p-0">
                                         @if ($hasFilters)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin resultados"
                                                 :description="'No se encontraron donantes para los filtros aplicados. Ajuste la búsqueda o límpiela para ver el directorio completo.'">
                                                 <x-slot:action>
@@ -120,9 +120,9 @@
                                                         Limpiar filtros
                                                     </a>
                                                 </x-slot:action>
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay donantes registrados"
                                                 description="Registre el primer donante para documentar el origen de las donaciones de la biblioteca.">
                                                 @if (Auth::user()->hasPermission('register_donations'))
@@ -133,7 +133,7 @@
                                                         </a>
                                                     </x-slot:action>
                                                 @endif
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @endif
                                     </td>
                                 </tr>

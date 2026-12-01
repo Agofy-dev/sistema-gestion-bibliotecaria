@@ -64,8 +64,8 @@ class RoleController extends Controller
 
         $this->users->syncRolePermissions($role, $request->input('permissions', []));
 
-        Cache::forget('roles.all');
-        Cache::forget('permissions.grouped');
+        Cache::forget('roles.todos');
+        Cache::forget('permisos.agrupados');
 
         return redirect()->route('roles.index')->with('success', 'Rol actualizado correctamente.');
     }

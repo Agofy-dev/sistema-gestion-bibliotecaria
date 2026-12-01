@@ -7,8 +7,8 @@
       - dot (bool, por defecto false): muestra un punto de color junto al texto.
 
     Uso:
-      <x-status-badge variant="success">Activo</x-status-badge>
-      <x-status-badge variant="warning" dot>Pendiente</x-status-badge>
+      <x-etiqueta-estado variant="success">Activo</x-etiqueta-estado>
+      <x-etiqueta-estado variant="warning" dot>Pendiente</x-etiqueta-estado>
 --}}
 @props([
     'variant' => 'neutral',

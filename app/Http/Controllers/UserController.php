@@ -27,10 +27,10 @@ class UserController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('check_permission:users,read', only: ['index']),
-            new Middleware('check_permission:users,create', only: ['create', 'store']),
-            new Middleware('check_permission:users,update', only: ['edit', 'update']),
-            new Middleware('check_permission:users,delete', only: ['destroy']),
+            new Middleware('verificar_permiso:users,read', only: ['index']),
+            new Middleware('verificar_permiso:users,create', only: ['create', 'store']),
+            new Middleware('verificar_permiso:users,update', only: ['edit', 'update']),
+            new Middleware('verificar_permiso:users,delete', only: ['destroy']),
         ];
     }
 
@@ -52,7 +52,7 @@ class UserController extends Controller implements HasMiddleware
      */
     public function create(): View
     {
-        $roles = Role::hydrate(Cache::remember('roles.all', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
+        $roles = Role::hydrate(Cache::remember('roles.todos', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
         $lectorRole = $this->users->lectorRole();
 
         return view('users.create', compact('roles', 'lectorRole'));
@@ -79,7 +79,7 @@ class UserController extends Controller implements HasMiddleware
      */
     public function edit(User $user): View
     {
-        $roles = Role::hydrate(Cache::remember('roles.all', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
+        $roles = Role::hydrate(Cache::remember('roles.todos', 3600, fn (): array => Role::orderBy('id')->get()->toArray()));
 
         return view('users.edit', compact('user', 'roles'));
     }

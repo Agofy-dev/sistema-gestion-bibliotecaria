@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Registrar un libro"
                 description="Complete la ficha bibliográfica de la obra. El ISBN es opcional.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form method="POST" action="{{ route('books.store') }}" class="space-y-6">

@@ -8,15 +8,15 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
             {{-- Encabezado de la página --}}
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Gestión de autores"
                 description="Administre el catálogo de autores registrados en la biblioteca.">
@@ -31,7 +31,7 @@
                         </a>
                     @endslot
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             {{-- Buscador de autores --}}
             <x-panel :padded="false" class="p-4">
@@ -79,22 +79,22 @@
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
                                             @if(Auth::user()->hasPermission('manage_books'))
-                                                <x-action-link :href="route('authors.show', $author)">
+                                                <x-enlace-accion :href="route('authors.show', $author)">
                                                     Ver
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
 
                                             @if(Auth::user()->hasPermission('manage_books'))
-                                                <x-action-link :href="route('authors.edit', $author)" variant="edit">
+                                                <x-enlace-accion :href="route('authors.edit', $author)" variant="edit">
                                                     Editar
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
 
                                             @if(Auth::user()->hasPermission('manage_books'))
-                                                <x-action-link :href="route('authors.destroy', $author)" variant="delete"
+                                                <x-enlace-accion :href="route('authors.destroy', $author)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este autor?">
                                                     Eliminar
-                                                </x-action-link>
+                                                </x-enlace-accion>
                                             @endif
                                         </div>
                                     </td>
@@ -103,11 +103,11 @@
                                 <tr>
                                     <td colspan="3" class="px-6 py-4">
                                         @if ($hasFilters)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin resultados"
                                                 :description="'No se encontraron autores para «'.$searchValue.'». Ajuste la búsqueda o límpiela para ver el directorio completo.'" />
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay autores registrados"
                                                 description="No se encontraron autores registrados en la base de datos.">
                                                 @if (Auth::user()->hasPermission('manage_books'))
@@ -118,7 +118,7 @@
                                                         </a>
                                                     @endslot
                                                 @endif
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @endif
                                     </td>
                                 </tr>

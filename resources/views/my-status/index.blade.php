@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Mi cuenta"
                 title="Mi estado"
                 description="Consulte su situación frente a la biblioteca: cuenta, sanciones vigentes, restricciones actuales y lecturas en sala.">
@@ -12,9 +12,9 @@
                         Editar perfil
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
-            <x-reader-status :status="$status" />
+            <x-estado-lector :status="$status" />
         </div>
     </div>
 </x-app-layout>

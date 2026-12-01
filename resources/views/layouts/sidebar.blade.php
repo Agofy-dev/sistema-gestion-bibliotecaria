@@ -31,7 +31,7 @@
     <div class="px-5 pt-6 pb-4 pr-9 lg:pr-5 border-b border-line">
         <a href="{{ route('dashboard') }}"
            class="flex min-w-0 items-center gap-2 rounded-lg font-serif font-bold text-ink {{ $focusRing }}">
-            <x-institutional-brand compact class="min-w-0" />
+            <x-marca-institucional compact class="min-w-0" />
         </a>
 
         {{-- Cierre visible del drawer (solo móvil). --}}

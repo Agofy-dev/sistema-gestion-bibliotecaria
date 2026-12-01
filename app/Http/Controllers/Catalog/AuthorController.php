@@ -40,7 +40,7 @@ class AuthorController extends Controller
     {
         Author::create($request->validated());
 
-        Cache::forget('catalog.authors');
+        Cache::forget('catalogo.autores');
 
         return redirect()->route('authors.index')->with('success', 'Autor creado exitosamente.');
     }
@@ -62,7 +62,7 @@ class AuthorController extends Controller
     {
         $author->update($request->validated());
 
-        Cache::forget('catalog.authors');
+        Cache::forget('catalogo.autores');
 
         return redirect()->route('authors.index')->with('success', 'Autor actualizado correctamente.');
     }
@@ -72,7 +72,7 @@ class AuthorController extends Controller
     {
         $author->delete();
 
-        Cache::forget('catalog.authors');
+        Cache::forget('catalogo.autores');
 
         return redirect()->route('authors.index')->with('success', 'Autor eliminado correctamente.');
     }

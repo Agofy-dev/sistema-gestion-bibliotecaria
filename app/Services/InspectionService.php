@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\User;
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 class InspectionService
 {
     /**
-     * @throws BusinessRuleException si la lectura ya está finalizada o el resultado no es válido
+     * @throws ExcepcionReglaNegocio si la lectura ya está finalizada o el resultado no es válido
      */
     public function inspect(Reading $reading, User $inspector, string $result, ?string $observaciones): Inspection
     {
@@ -29,7 +29,7 @@ class InspectionService
         $this->assertDirectorForRestricted($reading, $inspector);
 
         if (! $reading->isActive()) {
-            throw new BusinessRuleException(
+            throw new ExcepcionReglaNegocio(
                 'resultado',
                 'La lectura ya fue finalizada; registre una corrección sobre la inspección vigente.'
             );
@@ -43,14 +43,14 @@ class InspectionService
                 ->first();
 
             if ($locked === null || ! $locked->isActive()) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'resultado',
                     'La lectura ya fue finalizada por otra operación.'
                 );
             }
 
             if ($locked->inspections()->exists()) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'resultado',
                     'La lectura ya tiene una inspección registrada.'
                 );
@@ -87,14 +87,14 @@ class InspectionService
     /**
      * Corrige una inspección original de la misma lectura.
      *
-     * @throws BusinessRuleException si la original ya fue corregida, es una corrección o la lectura no está finalizada
+     * @throws ExcepcionReglaNegocio si la original ya fue corregida, es una corrección o la lectura no está finalizada
      */
     public function correct(Inspection $original, User $inspector, string $result, ?string $observaciones): Inspection
     {
         $this->assertValidResult($result);
 
         if ($original->isCorrection()) {
-            throw new BusinessRuleException(
+            throw new ExcepcionReglaNegocio(
                 'resultado',
                 'Una corrección no puede corregirse; corrija la inspección original.'
             );
@@ -103,11 +103,11 @@ class InspectionService
         $reading = $original->reading;
 
         if ($reading === null) {
-            throw new BusinessRuleException('resultado', 'La inspección no tiene una lectura asociada.');
+            throw new ExcepcionReglaNegocio('resultado', 'La inspección no tiene una lectura asociada.');
         }
 
         if ($reading->isActive()) {
-            throw new BusinessRuleException(
+            throw new ExcepcionReglaNegocio(
                 'resultado',
                 'La lectura aún está activa; use la finalización con inspección.'
             );
@@ -123,18 +123,18 @@ class InspectionService
                 ->first();
 
             if ($lockedOriginal === null) {
-                throw new BusinessRuleException('resultado', 'La inspección original ya no existe.');
+                throw new ExcepcionReglaNegocio('resultado', 'La inspección original ya no existe.');
             }
 
             if ($lockedOriginal->corrige_inspeccion_id !== null) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'resultado',
                     'Una corrección no puede corregirse; corrija la inspección original.'
                 );
             }
 
             if ($lockedOriginal->correction()->exists()) {
-                throw new BusinessRuleException(
+                throw new ExcepcionReglaNegocio(
                     'resultado',
                     'Esta inspección ya fue corregida; cada original admite una sola corrección.'
                 );
@@ -167,7 +167,7 @@ class InspectionService
     private function assertValidResult(string $result): void
     {
         if (! array_key_exists($result, Inspection::RESULTS)) {
-            throw new BusinessRuleException(
+            throw new ExcepcionReglaNegocio(
                 'resultado',
                 'El resultado de la inspección debe ser BUENAS_CONDICIONES o CON_DAÑOS.'
             );

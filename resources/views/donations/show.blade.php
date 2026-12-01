@@ -13,27 +13,27 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la donación"
                 :description="'Donación #'.$donation->id.' · '.$donation->typeLabel()">
                 <x-slot name="actions">
-                    <x-status-badge :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
+                    <x-etiqueta-estado :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
                         {{ $donation->statusLabel() }}
-                    </x-status-badge>
+                    </x-etiqueta-estado>
                     <a href="{{ route('donations.index') }}"
                        class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                         Volver al listado
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="space-y-6 lg:col-span-2">
@@ -87,7 +87,7 @@
 
                     <x-panel title="Ejemplares vinculados" :padded="false">
                         @if ($bookCopies->isEmpty())
-                            <x-empty-state
+                            <x-estado-vacio
                                 title="Sin ejemplares vinculados"
                                 description="Los ejemplares de una donación bibliográfica aceptada se incorporan al acervo desde el catálogo y quedan enlazados a esta donación." />
                         @else
@@ -107,7 +107,7 @@
                                                 <td class="px-4 py-3 font-semibold text-coffee">#{{ $copy->id }}</td>
                                                 <td class="px-4 py-3">{{ $copy->book?->titulo ?? '—' }}</td>
                                                 <td class="px-4 py-3">
-                                                    <x-status-badge variant="neutral">{{ $copy->estado_operativo }}</x-status-badge>
+                                                    <x-etiqueta-estado variant="neutral">{{ $copy->estado_operativo }}</x-etiqueta-estado>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -165,16 +165,16 @@
                                     </button>
                                 </form>
                             @else
-                                <x-alert type="info" message="La donación está pendiente de la decisión del Director." />
+                                <x-alerta type="info" message="La donación está pendiente de la decisión del Director." />
                             @endif
                         @else
                             <dl class="space-y-4">
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Resultado</dt>
                                     <dd class="mt-1">
-                                        <x-status-badge :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
+                                        <x-etiqueta-estado :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
                                             {{ $donation->statusLabel() }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </dd>
                                 </div>
                                 <div>

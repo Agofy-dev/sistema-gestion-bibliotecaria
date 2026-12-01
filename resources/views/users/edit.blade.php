@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Editar Usuario: {{ $user->primer_nombre }} {{ $user->primer_apellido }}"
                 description="Modifique los datos personales, de contacto y credenciales del usuario.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel :padded="false" class="p-6 sm:p-8">
                 <form method="POST" action="{{ route('users.update', $user->id) }}" class="space-y-6">

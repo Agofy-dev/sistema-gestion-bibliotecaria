@@ -6,7 +6,7 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Administración"
                 title="Detalle del Donante"
                 description="Información registrada del donante en la biblioteca.">
@@ -17,7 +17,7 @@
                         Editar Donante
                     </a>
                 </x-slot:actions>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel
                 :title="$donor->nombre"
@@ -31,9 +31,9 @@
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Tipo de donante</dt>
                         <dd class="sm:col-span-2">
-                            <x-status-badge :variant="$donor->tipo_donante === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
+                            <x-etiqueta-estado :variant="$donor->tipo_donante === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
                                 {{ $types[$donor->tipo_donante] ?? $donor->tipo_donante }}
-                            </x-status-badge>
+                            </x-etiqueta-estado>
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">

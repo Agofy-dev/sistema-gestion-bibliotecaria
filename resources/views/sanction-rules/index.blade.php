@@ -10,10 +10,10 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Reglas de sanción"
                 description="Catálogo de conductas, gravedad, medida y permisos restringidos. Una regla deshabilitada no puede aplicarse a nuevas sanciones.">
@@ -26,7 +26,7 @@
                         Registrar regla
                     </a>
                 </x-slot>
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('sanction-rules.index') }}" method="GET" class="space-y-3">
@@ -79,7 +79,7 @@
 
             <x-panel :padded="false">
                 @if ($rules->isEmpty())
-                    <x-empty-state
+                    <x-estado-vacio
                         title="No hay reglas de sanción"
                         description="Registre la primera regla para habilitar el catálogo sancionatorio del Director.">
                         <x-slot name="action">
@@ -88,7 +88,7 @@
                                 Registrar regla
                             </a>
                         </x-slot>
-                    </x-empty-state>
+                    </x-estado-vacio>
                 @else
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-line">
@@ -117,7 +117,7 @@
                                                     default => 'info',
                                                 };
                                             @endphp
-                                            <x-status-badge :variant="$severityVariant">{{ $rule->severityLabel() }}</x-status-badge>
+                                            <x-etiqueta-estado :variant="$severityVariant">{{ $rule->severityLabel() }}</x-etiqueta-estado>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
                                             {{ $rule->measureLabel() }}
@@ -133,12 +133,12 @@
                                             @endforelse
                                         </td>
                                         <td class="px-6 py-4">
-                                            <x-status-badge :variant="$rule->isActive() ? 'success' : 'neutral'" dot>
+                                            <x-etiqueta-estado :variant="$rule->isActive() ? 'success' : 'neutral'" dot>
                                                 {{ $rule->isActive() ? 'Activa' : 'Inactiva' }}
-                                            </x-status-badge>
+                                            </x-etiqueta-estado>
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <x-action-link :href="route('sanction-rules.edit', $rule)" variant="edit">Editar</x-action-link>
+                                            <x-enlace-accion :href="route('sanction-rules.edit', $rule)" variant="edit">Editar</x-enlace-accion>
                                         </td>
                                     </tr>
                                 @endforeach

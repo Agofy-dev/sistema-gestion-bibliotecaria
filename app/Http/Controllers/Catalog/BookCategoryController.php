@@ -40,7 +40,7 @@ class BookCategoryController extends Controller
     {
         BookCategory::create($request->validated());
 
-        Cache::forget('catalog.categories');
+        Cache::forget('catalogo.categorias');
 
         return redirect()->route('book-categories.index')->with('success', 'Categoría creada exitosamente.');
     }
@@ -62,7 +62,7 @@ class BookCategoryController extends Controller
     {
         $book_category->update($request->validated());
 
-        Cache::forget('catalog.categories');
+        Cache::forget('catalogo.categorias');
 
         return redirect()->route('book-categories.index')->with('success', 'Categoría actualizada correctamente.');
     }
@@ -72,7 +72,7 @@ class BookCategoryController extends Controller
     {
         $book_category->delete();
 
-        Cache::forget('catalog.categories');
+        Cache::forget('catalogo.categorias');
 
         return redirect()->route('book-categories.index')->with('success', 'Categoría eliminada correctamente.');
     }

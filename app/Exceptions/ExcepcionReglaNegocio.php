@@ -12,10 +12,10 @@ use RuntimeException;
  * El controlador la convierte en `ValidationException` (HTTP 422) asociada al
  * campo indicado, de modo que el formulario muestre el mensaje junto al dato.
  */
-class BusinessRuleException extends RuntimeException
+class ExcepcionReglaNegocio extends RuntimeException
 {
     public function __construct(
-        public readonly string $field,
+        public readonly string $campo,
         string $message
     ) {
         parent::__construct($message);

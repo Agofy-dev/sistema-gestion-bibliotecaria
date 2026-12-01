@@ -20,14 +20,14 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
-                <x-alert type="success" :message="session('success')" />
+                <x-alerta type="success" :message="session('success')" />
             @endif
 
             @if (session('error'))
-                <x-alert type="error" :message="session('error')" />
+                <x-alerta type="error" :message="session('error')" />
             @endif
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Gestión de donaciones"
                 description="Registre las donaciones recibidas y consulte la decisión institucional del Director.">
@@ -42,7 +42,7 @@
                         </a>
                     </x-slot>
                 @endif
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form action="{{ route('donations.index') }}" method="GET" class="space-y-3">
@@ -119,9 +119,9 @@
                                         {{ $donation->donor?->nombre ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$donation->isMonetary() ? 'info' : 'neutral'">
+                                        <x-etiqueta-estado :variant="$donation->isMonetary() ? 'info' : 'neutral'">
                                             {{ $donation->typeLabel() }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
                                         @if ($donation->isMonetary())
@@ -132,16 +132,16 @@
                                         @endif
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-status-badge :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
+                                        <x-etiqueta-estado :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
                                             {{ $donation->statusLabel() }}
-                                        </x-status-badge>
+                                        </x-etiqueta-estado>
                                     </td>
                                     <td class="px-4 py-3 text-muted">
                                         {{ $donation->registeredBy?->full_name ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
-                                            <x-action-link :href="route('donations.show', $donation)" variant="view">Ver</x-action-link>
+                                            <x-enlace-accion :href="route('donations.show', $donation)" variant="view">Ver</x-enlace-accion>
                                         </div>
                                     </td>
                                 </tr>
@@ -149,11 +149,11 @@
                                 <tr>
                                     <td colspan="8" class="p-0">
                                         @if ($hasFilters)
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Sin donaciones para esta búsqueda"
                                                 description="No se encontraron donaciones con los filtros aplicados. Revise el término o limpie los filtros." />
                                         @else
-                                            <x-empty-state
+                                            <x-estado-vacio
                                                 title="Aún no hay donaciones registradas"
                                                 description="Registre la primera donación recibida para iniciar su trámite institucional.">
                                                 <x-slot name="action">
@@ -162,7 +162,7 @@
                                                         Registrar donación
                                                     </a>
                                                 </x-slot>
-                                            </x-empty-state>
+                                            </x-estado-vacio>
                                         @endif
                                     </td>
                                 </tr>

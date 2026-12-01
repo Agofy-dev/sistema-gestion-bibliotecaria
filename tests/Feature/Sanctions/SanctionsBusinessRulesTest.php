@@ -212,7 +212,7 @@ class SanctionsBusinessRulesTest extends TestCase
 
         $sanction->update(['vence_en' => now()->subHour()]);
 
-        Artisan::call('sanctions:expire');
+        Artisan::call('sanciones:expirar');
 
         $sanction->refresh();
 

@@ -2,11 +2,11 @@
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <x-page-header
+            <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Crear Nueva Colección"
                 description="Complete los campos requeridos para registrar una nueva colección bibliográfica en la plataforma.">
-            </x-page-header>
+            </x-encabezado-pagina>
 
             <x-panel>
                 <form method="POST" action="{{ route('book-collections.store') }}" class="space-y-6">

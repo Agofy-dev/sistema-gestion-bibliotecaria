@@ -41,7 +41,7 @@ class BookCollectionController extends Controller
     {
         BookCollection::create($request->validated());
 
-        Cache::forget('catalog.collections');
+        Cache::forget('catalogo.colecciones');
 
         return redirect()->route('book-collections.index')->with('success', 'Colección creada exitosamente.');
     }
@@ -67,7 +67,7 @@ class BookCollectionController extends Controller
     {
         $book_collection->update($request->validated());
 
-        Cache::forget('catalog.collections');
+        Cache::forget('catalogo.colecciones');
 
         return redirect()->route('book-collections.index')->with('success', 'Colección actualizada correctamente.');
     }
@@ -77,7 +77,7 @@ class BookCollectionController extends Controller
     {
         $book_collection->delete();
 
-        Cache::forget('catalog.collections');
+        Cache::forget('catalogo.colecciones');
 
         return redirect()->route('book-collections.index')->with('success', 'Colección eliminada correctamente.');
     }

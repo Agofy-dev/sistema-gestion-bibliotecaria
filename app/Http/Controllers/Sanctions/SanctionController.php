@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sanctions;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sanctions\CloseSanctionRequest;
 use App\Http\Requests\Sanctions\IndexSanctionRequest;
@@ -89,9 +89,9 @@ class SanctionController extends Controller
 
         try {
             $sanction = $this->sanctions->apply($incident, $rule, $director);
-        } catch (BusinessRuleException $exception) {
+        } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
-                $exception->field => $exception->getMessage(),
+                $exception->campo => $exception->getMessage(),
             ]);
         }
 
@@ -109,9 +109,9 @@ class SanctionController extends Controller
 
         try {
             $this->sanctions->close($sanction, $director, $data['outcome']);
-        } catch (BusinessRuleException $exception) {
+        } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
-                $exception->field => $exception->getMessage(),
+                $exception->campo => $exception->getMessage(),
             ]);
         }
 

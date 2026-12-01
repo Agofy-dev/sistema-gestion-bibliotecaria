@@ -21,7 +21,7 @@
                 <!-- Marca institucional visible solo en móvil (en desktop vive en el sidebar) -->
                 <a href="{{ route('dashboard') }}"
                    class="lg:hidden flex min-w-0 items-center gap-2 rounded-lg font-serif font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                    <x-institutional-brand compact :show-affiliation="false" class="min-w-0" />
+                    <x-marca-institucional compact :show-affiliation="false" class="min-w-0" />
                 </a>
 
                 {{-- Miga de pan integrada en la topbar; en móvil se oculta para no saturar la barra. --}}

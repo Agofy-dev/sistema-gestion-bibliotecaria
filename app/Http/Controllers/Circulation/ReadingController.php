@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Circulation;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Circulation\FinalizeReadingRequest;
 use App\Http\Requests\Circulation\IndexReadingRequest;
@@ -133,9 +133,9 @@ class ReadingController extends Controller
 
         try {
             $reading = $this->readings->register($reader, $copy, $actor);
-        } catch (BusinessRuleException $exception) {
+        } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
-                $exception->field => $exception->getMessage(),
+                $exception->campo => $exception->getMessage(),
             ]);
         }
 
@@ -165,9 +165,9 @@ class ReadingController extends Controller
 
         try {
             $this->readings->finalize($reading, $actor, $request->validated());
-        } catch (BusinessRuleException $exception) {
+        } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
-                $exception->field => $exception->getMessage(),
+                $exception->campo => $exception->getMessage(),
             ]);
         }
 

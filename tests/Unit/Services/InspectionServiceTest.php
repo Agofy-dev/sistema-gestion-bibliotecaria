@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Exceptions\BusinessRuleException;
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\BookCopy;
 use App\Models\Inspection;
 use App\Models\Reading;
@@ -80,7 +80,7 @@ class InspectionServiceTest extends TestCase
 
         $this->service->inspect($reading, $inspector, Inspection::RESULT_BUENAS_CONDICIONES, null);
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->inspect($reading->refresh(), $inspector, Inspection::RESULT_CON_DANOS, null);
     }
@@ -109,8 +109,8 @@ class InspectionServiceTest extends TestCase
         try {
             app(ReadingService::class)->finalize($reading, $actor, ['resultado' => 'REGULAR']);
             $this->fail('Se esperaba el rechazo del resultado inválido.');
-        } catch (BusinessRuleException $exception) {
-            $this->assertSame('resultado', $exception->field);
+        } catch (ExcepcionReglaNegocio $exception) {
+            $this->assertSame('resultado', $exception->campo);
         }
 
         $reading->refresh();
@@ -147,7 +147,7 @@ class InspectionServiceTest extends TestCase
 
         $this->service->correct($original, $inspector, Inspection::RESULT_BUENAS_CONDICIONES, null);
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->correct($original->refresh(), $inspector, Inspection::RESULT_CON_DANOS, null);
     }
@@ -159,14 +159,14 @@ class InspectionServiceTest extends TestCase
         $original = $this->service->inspect($reading, $inspector, Inspection::RESULT_CON_DANOS, null);
         $correction = $this->service->correct($original, $inspector, Inspection::RESULT_BUENAS_CONDICIONES, null);
 
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->correct($correction->refresh(), $inspector, Inspection::RESULT_BUENAS_CONDICIONES, null);
     }
 
     public function test_an_invalid_result_is_rejected(): void
     {
-        $this->expectException(BusinessRuleException::class);
+        $this->expectException(ExcepcionReglaNegocio::class);
 
         $this->service->inspect($this->activeReading(), $this->userWithRole('bibliotecario'), 'REGULAR', null);
     }
