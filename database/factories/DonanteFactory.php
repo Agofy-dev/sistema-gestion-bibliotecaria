@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\Donor;
+use App\Models\Donante;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Donor>
+ * @extends Factory<Donante>
  */
-class DonorFactory extends Factory
+class DonanteFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -18,7 +18,7 @@ class DonorFactory extends Factory
     public function definition(): array
     {
         return [
-            'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
+            'tipo_donante' => Donante::TIPO_PERSONA_NATURAL,
             'nombre' => fake()->unique()->name(),
             'telefono' => fake()->optional()->numerify('04##-###-##-##'),
             'correo' => fake()->optional()->safeEmail(),
@@ -28,14 +28,14 @@ class DonorFactory extends Factory
     public function juridica(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'tipo_donante' => Donor::TYPE_PERSONA_JURIDICA,
+            'tipo_donante' => Donante::TIPO_PERSONA_JURIDICA,
         ]);
     }
 
     public function natural(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'tipo_donante' => Donor::TYPE_PERSONA_NATURAL,
+            'tipo_donante' => Donante::TIPO_PERSONA_NATURAL,
         ]);
     }
 }

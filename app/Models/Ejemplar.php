@@ -235,7 +235,7 @@ class Ejemplar extends Model
 
     public function donacion(): BelongsTo
     {
-        return $this->belongsTo(Donation::class, 'donacion_id');
+        return $this->belongsTo(Donacion::class, 'donacion_id');
     }
 
     public function lecturas(): HasMany

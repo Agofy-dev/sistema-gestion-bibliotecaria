@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Ejemplar;
 use App\Models\Libro;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -30,7 +30,7 @@ class EjemplarFactory extends Factory
     /**
      * Indica que el ejemplar ingresó por una donación.
      */
-    public function desdeDonacion(Donation $donacion): static
+    public function desdeDonacion(Donacion $donacion): static
     {
         return $this->state(fn (array $attributes): array => [
             'donacion_id' => $donacion->id,
