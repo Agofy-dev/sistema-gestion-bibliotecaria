@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Sanctions;
+namespace Tests\Feature\Sanciones;
 
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Permiso;
 use App\Models\Lectura;
 use App\Models\Rol;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
-use App\Services\SanctionService;
+use App\Services\ServicioSanciones;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
 use Database\Seeders\RolSeeder;
@@ -42,15 +42,15 @@ class ReadingRestrictionTest extends TestCase
         ]);
     }
 
-    private function applySanction(Usuario $reader, Usuario $director, string $permissionName): Sanction
+    private function applySancion(Usuario $reader, Usuario $director, string $permissionName): Sancion
     {
         $permission = Permiso::query()->where('codigo', $permissionName)->firstOrFail();
-        $rule = SanctionRule::factory()->restricting($permission)->create();
-        $incident = Incident::factory()->pendingIncident()->create([
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create();
+        $incident = Incidencia::factory()->pendiente()->create([
             'lector_id' => $reader->id,
         ]);
 
-        return app(SanctionService::class)->apply($incident, $rule, $director);
+        return app(ServicioSanciones::class)->aplicar($incident, $rule, $director);
     }
 
     public function test_a_reader_with_an_active_restriction_cannot_start_a_reading(): void
@@ -60,7 +60,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $ejemplar = Ejemplar::factory()->create();
 
-        $this->applySanction($reader, $director, 'leer_en_sala');
+        $this->applySancion($reader, $director, 'leer_en_sala');
 
         $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
@@ -77,9 +77,9 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $ejemplar = Ejemplar::factory()->create();
 
-        $sanction = $this->applySanction($reader, $director, 'leer_en_sala');
+        $sanction = $this->applySancion($reader, $director, 'leer_en_sala');
 
-        app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_LEVANTADA);
+        app(ServicioSanciones::class)->cerrar($sanction, $director, Sancion::ESTADO_LEVANTADA);
 
         $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
@@ -96,14 +96,14 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $ejemplar = Ejemplar::factory()->create();
 
-        $sanction = $this->applySanction($reader, $director, 'leer_en_sala');
+        $sanction = $this->applySancion($reader, $director, 'leer_en_sala');
         $sanction->update([
-            'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'medida_instantanea' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
             'dias_duracion_instantanea' => 30,
             'vence_en' => now()->subDay(),
         ]);
 
-        app(SanctionService::class)->expireOverdue();
+        app(ServicioSanciones::class)->expirarVencidas();
 
         $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
@@ -120,7 +120,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $ejemplar = Ejemplar::factory()->create();
 
-        $this->applySanction($reader, $director, 'consultar_disponibilidad');
+        $this->applySancion($reader, $director, 'consultar_disponibilidad');
 
         $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
@@ -137,7 +137,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         Ejemplar::factory()->create();
 
-        $this->applySanction($reader, $director, 'leer_en_sala');
+        $this->applySancion($reader, $director, 'leer_en_sala');
 
         $this->actingAs($librarian)->get('/lecturas/crear')
             ->assertOk()

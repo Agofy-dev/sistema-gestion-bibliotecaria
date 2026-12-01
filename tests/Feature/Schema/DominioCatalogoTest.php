@@ -6,11 +6,11 @@ namespace Tests\Feature\Schema;
 
 use App\Models\Donacion;
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Inspeccion;
 use App\Models\Rol;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,19 +57,19 @@ class DominioCatalogoTest extends TestCase
         );
         $this->assertSame(
             ['PENDIENTE', 'SANCIONADA', 'SIN_SANCION'],
-            array_keys(Incident::STATUSES)
+            array_keys(Incidencia::ESTADOS)
         );
         $this->assertSame(
             ['BAJO', 'MEDIO', 'ALTO'],
-            array_keys(SanctionRule::SEVERITIES)
+            array_keys(ReglaSancion::GRAVEDADES)
         );
         $this->assertSame(
             ['AMONESTACION', 'SUSPENSION_TEMPORAL', 'REPOSICION_EJEMPLAR', 'BLOQUEO_DEFINITIVO'],
-            array_keys(SanctionRule::MEASURES)
+            array_keys(ReglaSancion::MEDIDAS)
         );
         $this->assertSame(
             ['VIGENTE', 'LEVANTADA', 'CUMPLIDA'],
-            array_keys(Sanction::STATUSES)
+            array_keys(Sancion::ESTADOS)
         );
     }
 }

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Sanctions;
+namespace Tests\Feature\Sanciones;
 
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Permiso;
 use App\Models\Lectura;
 use App\Models\Rol;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
-use App\Services\SanctionService;
+use App\Services\ServicioSanciones;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
 use Database\Seeders\RolSeeder;
-use Database\Seeders\SanctionRuleSeeder;
+use Database\Seeders\ReglaSancionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
@@ -28,7 +28,7 @@ use Tests\TestCase;
  * Pruebas de aceptación de la fase a través de HTTP y del servicio, con el
  * catálogo sembrado.
  */
-class SanctionsBusinessRulesTest extends TestCase
+class ReglasNegocioSancionesTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -39,7 +39,7 @@ class SanctionsBusinessRulesTest extends TestCase
         $this->seed(RolSeeder::class);
         $this->seed(PermisoSeeder::class);
         $this->seed(RolPermisoSeeder::class);
-        $this->seed(SanctionRuleSeeder::class);
+        $this->seed(ReglaSancionSeeder::class);
     }
 
     private function userWithRole(string $roleKey): Usuario
@@ -63,101 +63,101 @@ class SanctionsBusinessRulesTest extends TestCase
         ], $overrides);
     }
 
-    public function test_rn_10_only_the_director_registers_incidents_and_sanctions(): void
+    public function test_rn_10_solo_el_director_registra_incidencias_y_sanciones(): void
     {
         $reader = $this->userWithRole('lector');
-        $rule = SanctionRule::query()->where('tipo_medida', SanctionRule::MEASURE_AMONESTACION)->firstOrFail();
-        $existing = Incident::factory()->create();
+        $rule = ReglaSancion::query()->where('tipo_medida', ReglaSancion::MEDIDA_AMONESTACION)->firstOrFail();
+        $existing = Incidencia::factory()->create();
 
         foreach (['bibliotecario', 'lector'] as $roleKey) {
             $user = $this->userWithRole($roleKey);
 
-            $this->actingAs($user)->post('/incidents', $this->incidentPayload($reader))->assertForbidden();
-            $this->actingAs($user)->post('/sanctions', [
+            $this->actingAs($user)->post('/incidencias', $this->incidentPayload($reader))->assertForbidden();
+            $this->actingAs($user)->post('/sanciones', [
                 'incidencia_id' => $existing->id,
                 'regla_sancion_id' => $rule->id,
             ])->assertForbidden();
         }
 
-        $this->assertSame(1, Incident::count());
-        $this->assertSame(0, Sanction::count());
+        $this->assertSame(1, Incidencia::count());
+        $this->assertSame(0, Sancion::count());
 
         $director = $this->userWithRole('director');
 
-        $this->actingAs($director)->post('/incidents', $this->incidentPayload($reader))
+        $this->actingAs($director)->post('/incidencias', $this->incidentPayload($reader))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(2, Incident::count());
+        $this->assertSame(2, Incidencia::count());
     }
 
     public function test_rn_11_an_incident_can_be_closed_without_any_sanction(): void
     {
         $director = $this->userWithRole('director');
-        $incident = Incident::factory()->pendingIncident()->create();
+        $incident = Incidencia::factory()->pendiente()->create();
 
         $this->actingAs($director)
-            ->patch(route('incidents.dismiss', $incident))
+            ->patch(route('incidencias.descartar', $incident))
             ->assertSessionHas('success');
 
-        $this->assertSame(Incident::STATUS_SIN_SANCION, $incident->fresh()->estado);
-        $this->assertSame(0, Sanction::count());
+        $this->assertSame(Incidencia::ESTADO_SIN_SANCION, $incident->fresh()->estado);
+        $this->assertSame(0, Sancion::count());
         $this->assertDatabaseHas('incidencias', ['id' => $incident->id]);
     }
 
-    public function test_the_sanction_keeps_snapshots_and_permissions_after_the_rule_changes(): void
+    public function test_la_sancion_conserva_instantaneas_y_permisos_tras_cambiar_la_regla(): void
     {
         $director = $this->userWithRole('director');
         $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
 
-        $rule = SanctionRule::factory()->restricting($permission)->create([
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create([
             'conducta' => 'Conducta original',
-            'gravedad' => SanctionRule::SEVERITY_MEDIO,
+            'gravedad' => ReglaSancion::GRAVEDAD_MEDIA,
         ]);
-        $incident = Incident::factory()->pendingIncident()->create();
+        $incident = Incidencia::factory()->pendiente()->create();
 
-        $this->actingAs($director)->post('/sanctions', [
+        $this->actingAs($director)->post('/sanciones', [
             'incidencia_id' => $incident->id,
             'regla_sancion_id' => $rule->id,
         ])->assertSessionHasNoErrors();
 
-        $sanction = Sanction::firstOrFail();
+        $sanction = Sancion::firstOrFail();
 
         // La regla cambia después: conducta, gravedad y permisos.
-        $this->actingAs($director)->put(route('sanction-rules.update', $rule), [
+        $this->actingAs($director)->put(route('reglas-sancion.actualizar', $rule), [
             'conducta' => 'Conducta cambiada',
-            'gravedad' => SanctionRule::SEVERITY_ALTO,
-            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'gravedad' => ReglaSancion::GRAVEDAD_ALTA,
+            'tipo_medida' => ReglaSancion::MEDIDA_AMONESTACION,
             'dias_duracion' => null,
-            'permissions' => [],
+            'permisos' => [],
             'activa' => 1,
         ])->assertSessionHasNoErrors();
 
-        $sanction->refresh()->load('permissions');
+        $sanction->refresh()->load('permisos');
 
         $this->assertSame('Conducta original', $sanction->conducta_instantanea);
-        $this->assertSame(SanctionRule::SEVERITY_MEDIO, $sanction->gravedad_instantanea);
-        $this->assertSame(['leer_en_sala'], $sanction->permissions->pluck('codigo')->all());
-        $this->assertSame(0, $rule->fresh()->permissions()->count());
+        $this->assertSame(ReglaSancion::GRAVEDAD_MEDIA, $sanction->gravedad_instantanea);
+        $this->assertSame(['leer_en_sala'], $sanction->permisos->pluck('codigo')->all());
+        $this->assertSame(0, $rule->fresh()->permisos()->count());
     }
 
     public function test_only_one_sanction_can_be_applied_per_incident(): void
     {
         $director = $this->userWithRole('director');
-        $incident = Incident::factory()->pendingIncident()->create();
-        $rule = SanctionRule::query()->where('activa', true)->firstOrFail();
+        $incident = Incidencia::factory()->pendiente()->create();
+        $rule = ReglaSancion::query()->where('activa', true)->firstOrFail();
 
-        $this->actingAs($director)->post('/sanctions', [
+        $this->actingAs($director)->post('/sanciones', [
             'incidencia_id' => $incident->id,
             'regla_sancion_id' => $rule->id,
         ])->assertSessionHasNoErrors();
 
-        $this->actingAs($director)->post('/sanctions', [
+        $this->actingAs($director)->post('/sanciones', [
             'incidencia_id' => $incident->id,
             'regla_sancion_id' => $rule->id,
         ])->assertSessionHasErrors('incidencia_id');
 
-        $this->assertSame(1, Sanction::count());
-        $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->estado);
+        $this->assertSame(1, Sancion::count());
+        $this->assertSame(Incidencia::ESTADO_SANCIONADA, $incident->fresh()->estado);
     }
 
     public function test_a_lifted_sanction_seals_the_closure_and_releases_the_reader(): void
@@ -168,15 +168,15 @@ class SanctionsBusinessRulesTest extends TestCase
         $ejemplar = Ejemplar::factory()->create();
 
         $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
-        $rule = SanctionRule::factory()->restricting($permission)->create();
-        $incident = Incident::factory()->pendingIncident()->create(['lector_id' => $reader->id]);
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create();
+        $incident = Incidencia::factory()->pendiente()->create(['lector_id' => $reader->id]);
 
-        $this->actingAs($director)->post('/sanctions', [
+        $this->actingAs($director)->post('/sanciones', [
             'incidencia_id' => $incident->id,
             'regla_sancion_id' => $rule->id,
         ])->assertSessionHasNoErrors();
 
-        $sanction = Sanction::firstOrFail();
+        $sanction = Sancion::firstOrFail();
 
         // Restringido: no puede iniciar lectura.
         $this->actingAs($librarian)->post('/lecturas', [
@@ -185,12 +185,12 @@ class SanctionsBusinessRulesTest extends TestCase
         ])->assertSessionHasErrors('lector_id');
         $this->assertSame(0, Lectura::count());
 
-        $this->actingAs($director)->patch(route('sanctions.close', $sanction), [
-            'outcome' => Sanction::STATUS_LEVANTADA,
+        $this->actingAs($director)->patch(route('sanciones.cerrar', $sanction), [
+            'resultado' => Sancion::ESTADO_LEVANTADA,
         ])->assertSessionHasNoErrors();
 
         $sanction->refresh();
-        $this->assertSame(Sanction::STATUS_LEVANTADA, $sanction->estado);
+        $this->assertSame(Sancion::ESTADO_LEVANTADA, $sanction->estado);
         $this->assertNotNull($sanction->cerrada_en);
         $this->assertSame($director->id, $sanction->cerrado_por_id);
 
@@ -205,10 +205,10 @@ class SanctionsBusinessRulesTest extends TestCase
     public function test_an_expired_suspension_becomes_completed_without_a_manual_closure(): void
     {
         $director = $this->userWithRole('director');
-        $rule = SanctionRule::factory()->suspension(30)->create();
-        $incident = Incident::factory()->pendingIncident()->create();
+        $rule = ReglaSancion::factory()->suspension(30)->create();
+        $incident = Incidencia::factory()->pendiente()->create();
 
-        $sanction = app(SanctionService::class)->apply($incident, $rule, $director);
+        $sanction = app(ServicioSanciones::class)->aplicar($incident, $rule, $director);
 
         $sanction->update(['vence_en' => now()->subHour()]);
 
@@ -216,7 +216,7 @@ class SanctionsBusinessRulesTest extends TestCase
 
         $sanction->refresh();
 
-        $this->assertSame(Sanction::STATUS_CUMPLIDA, $sanction->estado);
+        $this->assertSame(Sancion::ESTADO_CUMPLIDA, $sanction->estado);
         $this->assertNull($sanction->cerrada_en);
         $this->assertNull($sanction->cerrado_por_id);
     }
@@ -224,25 +224,25 @@ class SanctionsBusinessRulesTest extends TestCase
     public function test_an_inactive_rule_cannot_be_used_to_sanction(): void
     {
         $director = $this->userWithRole('director');
-        $incident = Incident::factory()->pendingIncident()->create();
-        $rule = SanctionRule::query()->where('activa', true)->firstOrFail();
+        $incident = Incidencia::factory()->pendiente()->create();
+        $rule = ReglaSancion::query()->where('activa', true)->firstOrFail();
 
-        $this->actingAs($director)->put(route('sanction-rules.update', $rule), [
+        $this->actingAs($director)->put(route('reglas-sancion.actualizar', $rule), [
             'conducta' => $rule->conducta,
             'gravedad' => $rule->gravedad,
             'tipo_medida' => $rule->tipo_medida,
             'dias_duracion' => $rule->dias_duracion,
-            'permissions' => [],
+            'permisos' => [],
             'activa' => 0,
         ])->assertSessionHasNoErrors();
 
-        $this->actingAs($director)->post('/sanctions', [
+        $this->actingAs($director)->post('/sanciones', [
             'incidencia_id' => $incident->id,
             'regla_sancion_id' => $rule->id,
         ])->assertSessionHasErrors('regla_sancion_id');
 
-        $this->assertSame(0, Sanction::count());
-        $this->assertSame(Incident::STATUS_PENDIENTE, $incident->fresh()->estado);
+        $this->assertSame(0, Sancion::count());
+        $this->assertSame(Incidencia::ESTADO_PENDIENTE, $incident->fresh()->estado);
     }
 
     public function test_a_staff_permission_cannot_be_restricted_by_a_rule(): void
@@ -250,13 +250,13 @@ class SanctionsBusinessRulesTest extends TestCase
         $director = $this->userWithRole('director');
         $staffPermission = Permiso::query()->where('codigo', 'gestionar_libros')->firstOrFail();
 
-        $this->actingAs($director)->post('/sanction-rules', [
+        $this->actingAs($director)->post('/reglas-sancion', [
             'conducta' => 'Conducta con permiso indebido',
-            'gravedad' => SanctionRule::SEVERITY_BAJO,
-            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'gravedad' => ReglaSancion::GRAVEDAD_BAJA,
+            'tipo_medida' => ReglaSancion::MEDIDA_AMONESTACION,
             'dias_duracion' => null,
-            'permissions' => [$staffPermission->id],
-        ])->assertSessionHasErrors('permissions.0');
+            'permisos' => [$staffPermission->id],
+        ])->assertSessionHasErrors('permisos.0');
 
         $this->assertDatabaseMissing('reglas_sancion', ['conducta' => 'Conducta con permiso indebido']);
     }

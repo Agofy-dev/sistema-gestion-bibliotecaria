@@ -23,8 +23,8 @@ class LectorPermissionRuleTest extends TestCase
     private function validate(array $permissionIds): \Illuminate\Contracts\Validation\Validator
     {
         return Validator::make(
-            ['permissions' => $permissionIds],
-            ['permissions' => ['array'], 'permissions.*' => [new LectorPermissionRule]],
+            ['permisos' => $permissionIds],
+            ['permisos' => ['array'], 'permisos.*' => [new LectorPermissionRule]],
         );
     }
 
@@ -46,7 +46,7 @@ class LectorPermissionRuleTest extends TestCase
         $this->assertTrue($validator->fails());
         $this->assertSame(
             ['Solo pueden restringirse permisos de nivel Lector.'],
-            $validator->errors()->get('permissions.0')
+            $validator->errors()->get('permisos.0')
         );
     }
 

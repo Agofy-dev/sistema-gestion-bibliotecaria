@@ -14,7 +14,7 @@ use Tests\TestCase;
 /**
  * F5-T2 · Contrato de esquema de `reglas_sancion` y su pivote.
  */
-class SanctionRuleSchemaTest extends TestCase
+class ReglaSancionSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -82,7 +82,7 @@ class SanctionRuleSchemaTest extends TestCase
         $this->assertSame(0, DB::table('regla_sancion_permiso')->count());
     }
 
-    public function test_a_rule_without_permissions_is_valid(): void
+    public function test_una_regla_sin_permisos_es_valida(): void
     {
         $this->createRule();
 

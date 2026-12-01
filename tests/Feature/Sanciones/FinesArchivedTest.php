@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Sanctions;
+namespace Tests\Feature\Sanciones;
 
 use App\Models\Ejemplar;
 use App\Models\Rol;
@@ -64,18 +64,18 @@ class FinesArchivedTest extends TestCase
         $this->assertFileDoesNotExist(resource_path('views/fines'));
     }
 
-    public function test_the_new_sanctions_module_is_still_reachable(): void
+    public function test_el_modulo_de_sanciones_sigue_accesible(): void
     {
-        $this->actingAs($this->userWithRole('director'))->get('/sanctions')->assertOk();
-        $this->actingAs($this->userWithRole('director'))->get('/incidents')->assertOk();
+        $this->actingAs($this->userWithRole('director'))->get('/sanciones')->assertOk();
+        $this->actingAs($this->userWithRole('director'))->get('/incidencias')->assertOk();
     }
 
-    public function test_the_dashboard_links_to_the_new_sanctions_module(): void
+    public function test_el_inicio_enlaza_al_modulo_de_sanciones(): void
     {
         $this->actingAs($this->userWithRole('director'))->get('/inicio')
             ->assertOk()
             ->assertSee('Sanciones')
-            ->assertSee(route('sanctions.index'), false);
+            ->assertSee(route('sanciones.listar'), false);
     }
 
     public function test_a_ejemplar_still_works_without_the_legacy_fine_relation(): void

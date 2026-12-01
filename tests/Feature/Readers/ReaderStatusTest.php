@@ -6,12 +6,12 @@ namespace Tests\Feature\Readers;
 
 use App\Models\Libro;
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Permiso;
 use App\Models\Lectura;
 use App\Models\Rol;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
@@ -86,17 +86,17 @@ class ReaderStatusTest extends TestCase
         }
     }
 
-    public function test_a_reader_only_sees_their_own_sanctions_and_readings(): void
+    public function test_un_lector_solo_ve_sus_propias_sanciones_y_lecturas(): void
     {
         $reader = $this->userWithRole('lector');
         $other = $this->userWithRole('lector');
 
-        $incident = Incident::factory()->sanctioned()->create(['lector_id' => $reader->id]);
-        $sanction = Sanction::factory()->forIncident($incident)->create([
+        $incident = Incidencia::factory()->sancionada()->create(['lector_id' => $reader->id]);
+        $sanction = Sancion::factory()->paraIncidencia($incident)->create([
             'conducta_instantanea' => 'Deterioro del ejemplar asignado',
         ]);
         $permission = Permiso::query()->where('codigo', 'consultar_catalogo')->firstOrFail();
-        $sanction->permissions()->attach($permission->id);
+        $sanction->permisos()->attach($permission->id);
 
         $libro = Libro::factory()->create(['titulo' => 'Obra exclusiva del lector']);
         $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
@@ -105,8 +105,8 @@ class ReaderStatusTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ]);
 
-        $otherIncident = Incident::factory()->sanctioned()->create(['lector_id' => $other->id]);
-        Sanction::factory()->forIncident($otherIncident)->create([
+        $otherIncidencia = Incidencia::factory()->sancionada()->create(['lector_id' => $other->id]);
+        Sancion::factory()->paraIncidencia($otherIncidencia)->create([
             'conducta_instantanea' => 'Sanción que no debe aparecer',
         ]);
 
@@ -130,16 +130,16 @@ class ReaderStatusTest extends TestCase
     public function test_a_temporary_suspension_shows_its_expiry_and_restrictions(): void
     {
         $reader = $this->userWithRole('lector');
-        $incident = Incident::factory()->sanctioned()->create(['lector_id' => $reader->id]);
-        $sanction = Sanction::factory()->forIncident($incident)->create([
+        $incident = Incidencia::factory()->sancionada()->create(['lector_id' => $reader->id]);
+        $sanction = Sancion::factory()->paraIncidencia($incident)->create([
             'conducta_instantanea' => 'Conducta grave',
-            'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'medida_instantanea' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
             'vence_en' => now()->addDays(15),
             'dias_duracion_instantanea' => 15,
         ]);
 
         $permission = Permiso::query()->where('codigo', 'consultar_disponibilidad')->firstOrFail();
-        $sanction->permissions()->attach($permission->id);
+        $sanction->permisos()->attach($permission->id);
 
         $this->actingAs($reader)
             ->get('/my-status')

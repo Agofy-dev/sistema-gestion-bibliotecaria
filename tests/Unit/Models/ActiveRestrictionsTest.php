@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Permiso;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
-use App\Services\SanctionService;
+use App\Services\ServicioSanciones;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
 use Database\Seeders\RolSeeder;
@@ -37,16 +37,16 @@ class ActiveRestrictionsTest extends TestCase
         return Usuario::factory()->create();
     }
 
-    private function sanctionRestricting(Usuario $reader, string $permissionName): Sanction
+    private function sanctionRestricting(Usuario $reader, string $permissionName): Sancion
     {
         $permission = Permiso::query()->where('codigo', $permissionName)->firstOrFail();
-        $rule = SanctionRule::factory()->restricting($permission)->create();
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create();
 
-        $incident = Incident::factory()->pendingIncident()->create([
+        $incident = Incidencia::factory()->pendiente()->create([
             'lector_id' => $reader->id,
         ]);
 
-        return app(SanctionService::class)->apply($incident, $rule, Usuario::factory()->create());
+        return app(ServicioSanciones::class)->aplicar($incident, $rule, Usuario::factory()->create());
     }
 
     public function test_an_active_sanction_removes_the_permission_from_the_reader(): void
@@ -73,7 +73,7 @@ class ActiveRestrictionsTest extends TestCase
         $director = Usuario::factory()->create();
         $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
 
-        app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_LEVANTADA);
+        app(ServicioSanciones::class)->cerrar($sanction, $director, Sancion::ESTADO_LEVANTADA);
 
         $fresh = $reader->fresh();
 
@@ -87,7 +87,7 @@ class ActiveRestrictionsTest extends TestCase
         $director = Usuario::factory()->create();
         $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
 
-        app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_CUMPLIDA);
+        app(ServicioSanciones::class)->cerrar($sanction, $director, Sancion::ESTADO_CUMPLIDA);
 
         $this->assertSame([], $reader->fresh()->restriccionesActivas());
         $this->assertTrue($reader->fresh()->tienePermiso('leer_en_sala'));
@@ -99,12 +99,12 @@ class ActiveRestrictionsTest extends TestCase
         $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
 
         $sanction->update([
-            'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'medida_instantanea' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
             'dias_duracion_instantanea' => 30,
             'vence_en' => now()->subDay(),
         ]);
 
-        app(SanctionService::class)->expireOverdue();
+        app(ServicioSanciones::class)->expirarVencidas();
 
         $fresh = $reader->fresh();
 

@@ -11,11 +11,11 @@ use App\Models\ColeccionLibro;
 use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Donante;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
 use App\Models\Rol;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
@@ -66,9 +66,9 @@ class SmokeRoutesTest extends TestCase
 
         $donante = Donante::factory()->create();
         $donacion = Donacion::factory()->create(['donante_id' => $donante->id]);
-        $incident = Incident::factory()->create(['lector_id' => $reader->id]);
-        $rule = SanctionRule::factory()->create();
-        $sanction = Sanction::factory()->create([
+        $incident = Incidencia::factory()->create(['lector_id' => $reader->id]);
+        $rule = ReglaSancion::factory()->create();
+        $sanction = Sancion::factory()->create([
             'incidencia_id' => $incident->id,
             'regla_sancion_id' => $rule->id,
         ]);
@@ -129,14 +129,14 @@ class SmokeRoutesTest extends TestCase
             ['lecturas.listar', []],
             ['lecturas.crear', []],
             ['lecturas.mostrar', [$data['reading']]],
-            ['incidents.index', []],
-            ['incidents.create', []],
-            ['incidents.show', [$data['incident']]],
-            ['sanction-rules.index', []],
-            ['sanction-rules.create', []],
-            ['sanction-rules.edit', [$data['rule']]],
-            ['sanctions.index', []],
-            ['sanctions.show', [$data['sanction']]],
+            ['incidencias.listar', []],
+            ['incidencias.crear', []],
+            ['incidencias.mostrar', [$data['incident']]],
+            ['reglas-sancion.listar', []],
+            ['reglas-sancion.crear', []],
+            ['reglas-sancion.editar', [$data['rule']]],
+            ['sanciones.listar', []],
+            ['sanciones.mostrar', [$data['sanction']]],
             ['reports.index', []],
             ['history.index', []],
             ['usuarios.listar', []],

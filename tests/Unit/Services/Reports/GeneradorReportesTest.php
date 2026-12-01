@@ -7,9 +7,9 @@ namespace Tests\Unit\Services\Reports;
 use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Donante;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use App\Models\Usuario;
 use App\Services\Reports\FormateadorReporte;
 use App\Services\Reports\GeneradorReportes;
@@ -34,8 +34,8 @@ class GeneradorReportesTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ]);
         $donacion = Donacion::factory()->aceptada()->create();
-        $incident = Incident::factory()->sanctioned()->create(['lector_id' => $reader->id]);
-        $sanction = Sanction::factory()->forIncident($incident)->create();
+        $incident = Incidencia::factory()->sancionada()->create(['lector_id' => $reader->id]);
+        $sanction = Sancion::factory()->paraIncidencia($incident)->create();
 
         $generador = new GeneradorReportes;
 
@@ -141,16 +141,16 @@ class GeneradorReportesTest extends TestCase
         $reader = Usuario::factory()->create();
         $other = Usuario::factory()->create();
 
-        Sanction::factory()->create([
-            'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $reader->id])->id,
+        Sancion::factory()->create([
+            'incidencia_id' => Incidencia::factory()->sancionada()->create(['lector_id' => $reader->id])->id,
         ]);
-        Sanction::factory()->lifted()->create([
-            'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $other->id])->id,
+        Sancion::factory()->levantada()->create([
+            'incidencia_id' => Incidencia::factory()->sancionada()->create(['lector_id' => $other->id])->id,
         ]);
 
         $generador = new GeneradorReportes;
 
-        $vigentes = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['estado' => Sanction::STATUS_VIGENTE]);
+        $vigentes = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['estado' => Sancion::ESTADO_VIGENTE]);
         $this->assertCount(1, $vigentes['filas']);
         $this->assertSame($reader->nombre_completo, $vigentes['filas'][0]['lector']);
 

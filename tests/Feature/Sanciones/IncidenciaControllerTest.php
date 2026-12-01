@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Sanctions;
+namespace Tests\Feature\Sanciones;
 
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
 use Database\Seeders\RolSeeder;
-use Database\Seeders\SanctionRuleSeeder;
+use Database\Seeders\ReglaSancionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
  * F5-T5 · Incidencias: solo el Director registra y decide (RN-10, RN-11).
  */
-class IncidentControllerTest extends TestCase
+class IncidenciaControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -30,7 +30,7 @@ class IncidentControllerTest extends TestCase
         $this->seed(RolSeeder::class);
         $this->seed(PermisoSeeder::class);
         $this->seed(RolPermisoSeeder::class);
-        $this->seed(SanctionRuleSeeder::class);
+        $this->seed(ReglaSancionSeeder::class);
     }
 
     private function userWithRole(string $roleKey): Usuario
@@ -55,22 +55,22 @@ class IncidentControllerTest extends TestCase
 
     public function test_guests_are_redirected_to_login(): void
     {
-        $this->get('/incidents')->assertRedirect('/login');
-        $this->post('/incidents', [])->assertRedirect('/login');
+        $this->get('/incidencias')->assertRedirect('/login');
+        $this->post('/incidencias', [])->assertRedirect('/login');
     }
 
-    public function test_bibliotecario_and_lector_cannot_access_incidents(): void
+    public function test_bibliotecario_y_lector_no_acceden_a_incidencias(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
         $lector = $this->userWithRole('lector');
 
         foreach ([$librarian, $lector] as $user) {
-            $this->actingAs($user)->get('/incidents')->assertForbidden();
-            $this->actingAs($user)->get('/incidents/create')->assertForbidden();
-            $this->actingAs($user)->post('/incidents', $this->payload($lector))->assertForbidden();
+            $this->actingAs($user)->get('/incidencias')->assertForbidden();
+            $this->actingAs($user)->get('/incidencias/crear')->assertForbidden();
+            $this->actingAs($user)->post('/incidencias', $this->payload($lector))->assertForbidden();
         }
 
-        $this->assertSame(0, Incident::count());
+        $this->assertSame(0, Incidencia::count());
     }
 
     public function test_the_director_registers_an_incident_and_it_starts_pending(): void
@@ -78,22 +78,22 @@ class IncidentControllerTest extends TestCase
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
 
-        $response = $this->actingAs($director)->post('/incidents', $this->payload($reader));
+        $response = $this->actingAs($director)->post('/incidencias', $this->payload($reader));
 
-        $incident = Incident::firstOrFail();
+        $incident = Incidencia::firstOrFail();
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('incidents.show', $incident));
+            ->assertRedirect(route('incidencias.mostrar', $incident));
 
-        $this->assertSame(Incident::STATUS_PENDIENTE, $incident->estado);
+        $this->assertSame(Incidencia::ESTADO_PENDIENTE, $incident->estado);
         $this->assertSame($reader->id, $incident->lector_id);
         $this->assertSame($director->id, $incident->registrado_por_id);
-        $this->assertNull($incident->sanction);
+        $this->assertNull($incident->sancion);
         $this->assertSame(
             1,
             \DB::table('activity_log')
-                ->where('subject_type', Incident::class)
+                ->where('subject_type', Incidencia::class)
                 ->where('subject_id', $incident->id)
                 ->where('description', 'like', 'Incidencia registrada%')
                 ->count()
@@ -103,19 +103,19 @@ class IncidentControllerTest extends TestCase
     public function test_the_director_sees_the_index_create_and_show_views(): void
     {
         $director = $this->userWithRole('director');
-        $incident = Incident::factory()->create([
+        $incident = Incidencia::factory()->create([
             'registrado_por_id' => $director->id,
         ]);
 
-        $this->actingAs($director)->get('/incidents')
+        $this->actingAs($director)->get('/incidencias')
             ->assertOk()
             ->assertSee('Incidencias');
 
-        $this->actingAs($director)->get('/incidents/create')
+        $this->actingAs($director)->get('/incidencias/crear')
             ->assertOk()
             ->assertSee('Registrar incidencia');
 
-        $this->actingAs($director)->get(route('incidents.show', $incident))
+        $this->actingAs($director)->get(route('incidencias.mostrar', $incident))
             ->assertOk()
             ->assertSee('Detalle de la incidencia');
     }
@@ -123,30 +123,30 @@ class IncidentControllerTest extends TestCase
     public function test_closing_without_sanction_marks_the_incident_and_creates_nothing(): void
     {
         $director = $this->userWithRole('director');
-        $incident = Incident::factory()->pendingIncident()->create([
+        $incident = Incidencia::factory()->pendiente()->create([
             'registrado_por_id' => $director->id,
         ]);
 
         $this->actingAs($director)
-            ->patch(route('incidents.dismiss', $incident))
-            ->assertRedirect(route('incidents.show', $incident))
+            ->patch(route('incidencias.descartar', $incident))
+            ->assertRedirect(route('incidencias.mostrar', $incident))
             ->assertSessionHas('success');
 
-        $this->assertSame(Incident::STATUS_SIN_SANCION, $incident->fresh()->estado);
+        $this->assertSame(Incidencia::ESTADO_SIN_SANCION, $incident->fresh()->estado);
         $this->assertSame(0, \DB::table('sanciones')->count());
     }
 
     public function test_a_sanctioned_incident_cannot_be_dismissed(): void
     {
         $director = $this->userWithRole('director');
-        $incident = Incident::factory()->sanctioned()->create();
+        $incident = Incidencia::factory()->sancionada()->create();
 
         $this->actingAs($director)
-            ->patch(route('incidents.dismiss', $incident))
-            ->assertRedirect(route('incidents.show', $incident))
+            ->patch(route('incidencias.descartar', $incident))
+            ->assertRedirect(route('incidencias.mostrar', $incident))
             ->assertSessionHas('error');
 
-        $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->estado);
+        $this->assertSame(Incidencia::ESTADO_SANCIONADA, $incident->fresh()->estado);
     }
 
     public function test_an_incoherent_reading_and_copy_pair_is_rejected(): void
@@ -162,12 +162,12 @@ class IncidentControllerTest extends TestCase
             'registrado_por_id' => $director->id,
         ]);
 
-        $this->actingAs($director)->post('/incidents', $this->payload($reader, [
+        $this->actingAs($director)->post('/incidencias', $this->payload($reader, [
             'lectura_id' => $reading->id,
             'ejemplar_id' => $otherCopy->id,
         ]))->assertSessionHasErrors('ejemplar_id');
 
-        $this->assertSame(0, Incident::count());
+        $this->assertSame(0, Incidencia::count());
     }
 
     public function test_a_reading_from_another_reader_is_rejected(): void
@@ -183,12 +183,12 @@ class IncidentControllerTest extends TestCase
             'registrado_por_id' => $director->id,
         ]);
 
-        $this->actingAs($director)->post('/incidents', $this->payload($reader, [
+        $this->actingAs($director)->post('/incidencias', $this->payload($reader, [
             'lectura_id' => $reading->id,
             'ejemplar_id' => $ejemplar->id,
         ]))->assertSessionHasErrors('lectura_id');
 
-        $this->assertSame(0, Incident::count());
+        $this->assertSame(0, Incidencia::count());
     }
 
     public function test_the_reader_must_have_the_lector_role(): void
@@ -197,10 +197,10 @@ class IncidentControllerTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
 
         $this->actingAs($director)
-            ->post('/incidents', $this->payload($librarian))
+            ->post('/incidencias', $this->payload($librarian))
             ->assertSessionHasErrors('lector_id');
 
-        $this->assertSame(0, Incident::count());
+        $this->assertSame(0, Incidencia::count());
     }
 
     public function test_the_occurrence_cannot_be_in_the_future(): void
@@ -209,12 +209,12 @@ class IncidentControllerTest extends TestCase
         $reader = $this->userWithRole('lector');
 
         $this->actingAs($director)
-            ->post('/incidents', $this->payload($reader, [
+            ->post('/incidencias', $this->payload($reader, [
                 'ocurrida_en' => now()->addDay()->format('Y-m-d H:i:s'),
             ]))
             ->assertSessionHasErrors('ocurrida_en');
 
-        $this->assertSame(0, Incident::count());
+        $this->assertSame(0, Incidencia::count());
     }
 
     public function test_an_incident_without_reading_or_copy_is_accepted(): void
@@ -223,10 +223,10 @@ class IncidentControllerTest extends TestCase
         $reader = $this->userWithRole('lector');
 
         $this->actingAs($director)
-            ->post('/incidents', $this->payload($reader))
+            ->post('/incidencias', $this->payload($reader))
             ->assertSessionHasNoErrors();
 
-        $incident = Incident::firstOrFail();
+        $incident = Incidencia::firstOrFail();
         $this->assertNull($incident->lectura_id);
         $this->assertNull($incident->ejemplar_id);
     }

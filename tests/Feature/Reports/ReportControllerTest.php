@@ -6,10 +6,10 @@ namespace Tests\Feature\Reports;
 
 use App\Models\Ejemplar;
 use App\Models\Donacion;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
 use App\Models\Rol;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
@@ -132,8 +132,8 @@ class ReportControllerTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ]);
         Donacion::factory()->aceptada()->create();
-        Sanction::factory()->create([
-            'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $reader->id])->id,
+        Sancion::factory()->create([
+            'incidencia_id' => Incidencia::factory()->sancionada()->create(['lector_id' => $reader->id])->id,
         ]);
 
         $formats = [

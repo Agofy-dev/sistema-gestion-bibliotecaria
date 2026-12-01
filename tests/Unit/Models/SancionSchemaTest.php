@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F5-T3 · Contrato de esquema de `sanctions` y `sanction_permissions`.
+ * F5-T3 · Contrato de esquema de `sanciones` y `sancion_permiso`.
  */
-class SanctionSchemaTest extends TestCase
+class SancionSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -32,7 +32,7 @@ class SanctionSchemaTest extends TestCase
         ]);
     }
 
-    private function createIncidentId(?int $readerId = null): int
+    private function createIncidenciaId(?int $readerId = null): int
     {
         return DB::table('incidencias')->insertGetId([
             'lector_id' => $readerId ?? Usuario::factory()->create()->id,
@@ -51,10 +51,10 @@ class SanctionSchemaTest extends TestCase
     /**
      * @param array<string, mixed> $overrides
      */
-    private function createSanction(array $overrides = []): int
+    private function createSancion(array $overrides = []): int
     {
         return DB::table('sanciones')->insertGetId(array_merge([
-            'incidencia_id' => $this->createIncidentId(),
+            'incidencia_id' => $this->createIncidenciaId(),
             'regla_sancion_id' => $this->createRuleId(),
             'decidido_por_id' => Usuario::factory()->create()->id,
             'aplicada_en' => now(),
@@ -71,7 +71,7 @@ class SanctionSchemaTest extends TestCase
         ], $overrides));
     }
 
-    public function test_sanctions_table_has_the_expected_columns(): void
+    public function test_tabla_sanciones_tiene_las_columnas_esperadas(): void
     {
         $this->assertTrue(Schema::hasTable('sanciones'));
 
@@ -110,7 +110,7 @@ class SanctionSchemaTest extends TestCase
         $this->assertNotNull($primary);
         $this->assertSame(['sancion_id', 'permiso_id'], array_values($primary['columns']));
 
-        $sanctionId = $this->createSanction();
+        $sanctionId = $this->createSancion();
         $permissionId = Permiso::factory()->create(['codigo' => 'leer_en_sala'])->id;
 
         DB::table('sancion_permiso')->insert([
@@ -125,16 +125,16 @@ class SanctionSchemaTest extends TestCase
 
     public function test_a_second_sanction_for_the_same_incident_is_rejected(): void
     {
-        $incidentId = $this->createIncidentId();
+        $incidentId = $this->createIncidenciaId();
 
-        $this->createSanction([
+        $this->createSancion([
             'incidencia_id' => $incidentId,
             'estado' => 'VIGENTE',
         ]);
 
         $this->expectException(QueryException::class);
 
-        $this->createSanction([
+        $this->createSancion([
             'incidencia_id' => $incidentId,
             'estado' => 'VIGENTE',
         ]);
@@ -148,7 +148,7 @@ class SanctionSchemaTest extends TestCase
 
         $this->expectException(QueryException::class);
 
-        $this->createSanction([
+        $this->createSancion([
             'medida_instantanea' => 'AMONESTACION',
             'vence_en' => now()->addDays(30),
         ]);
@@ -162,7 +162,7 @@ class SanctionSchemaTest extends TestCase
 
         $this->expectException(QueryException::class);
 
-        $this->createSanction([
+        $this->createSancion([
             'estado' => 'LEVANTADA',
             'cerrada_en' => null,
             'cerrado_por_id' => null,
@@ -171,7 +171,7 @@ class SanctionSchemaTest extends TestCase
 
     public function test_a_manually_closed_sanction_with_the_seal_is_valid(): void
     {
-        $sanctionId = $this->createSanction([
+        $sanctionId = $this->createSancion([
             'estado' => 'CUMPLIDA',
             'cerrada_en' => now(),
             'cerrado_por_id' => Usuario::factory()->create()->id,
@@ -182,7 +182,7 @@ class SanctionSchemaTest extends TestCase
 
     public function test_an_expired_temporary_suspension_can_close_without_the_seal(): void
     {
-        $sanctionId = $this->createSanction([
+        $sanctionId = $this->createSancion([
             'estado' => 'CUMPLIDA',
             'medida_instantanea' => 'SUSPENSION_TEMPORAL',
             'dias_duracion_instantanea' => 30,

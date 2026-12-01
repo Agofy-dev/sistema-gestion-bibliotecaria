@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reports;
 
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
@@ -143,7 +143,7 @@ class HistoryControllerTest extends TestCase
             'lector_id' => $reader->id,
             'finalizada_en' => now()->subDay(),
         ]);
-        Incident::factory()->create(['lector_id' => $reader->id]);
+        Incidencia::factory()->create(['lector_id' => $reader->id]);
 
         $this->actingAs($director)
             ->get('/history?categoria=readings&usuario='.$reader->id)

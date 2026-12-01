@@ -8,12 +8,12 @@ use App\Models\Libro;
 use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Donante;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Inspeccion;
 use App\Models\Lectura;
 use App\Models\Rol;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -148,9 +148,9 @@ class PostgresIntegrityTest extends TestCase
         });
     }
 
-    public function test_incidents_status_rejects_unknown_values(): void
+    public function test_estado_de_incidencias_rechaza_valores_desconocidos(): void
     {
-        $incident = Incident::factory()->create();
+        $incident = Incidencia::factory()->create();
 
         $this->assertSqlState('23514', function () use ($incident): void {
             DB::table('incidencias')->where('id', $incident->id)->update(['estado' => 'ARCHIVADA']);
@@ -159,7 +159,7 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_sanction_rules_severity_rejects_unknown_values(): void
     {
-        $rule = SanctionRule::factory()->create();
+        $rule = ReglaSancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
             DB::table('reglas_sancion')->where('id', $rule->id)->update(['gravedad' => 'BAJX']);
@@ -168,7 +168,7 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_sanction_rules_measure_type_rejects_unknown_values(): void
     {
-        $rule = SanctionRule::factory()->create();
+        $rule = ReglaSancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
             DB::table('reglas_sancion')->where('id', $rule->id)->update(['tipo_medida' => 'EXPULSION']);
@@ -177,47 +177,47 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_sanction_rules_duration_only_exists_for_temporary_suspension(): void
     {
-        $rule = SanctionRule::factory()->create();
+        $rule = ReglaSancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
             DB::table('reglas_sancion')->where('id', $rule->id)->update(['dias_duracion' => 10]);
         });
     }
 
-    public function test_sanctions_status_rejects_unknown_values(): void
+    public function test_estado_de_sanciones_rechaza_valores_desconocidos(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
             DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => 'ARCHIVADA']);
         });
     }
 
-    public function test_sanctions_expiration_only_exists_for_temporary_suspension(): void
+    public function test_vence_en_solo_existe_para_suspension_temporal(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
             DB::table('sanciones')->where('id', $sanction->id)->update(['vence_en' => now()->addDays(10)]);
         });
     }
 
-    public function test_closed_sanctions_require_closure_metadata(): void
+    public function test_sanciones_cerradas_exigen_metadatos_de_cierre(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => Sanction::STATUS_CUMPLIDA]);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => Sancion::ESTADO_CUMPLIDA]);
         });
     }
 
     public function test_a_sanction_needs_a_unique_incident(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23505', function () use ($sanction): void {
-            Sanction::factory()
-                ->forIncident(Incident::query()->findOrFail($sanction->incidencia_id))
+            Sancion::factory()
+                ->paraIncidencia(Incidencia::query()->findOrFail($sanction->incidencia_id))
                 ->create();
         });
     }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Permiso;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
-use Database\Seeders\SanctionRuleSeeder;
+use Database\Seeders\ReglaSancionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -18,7 +18,7 @@ use Tests\TestCase;
 /**
  * F5-T4 · Modelos de sanciones, estados, relaciones y catálogo inicial.
  */
-class SanctionModelsTest extends TestCase
+class SancionTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -26,16 +26,16 @@ class SanctionModelsTest extends TestCase
     {
         $this->assertSame(
             ['PENDIENTE', 'SANCIONADA', 'SIN_SANCION'],
-            array_keys(Incident::statuses())
+            array_keys(Incidencia::estados())
         );
 
-        Incident::factory()->pendingIncident()->create();
-        Incident::factory()->sanctioned()->create();
-        Incident::factory()->withoutSanction()->create();
+        Incidencia::factory()->pendiente()->create();
+        Incidencia::factory()->sancionada()->create();
+        Incidencia::factory()->sinSancion()->create();
 
-        $this->assertSame(1, Incident::query()->pending()->count());
-        $this->assertSame(1, Incident::query()->sanctioned()->count());
-        $this->assertSame(1, Incident::query()->withoutSanction()->count());
+        $this->assertSame(1, Incidencia::query()->pendientes()->count());
+        $this->assertSame(1, Incidencia::query()->sancionadas()->count());
+        $this->assertSame(1, Incidencia::query()->sinSancion()->count());
     }
 
     public function test_incident_relations_are_resolved(): void
@@ -43,107 +43,107 @@ class SanctionModelsTest extends TestCase
         $reader = Usuario::factory()->create();
         $director = Usuario::factory()->create();
 
-        $incident = Incident::factory()->create([
+        $incident = Incidencia::factory()->create([
             'lector_id' => $reader->id,
             'registrado_por_id' => $director->id,
         ]);
 
-        $this->assertTrue($incident->reader->is($reader));
-        $this->assertTrue($incident->registeredBy->is($director));
-        $this->assertNull($incident->sanction);
-        $this->assertTrue($incident->isPending());
-        $this->assertSame('Pendiente', $incident->statusLabel());
+        $this->assertTrue($incident->lector->is($reader));
+        $this->assertTrue($incident->registradoPor->is($director));
+        $this->assertNull($incident->sancion);
+        $this->assertTrue($incident->estaPendiente());
+        $this->assertSame('Pendiente', $incident->etiquetaEstado());
     }
 
     public function test_sanction_rule_exposes_measures_severities_and_state(): void
     {
-        $this->assertSame(['BAJO', 'MEDIO', 'ALTO'], array_keys(SanctionRule::severities()));
+        $this->assertSame(['BAJO', 'MEDIO', 'ALTO'], array_keys(ReglaSancion::gravedades()));
         $this->assertSame(
             ['AMONESTACION', 'SUSPENSION_TEMPORAL', 'REPOSICION_EJEMPLAR', 'BLOQUEO_DEFINITIVO'],
-            array_keys(SanctionRule::measures())
+            array_keys(ReglaSancion::medidas())
         );
 
-        $active = SanctionRule::factory()->create();
-        $inactive = SanctionRule::factory()->inactive()->create();
+        $active = ReglaSancion::factory()->create();
+        $inactive = ReglaSancion::factory()->inactiva()->create();
 
-        $this->assertTrue($active->isActive());
-        $this->assertFalse($inactive->isActive());
-        $this->assertFalse($active->requiresDuration());
+        $this->assertTrue($active->estaActiva());
+        $this->assertFalse($inactive->estaActiva());
+        $this->assertFalse($active->requiereDuracion());
 
-        $suspension = SanctionRule::factory()->suspension(15)->create();
-        $this->assertTrue($suspension->requiresDuration());
+        $suspension = ReglaSancion::factory()->suspension(15)->create();
+        $this->assertTrue($suspension->requiereDuracion());
         $this->assertSame(15, $suspension->dias_duracion);
-        $this->assertSame(2, SanctionRule::query()->active()->count());
-        $this->assertSame('Suspensión temporal', $suspension->measureLabel());
+        $this->assertSame(2, ReglaSancion::query()->activas()->count());
+        $this->assertSame('Suspensión temporal', $suspension->etiquetaMedida());
     }
 
-    public function test_sanction_rule_restricts_only_the_permissions_attached(): void
+    public function test_regla_sancion_restringe_solo_los_permisos_asignados(): void
     {
         $permission = Permiso::factory()->create(['codigo' => 'leer_en_sala']);
-        $rule = SanctionRule::factory()->restricting($permission)->create();
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create();
 
-        $this->assertCount(1, $rule->fresh()->permissions);
-        $this->assertSame('leer_en_sala', $rule->fresh()->permissions->first()->codigo);
+        $this->assertCount(1, $rule->fresh()->permisos);
+        $this->assertSame('leer_en_sala', $rule->fresh()->permisos->first()->codigo);
     }
 
     public function test_sanction_exposes_status_relations_and_labels(): void
     {
-        $this->assertSame(['VIGENTE', 'LEVANTADA', 'CUMPLIDA'], array_keys(Sanction::statuses()));
+        $this->assertSame(['VIGENTE', 'LEVANTADA', 'CUMPLIDA'], array_keys(Sancion::estados()));
 
-        $rule = SanctionRule::factory()->suspension(30)->create();
-        $incident = Incident::factory()->sanctioned()->create();
+        $rule = ReglaSancion::factory()->suspension(30)->create();
+        $incident = Incidencia::factory()->sancionada()->create();
 
-        $sanction = Sanction::factory()
-            ->forIncident($incident)
-            ->fromRule($rule)
-            ->activeSanction()
+        $sanction = Sancion::factory()
+            ->paraIncidencia($incident)
+            ->desdeRegla($rule)
+            ->vigente()
             ->create();
 
-        $this->assertTrue($sanction->isActive());
-        $this->assertTrue($sanction->isTemporarySuspension());
-        $this->assertTrue($sanction->incident->is($incident));
-        $this->assertTrue($sanction->rule->is($rule));
-        $this->assertNotNull($sanction->decidedBy);
-        $this->assertNull($sanction->closedBy);
-        $this->assertSame('Vigente', $sanction->statusLabel());
+        $this->assertTrue($sanction->estaActiva());
+        $this->assertTrue($sanction->esSuspensionTemporal());
+        $this->assertTrue($sanction->incidencia->is($incident));
+        $this->assertTrue($sanction->reglaSancion->is($rule));
+        $this->assertNotNull($sanction->decididoPor);
+        $this->assertNull($sanction->cerradoPor);
+        $this->assertSame('Vigente', $sanction->etiquetaEstado());
         $this->assertSame(30, $sanction->dias_duracion_instantanea);
-        $this->assertSame(1, Sanction::query()->active()->count());
+        $this->assertSame(1, Sancion::query()->activas()->count());
     }
 
     public function test_a_closed_sanction_is_not_active_and_keeps_its_seal(): void
     {
         $director = Usuario::factory()->create();
 
-        $sanction = Sanction::factory()->closedSanction()->create([
+        $sanction = Sancion::factory()->cerrada()->create([
             'cerrado_por_id' => $director->id,
         ]);
 
-        $this->assertFalse($sanction->isActive());
+        $this->assertFalse($sanction->estaActiva());
         $this->assertNotNull($sanction->cerrada_en);
-        $this->assertTrue($sanction->closedBy->is($director));
-        $this->assertSame(0, Sanction::query()->active()->count());
+        $this->assertTrue($sanction->cerradoPor->is($director));
+        $this->assertSame(0, Sancion::query()->activas()->count());
     }
 
     public function test_the_sanction_rule_seeder_is_idempotent(): void
     {
         $this->seed(PermisoSeeder::class);
-        $this->seed(SanctionRuleSeeder::class);
+        $this->seed(ReglaSancionSeeder::class);
 
-        $rules = SanctionRule::query()->with('permissions')->get();
+        $rules = ReglaSancion::query()->with('permisos')->get();
         $this->assertCount(5, $rules);
 
-        $permissions = DB::table('regla_sancion_permiso')->count();
+        $permisos = DB::table('regla_sancion_permiso')->count();
 
-        $this->seed(SanctionRuleSeeder::class);
+        $this->seed(ReglaSancionSeeder::class);
 
-        $this->assertSame(5, SanctionRule::query()->count());
-        $this->assertSame($permissions, DB::table('regla_sancion_permiso')->count());
+        $this->assertSame(5, ReglaSancion::query()->count());
+        $this->assertSame($permisos, DB::table('regla_sancion_permiso')->count());
 
-        $suspension = SanctionRule::query()->where('conducta', 'Reincidencia en daños')->firstOrFail();
-        $this->assertSame(SanctionRule::MEASURE_SUSPENSION_TEMPORAL, $suspension->tipo_medida);
+        $suspension = ReglaSancion::query()->where('conducta', 'Reincidencia en daños')->firstOrFail();
+        $this->assertSame(ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL, $suspension->tipo_medida);
         $this->assertSame(30, $suspension->dias_duracion);
 
-        $blocking = SanctionRule::query()->where('conducta', 'Sustraer un ejemplar')->firstOrFail();
-        $this->assertCount(5, $blocking->permissions);
+        $blocking = ReglaSancion::query()->where('conducta', 'Sustraer un ejemplar')->firstOrFail();
+        $this->assertCount(5, $blocking->permisos);
     }
 }

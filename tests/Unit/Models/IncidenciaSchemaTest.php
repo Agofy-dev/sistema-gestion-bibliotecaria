@@ -14,12 +14,12 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F5-T1 · Contrato de esquema de `incidents`.
+ * F5-T1 · Contrato de esquema de `incidencias`.
  *
  * La coherencia entre lectura y ejemplar se exige en el motor mediante la FK
  * compuesta `(lectura_id, ejemplar_id)`; la incidencia sin lectura es válida.
  */
-class IncidentSchemaTest extends TestCase
+class IncidenciaSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -43,7 +43,7 @@ class IncidentSchemaTest extends TestCase
         ], $overrides);
     }
 
-    public function test_incidents_table_has_the_expected_columns(): void
+    public function test_tabla_incidencias_tiene_las_columnas_esperadas(): void
     {
         $this->assertTrue(Schema::hasTable('incidencias'));
 
