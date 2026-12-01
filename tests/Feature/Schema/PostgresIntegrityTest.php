@@ -9,8 +9,8 @@ use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Donante;
 use App\Models\Incident;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -141,7 +141,7 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_inspections_result_rejects_unknown_values(): void
     {
-        $inspection = Inspection::factory()->create();
+        $inspection = Inspeccion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($inspection): void {
             DB::table('inspecciones')->where('id', $inspection->id)->update(['resultado' => 'REGULAR']);
@@ -224,8 +224,8 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_reading_history_prevents_deletion(): void
     {
-        $reading = Reading::factory()->create();
-        Inspection::factory()->create(['lectura_id' => $reading->id]);
+        $reading = Lectura::factory()->create();
+        Inspeccion::factory()->create(['lectura_id' => $reading->id]);
 
         $this->assertSqlState('23503', function () use ($reading): void {
             DB::table('lecturas')->where('id', $reading->id)->delete();

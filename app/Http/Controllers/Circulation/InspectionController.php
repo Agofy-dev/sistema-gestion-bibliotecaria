@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Circulation;
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Circulation\CorrectInspectionRequest;
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use App\Models\Usuario;
 use App\Services\InspectionService;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ class InspectionController extends Controller
     {
     }
 
-    public function correct(CorrectInspectionRequest $request, Inspection $inspection): RedirectResponse
+    public function correct(CorrectInspectionRequest $request, Inspeccion $inspection): RedirectResponse
     {
         /** @var Usuario $actor */
         $actor = $request->user();

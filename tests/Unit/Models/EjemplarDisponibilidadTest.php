@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Ejemplar;
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use App\Models\Libro;
-use App\Models\Reading;
+use App\Models\Lectura;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -68,7 +68,7 @@ class EjemplarDisponibilidadTest extends TestCase
     public function test_ejemplar_con_lectura_activa_no_esta_disponible(): void
     {
         $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
-        Reading::factory()->forCopy($ejemplar)->create();
+        Lectura::factory()->paraEjemplar($ejemplar)->create();
 
         $this->assertTrue($ejemplar->tieneLecturaActiva());
         $this->assertTrue($ejemplar->fresh()->tieneLecturaActiva());
@@ -79,24 +79,24 @@ class EjemplarDisponibilidadTest extends TestCase
     public function test_lectura_finalizada_en_buenas_condiciones_mantiene_disponible_el_ejemplar(): void
     {
         $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
-        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
-        Inspection::factory()->create(['lectura_id' => $reading->id]);
+        $reading = Lectura::factory()->paraEjemplar($ejemplar)->finalizada()->create();
+        Inspeccion::factory()->create(['lectura_id' => $reading->id]);
 
         $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $ejemplar->condicion_fisica);
+        $this->assertSame(Inspeccion::RESULTADO_BUENAS_CONDICIONES, $ejemplar->condicion_fisica);
         $this->assertTrue($ejemplar->esta_disponible);
     }
 
     public function test_inspeccion_valida_con_danos_deja_no_disponible_el_ejemplar(): void
     {
         $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
-        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
-        Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
+        $reading = Lectura::factory()->paraEjemplar($ejemplar)->finalizada()->create();
+        Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
 
         $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $ejemplar->condicion_fisica);
+        $this->assertSame(Inspeccion::RESULTADO_CON_DANOS, $ejemplar->condicion_fisica);
         $this->assertFalse($ejemplar->esta_disponible);
         $this->assertSame([], Ejemplar::disponibles()->pluck('id')->all());
     }
@@ -104,35 +104,35 @@ class EjemplarDisponibilidadTest extends TestCase
     public function test_inspeccion_con_danos_corregida_deja_de_bloquear_la_disponibilidad(): void
     {
         $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
-        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
-        Inspection::factory()->correcting($original)->create([
-            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+        $reading = Lectura::factory()->paraEjemplar($ejemplar)->finalizada()->create();
+        $original = Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
+        Inspeccion::factory()->corrigiendo($original)->create([
+            'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
         ]);
 
         $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $ejemplar->condicion_fisica);
+        $this->assertSame(Inspeccion::RESULTADO_BUENAS_CONDICIONES, $ejemplar->condicion_fisica);
         $this->assertTrue($ejemplar->esta_disponible);
     }
 
     public function test_solo_la_ultima_inspeccion_valida_decide_la_condicion(): void
     {
         $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
-        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
+        $reading = Lectura::factory()->paraEjemplar($ejemplar)->finalizada()->create();
 
-        Inspection::factory()->create([
+        Inspeccion::factory()->create([
             'lectura_id' => $reading->id,
             'inspeccionada_en' => now()->subDay(),
         ]);
-        Inspection::factory()->withDamage()->create([
+        Inspeccion::factory()->conDanios()->create([
             'lectura_id' => $reading->id,
             'inspeccionada_en' => now(),
         ]);
 
         $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $ejemplar->condicion_fisica);
+        $this->assertSame(Inspeccion::RESULTADO_CON_DANOS, $ejemplar->condicion_fisica);
         $this->assertFalse($ejemplar->esta_disponible);
     }
 }

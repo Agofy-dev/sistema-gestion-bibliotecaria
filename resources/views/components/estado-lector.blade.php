@@ -107,7 +107,7 @@
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registeredBy?->nombre_completo ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registradoPor?->nombre_completo ?? '—' }}</dd>
                     </div>
                     @if ($ejemplar?->es_restringido)
                         <div class="flex items-end">

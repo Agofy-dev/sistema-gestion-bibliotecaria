@@ -7,7 +7,7 @@ namespace Tests\Feature\Sanctions;
 use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -67,7 +67,7 @@ class ReadingRestrictionTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('lector_id');
 
-        $this->assertSame(0, Reading::count());
+        $this->assertSame(0, Lectura::count());
     }
 
     public function test_the_reading_is_allowed_after_the_sanction_is_lifted(): void
@@ -86,7 +86,7 @@ class ReadingRestrictionTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame(1, Reading::count());
+        $this->assertSame(1, Lectura::count());
     }
 
     public function test_the_reading_is_allowed_after_the_sanction_expires(): void
@@ -110,7 +110,7 @@ class ReadingRestrictionTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame(1, Reading::count());
+        $this->assertSame(1, Lectura::count());
     }
 
     public function test_a_restriction_on_another_permission_does_not_block_reading(): void
@@ -127,7 +127,7 @@ class ReadingRestrictionTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame(1, Reading::count());
+        $this->assertSame(1, Lectura::count());
     }
 
     public function test_the_reading_form_marks_the_restricted_reader_and_blocks_the_option(): void

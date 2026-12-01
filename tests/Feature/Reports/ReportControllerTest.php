@@ -7,7 +7,7 @@ namespace Tests\Feature\Reports;
 use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\Usuario;
@@ -78,7 +78,7 @@ class ReportControllerTest extends TestCase
     public function test_the_director_downloads_a_pdf(): void
     {
         $director = $this->userWithRole('director');
-        Reading::factory()->finalized()->create();
+        Lectura::factory()->finalizada()->create();
 
         $response = $this->actingAs($director)->post('/reports/export', [
             'tipo' => 'readings',
@@ -101,7 +101,7 @@ class ReportControllerTest extends TestCase
     public function test_the_director_downloads_an_excel_file(): void
     {
         $director = $this->userWithRole('director');
-        Reading::factory()->finalized()->create();
+        Lectura::factory()->finalizada()->create();
 
         $response = $this->actingAs($director)->post('/reports/export', [
             'tipo' => 'readings',
@@ -127,7 +127,7 @@ class ReportControllerTest extends TestCase
         $reader = Usuario::factory()->create();
         $ejemplar = Ejemplar::factory()->create();
 
-        Reading::factory()->finalized()->create([
+        Lectura::factory()->finalizada()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ]);
@@ -170,7 +170,7 @@ class ReportControllerTest extends TestCase
     public function test_empty_filters_export_the_complete_report_and_log_the_export(): void
     {
         $director = $this->userWithRole('director');
-        Reading::factory()->count(3)->finalized()->create();
+        Lectura::factory()->count(3)->finalizada()->create();
 
         $response = $this->actingAs($director)->post('/reports/export', [
             'tipo' => 'readings',
@@ -240,11 +240,11 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
         $reader = Usuario::factory()->create();
 
-        Reading::factory()->finalized()->create([
+        Lectura::factory()->finalizada()->create([
             'lector_id' => $reader->id,
             'iniciada_en' => now()->subDays(2),
         ]);
-        Reading::factory()->finalized()->create([
+        Lectura::factory()->finalizada()->create([
             'iniciada_en' => now()->subDays(40),
         ]);
 

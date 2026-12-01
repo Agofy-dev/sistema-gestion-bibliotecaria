@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Readers;
 
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Sanction;
 use App\Models\Usuario;
 
@@ -42,15 +42,15 @@ final class ReaderStatusService
             ->limit(10)
             ->get();
 
-        $activeReading = Reading::query()
-            ->active()
-            ->with(['ejemplar.libro', 'registeredBy'])
+        $activeReading = Lectura::query()
+            ->activas()
+            ->with(['ejemplar.libro', 'registradoPor'])
             ->where('lector_id', $user->getKey())
             ->orderByDesc('iniciada_en')
             ->first();
 
-        $recentReadings = Reading::query()
-            ->finalized()
+        $recentReadings = Lectura::query()
+            ->finalizadas()
             ->with(['ejemplar.libro'])
             ->where('lector_id', $user->getKey())
             ->orderByDesc('finalizada_en')

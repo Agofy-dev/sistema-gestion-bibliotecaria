@@ -7,7 +7,7 @@ namespace Tests\Unit\Services;
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Ejemplar;
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use App\Services\ReadingService;
@@ -58,7 +58,7 @@ class ReadingServiceTest extends TestCase
             'finalizada_en' => null,
         ]);
         $this->assertNotNull($reading->iniciada_en);
-        $this->assertTrue($reading->isActive());
+        $this->assertTrue($reading->estaActiva());
     }
 
     public function test_a_reader_cannot_have_two_active_readings(): void
@@ -75,7 +75,7 @@ class ReadingServiceTest extends TestCase
             $this->assertSame('lector_id', $exception->campo);
         }
 
-        $this->assertSame(1, Reading::count());
+        $this->assertSame(1, Lectura::count());
     }
 
     public function test_a_copy_cannot_have_two_active_readings(): void
@@ -92,7 +92,7 @@ class ReadingServiceTest extends TestCase
             $this->assertSame('ejemplar_id', $exception->campo);
         }
 
-        $this->assertSame(1, Reading::count());
+        $this->assertSame(1, Lectura::count());
     }
 
     public function test_a_disabled_reader_is_rejected(): void
@@ -158,7 +158,7 @@ class ReadingServiceTest extends TestCase
 
         $this->assertSame($director->id, $reading->registrado_por_id);
         $this->assertDatabaseHas('activity_log', [
-            'subject_type' => Reading::class,
+            'subject_type' => Lectura::class,
             'subject_id' => $reading->id,
             'causer_id' => $director->id,
         ]);
@@ -173,7 +173,7 @@ class ReadingServiceTest extends TestCase
         );
 
         $this->assertDatabaseMissing('activity_log', [
-            'subject_type' => Reading::class,
+            'subject_type' => Lectura::class,
             'subject_id' => $reading->id,
         ]);
     }

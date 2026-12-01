@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Schema;
 
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -29,8 +29,8 @@ class ValidInspectionsViewTest extends TestCase
 
     public function test_the_view_hides_corrected_inspections(): void
     {
-        $original = Inspection::factory()->create();
-        $correction = Inspection::factory()->correcting($original)->create();
+        $original = Inspeccion::factory()->create();
+        $correction = Inspeccion::factory()->corrigiendo($original)->create();
 
         $validIds = DB::table('v_inspecciones_validas')->pluck('id')->all();
 
@@ -41,7 +41,7 @@ class ValidInspectionsViewTest extends TestCase
 
     public function test_the_view_exposes_the_inspection_columns(): void
     {
-        $inspection = Inspection::factory()->create();
+        $inspection = Inspeccion::factory()->create();
 
         $row = DB::table('v_inspecciones_validas')->where('id', $inspection->id)->first();
 

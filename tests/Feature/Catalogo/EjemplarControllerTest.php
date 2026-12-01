@@ -5,7 +5,7 @@ namespace Tests\Feature\Catalogo;
 use App\Models\Donacion;
 use App\Models\Ejemplar;
 use App\Models\Libro;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -259,7 +259,7 @@ class EjemplarControllerTest extends TestCase
     public function test_actualizar_devuelve_422_si_el_ejemplar_tiene_lectura_activa(): void
     {
         $ejemplar = Ejemplar::factory()->create();
-        Reading::factory()->forCopy($ejemplar)->create();
+        Lectura::factory()->paraEjemplar($ejemplar)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -274,7 +274,7 @@ class EjemplarControllerTest extends TestCase
     public function test_eliminar_devuelve_422_si_el_ejemplar_tiene_lectura_activa(): void
     {
         $ejemplar = Ejemplar::factory()->create();
-        Reading::factory()->forCopy($ejemplar)->create();
+        Lectura::factory()->paraEjemplar($ejemplar)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -287,7 +287,7 @@ class EjemplarControllerTest extends TestCase
     public function test_actualizar_permitido_si_la_lectura_esta_finalizada(): void
     {
         $ejemplar = Ejemplar::factory()->create();
-        Reading::factory()->forCopy($ejemplar)->finalized()->create();
+        Lectura::factory()->paraEjemplar($ejemplar)->finalizada()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)

@@ -25,29 +25,29 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $resultado
  * @property string|null $observaciones
  * @property int|null $corrige_inspeccion_id
- * @property-read Reading $reading
- * @property-read Usuario $inspectedBy
- * @property-read Inspection|null $corrects
- * @property-read Inspection|null $correction
+ * @property-read Lectura $lectura
+ * @property-read Usuario $inspeccionadoPor
+ * @property-read Inspeccion|null $corrige
+ * @property-read Inspeccion|null $correcciones
  *
- * @method static Builder<Inspection> valid()
- * @method static Builder<Inspection> originals()
+ * @method static Builder<Inspeccion> validas()
+ * @method static Builder<Inspeccion> originales()
  */
-class Inspection extends Model
+class Inspeccion extends Model
 {
     use HasFactory;
 
     protected $table = 'inspecciones';
 
-    public const RESULT_BUENAS_CONDICIONES = 'BUENAS_CONDICIONES';
-    public const RESULT_CON_DANOS = 'CON_DAÑOS';
+    public const RESULTADO_BUENAS_CONDICIONES = 'BUENAS_CONDICIONES';
+    public const RESULTADO_CON_DANOS = 'CON_DAÑOS';
 
     /**
      * @var array<string, string>
      */
-    public const RESULTS = [
-        self::RESULT_BUENAS_CONDICIONES => 'Buenas condiciones',
-        self::RESULT_CON_DANOS => 'Con daños',
+    public const RESULTADOS = [
+        self::RESULTADO_BUENAS_CONDICIONES => 'Buenas condiciones',
+        self::RESULTADO_CON_DANOS => 'Con daños',
     ];
 
     protected $fillable = [
@@ -66,12 +66,12 @@ class Inspection extends Model
         ];
     }
 
-    public function reading(): BelongsTo
+    public function lectura(): BelongsTo
     {
-        return $this->belongsTo(Reading::class, 'lectura_id');
+        return $this->belongsTo(Lectura::class, 'lectura_id');
     }
 
-    public function inspectedBy(): BelongsTo
+    public function inspeccionadoPor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'inspeccionado_por_id')->withTrashed();
     }
@@ -79,15 +79,18 @@ class Inspection extends Model
     /**
      * Inspección original que esta corrige.
      */
-    public function corrects(): BelongsTo
+    public function corrige(): BelongsTo
     {
         return $this->belongsTo(self::class, 'corrige_inspeccion_id');
     }
 
     /**
      * Corrección aplicada a esta inspección (si existe).
+     *
+     * El esquema impone una única corrección por original, por eso la relación
+     * devuelve un solo registro.
      */
-    public function correction(): HasOne
+    public function correcciones(): HasOne
     {
         return $this->hasOne(self::class, 'corrige_inspeccion_id');
     }
@@ -95,45 +98,45 @@ class Inspection extends Model
     /**
      * Inspecciones que ninguna otra corrige.
      *
-     * @param Builder<Inspection> $query
-     * @return Builder<Inspection>
+     * @param Builder<Inspeccion> $query
+     * @return Builder<Inspeccion>
      */
-    public function scopeValid(Builder $query): Builder
+    public function scopeValidas(Builder $query): Builder
     {
-        return $query->whereDoesntHave('correction');
+        return $query->whereDoesntHave('correcciones');
     }
 
     /**
      * Inspecciones originales (no son corrección de otra).
      *
-     * @param Builder<Inspection> $query
-     * @return Builder<Inspection>
+     * @param Builder<Inspeccion> $query
+     * @return Builder<Inspeccion>
      */
-    public function scopeOriginals(Builder $query): Builder
+    public function scopeOriginales(Builder $query): Builder
     {
         return $query->whereNull('corrige_inspeccion_id');
     }
 
-    public function isCorrection(): bool
+    public function esCorreccion(): bool
     {
         return $this->corrige_inspeccion_id !== null;
     }
 
-    public function isValid(): bool
+    public function esValida(): bool
     {
-        return ! $this->correction()->exists();
+        return ! $this->correcciones()->exists();
     }
 
-    public function resultLabel(): string
+    public function etiquetaResultado(): string
     {
-        return self::RESULTS[$this->resultado] ?? $this->resultado;
+        return self::RESULTADOS[$this->resultado] ?? $this->resultado;
     }
 
     /**
      * @return array<string, string>
      */
-    public static function results(): array
+    public static function resultados(): array
     {
-        return self::RESULTS;
+        return self::RESULTADOS;
     }
 }

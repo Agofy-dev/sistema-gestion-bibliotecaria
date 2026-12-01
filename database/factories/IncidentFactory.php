@@ -6,7 +6,7 @@ namespace Database\Factories;
 
 use App\Models\Ejemplar;
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -53,7 +53,7 @@ class IncidentFactory extends Factory
         ]);
     }
 
-    public function forReading(Reading $reading): static
+    public function forReading(Lectura $reading): static
     {
         return $this->state(fn (array $attributes): array => [
             'lector_id' => $reading->lector_id,

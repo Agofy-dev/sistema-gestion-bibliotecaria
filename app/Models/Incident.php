@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $estado
  * @property-read Usuario $reader
  * @property-read Usuario $registeredBy
- * @property-read Reading|null $reading
+ * @property-read Lectura|null $lectura
  * @property-read Ejemplar|null $ejemplar
  * @property-read Sanction|null $sanction
  *
@@ -83,9 +83,9 @@ class Incident extends Model
         return $this->belongsTo(Usuario::class, 'registrado_por_id')->withTrashed();
     }
 
-    public function reading(): BelongsTo
+    public function lectura(): BelongsTo
     {
-        return $this->belongsTo(Reading::class, 'lectura_id');
+        return $this->belongsTo(Lectura::class, 'lectura_id');
     }
 
     public function ejemplar(): BelongsTo

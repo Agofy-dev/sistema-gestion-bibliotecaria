@@ -8,7 +8,7 @@ use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Donante;
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Sanction;
 use App\Models\Usuario;
 use App\Services\Reports\FormateadorReporte;
@@ -29,7 +29,7 @@ class GeneradorReportesTest extends TestCase
     {
         $reader = Usuario::factory()->create();
         $ejemplar = Ejemplar::factory()->create();
-        $reading = Reading::factory()->finalized()->create([
+        $reading = Lectura::factory()->finalizada()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ]);
@@ -63,8 +63,8 @@ class GeneradorReportesTest extends TestCase
 
     public function test_filtra_lecturas_por_estado_y_rango_de_fechas(): void
     {
-        $active = Reading::factory()->create(['iniciada_en' => now()]);
-        Reading::factory()->finalized()->create(['iniciada_en' => now()->subMonth()]);
+        $active = Lectura::factory()->create(['iniciada_en' => now()]);
+        Lectura::factory()->finalizada()->create(['iniciada_en' => now()->subMonth()]);
 
         $generador = new GeneradorReportes;
 
@@ -89,7 +89,7 @@ class GeneradorReportesTest extends TestCase
         $occupied = Ejemplar::factory()->create();
         $lost = Ejemplar::factory()->perdido()->create();
 
-        Reading::factory()->create(['ejemplar_id' => $occupied->id]);
+        Lectura::factory()->create(['ejemplar_id' => $occupied->id]);
 
         // El número de consultas no depende de la cantidad de ejemplares:
         // disponibilidad y última inspección viajan como subconsultas.

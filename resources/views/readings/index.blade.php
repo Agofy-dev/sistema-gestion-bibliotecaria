@@ -108,12 +108,12 @@
                             <tbody class="divide-y divide-line bg-parchment">
                                 @foreach ($readings as $reading)
                                     @php
-                                        $inspection = $reading->validInspection();
+                                        $inspection = $reading->inspeccionValida();
                                     @endphp
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $reading->reader?->nombre_completo ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $reading->reader?->cedula ?? '—' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $reading->lector?->nombre_completo ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $reading->lector?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-semibold text-ink">{{ $reading->ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}</div>
@@ -131,14 +131,14 @@
                                             {{ $reading->finalizada_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-6 py-4">
-                                            @if ($reading->isActive())
+                                            @if ($reading->estaActiva())
                                                 <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
                                             @else
                                                 <div class="space-y-1">
                                                     <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
                                                     @if ($inspection)
-                                                        <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
-                                                            {{ $inspection->resultLabel() }}
+                                                        <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : 'success'">
+                                                            {{ $inspection->etiquetaResultado() }}
                                                         </x-etiqueta-estado>
                                                     @endif
                                                 </div>
@@ -146,8 +146,8 @@
                                         </td>
                                         <td class="px-6 py-4 text-right">
                                             <div class="flex flex-wrap items-center justify-end gap-2">
-                                                @if ($reading->reader !== null)
-                                                    <x-enlace-accion :href="route('readers.status', $reading->reader)">Estado</x-enlace-accion>
+                                                @if ($reading->lector !== null)
+                                                    <x-enlace-accion :href="route('readers.status', $reading->lector)">Estado</x-enlace-accion>
                                                 @endif
                                                 <x-enlace-accion :href="route('readings.show', $reading)">Ver</x-enlace-accion>
                                             </div>

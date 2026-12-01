@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Ejemplar;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,23 +17,23 @@ class ReadingTest extends TestCase
 
     public function test_active_scope_returns_only_readings_without_finalized_at(): void
     {
-        $active = Reading::factory()->create();
-        $finalized = Reading::factory()->finalized()->create();
+        $active = Lectura::factory()->create();
+        $finalized = Lectura::factory()->finalizada()->create();
 
-        $ids = Reading::active()->pluck('id')->all();
+        $ids = Lectura::activas()->pluck('id')->all();
 
         $this->assertContains($active->id, $ids);
         $this->assertNotContains($finalized->id, $ids);
-        $this->assertTrue($active->isActive());
-        $this->assertFalse($finalized->isActive());
+        $this->assertTrue($active->estaActiva());
+        $this->assertFalse($finalized->estaActiva());
     }
 
     public function test_finalized_scope_returns_only_closed_readings(): void
     {
-        Reading::factory()->create();
-        $finalized = Reading::factory()->finalized()->create();
+        Lectura::factory()->create();
+        $finalized = Lectura::factory()->finalizada()->create();
 
-        $ids = Reading::finalized()->pluck('id')->all();
+        $ids = Lectura::finalizadas()->pluck('id')->all();
 
         $this->assertSame([$finalized->id], $ids);
     }
@@ -44,27 +44,27 @@ class ReadingTest extends TestCase
         $librarian = Usuario::factory()->create();
         $ejemplar = Ejemplar::factory()->create();
 
-        $reading = Reading::factory()
-            ->forReader($reader)
-            ->forCopy($ejemplar)
+        $reading = Lectura::factory()
+            ->paraLector($reader)
+            ->paraEjemplar($ejemplar)
             ->create(['registrado_por_id' => $librarian->id]);
 
-        $this->assertTrue($reading->reader->is($reader));
-        $this->assertTrue($reading->registeredBy->is($librarian));
+        $this->assertTrue($reading->lector->is($reader));
+        $this->assertTrue($reading->registradoPor->is($librarian));
         $this->assertTrue($reading->ejemplar->is($ejemplar));
-        $this->assertCount(0, $reading->inspections);
+        $this->assertCount(0, $reading->inspecciones);
     }
 
     public function test_valid_inspection_ignores_corrected_ones(): void
     {
-        $reading = Reading::factory()->finalized()->create();
+        $reading = Lectura::factory()->finalizada()->create();
 
-        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
-        $correction = Inspection::factory()
-            ->correcting($original)
-            ->create(['resultado' => Inspection::RESULT_BUENAS_CONDICIONES]);
+        $original = Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
+        $correction = Inspeccion::factory()
+            ->corrigiendo($original)
+            ->create(['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES]);
 
-        $valid = $reading->validInspection();
+        $valid = $reading->inspeccionValida();
 
         $this->assertNotNull($valid);
         $this->assertTrue($valid->is($correction));

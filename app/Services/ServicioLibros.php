@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Ejemplar;
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use App\Models\Libro;
-use App\Models\Reading;
+use App\Models\Lectura;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -114,13 +114,13 @@ class ServicioLibros
      */
     public function ejemplaresConDisponibilidad(Libro $libro): Collection
     {
-        $activeReading = Reading::query()
+        $activeReading = Lectura::query()
             ->select('id')
             ->whereColumn('lecturas.ejemplar_id', 'ejemplares.id')
             ->whereNull('finalizada_en')
             ->limit(1);
 
-        $lastInspection = Inspection::query()
+        $lastInspection = Inspeccion::query()
             ->from('inspecciones as i')
             ->select('i.resultado')
             ->join('lecturas as r', 'r.id', '=', 'i.lectura_id')

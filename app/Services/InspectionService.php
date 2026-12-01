@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
 
@@ -23,33 +23,33 @@ class InspectionService
     /**
      * @throws ExcepcionReglaNegocio si la lectura ya está finalizada o el resultado no es válido
      */
-    public function inspect(Reading $reading, Usuario $inspector, string $result, ?string $observaciones): Inspection
+    public function inspect(Lectura $reading, Usuario $inspector, string $result, ?string $observaciones): Inspeccion
     {
         $this->assertValidResult($result);
         $this->assertDirectorForRestricted($reading, $inspector);
 
-        if (! $reading->isActive()) {
+        if (! $reading->estaActiva()) {
             throw new ExcepcionReglaNegocio(
                 'resultado',
                 'La lectura ya fue finalizada; registre una corrección sobre la inspección vigente.'
             );
         }
 
-        return DB::transaction(function () use ($reading, $inspector, $result, $observaciones): Inspection {
-            /** @var Reading|null $locked */
-            $locked = Reading::query()
+        return DB::transaction(function () use ($reading, $inspector, $result, $observaciones): Inspeccion {
+            /** @var Lectura|null $locked */
+            $locked = Lectura::query()
                 ->whereKey($reading->getKey())
                 ->lockForUpdate()
                 ->first();
 
-            if ($locked === null || ! $locked->isActive()) {
+            if ($locked === null || ! $locked->estaActiva()) {
                 throw new ExcepcionReglaNegocio(
                     'resultado',
                     'La lectura ya fue finalizada por otra operación.'
                 );
             }
 
-            if ($locked->inspections()->exists()) {
+            if ($locked->inspecciones()->exists()) {
                 throw new ExcepcionReglaNegocio(
                     'resultado',
                     'La lectura ya tiene una inspección registrada.'
@@ -58,7 +58,7 @@ class InspectionService
 
             $inspectedAt = now();
 
-            $inspection = Inspection::create([
+            $inspection = Inspeccion::create([
                 'lectura_id' => $locked->id,
                 'inspeccionado_por_id' => $inspector->id,
                 'inspeccionada_en' => $inspectedAt,
@@ -89,24 +89,24 @@ class InspectionService
      *
      * @throws ExcepcionReglaNegocio si la original ya fue corregida, es una corrección o la lectura no está finalizada
      */
-    public function correct(Inspection $original, Usuario $inspector, string $result, ?string $observaciones): Inspection
+    public function correct(Inspeccion $original, Usuario $inspector, string $result, ?string $observaciones): Inspeccion
     {
         $this->assertValidResult($result);
 
-        if ($original->isCorrection()) {
+        if ($original->esCorreccion()) {
             throw new ExcepcionReglaNegocio(
                 'resultado',
                 'Una corrección no puede corregirse; corrija la inspección original.'
             );
         }
 
-        $reading = $original->reading;
+        $reading = $original->lectura;
 
         if ($reading === null) {
             throw new ExcepcionReglaNegocio('resultado', 'La inspección no tiene una lectura asociada.');
         }
 
-        if ($reading->isActive()) {
+        if ($reading->estaActiva()) {
             throw new ExcepcionReglaNegocio(
                 'resultado',
                 'La lectura aún está activa; use la finalización con inspección.'
@@ -115,9 +115,9 @@ class InspectionService
 
         $this->assertDirectorForRestricted($reading, $inspector);
 
-        return DB::transaction(function () use ($original, $inspector, $result, $observaciones, $reading): Inspection {
-            /** @var Inspection|null $lockedOriginal */
-            $lockedOriginal = Inspection::query()
+        return DB::transaction(function () use ($original, $inspector, $result, $observaciones, $reading): Inspeccion {
+            /** @var Inspeccion|null $lockedOriginal */
+            $lockedOriginal = Inspeccion::query()
                 ->whereKey($original->getKey())
                 ->lockForUpdate()
                 ->first();
@@ -133,14 +133,14 @@ class InspectionService
                 );
             }
 
-            if ($lockedOriginal->correction()->exists()) {
+            if ($lockedOriginal->correcciones()->exists()) {
                 throw new ExcepcionReglaNegocio(
                     'resultado',
                     'Esta inspección ya fue corregida; cada original admite una sola corrección.'
                 );
             }
 
-            $correction = Inspection::create([
+            $correction = Inspeccion::create([
                 'lectura_id' => $lockedOriginal->lectura_id,
                 'inspeccionado_por_id' => $inspector->id,
                 'inspeccionada_en' => now(),
@@ -166,7 +166,7 @@ class InspectionService
 
     private function assertValidResult(string $result): void
     {
-        if (! array_key_exists($result, Inspection::RESULTS)) {
+        if (! array_key_exists($result, Inspeccion::RESULTADOS)) {
             throw new ExcepcionReglaNegocio(
                 'resultado',
                 'El resultado de la inspección debe ser BUENAS_CONDICIONES o CON_DAÑOS.'
@@ -174,7 +174,7 @@ class InspectionService
         }
     }
 
-    private function assertDirectorForRestricted(Reading $reading, Usuario $inspector): void
+    private function assertDirectorForRestricted(Lectura $reading, Usuario $inspector): void
     {
         $ejemplar = $reading->ejemplar;
 

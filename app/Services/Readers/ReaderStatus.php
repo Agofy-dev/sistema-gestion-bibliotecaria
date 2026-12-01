@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Readers;
 
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Sanction;
 use App\Models\Usuario;
 use Illuminate\Support\Collection;
@@ -20,14 +20,14 @@ final class ReaderStatus
     /**
      * @param  Collection<int, Sanction>  $activeSanctions
      * @param  Collection<int, Sanction>  $sanctionHistory
-     * @param  Collection<int, Reading>  $recentReadings
+     * @param  Collection<int, Lectura>  $recentReadings
      * @param  Collection<int, Permiso>  $restrictions
      */
     public function __construct(
         public readonly Usuario $user,
         public readonly Collection $activeSanctions,
         public readonly Collection $sanctionHistory,
-        public readonly ?Reading $activeReading,
+        public readonly ?Lectura $activeReading,
         public readonly Collection $recentReadings,
         public readonly Collection $restrictions,
     ) {}

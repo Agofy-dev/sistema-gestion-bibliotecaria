@@ -8,7 +8,7 @@ use App\Models\Libro;
 use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -100,7 +100,7 @@ class ReaderStatusTest extends TestCase
 
         $libro = Libro::factory()->create(['titulo' => 'Obra exclusiva del lector']);
         $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
-        Reading::factory()->create([
+        Lectura::factory()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ]);
@@ -156,7 +156,7 @@ class ReaderStatusTest extends TestCase
         foreach (range(1, 6) as $index) {
             $libro = Libro::factory()->create(['titulo' => 'Obra histórica '.$index]);
             $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
-            Reading::factory()->finalized()->create([
+            Lectura::factory()->finalizada()->create([
                 'lector_id' => $reader->id,
                 'ejemplar_id' => $ejemplar->id,
                 'finalizada_en' => now()->subDays($index),

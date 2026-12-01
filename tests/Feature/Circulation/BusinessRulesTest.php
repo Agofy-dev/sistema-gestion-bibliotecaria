@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Circulation;
 
 use App\Models\Ejemplar;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -58,7 +58,7 @@ class BusinessRulesTest extends TestCase
             'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertSessionHasErrors('lector_id');
 
-        $this->assertSame(1, Reading::active()->count());
+        $this->assertSame(1, Lectura::activas()->count());
     }
 
     public function test_rn02_a_copy_cannot_be_in_two_active_readings(): void
@@ -76,15 +76,15 @@ class BusinessRulesTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('ejemplar_id');
 
-        $this->assertSame(1, Reading::active()->count());
+        $this->assertSame(1, Lectura::activas()->count());
     }
 
     public function test_rn02_the_database_also_rejects_a_second_active_reading(): void
     {
         $reader = Usuario::factory()->create();
-        $first = Reading::factory()
-            ->forReader($reader)
-            ->forCopy(Ejemplar::factory()->create())
+        $first = Lectura::factory()
+            ->paraLector($reader)
+            ->paraEjemplar(Ejemplar::factory()->create())
             ->create();
 
         $this->expectException(\Illuminate\Database\QueryException::class);
@@ -113,21 +113,21 @@ class BusinessRulesTest extends TestCase
         ])->assertRedirect();
 
         $this->actingAs($librarian)->get('/readings')->assertOk();
-        $this->assertSame(1, Reading::active()->count());
+        $this->assertSame(1, Lectura::activas()->count());
     }
 
     public function test_rn03_an_active_reading_never_expires_with_time(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
 
-        $reading = Reading::factory()->create([
+        $reading = Lectura::factory()->create([
             'iniciada_en' => now()->subYear(),
         ]);
 
         $this->travel(2)->years();
 
-        $this->assertTrue($reading->fresh()->isActive());
-        $this->assertSame(1, Reading::active()->count());
+        $this->assertTrue($reading->fresh()->estaActiva());
+        $this->assertSame(1, Lectura::activas()->count());
         $this->assertNull($reading->fresh()->finalizada_en);
 
         $this->actingAs($librarian)
@@ -139,18 +139,18 @@ class BusinessRulesTest extends TestCase
     public function test_rn04_finalizing_creates_the_inspection_and_seals_the_reading(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->create();
+        $reading = Lectura::factory()->create();
 
         $this->actingAs($librarian)->patch("/readings/{$reading->id}/finalize", [
-            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+            'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
             'observaciones' => 'Sin novedades.',
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $reading->refresh();
 
-        $this->assertFalse($reading->isActive());
+        $this->assertFalse($reading->estaActiva());
         $this->assertNotNull($reading->finalizada_en);
-        $this->assertSame(1, $reading->inspections()->count());
+        $this->assertSame(1, $reading->inspecciones()->count());
     }
 
     public function test_rn04_there_is_no_return_endpoint_without_inspection(): void
@@ -159,14 +159,14 @@ class BusinessRulesTest extends TestCase
         $this->assertFalse(Route::has('readings.return'));
 
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->create();
+        $reading = Lectura::factory()->create();
 
         $this->actingAs($librarian)
             ->patch("/readings/{$reading->id}/finalize", ['resultado' => ''])
             ->assertSessionHasErrors('resultado');
 
-        $this->assertTrue($reading->refresh()->isActive());
-        $this->assertSame(0, $reading->inspections()->count());
+        $this->assertTrue($reading->refresh()->estaActiva());
+        $this->assertSame(0, $reading->inspecciones()->count());
     }
 
     public function test_rn05_restricted_copies_are_explicitly_flagged_in_inventory(): void
@@ -203,14 +203,14 @@ class BusinessRulesTest extends TestCase
             'ejemplar_id' => $restricted->id,
         ])->assertSessionHasNoErrors()->assertRedirect();
 
-        $reading = Reading::firstOrFail();
+        $reading = Lectura::firstOrFail();
 
         $this->actingAs($librarian)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
             ->assertForbidden();
 
         $this->actingAs($director)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
     }
@@ -227,7 +227,7 @@ class BusinessRulesTest extends TestCase
         ])->assertRedirect();
 
         $this->assertDatabaseHas('activity_log', [
-            'subject_type' => Reading::class,
+            'subject_type' => Lectura::class,
             'causer_id' => $director->id,
         ]);
     }
@@ -235,43 +235,43 @@ class BusinessRulesTest extends TestCase
     public function test_rn04_corrections_are_unique_and_belong_to_the_same_reading(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
+        $reading = Lectura::factory()->finalizada()->create();
+        $original = Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
 
         $this->actingAs($librarian)
             ->patch("/inspections/{$original->id}/correct", [
-                'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+                'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
                 'observaciones' => 'Daño superficial.',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $correction = Inspection::whereNotNull('corrige_inspeccion_id')->firstOrFail();
+        $correction = Inspeccion::whereNotNull('corrige_inspeccion_id')->firstOrFail();
         $this->assertSame($reading->id, $correction->lectura_id);
 
         $this->actingAs($librarian)
             ->patch("/inspections/{$original->id}/correct", [
-                'resultado' => Inspection::RESULT_CON_DANOS,
+                'resultado' => Inspeccion::RESULTADO_CON_DANOS,
             ])
             ->assertSessionHasErrors('resultado');
 
-        $this->assertSame(2, Inspection::count());
+        $this->assertSame(2, Inspeccion::count());
     }
 
     public function test_a_lector_cannot_gestionar_lecturas_or_inspections(): void
     {
         $lector = $this->userWithRole('lector');
-        $reading = Reading::factory()->finalized()->create();
-        $inspection = Inspection::factory()->create(['lectura_id' => $reading->id]);
+        $reading = Lectura::factory()->finalizada()->create();
+        $inspection = Inspeccion::factory()->create(['lectura_id' => $reading->id]);
 
         $this->actingAs($lector)->get('/readings')->assertForbidden();
         $this->actingAs($lector)->get('/readings/create')->assertForbidden();
         $this->actingAs($lector)->get("/readings/{$reading->id}")->assertForbidden();
         $this->actingAs($lector)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspection::RESULT_BUENAS_CONDICIONES])
+            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
             ->assertForbidden();
         $this->actingAs($lector)
-            ->patch("/inspections/{$inspection->id}/correct", ['resultado' => Inspection::RESULT_CON_DANOS])
+            ->patch("/inspections/{$inspection->id}/correct", ['resultado' => Inspeccion::RESULTADO_CON_DANOS])
             ->assertForbidden();
     }
 }

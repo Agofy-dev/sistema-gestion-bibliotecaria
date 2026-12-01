@@ -6,8 +6,8 @@ namespace Tests\Feature\Circulation;
 
 use App\Models\Libro;
 use App\Models\Ejemplar;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -39,14 +39,14 @@ class ReadingViewsTest extends TestCase
     public function test_the_index_lists_readings_and_replaces_transactions_in_the_sidebar(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->create();
+        $reading = Lectura::factory()->create();
 
         $response = $this->actingAs($librarian)->get('/readings');
 
         $response
             ->assertOk()
             ->assertSee('Lecturas en sala')
-            ->assertSee($reading->reader->nombre_completo)
+            ->assertSee($reading->lector->nombre_completo)
             ->assertSee($reading->ejemplar->codigo_barras)
             ->assertSee('Lecturas')
             ->assertDontSee('Transacciones')
@@ -56,19 +56,19 @@ class ReadingViewsTest extends TestCase
     public function test_the_index_filters_by_state_and_reader(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $active = Reading::factory()->create();
-        $finalized = Reading::factory()->finalized()->create();
+        $active = Lectura::factory()->create();
+        $finalized = Lectura::factory()->finalizada()->create();
 
         $this->actingAs($librarian)
             ->get('/readings?estado=activa')
             ->assertOk()
-            ->assertSee($active->reader->cedula)
-            ->assertDontSee($finalized->reader->cedula);
+            ->assertSee($active->lector->cedula)
+            ->assertDontSee($finalized->lector->cedula);
 
         $this->actingAs($librarian)
-            ->get('/readings?reader='.urlencode($finalized->reader->cedula))
+            ->get('/readings?reader='.urlencode($finalized->lector->cedula))
             ->assertOk()
-            ->assertSee($finalized->reader->cedula);
+            ->assertSee($finalized->lector->cedula);
     }
 
     public function test_the_create_form_searches_readers_and_available_copies(): void
@@ -97,7 +97,7 @@ class ReadingViewsTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $busy = Ejemplar::factory()->create(['codigo_barras' => 'BC-OCUPADO']);
-        Reading::factory()->forCopy($busy)->create();
+        Lectura::factory()->paraEjemplar($busy)->create();
         Ejemplar::factory()->create(['codigo_barras' => 'BC-LIBRE']);
 
         $this->actingAs($librarian)
@@ -110,13 +110,13 @@ class ReadingViewsTest extends TestCase
     public function test_the_show_page_offers_the_finalization_form_for_an_active_reading(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->create();
+        $reading = Lectura::factory()->create();
 
         $this->actingAs($librarian)
             ->get("/readings/{$reading->id}")
             ->assertOk()
             ->assertSee('Detalle de la lectura')
-            ->assertSee($reading->reader->nombre_completo)
+            ->assertSee($reading->lector->nombre_completo)
             ->assertSee('Finalizar con inspección')
             ->assertSee('Sin inspecciones registradas');
     }
@@ -124,8 +124,8 @@ class ReadingViewsTest extends TestCase
     public function test_the_show_page_renders_the_timeline_and_correction_form(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->finalized()->create();
-        Inspection::factory()->withDamage()->create([
+        $reading = Lectura::factory()->finalizada()->create();
+        Inspeccion::factory()->conDanios()->create([
             'lectura_id' => $reading->id,
             'observaciones' => 'Desgaste en el lomo.',
         ]);
@@ -144,10 +144,10 @@ class ReadingViewsTest extends TestCase
     public function test_a_corrected_inspection_is_shown_without_a_new_correction_form(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()->finalized()->create();
-        $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
-        Inspection::factory()->correcting($original)->create([
-            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+        $reading = Lectura::factory()->finalizada()->create();
+        $original = Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
+        Inspeccion::factory()->corrigiendo($original)->create([
+            'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
             'observaciones' => 'El daño era superficial.',
         ]);
 
@@ -162,8 +162,8 @@ class ReadingViewsTest extends TestCase
     public function test_a_restricted_reading_hides_the_inspection_forms_from_a_librarian(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $reading = Reading::factory()
-            ->forCopy(Ejemplar::factory()->restringido()->create())
+        $reading = Lectura::factory()
+            ->paraEjemplar(Ejemplar::factory()->restringido()->create())
             ->create();
 
         $this->actingAs($librarian)
@@ -176,7 +176,7 @@ class ReadingViewsTest extends TestCase
     public function test_a_lector_cannot_view_the_reading_screens(): void
     {
         $lector = $this->userWithRole('lector');
-        $reading = Reading::factory()->create();
+        $reading = Lectura::factory()->create();
 
         $this->actingAs($lector)->get("/readings/{$reading->id}")->assertForbidden();
     }

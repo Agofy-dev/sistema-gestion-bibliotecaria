@@ -7,7 +7,7 @@ namespace Tests\Feature\Sanctions;
 use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -183,7 +183,7 @@ class SanctionsBusinessRulesTest extends TestCase
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('lector_id');
-        $this->assertSame(0, Reading::count());
+        $this->assertSame(0, Lectura::count());
 
         $this->actingAs($director)->patch(route('sanctions.close', $sanction), [
             'outcome' => Sanction::STATUS_LEVANTADA,
@@ -199,7 +199,7 @@ class SanctionsBusinessRulesTest extends TestCase
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
-        $this->assertSame(1, Reading::count());
+        $this->assertSame(1, Lectura::count());
     }
 
     public function test_an_expired_suspension_becomes_completed_without_a_manual_closure(): void

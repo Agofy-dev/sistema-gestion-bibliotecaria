@@ -8,10 +8,10 @@ use App\Models\Autor;
 use App\Models\CategoriaLibro;
 use App\Models\ColeccionLibro;
 use App\Models\Ejemplar;
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use App\Models\Libro;
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -141,7 +141,7 @@ class CatalogoControllerTest extends TestCase
             'codigo_barras' => 'BC-INTERNO-04',
         ]);
 
-        Reading::factory()->create(['ejemplar_id' => $occupied->id]);
+        Lectura::factory()->create(['ejemplar_id' => $occupied->id]);
 
         $lector = $this->userWithRole('lector');
 
@@ -169,12 +169,12 @@ class CatalogoControllerTest extends TestCase
     {
         $libro = Libro::factory()->create();
         $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
-        $reading = Reading::factory()->finalized()->create(['ejemplar_id' => $ejemplar->id]);
+        $reading = Lectura::factory()->finalizada()->create(['ejemplar_id' => $ejemplar->id]);
 
-        Inspection::factory()->create([
+        Inspeccion::factory()->create([
             'lectura_id' => $reading->id,
             'inspeccionado_por_id' => $reading->registrado_por_id,
-            'resultado' => Inspection::RESULT_CON_DANOS,
+            'resultado' => Inspeccion::RESULTADO_CON_DANOS,
             'inspeccionada_en' => now(),
         ]);
 

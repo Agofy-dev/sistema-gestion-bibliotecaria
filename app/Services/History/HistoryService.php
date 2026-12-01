@@ -6,9 +6,9 @@ namespace App\Services\History;
 
 use App\Models\Donacion;
 use App\Models\Incident;
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use App\Models\Permiso;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Sanction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -155,8 +155,8 @@ final class HistoryService
         'ColeccionLibro' => 'Colección',
         'Donante' => 'Donante',
         'Donacion' => 'Donación',
-        'Reading' => 'Lectura',
-        'Inspection' => 'Inspección',
+        'Lectura' => 'Lectura',
+        'Inspeccion' => 'Inspección',
         'Incident' => 'Incidencia',
         'Sanction' => 'Sanción',
         'SanctionRule' => 'Regla de sanción',
@@ -279,13 +279,13 @@ final class HistoryService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return Builder<Reading>
+     * @return Builder<Lectura>
      */
     private function readingsQuery(array $filtros): Builder
     {
-        $query = Reading::query()
-            ->finalized()
-            ->with(['reader', 'ejemplar.libro', 'registeredBy'])
+        $query = Lectura::query()
+            ->finalizadas()
+            ->with(['lector', 'ejemplar.libro', 'registradoPor'])
             ->orderByDesc('finalizada_en')
             ->orderByDesc('id');
 
@@ -304,12 +304,12 @@ final class HistoryService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return Builder<Inspection>
+     * @return Builder<Inspeccion>
      */
     private function inspectionsQuery(array $filtros): Builder
     {
-        $query = Inspection::query()
-            ->with(['reading.reader', 'reading.ejemplar.libro', 'inspectedBy', 'corrects'])
+        $query = Inspeccion::query()
+            ->with(['lectura.lector', 'lectura.ejemplar.libro', 'inspeccionadoPor', 'corrige'])
             ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id');
 
@@ -440,7 +440,7 @@ final class HistoryService
         );
     }
 
-    private function mapReading(Reading $reading): HistoryEntry
+    private function mapReading(Lectura $reading): HistoryEntry
     {
         $libro = $reading->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
@@ -448,28 +448,28 @@ final class HistoryService
             fecha: $this->date($reading->finalizada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_READINGS],
             titulo: 'Lectura #'.$reading->id.' finalizada',
-            detalle: ($reading->reader?->nombre_completo ?? 'Lector no disponible').' · '.$libro.' · Ejemplar #'.($reading->ejemplar?->id ?? '—'),
-            actor: $reading->registeredBy?->nombre_completo ?? '—',
+            detalle: ($reading->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro.' · Ejemplar #'.($reading->ejemplar?->id ?? '—'),
+            actor: $reading->registradoPor?->nombre_completo ?? '—',
             url: route('readings.show', $reading),
             badgeVariant: 'success',
             badgeLabel: 'Finalizada',
         );
     }
 
-    private function mapInspection(Inspection $inspection): HistoryEntry
+    private function mapInspection(Inspeccion $inspection): HistoryEntry
     {
-        $reading = $inspection->reading;
+        $reading = $inspection->lectura;
         $libro = $reading?->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
         return new HistoryEntry(
             fecha: $this->date($inspection->inspeccionada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INSPECTIONS],
-            titulo: ($inspection->isCorrection() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
-            detalle: $inspection->resultLabel().' · '.($reading?->reader?->nombre_completo ?? 'Lector no disponible').' · '.$libro,
-            actor: $inspection->inspectedBy?->nombre_completo ?? '—',
+            titulo: ($inspection->esCorreccion() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
+            detalle: $inspection->etiquetaResultado().' · '.($reading?->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro,
+            actor: $inspection->inspeccionadoPor?->nombre_completo ?? '—',
             url: $reading !== null ? route('readings.show', $reading) : null,
-            badgeVariant: $inspection->resultado === Inspection::RESULT_CON_DANOS ? 'warning' : 'success',
-            badgeLabel: $inspection->resultLabel(),
+            badgeVariant: $inspection->resultado === Inspeccion::RESULTADO_CON_DANOS ? 'warning' : 'success',
+            badgeLabel: $inspection->etiquetaResultado(),
         );
     }
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Ejemplar;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -44,7 +44,7 @@ class EjemplarEstadoVistaTest extends TestCase
     public function test_la_vista_sigue_lectura_activa_e_inspeccion_valida(): void
     {
         $ejemplar = Ejemplar::factory()->create();
-        $reading = Reading::factory()->forCopy($ejemplar)->create();
+        $reading = Lectura::factory()->paraEjemplar($ejemplar)->create();
 
         $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $ejemplar->id)->first();
         $this->assertTrue((bool) $row->tiene_lectura_activa);
@@ -52,19 +52,19 @@ class EjemplarEstadoVistaTest extends TestCase
 
         $reading->update(['finalizada_en' => now()]);
 
-        $inspection = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
+        $inspection = Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
 
         $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $ejemplar->id)->first();
         $this->assertFalse((bool) $row->tiene_lectura_activa);
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $row->condicion_fisica);
+        $this->assertSame(Inspeccion::RESULTADO_CON_DANOS, $row->condicion_fisica);
         $this->assertFalse((bool) $row->esta_disponible);
 
-        Inspection::factory()->correcting($inspection)->create([
-            'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
+        Inspeccion::factory()->corrigiendo($inspection)->create([
+            'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
         ]);
 
         $row = DB::table('v_estado_ejemplar')->where('ejemplar_id', $ejemplar->id)->first();
-        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $row->condicion_fisica);
+        $this->assertSame(Inspeccion::RESULTADO_BUENAS_CONDICIONES, $row->condicion_fisica);
         $this->assertTrue((bool) $row->esta_disponible);
     }
 
@@ -72,7 +72,7 @@ class EjemplarEstadoVistaTest extends TestCase
     {
         $available = Ejemplar::factory()->create();
         $busy = Ejemplar::factory()->create();
-        Reading::factory()->forCopy($busy)->create();
+        Lectura::factory()->paraEjemplar($busy)->create();
 
         $viewIds = DB::table('v_estado_ejemplar')
             ->where('esta_disponible', true)

@@ -24,15 +24,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $registrado_por_id
  * @property \Illuminate\Support\Carbon $iniciada_en
  * @property \Illuminate\Support\Carbon|null $finalizada_en
- * @property-read Usuario $reader
- * @property-read Usuario $registeredBy
+ * @property-read Usuario $lector
+ * @property-read Usuario $registradoPor
  * @property-read Ejemplar $ejemplar
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Inspection> $inspections
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Inspeccion> $inspecciones
  *
- * @method static Builder<Reading> active()
- * @method static Builder<Reading> finalized()
+ * @method static Builder<Lectura> activas()
+ * @method static Builder<Lectura> finalizadas()
  */
-class Reading extends Model
+class Lectura extends Model
 {
     use HasFactory;
 
@@ -54,12 +54,12 @@ class Reading extends Model
         ];
     }
 
-    public function reader(): BelongsTo
+    public function lector(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'lector_id')->withTrashed();
     }
 
-    public function registeredBy(): BelongsTo
+    public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'registrado_por_id')->withTrashed();
     }
@@ -69,18 +69,18 @@ class Reading extends Model
         return $this->belongsTo(Ejemplar::class, 'ejemplar_id')->withTrashed();
     }
 
-    public function inspections(): HasMany
+    public function inspecciones(): HasMany
     {
-        return $this->hasMany(Inspection::class, 'lectura_id');
+        return $this->hasMany(Inspeccion::class, 'lectura_id');
     }
 
     /**
      * Lecturas sin devolución definitiva registrada.
      *
-     * @param Builder<Reading> $query
-     * @return Builder<Reading>
+     * @param Builder<Lectura> $query
+     * @return Builder<Lectura>
      */
-    public function scopeActive(Builder $query): Builder
+    public function scopeActivas(Builder $query): Builder
     {
         return $query->whereNull('finalizada_en');
     }
@@ -88,15 +88,15 @@ class Reading extends Model
     /**
      * Lecturas ya cerradas por una inspección.
      *
-     * @param Builder<Reading> $query
-     * @return Builder<Reading>
+     * @param Builder<Lectura> $query
+     * @return Builder<Lectura>
      */
-    public function scopeFinalized(Builder $query): Builder
+    public function scopeFinalizadas(Builder $query): Builder
     {
         return $query->whereNotNull('finalizada_en');
     }
 
-    public function isActive(): bool
+    public function estaActiva(): bool
     {
         return $this->finalizada_en === null;
     }
@@ -104,10 +104,10 @@ class Reading extends Model
     /**
      * Inspección válida de la lectura (la que ninguna otra corrige).
      */
-    public function validInspection(): ?Inspection
+    public function inspeccionValida(): ?Inspeccion
     {
-        return $this->inspections()
-            ->valid()
+        return $this->inspecciones()
+            ->validas()
             ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id')
             ->first();

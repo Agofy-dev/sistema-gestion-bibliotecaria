@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Reports;
 
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -139,7 +139,7 @@ class HistoryControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $reader = Usuario::factory()->create();
-        $reading = Reading::factory()->finalized()->create([
+        $reading = Lectura::factory()->finalizada()->create([
             'lector_id' => $reader->id,
             'finalizada_en' => now()->subDay(),
         ]);

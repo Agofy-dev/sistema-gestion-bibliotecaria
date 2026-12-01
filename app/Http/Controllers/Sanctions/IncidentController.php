@@ -9,7 +9,7 @@ use App\Http\Requests\Sanctions\IndexIncidentRequest;
 use App\Http\Requests\Sanctions\StoreIncidentRequest;
 use App\Models\Ejemplar;
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
@@ -67,8 +67,8 @@ class IncidentController extends Controller
             ->limit(200)
             ->get();
 
-        $readings = Reading::query()
-            ->with(['reader', 'ejemplar.libro'])
+        $readings = Lectura::query()
+            ->with(['lector', 'ejemplar.libro'])
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id')
             ->limit(200)
@@ -126,7 +126,7 @@ class IncidentController extends Controller
         $incident->load([
             'reader',
             'registeredBy',
-            'reading.ejemplar.libro',
+            'lectura.ejemplar.libro',
             'ejemplar.libro',
             'sanction.rule',
             'sanction.decidedBy',

@@ -6,8 +6,8 @@ namespace App\Services\Reports;
 
 use App\Models\Ejemplar;
 use App\Models\Donacion;
-use App\Models\Inspection;
-use App\Models\Reading;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
 use App\Models\Sanction;
 use App\Services\History\HistoryService;
 use Illuminate\Database\Eloquent\Builder;
@@ -146,8 +146,8 @@ final class GeneradorReportes
      */
     private function readings(array $filtros): array
     {
-        $query = Reading::query()
-            ->with(['reader', 'ejemplar.libro', 'registeredBy'])
+        $query = Lectura::query()
+            ->with(['lector', 'ejemplar.libro', 'registradoPor'])
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id');
 
@@ -165,16 +165,16 @@ final class GeneradorReportes
             $query->where('lector_id', $entidad);
         }
 
-        $filas = $query->get()->map(function (Reading $reading): array {
+        $filas = $query->get()->map(function (Lectura $reading): array {
             return [
                 'id' => $reading->id,
-                'lector' => $reading->reader?->nombre_completo ?? '—',
+                'lector' => $reading->lector?->nombre_completo ?? '—',
                 'obra' => $reading->ejemplar?->libro?->titulo ?? '—',
                 'ejemplar' => $reading->ejemplar !== null ? '#'.$reading->ejemplar->id : '—',
                 'inicio' => $this->date($reading->iniciada_en),
                 'fin' => $this->date($reading->finalizada_en),
-                'estado' => $reading->isActive() ? 'En sala' : 'Finalizada',
-                'registrada_por' => $reading->registeredBy?->nombre_completo ?? '—',
+                'estado' => $reading->estaActiva() ? 'En sala' : 'Finalizada',
+                'registrada_por' => $reading->registradoPor?->nombre_completo ?? '—',
             ];
         })->all();
 
@@ -202,13 +202,13 @@ final class GeneradorReportes
      */
     private function inventory(array $filtros): array
     {
-        $activeReading = Reading::query()
+        $activeReading = Lectura::query()
             ->select('id')
             ->whereColumn('lecturas.ejemplar_id', 'ejemplares.id')
             ->whereNull('finalizada_en')
             ->limit(1);
 
-        $lastInspection = Inspection::query()
+        $lastInspection = Inspeccion::query()
             ->from('inspecciones as i')
             ->select('i.resultado')
             ->join('lecturas as r', 'r.id', '=', 'i.lectura_id')
@@ -246,7 +246,7 @@ final class GeneradorReportes
             $available = $ejemplar->estado_operativo === Ejemplar::ESTADO_ACTIVO
                 && $ejemplar->lectura_activa_id === null
                 && ($ejemplar->ultimo_resultado_inspeccion === null
-                    || $ejemplar->ultimo_resultado_inspeccion === Inspection::RESULT_BUENAS_CONDICIONES);
+                    || $ejemplar->ultimo_resultado_inspeccion === Inspeccion::RESULTADO_BUENAS_CONDICIONES);
 
             return [
                 'id' => $ejemplar->id,

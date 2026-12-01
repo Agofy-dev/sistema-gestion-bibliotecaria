@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Ejemplar;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +24,10 @@ class ReadingService
      *
      * @throws ExcepcionReglaNegocio si el lector o el ejemplar no pueden usarse
      */
-    public function register(Usuario $reader, Ejemplar $ejemplar, Usuario $registeredBy): Reading
+    public function register(Usuario $reader, Ejemplar $ejemplar, Usuario $registeredBy): Lectura
     {
         try {
-            return DB::transaction(function () use ($reader, $ejemplar, $registeredBy): Reading {
+            return DB::transaction(function () use ($reader, $ejemplar, $registeredBy): Lectura {
                 /** @var Usuario|null $lockedReader */
                 $lockedReader = Usuario::query()
                     ->whereKey($reader->getKey())
@@ -90,7 +90,7 @@ class ReadingService
                     abort(403, 'Solo el Director puede registrar lecturas de ejemplares restringidos (RN-06).');
                 }
 
-                $reading = Reading::create([
+                $reading = Lectura::create([
                     'lector_id' => $lockedReader->id,
                     'ejemplar_id' => $lockedCopy->id,
                     'registrado_por_id' => $registeredBy->id,
@@ -132,7 +132,7 @@ class ReadingService
      *
      * @param array{result: string, observaciones?: string|null} $inspection
      */
-    public function finalize(Reading $reading, Usuario $actor, array $inspection): Reading
+    public function finalize(Lectura $reading, Usuario $actor, array $inspection): Lectura
     {
         /** @var InspectionService $inspections */
         $inspections = app(InspectionService::class);
@@ -149,7 +149,7 @@ class ReadingService
 
     private function tieneLecturaActivaForReader(Usuario $reader): bool
     {
-        return Reading::query()
+        return Lectura::query()
             ->where('lector_id', $reader->id)
             ->whereNull('finalizada_en')
             ->exists();
@@ -157,7 +157,7 @@ class ReadingService
 
     private function tieneLecturaActivaForCopy(Ejemplar $ejemplar): bool
     {
-        return Reading::query()
+        return Lectura::query()
             ->where('ejemplar_id', $ejemplar->id)
             ->whereNull('finalizada_en')
             ->exists();

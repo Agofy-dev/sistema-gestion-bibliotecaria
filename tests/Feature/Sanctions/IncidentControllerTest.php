@@ -6,7 +6,7 @@ namespace Tests\Feature\Sanctions;
 
 use App\Models\Ejemplar;
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -156,7 +156,7 @@ class IncidentControllerTest extends TestCase
         $ejemplar = Ejemplar::factory()->create();
         $otherCopy = Ejemplar::factory()->create();
 
-        $reading = Reading::factory()->create([
+        $reading = Lectura::factory()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $director->id,
@@ -177,7 +177,7 @@ class IncidentControllerTest extends TestCase
         $otherReader = $this->userWithRole('lector');
         $ejemplar = Ejemplar::factory()->create();
 
-        $reading = Reading::factory()->create([
+        $reading = Lectura::factory()->create([
             'lector_id' => $otherReader->id,
             'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $director->id,

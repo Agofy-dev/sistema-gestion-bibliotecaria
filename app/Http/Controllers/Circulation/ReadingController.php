@@ -10,7 +10,7 @@ use App\Http\Requests\Circulation\FinalizeReadingRequest;
 use App\Http\Requests\Circulation\IndexReadingRequest;
 use App\Http\Requests\Circulation\StoreReadingRequest;
 use App\Models\Ejemplar;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Usuario;
 use App\Services\ReadingService;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,10 +29,10 @@ class ReadingController extends Controller
     {
         $filters = $request->validated();
 
-        $readings = Reading::query()
-            ->with(['reader', 'ejemplar.libro', 'registeredBy'])
-            ->when(($filters['estado'] ?? null) === 'activa', fn (Builder $query) => $query->active())
-            ->when(($filters['estado'] ?? null) === 'finalizada', fn (Builder $query) => $query->finalized())
+        $readings = Lectura::query()
+            ->with(['lector', 'ejemplar.libro', 'registradoPor'])
+            ->when(($filters['estado'] ?? null) === 'activa', fn (Builder $query) => $query->activas())
+            ->when(($filters['estado'] ?? null) === 'finalizada', fn (Builder $query) => $query->finalizadas())
             ->when(
                 filled($filters['search'] ?? null),
                 function (Builder $query) use ($filters): void {
@@ -52,8 +52,8 @@ class ReadingController extends Controller
             ->when(
                 filled($filters['reader'] ?? null),
                 fn (Builder $query) => $query->whereHas(
-                    'reader',
-                    fn (Builder $reader) => $this->applyReaderSearch($reader, $this->pattern((string) $filters['reader']))
+                    'lector',
+                    fn (Builder $lector) => $this->applyReaderSearch($lector, $this->pattern((string) $filters['reader']))
                 )
             )
             ->when(
@@ -144,21 +144,21 @@ class ReadingController extends Controller
             ->with('success', 'Lectura en sala registrada exitosamente.');
     }
 
-    public function show(Reading $reading): View
+    public function show(Lectura $reading): View
     {
         $reading->load([
-            'reader',
-            'registeredBy',
+            'lector',
+            'registradoPor',
             'ejemplar.libro',
-            'inspections' => fn ($query) => $query->with('inspectedBy')->orderByDesc('inspeccionada_en')->orderByDesc('id'),
+            'inspecciones' => fn ($query) => $query->with('inspeccionadoPor')->orderByDesc('inspeccionada_en')->orderByDesc('id'),
         ]);
 
-        $validInspection = $reading->validInspection();
+        $validInspection = $reading->inspeccionValida();
 
         return view('readings.show', compact('reading', 'validInspection'));
     }
 
-    public function finalize(FinalizeReadingRequest $request, Reading $reading): RedirectResponse
+    public function finalize(FinalizeReadingRequest $request, Lectura $reading): RedirectResponse
     {
         /** @var Usuario $actor */
         $actor = $request->user();

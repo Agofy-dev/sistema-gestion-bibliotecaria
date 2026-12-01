@@ -90,7 +90,7 @@ class Ejemplar extends Model
                              OR (later.inspeccionada_en = i.inspeccionada_en AND later.id > i.id))
                   )
             )',
-            [Inspection::RESULT_CON_DANOS]
+            [Inspeccion::RESULTADO_CON_DANOS]
         );
     }
 
@@ -138,7 +138,7 @@ class Ejemplar extends Model
 
         return $this->estado_operativo === self::ESTADO_ACTIVO
             && ! $this->tieneLecturaActiva()
-            && ($condicion === null || $condicion === Inspection::RESULT_BUENAS_CONDICIONES);
+            && ($condicion === null || $condicion === Inspeccion::RESULTADO_BUENAS_CONDICIONES);
     }
 
     public function getEstaDisponibleAttribute(): bool
@@ -154,7 +154,7 @@ class Ejemplar extends Model
     {
         return $this->estado_operativo === self::ESTADO_ACTIVO
             && $this->getAttribute('lectura_activa_id') === null
-            && in_array($this->getAttribute('ultimo_resultado_inspeccion'), [null, Inspection::RESULT_BUENAS_CONDICIONES], true);
+            && in_array($this->getAttribute('ultimo_resultado_inspeccion'), [null, Inspeccion::RESULTADO_BUENAS_CONDICIONES], true);
     }
 
     /**
@@ -218,10 +218,10 @@ class Ejemplar extends Model
 
     private function ultimoResultadoInspeccionValida(): ?string
     {
-        return Inspection::query()
-            ->valid()
-            ->whereHas('reading', function (Builder $reading): void {
-                $reading->where('ejemplar_id', $this->getKey());
+        return Inspeccion::query()
+            ->validas()
+            ->whereHas('lectura', function (Builder $lectura): void {
+                $lectura->where('ejemplar_id', $this->getKey());
             })
             ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id')
@@ -240,6 +240,6 @@ class Ejemplar extends Model
 
     public function lecturas(): HasMany
     {
-        return $this->hasMany(Reading::class, 'ejemplar_id');
+        return $this->hasMany(Lectura::class, 'ejemplar_id');
     }
 }

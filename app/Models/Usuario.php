@@ -77,11 +77,11 @@ class Usuario extends Authenticatable
     /**
      * Lecturas en sala registradas por el usuario como lector.
      *
-     * @return HasMany<Reading, $this>
+     * @return HasMany<Lectura, $this>
      */
     public function lecturas(): HasMany
     {
-        return $this->hasMany(Reading::class, 'lector_id');
+        return $this->hasMany(Lectura::class, 'lector_id');
     }
 
     /**

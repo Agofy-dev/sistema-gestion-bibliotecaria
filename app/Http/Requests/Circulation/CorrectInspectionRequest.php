@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Circulation;
 
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,7 +22,7 @@ class CorrectInspectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'resultado' => ['required', 'string', Rule::in(array_keys(Inspection::RESULTS))],
+            'resultado' => ['required', 'string', Rule::in(array_keys(Inspeccion::RESULTADOS))],
             'observaciones' => ['nullable', 'string', 'max:2000'],
         ];
     }

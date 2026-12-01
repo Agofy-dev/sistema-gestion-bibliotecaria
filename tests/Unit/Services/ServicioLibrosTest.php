@@ -9,7 +9,7 @@ use App\Models\CategoriaLibro;
 use App\Models\ColeccionLibro;
 use App\Models\Ejemplar;
 use App\Models\Libro;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Services\ServicioLibros;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -93,7 +93,7 @@ class ServicioLibrosTest extends TestCase
     public function test_asegurar_ejemplar_con_lectura_activa_aborta_422(): void
     {
         $ejemplar = Ejemplar::factory()->create();
-        Reading::factory()->forCopy($ejemplar)->create();
+        Lectura::factory()->paraEjemplar($ejemplar)->create();
 
         $this->expectException(HttpException::class);
         $this->servicio()->asegurarEjemplarDisponible($ejemplar);

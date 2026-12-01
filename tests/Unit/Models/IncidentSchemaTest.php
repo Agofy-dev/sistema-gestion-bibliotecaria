@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Ejemplar;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,7 +83,7 @@ class IncidentSchemaTest extends TestCase
         $readingCopy = Ejemplar::factory()->create();
         $otherCopy = Ejemplar::factory()->create();
 
-        $reading = Reading::factory()->create([
+        $reading = Lectura::factory()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $readingCopy->id,
             'registrado_por_id' => $director->id,
@@ -105,7 +105,7 @@ class IncidentSchemaTest extends TestCase
         $director = Usuario::factory()->create();
         $ejemplar = Ejemplar::factory()->create();
 
-        $reading = Reading::factory()->create([
+        $reading = Lectura::factory()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $director->id,

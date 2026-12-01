@@ -6,7 +6,7 @@
         $restrictedBlocked = (bool) $ejemplar?->es_restringido && ! $isDirector;
         $condition = $ejemplar?->condicion_fisica;
         $conditionLabel = $condition !== null
-            ? (\App\Models\Inspection::RESULTS[$condition] ?? $condition)
+            ? (\App\Models\Inspeccion::RESULTADOS[$condition] ?? $condition)
             : 'Sin inspecciones';
         $copyAvailable = $ejemplar?->esta_disponible ?? false;
         $copyBusy = $ejemplar?->tieneLecturaActiva() ?? false;
@@ -30,9 +30,9 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la lectura"
-                :description="'Lectura #'.$reading->id.' · '.($reading->reader?->nombre_completo ?? 'Lector eliminado')">
+                :description="'Lectura #'.$reading->id.' · '.($reading->lector?->nombre_completo ?? 'Lector eliminado')">
                 <x-slot name="actions">
-                    @if ($reading->isActive())
+                    @if ($reading->estaActiva())
                         <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
                     @else
                         <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
@@ -56,9 +56,9 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Lector</dt>
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
-                                    {{ $reading->reader?->nombre_completo ?? '—' }}
+                                    {{ $reading->lector?->nombre_completo ?? '—' }}
                                     <span class="block text-xs font-normal text-muted">
-                                        {{ $reading->reader?->cedula ?? '—' }}
+                                        {{ $reading->lector?->cedula ?? '—' }}
                                     </span>
                                 </dd>
                             </div>
@@ -73,7 +73,7 @@
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->registeredBy?->nombre_completo ?? '—' }}</dd>
+                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->registradoPor?->nombre_completo ?? '—' }}</dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Inicio</dt>
@@ -86,7 +86,7 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Condición física</dt>
                                 <dd class="text-sm text-ink sm:col-span-2">
-                                    <x-etiqueta-estado :variant="$condition === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : ($condition === null ? 'neutral' : 'success')">
+                                    <x-etiqueta-estado :variant="$condition === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : ($condition === null ? 'neutral' : 'success')">
                                         {{ $conditionLabel }}
                                     </x-etiqueta-estado>
                                 </dd>
@@ -97,34 +97,34 @@
                     <x-panel
                         title="Cronología de inspecciones"
                         description="La inspección válida es la que ninguna corrección posterior reemplaza.">
-                        @if ($reading->inspections->isEmpty())
+                        @if ($reading->inspecciones->isEmpty())
                             <x-estado-vacio
                                 title="Sin inspecciones registradas"
                                 description="La lectura sigue activa o su cierre no dejó inspección. Finalice la lectura para registrar la devolución física." />
                         @else
                             <ol class="relative space-y-6 border-l border-line pl-6">
-                                @foreach ($reading->inspections as $inspection)
+                                @foreach ($reading->inspecciones as $inspection)
                                     <li class="relative">
                                         <span class="absolute -left-2 top-1.5 h-3 w-3 rounded-full border border-line-strong bg-coffee ring-4 ring-parchment" aria-hidden="true"></span>
 
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspection::RESULT_CON_DANOS ? 'danger' : 'success'">
-                                                {{ $inspection->resultLabel() }}
+                                            <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : 'success'">
+                                                {{ $inspection->etiquetaResultado() }}
                                             </x-etiqueta-estado>
 
-                                            @if ($inspection->isCorrection())
+                                            @if ($inspection->esCorreccion())
                                                 <x-etiqueta-estado variant="info">Corrección de #{{ $inspection->corrige_inspeccion_id }}</x-etiqueta-estado>
                                             @else
                                                 <x-etiqueta-estado variant="neutral">Original</x-etiqueta-estado>
                                             @endif
 
-                                            @if ($inspection->isValid())
+                                            @if ($inspection->esValida())
                                                 <x-etiqueta-estado variant="success" dot>Válida</x-etiqueta-estado>
                                             @endif
                                         </div>
 
                                         <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                                            {{ $inspection->inspectedBy?->nombre_completo ?? 'Inspector eliminado' }}
+                                            {{ $inspection->inspeccionadoPor?->nombre_completo ?? 'Inspector eliminado' }}
                                             · {{ $inspection->inspeccionada_en?->format('d/m/Y H:i') }}
                                         </p>
 
@@ -164,7 +164,7 @@
                         </dl>
                     </x-panel>
 
-                    @if ($reading->isActive())
+                    @if ($reading->estaActiva())
                         @if ($restrictedBlocked)
                             <x-panel title="Finalizar lectura">
                                 <p class="rounded-md border border-warning-line bg-warning-soft px-4 py-3 text-xs font-semibold text-warning">
@@ -183,7 +183,7 @@
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
                                             aria-describedby="resultado-error" aria-invalid="{{ $errors->has('resultado') ? 'true' : 'false' }}">
                                             <option value="">Seleccione el resultado</option>
-                                            @foreach (\App\Models\Inspection::results() as $value => $label)
+                                            @foreach (\App\Models\Inspeccion::resultados() as $value => $label)
                                                 <option value="{{ $value }}" @selected(old('resultado') === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
@@ -211,7 +211,7 @@
                         @endif
                     @endif
 
-                    @if ($validInspection && ! $validInspection->isCorrection())
+                    @if ($validInspection && ! $validInspection->esCorreccion())
                         @if ($restrictedBlocked)
                             <x-panel title="Corregir inspección">
                                 <p class="rounded-md border border-warning-line bg-warning-soft px-4 py-3 text-xs font-semibold text-warning">
@@ -230,7 +230,7 @@
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
                                             aria-describedby="correction_resultado-error" aria-invalid="{{ $errors->has('resultado') ? 'true' : 'false' }}">
                                             <option value="">Seleccione el resultado</option>
-                                            @foreach (\App\Models\Inspection::results() as $value => $label)
+                                            @foreach (\App\Models\Inspeccion::resultados() as $value => $label)
                                                 <option value="{{ $value }}" @selected(old('resultado') === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>

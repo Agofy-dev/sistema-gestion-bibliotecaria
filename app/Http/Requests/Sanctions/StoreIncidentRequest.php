@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sanctions;
 
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -86,8 +86,8 @@ class StoreIncidentRequest extends FormRequest
                 return;
             }
 
-            /** @var Reading|null $reading */
-            $reading = Reading::query()->find($readingId);
+            /** @var Lectura|null $reading */
+            $reading = Lectura::query()->find($readingId);
 
             if ($reading === null) {
                 return;

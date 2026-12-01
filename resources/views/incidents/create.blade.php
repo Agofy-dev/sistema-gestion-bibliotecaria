@@ -68,7 +68,7 @@
                                 <option value="">Sin lectura relacionada</option>
                                 @foreach ($readings as $reading)
                                     <option value="{{ $reading->id }}" @selected(old('lectura_id') == $reading->id)>
-                                        #{{ $reading->id }} · {{ $reading->reader?->nombre_completo ?? 'Lector' }} ·
+                                        #{{ $reading->id }} · {{ $reading->lector?->nombre_completo ?? 'Lector' }} ·
                                         {{ $reading->ejemplar?->libro?->titulo ?? 'Ejemplar' }}
                                         ({{ $reading->iniciada_en?->format('d/m/Y') }})
                                     </option>

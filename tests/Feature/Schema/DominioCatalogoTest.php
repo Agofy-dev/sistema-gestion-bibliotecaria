@@ -7,7 +7,7 @@ namespace Tests\Feature\Schema;
 use App\Models\Donacion;
 use App\Models\Ejemplar;
 use App\Models\Incident;
-use App\Models\Inspection;
+use App\Models\Inspeccion;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -53,7 +53,7 @@ class DominioCatalogoTest extends TestCase
         );
         $this->assertSame(
             ['BUENAS_CONDICIONES', 'CON_DAÑOS'],
-            array_keys(Inspection::RESULTS)
+            array_keys(Inspeccion::RESULTADOS)
         );
         $this->assertSame(
             ['PENDIENTE', 'SANCIONADA', 'SIN_SANCION'],

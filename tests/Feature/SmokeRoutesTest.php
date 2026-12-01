@@ -12,7 +12,7 @@ use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Donante;
 use App\Models\Incident;
-use App\Models\Reading;
+use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
@@ -59,7 +59,7 @@ class SmokeRoutesTest extends TestCase
 
         $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
         $reader = Usuario::factory()->create(['rol_id' => Rol::porClave('lector')->id]);
-        $reading = Reading::factory()->create([
+        $reading = Lectura::factory()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ]);

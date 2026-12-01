@@ -95,8 +95,8 @@
                                 @foreach ($incidents as $incident)
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $incident->reader?->nombre_completo ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $incident->reader?->cedula ?? '—' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $incident->lector?->nombre_completo ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $incident->lector?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
                                             {{ $incident->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}
