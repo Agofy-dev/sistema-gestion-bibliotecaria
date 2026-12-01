@@ -143,7 +143,7 @@ Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para prev
 **Documentación completa**: Ver `scripts/README.md` o invocar el skill `zenbu-workflow`.
 
 ## Known Technical Debt (do not add more)
-1. PostgreSQL 17.12 no está verificado desde este Mac: 35 tests `@group pgsql` omitidos y `schema-final.sql` generado desde SQLite. Repetir `migrate:fresh --seed` y la suite contra PostgreSQL antes de producción.
+1. PostgreSQL 17.12 verificado el 2026-12-01 en `clementine` (`ramo_sucre`/`ramo_sucre_test`): 30 tablas + 3 vistas españolas, **520/520 tests**, **26/26 E2E** y `pg_dump` 17.12 regenerado. La suite SQLite local sigue omitiendo los 35 tests `@group pgsql`; usar PostgreSQL para esos.
 2. `docs/rewrite/03`, `00` y los PNG históricos del ER/DB conservan referencias anteriores al refactor; el diagrama vigente en español vive en `docs/refactor-espanol/DIAGRAMA-BD-ES.md`.
 3. `Usuario::tieneRol()` conserva alias de compatibilidad (`super_admin`, `admin`) para datos/seeders antiguos; no eliminar sin revisar migraciones y tests.
 4. `.env` contiene credenciales PostgreSQL reales en algunos checkouts (gitignored; nunca exponerlas ni loggearlas).

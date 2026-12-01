@@ -63,7 +63,7 @@ npm run build
 ## Tests
 
 ```bash
-php artisan test --compact          # 520 tests, 35 omitidos (PostgreSQL)
+php artisan test --compact          # 520 tests; 35 omitidos en SQLite (0 en PostgreSQL)
 composer test                       # guard de idioma + suite
 cd e2e && pw test casos-de-uso.spec.ts   # 21 CU + CU-A01
 ```

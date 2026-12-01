@@ -1,6 +1,6 @@
 # Plan de refactorización a español — Sistema de Gestión Bibliotecaria Casa Ramos Sucre
 
-> **Estado:** ejecutado F0–F9 (2026-11-30). **Tag `es-v1`.** Guard de idioma en 0; 520 tests verdes; E2E 26/26. Reserva única: PostgreSQL 17.12.
+> **Estado:** ejecutado F0–F9 (2026-11-30). **Tag `es-v1`.** Guard de idioma en 0; 520 tests verdes; E2E 26/26; PostgreSQL 17.12 verificado (2026-12-01).
 > **Base:** PR #4 — `feat!: rewrite completo — de préstamo circulante a lectura en sala (F0–F7, 56 tareas)`.
 > **Head de la base:** `6d58d06053846937f11b598bf180b8343d2e3648` (`6d58d06`).
 > **Repositorio:** `Agofy-dev/sistema-gestion-bibliotecaria`.
@@ -707,9 +707,9 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 - [x] **F8-T5 — Tests y E2E.**
   - `ReporteTest`, `HistorialTest`, `MiEstadoTest`.
 
-### F9 — Cierre (6 tareas) — ✅ cerrada 2026-11-30; tag `es-v1`
+### F9 — Cierre (6 tareas) — ✅ cerrada 2026-12-01; tag `es-v1`
 
-> Commits: `5d03e35` (guard en `composer test`), `d687e53` (documentación y diagrama), `78ed9a8` (esquema final en español), `6d3875f` (E2E), `f94e1e2` (guard sobre E2E). Guard **0**; `composer test` 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); E2E **26/26** (21 CU + CU-A01 + reglas); build Vite; 108 rutas; SQLite 30 tablas + 19 permisos. **Reserva:** PostgreSQL 17.12 y `pg_dump` canónico pendientes por falta de servidor accesible.
+> Commits: `5d03e35` (guard en `composer test`), `d687e53` (documentación y diagrama), `78ed9a8` (esquema final en español), `6d3875f` (E2E), `f94e1e2` (guard sobre E2E). Guard **0**; `composer test` 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones) en SQLite; E2E **26/26** (21 CU + CU-A01 + reglas); build Vite; 108 rutas; SQLite 30 tablas + 19 permisos. **PostgreSQL 17.12 verificado (2026-12-01):** 520/520, 2.078 aserciones, 26/26 E2E, 30 tablas + 3 vistas, 16 CHECK/33 FK/30 PK/13 UNIQUE, `pg_dump` 17.12 regenerado.
 
 - [x] **F9-T1 — Auditoría de identificadores.**
   - `git grep` de términos ingleses en `app/`, `routes/`, `resources/views/`, `database/`, `tests/`.
@@ -937,7 +937,7 @@ Estas decisiones se proponen; el dueño las aprueba antes de F1.
 - [x] 520+ tests verdes.
 - [x] 26/26 tests E2E (21 CU + CU-A01 + reglas).
 - [x] `npm run build` verde.
-- [ ] **Pendiente:** `migrate:fresh --seed` en PostgreSQL 17.12 (SQLite ✅).
+- [x] `migrate:fresh --seed` en PostgreSQL 17.12 y SQLite.
 - [x] `composer idioma` / `php scripts/verificar-idioma.php` verde (0 hallazgos).
 - [x] Diagramas ER/DB en español.
 - [x] `AGENTS.md` y `docs/rewrite` sin la regla de inglés.
