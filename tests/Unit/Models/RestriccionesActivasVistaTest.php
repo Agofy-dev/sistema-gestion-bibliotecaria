@@ -20,7 +20,7 @@ use Tests\TestCase;
  *
  * @group pgsql
  */
-class ActiveRestrictionsViewTest extends TestCase
+class RestriccionesActivasVistaTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -51,7 +51,7 @@ class ActiveRestrictionsViewTest extends TestCase
 
         $this->assertCount(1, $rows);
         $this->assertSame('leer_en_sala', $rows->first()->permiso_codigo);
-        $this->assertSame($sanction->id, $rows->first()->sanction_id);
+        $this->assertSame($sanction->id, $rows->first()->sancion_id);
 
         // Al levantar la sanción desaparece de la vista.
         app(ServicioSanciones::class)->cerrar($sanction, $director, Sancion::ESTADO_LEVANTADA);

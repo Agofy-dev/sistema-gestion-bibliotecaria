@@ -14,7 +14,7 @@ use Tests\TestCase;
  *
  * @group pgsql
  */
-class ValidInspectionsViewTest extends TestCase
+class InspeccionesValidasVistaTest extends TestCase
 {
     use RefreshDatabase;
 
