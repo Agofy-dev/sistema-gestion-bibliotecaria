@@ -2,6 +2,11 @@
 
 > Leer después del [README](README.md). Este documento explica **por qué** el
 > rewrite existe y **qué documento manda** cuando hay dudas.
+>
+> **Estado (2026-11-30):** el rewrite F0–F7 y el refactor a español F0–F8 están
+> aplicados. Este documento conserva el diagnóstico histórico de la brecha; para
+> el estado actual ver [`docs/refactor-espanol/`](../refactor-espanol/) y el
+> [README](README.md).
 
 ---
 
@@ -13,8 +18,10 @@ renderizado en servidor (Blade MVC), interfaz 100 % en español, PostgreSQL en
 desarrollo y SQLite en memoria para tests.
 
 Módulos actuales: autenticación Breeze, perfil, usuarios, roles, permisos,
-autores, libros, categorías, colecciones, ubicaciones, estantes, ejemplares,
-donantes, transacciones (préstamo/reserva/donación), multas y auditoría Spatie.
+autores, libros, categorías, colecciones, ejemplares, donantes, donaciones,
+lecturas en sala, inspecciones, incidencias, reglas de sanción, sanciones,
+reportes, historial, estado del lector y auditoría Spatie. Sin préstamo
+circulante, ubicaciones ni estantes.
 
 ## 2. El cambio de paradigma
 

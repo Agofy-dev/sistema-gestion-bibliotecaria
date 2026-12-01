@@ -27,35 +27,31 @@ Estructura de dominio actual (se conserva, se renombra):
 app/
 ├── Http/
 │   ├── Controllers/
-│   │   ├── Auth/                 # Breeze
-│   │   ├── Catalog/              # Author, Book, BookCategory, BookCollection
-│   │   ├── Circulation/          # Transaction, Fine  →  Reading, Inspection
-│   │   ├── PhysicalInventory/    # BookCase, BookCopy, Location, Donor  →  se reduce
-│   │   └── User/Role/Permission
-│   ├── Middleware/               # Admin, SuperAdmin, CheckPermission, SecurityHeaders (F2: nombres en español)
-│   └── Requests/                 # un FormRequest por operación
-├── Models/
-├── Services/                     # BookService, LoanService, UserService
+│   │   ├── Auth/                 # Breeze (inglés, excepción ADR-0004)
+│   │   ├── Catalogo/             # Autor, Libro, CategoriaLibro, ColeccionLibro, Ejemplar, Catalogo
+│   │   ├── Circulacion/          # Lectura, Inspeccion
+│   │   ├── Donaciones/           # Donante, Donacion
+│   │   ├── Lectores/             # MiEstado, EstadoLector
+│   │   ├── Reportes/             # Reporte, Historial
+│   │   ├── Sanciones/            # Incidencia, ReglaSancion, Sancion
+│   │   └── UsuarioController, RolController, PermisoController, PerfilController
+│   ├── Middleware/               # MiddlewareAdministrador, MiddlewareSuperAdministrador,
+│   │                             # VerificarPermiso, MiddlewarePermiso, CabecerasSeguridad
+│   └── Requests/                 # un FormRequest por operación (Auth/ se conserva)
+├── Models/                       # Usuario, Rol, Permiso, Autor, Libro, CategoriaLibro,
+│                                 # ColeccionLibro, Ejemplar, Donante, Donacion, Lectura,
+│                                 # Inspeccion, Incidencia, ReglaSancion, Sancion
+├── Services/                     # ServicioLibros, ServicioDonaciones, ServicioLecturas,
+│                                 # ServicioInspecciones, ServicioSanciones, ServicioUsuarios,
+│                                 # ServicioHistorial, ServicioEstadoLector
+│   ├── Historial/                # ServicioHistorial, EntradaHistorial
+│   ├── Lectores/                 # ServicioEstadoLector, EstadoLector
+│   └── Reportes/                 # GeneradorReportes, Formateador*, ArchivoReporte
 └── View/Components/
 ```
 
-Destino:
-
-```text
-app/Http/Controllers/
-├── Catalog/          # se conserva
-├── Circulation/      # ReadingController, InspectionController
-├── Donations/        # DonationController
-├── Sanctions/        # IncidentController, SanctionController, SanctionRuleController
-├── Reports/          # ReportController
-└── ...
-app/Services/
-├── ReadingService.php
-├── InspectionService.php
-├── SanctionService.php
-├── DonationService.php
-└── Reports/GeneradorReportes.php + Formateadores
-```
+> La estructura inicial en inglés se conserva en el historial de Git
+> (`6d58d06` y anteriores). El árbol anterior es el estado final tras F0–F8.
 
 ---
 
@@ -160,15 +156,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table): void {
-            $table->renameColumn('name', 'first_name');
+        Schema::table('usuarios', function (Blueprint $table): void {
+            $table->renameColumn('nombre', 'primer_nombre');
         });
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table): void {
-            $table->renameColumn('first_name', 'name');
+        Schema::table('usuarios', function (Blueprint $table): void {
+            $table->renameColumn('primer_nombre', 'nombre');
         });
     }
 };
@@ -276,11 +272,11 @@ títulos), vía Bunny Fonts. Sin modo oscuro.
   `BREADCRUMB_MODULES`); las vistas no los duplican.
 - Estados activos tipo píldora con `request()->routeIs()`.
 - Iconografía: Heroicons inline 24×24 stroke.
-- Mensajes con `<x-alert>`; no crear banners ad hoc.
-- Componentes: `x-alert`, `x-text-input`, `x-input-label`, `x-input-error`,
+- Mensajes con `<x-alerta>`; no crear banners ad hoc.
+- Componentes: `x-alerta`, `x-text-input`, `x-input-label`, `x-input-error`,
   `x-primary-button`, `x-secondary-button`, `x-danger-button`, `x-modal`,
-  `x-dropdown`, `x-institutional-brand`, `x-page-header`, `x-panel`,
-  `x-status-badge`, `x-empty-state`, `x-action-link`.
+  `x-dropdown`, `x-marca-institucional`, `x-encabezado-pagina`, `x-panel`,
+  `x-etiqueta-estado`, `x-estado-vacio`, `x-enlace-accion`.
 
 ### 6.3 Prohibiciones visuales
 
@@ -305,12 +301,12 @@ Componentes obligatorios para módulos nuevos:
 
 | Componente | Uso |
 |---|---|
-| `<x-page-header>` | Título, subtítulo, acciones y miga local opcional |
+| `<x-encabezado-pagina>` | Título, subtítulo, acciones y miga local opcional |
 | `<x-panel>` | Tarjeta/superficie |
-| `<x-status-badge>` | Estado (activo, vencido, sancionado, etc.) |
-| `<x-empty-state>` | Tabla o lista vacía |
-| `<x-action-link>` | Acciones compactas de tabla |
-| `<x-institutional-brand>` | Marca (solo layouts; `compact` en sidebar) |
+| `<x-etiqueta-estado>` | Estado (activo, vencido, sancionado, etc.) |
+| `<x-estado-vacio>` | Tabla o lista vacía |
+| `<x-enlace-accion>` | Acciones compactas de tabla |
+| `<x-marca-institucional>` | Marca (solo layouts; `compact` en sidebar) |
 
 Detalle y contrato por módulo:
 [`08 §5`](08-linea-base-ui.md#5-contrato-de-ui-para-los-módulos-nuevos).
@@ -323,10 +319,10 @@ Detalle y contrato por módulo:
   etiqueta; `breadcrumbs()` arma `Inicio › Sección › Módulo`.
 - `navigation.blade.php` renderiza la miga en la topbar de escritorio.
 - Toda ruta nueva de F3–F6 **debe** registrarse en ambos mapas; si no encaja en
-  un prefijo (p. ej. `my-status`), se agrega un caso explícito en
+  un prefijo (p. ej. `mi-estado`), se agrega un caso explícito en
   `breadcrumbs()`.
-- El `h1` de `x-page-header` debe coincidir con el título de `PAGE_TITLES`.
-- `x-page-header` acepta un slot `breadcrumb`, pero **no** se usa para duplicar
+- El `h1` de `x-encabezado-pagina` debe coincidir con el título de `PAGE_TITLES`.
+- `x-encabezado-pagina` acepta un slot `breadcrumb`, pero **no** se usa para duplicar
   la miga global.
 
 Ejemplo y checklist completo:
@@ -340,13 +336,13 @@ Ejemplo y checklist completo:
    tests.
 2. `tests/Feature` para HTTP (rutas, permisos, validación, redirects).
 3. `tests/Unit` para modelos, scopes, servicios y reglas de negocio puras.
-4. Factories para todo modelo nuevo; states para dominios (`restricted`,
-   `overdue` no existe, `activeReading`, etc.).
+4. Factories para todo modelo nuevo; states para dominios (`restringido`,
+   `overdue` no existe, `lecturaActiva`, etc.).
 5. Base SQLite `:memory:`; los tests que dependan de vistas/índices parciales
    llevan `@group pgsql` y se documentan como no ejecutables en CI local.
 6. Nombres de test en español (ADR-0004), consistentes dentro del archivo.
 7. Un test por regla de negocio:
-   - RN-02: segundo `readings` activo del mismo lector → 422/409.
+   - RN-02: segundo `lecturas` activo del mismo lector → 422/409.
    - RN-04: finalizar sin inspección → imposible.
    - RN-06: bibliotecario sobre ejemplar restringido → 403.
    - RN-10: bibliotecario aplicando sanción → 403.
@@ -370,11 +366,11 @@ Ejemplo y checklist completo:
 ### 8.2 Mensajes
 
 ```text
-feat(circulation): registrar lectura en sala con validación RN-02
+refactor(circulacion): registrar lectura en sala con validación RN-02
 refactor(rbac): reemplazar catálogo de 53 permisos por los 19 del RF
 chore(db): crear vistas derivadas de disponibilidad
 docs(rewrite): cerrar F4-T1 y actualizar tablero
-test(sanctions): cubrir snapshots y cierre manual
+test(sanciones): cubrir snapshots y cierre manual
 ```
 
 ### 8.3 Informe técnico

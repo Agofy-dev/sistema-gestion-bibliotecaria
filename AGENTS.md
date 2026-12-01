@@ -22,12 +22,13 @@ The code domain follows [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md):
 ## Commands
 - `composer dev` — full dev environment: artisan serve + queue:listen + pail + vite dev (via concurrently).
 - `composer setup` — complete initial installation.
-- `composer test` — config clear + `artisan test`.
+- `composer test` — config clear + guard de idioma + `artisan test`.
+- `composer idioma` — guard de idioma (`scripts/verificar-idioma.php`).
 - `npm run build` — production asset build.
 
 ## Current System State
 
-**Implemented (rewrite F0–F7, tag `rewrite-v1`):**
+**Implemented (rewrite F0–F7, tag `rewrite-v1`; refactor español F0–F8 aplicado):**
 - Public landing page (`welcome.blade.php`) with institutional history and branding.
 - Full Breeze auth: registration (compound name, ID number, email), login/logout, password reset & email verification, password confirmation.
 - Profile management (edit info, change password, delete account).
@@ -35,20 +36,20 @@ The code domain follows [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md):
 - Bibliographic catalog: authors, books, categories, collections and copies. Availability and physical condition are derived from the last valid inspection.
 - Donors and donations: `RECIBIDA → ACEPTADA/RECHAZADA` flow decided by the Director.
 - Reading room: readings, mandatory inspection on finalization, incidents, sanction rules and sanctions.
-- Reports (PDF/Excel), consultable history and reader status (`/my-status` isolated by user).
+- Reports (PDF/Excel), consultable history and reader status (`/mi-estado` isolated by user).
 - Institutional design system: semantic Tailwind tokens, shared Blade components, accessible shell, Spanish pagination and optimized WebP assets.
 
 **Legacy removed:** `loans`, `reservations`, `transactions`, `transaction_details`, `fines`, `locations`, `book_cases`, and their code.
 
-**Roadmap / residual:** Spanish refactor F0–F9 (ADR-0004). No new features until the refactor closes; the plan is in [`docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md`](docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md).
+**Roadmap / residual:** refactor español F0–F8 cerrado; F9 cierra auditoría, guard, documentación, E2E y tag `es-v1`. Queda la verificación PostgreSQL 17.12. Plan: [`docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md`](docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md).
 
 ## Language Policy (ADR-0004)
 
 - **Domain:** Spanish. Tables, columns, models, classes, methods, variables, relationships, constants, routes, route names, views, permissions, seeders and tests.
 - **Framework/libraries:** English. PHP, Laravel, Breeze, Composer, npm, Tailwind, `vendor/`, `config/`, `lang/en/`, `id`, `created_at`, `updated_at`, `deleted_at`, `email`, `password`, `remember_token`, `email_verified_at`, framework tables (`sessions`, `cache`, `jobs`, `migrations`, `activity_log`, `password_reset_tokens`).
-- **Namespaces:** `App\Models`, `App\Http\Controllers`, `App\Http\Requests`, `App\Http\Middleware`, `App\Services`, `App\View\Components`, `App\Exceptions`, `App\Console\Commands` are kept. Domain subfolders are translated (`Catalogo`, `Circulacion`, `Donaciones`, `Sanciones`, `Reportes`, `Lectores`, `InventarioFisico`); `Auth` is kept.
+- **Namespaces:** `App\Models`, `App\Http\Controllers`, `App\Http\Requests`, `App\Http\Middleware`, `App\Services`, `App\View\Components`, `App\Exceptions`, `App\Console\Commands` are kept. Domain subfolders are translated (`Catalogo`, `Circulacion`, `Donaciones`, `Lectores`, `Reportes`, `Sanciones`); `Auth` is kept.
 - **Writing rules:** no accents or `ñ` in identifiers (`sancion`, `categoria`, `anio`, `cedula`); plural tables, singular models; FK suffix `_id`; domain dates `_en`; pivots in domain order (`autor_libro`, `libro_categoria`, `libro_coleccion`, `rol_permiso`, `sancion_permiso`, `regla_sancion_permiso`).
-- **Base de datos:** new Spanish baseline, data disposable, `migrate:fresh --seed` only. See the plan for the F1 sequence.
+- **Base de datos:** Spanish baseline applied, data disposable, `migrate:fresh --seed` only. Guard de idioma en 0 desde F9.
 - **Full rule:** [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md).
 
 ## Development Rules
@@ -57,17 +58,17 @@ The code domain follows [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md):
 - Strict typing: explicit return types and typed arguments in Controllers, Models and Services.
 - Clear, explicit Eloquent relationships (`hasMany`, `belongsTo`, etc.). Follow existing PHPDoc generic docblocks style on models.
 - Validate input with custom *Form Requests* before processing in controllers.
-- Modern controllers: use `HasMiddleware` as `UserController` and `AuthorController` already do.
+- Modern controllers: use `HasMiddleware` as `UsuarioController` and `AutorController` already do.
 - Soft deletes on business entities (established pattern in users, roles, permissions, authors).
 
 ### 2. Business Rules (RBAC)
 - Three fixed roles: `director` (Director), `bibliotecario` (Librarian), `lector` (Reader).
-- Authorization is by **permission**, not by role name. `Usuario::tienePermiso()` (current `User::hasPermission()`) is the contract; the 19 permission codes are the RBAC source of truth.
-- Route protection uses `verificar_permiso` (current `check_permission`). The `admin`/`super_admin` aliases and `User::hasRole()` are compatibility layers; prefer permissions in new code.
+- Authorization is by **permission**, not by role name. `Usuario::tienePermiso()` is the contract; the 19 permission codes are the RBAC source of truth.
+- Route protection uses `verificar_permiso`. The `admin`/`super_admin` role aliases and `Usuario::tieneRol()` are compatibility layers for old data; prefer permissions in new code.
 - Public registration ALWAYS assigns the `lector` role.
 - Only the Director can assign/change user roles and edit the role-permission matrix.
 - An active sanction subtracts effective permissions at authorization time; it is not written to `usuarios`.
-- `User::hasRole()` normalizes spaces/hyphens/underscores and maps `superadmin`/`super_admin` → `director`, `admin` → `bibliotecario`. Keep that flexibility until F3 removes the aliases.
+- `Usuario::tieneRol()` normalizes spaces/hyphens/underscores and maps `superadmin`/`super_admin` → `director`, `admin` → `bibliotecario`. Keep the aliases for old data; do not use them in new code.
 
 ### 3. Frontend Conventions (Blade & Tailwind)
 - Respect existing layouts: `layouts/app.blade.php` (authenticated) and `layouts/guest.blade.php` (login/register).
@@ -126,10 +127,10 @@ Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para prev
 **Flujo rápido**:
 ```bash
 # 1. Verificar ruta
-./scripts/verify-route.sh /users
+./scripts/verify-route.sh /usuarios
 
 # 2. Probar interacción
-./scripts/test-interaction.sh /users/create "input[name='name']" "fill" "Juan Pérez"
+./scripts/test-interaction.sh /usuarios/crear "input[name='primer_nombre']" "fill" "Juan Pérez"
 
 # 3. Verificar estilos
 ./scripts/verify-styles.sh
@@ -142,10 +143,10 @@ Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para prev
 **Documentación completa**: Ver `scripts/README.md` o invocar el skill `zenbu-workflow`.
 
 ## Known Technical Debt (do not add more)
-1. The codebase still uses English domain identifiers until the Spanish refactor (F1–F9) closes; ADR-0004 is the target, not the current state.
-2. `docs/rewrite/03`, `00` and the ER/DB diagrams keep historical English names until F9 regenerates them.
-3. `AdminMiddleware` and `User::hasRole()` keep compatibility aliases (`super_admin`, `admin`); remove them after F3 if unused.
-4. 35 tests are skipped in the default environment; verify the PostgreSQL-only ones before closing F9.
-5. `.env` contains real PostgreSQL credentials in some checkouts (gitignored; never expose or log them).
-6. `package-lock.json` mixes unused Tailwind v4 Vite plugin with Tailwind v3.
-7. `public/build/` is not committed; run `npm install && npm run build` before tests that render Blade views.
+1. PostgreSQL 17.12 no está verificado desde este Mac: 35 tests `@group pgsql` omitidos y `schema-final.sql` generado desde SQLite. Repetir `migrate:fresh --seed` y la suite contra PostgreSQL antes de producción.
+2. `docs/rewrite/03`, `00` y los PNG históricos del ER/DB conservan referencias anteriores al refactor; el diagrama vigente en español vive en `docs/refactor-espanol/DIAGRAMA-BD-ES.md`.
+3. `Usuario::tieneRol()` conserva alias de compatibilidad (`super_admin`, `admin`) para datos/seeders antiguos; no eliminar sin revisar migraciones y tests.
+4. `.env` contiene credenciales PostgreSQL reales en algunos checkouts (gitignored; nunca exponerlas ni loggearlas).
+5. `package-lock.json` mezcla el plugin Vite de Tailwind v4 sin usar con Tailwind v3.
+6. `public/build/` no se commitea; ejecutar `npm install && npm run build` antes de tests que rendericen Blade.
+7. La suite E2E vive en `e2e/` y requiere `pw test`; se actualizó a rutas/campos en español en F9.

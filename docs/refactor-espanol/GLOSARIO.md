@@ -3,6 +3,7 @@
 > **Base:** PR #4, head `6d58d06` (rewrite F0–F7, 21 tablas + 3 vistas, 520 tests).
 > **Norma:** [ADR-0004](../rewrite/adr/0004-idioma-espanol.md).
 > **Plan:** [PLAN-REFACTOR-ESPANOL.md](PLAN-REFACTOR-ESPANOL.md).
+> **Estado:** aplicado en F0–F8; guard de idioma en 0 desde F9. Verificado en SQLite; PostgreSQL 17.12 pendiente.
 > **Uso:** este archivo es la fuente única de nombres. Si un término no está aquí, se agrega y se revisa antes de codificarlo.
 
 ---
