@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\PhysicalInventory;
+namespace App\Http\Requests\Donaciones;
 
-use App\Models\Donor;
+use App\Models\Donante;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexDonorRequest extends FormRequest
+class ListarDonantesRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -23,7 +23,7 @@ class IndexDonorRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'tipo_donante' => ['nullable', 'string', Rule::in(array_keys(Donor::types()))],
+            'tipo_donante' => ['nullable', 'string', Rule::in(array_keys(Donante::tipos()))],
         ];
     }
 

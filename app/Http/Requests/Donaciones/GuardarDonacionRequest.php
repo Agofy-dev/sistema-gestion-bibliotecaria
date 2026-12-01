@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Donations;
+namespace App\Http\Requests\Donaciones;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreDonationRequest extends FormRequest
+class GuardarDonacionRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -27,16 +27,16 @@ class StoreDonationRequest extends FormRequest
                 'integer',
                 Rule::exists('donantes', 'id')->whereNull('deleted_at'),
             ],
-            'tipo_donacion' => ['required', 'string', Rule::in(array_keys(Donation::types()))],
+            'tipo_donacion' => ['required', 'string', Rule::in(array_keys(Donacion::tipos()))],
             'recibida_en' => ['required', 'date'],
             'descripcion' => ['required', 'string', 'max:5000'],
             'observaciones' => ['nullable', 'string', 'max:2000'],
-            'monto' => ['nullable', 'required_if:tipo_donacion,'.Donation::TYPE_MONETARIA, 'numeric', 'gt:0', 'decimal:0,2'],
+            'monto' => ['nullable', 'required_if:tipo_donacion,'.Donacion::TIPO_MONETARIA, 'numeric', 'gt:0', 'decimal:0,2'],
             'moneda' => [
                 'nullable',
-                'required_if:tipo_donacion,'.Donation::TYPE_MONETARIA,
+                'required_if:tipo_donacion,'.Donacion::TIPO_MONETARIA,
                 'string',
-                Rule::in(array_keys(Donation::currencies())),
+                Rule::in(array_keys(Donacion::monedas())),
             ],
         ];
     }

@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalogo\ActualizarEjemplarRequest;
 use App\Http\Requests\Catalogo\GuardarEjemplarRequest;
 use App\Http\Requests\Catalogo\ListarEjemplaresRequest;
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Ejemplar;
 use App\Models\Libro;
 use App\Services\ServicioLibros;
@@ -39,9 +39,9 @@ class EjemplarController extends Controller
     public function crear(): View
     {
         $libros = Libro::orderBy('titulo')->get();
-        $donaciones = Donation::query()
-            ->acceptedBibliographic()
-            ->with('donor')
+        $donaciones = Donacion::query()
+            ->aceptadasBibliograficas()
+            ->with('donante')
             ->orderByDesc('recibida_en')
             ->get();
 
@@ -60,7 +60,7 @@ class EjemplarController extends Controller
 
     public function mostrar(Ejemplar $ejemplar): View
     {
-        $ejemplar->load(['libro', 'donacion.donor']);
+        $ejemplar->load(['libro', 'donacion.donante']);
 
         return view('ejemplares.mostrar', compact('ejemplar'));
     }
@@ -68,9 +68,9 @@ class EjemplarController extends Controller
     public function editar(Ejemplar $ejemplar): View
     {
         $libros = Libro::orderBy('titulo')->get();
-        $donaciones = Donation::query()
-            ->acceptedBibliographic()
-            ->with('donor')
+        $donaciones = Donacion::query()
+            ->aceptadasBibliograficas()
+            ->with('donante')
             ->orderByDesc('recibida_en')
             ->get();
 

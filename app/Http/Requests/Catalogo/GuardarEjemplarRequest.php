@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Catalogo;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Ejemplar;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,8 +28,8 @@ class GuardarEjemplarRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('donaciones', 'id')
-                    ->where('tipo_donacion', Donation::TYPE_BIBLIOGRAFICA)
-                    ->where('estado', Donation::STATUS_ACEPTADA),
+                    ->where('tipo_donacion', Donacion::TIPO_BIBLIOGRAFICA)
+                    ->where('estado', Donacion::ESTADO_ACEPTADA),
             ],
             'es_restringido' => ['sometimes', 'boolean'],
             'estado_operativo' => [

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Donations;
+namespace App\Http\Requests\Donaciones;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexDonationRequest extends FormRequest
+class ListarDonacionesRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -23,8 +23,8 @@ class IndexDonationRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'estado' => ['nullable', 'string', Rule::in(array_keys(Donation::statuses()))],
-            'tipo_donacion' => ['nullable', 'string', Rule::in(array_keys(Donation::types()))],
+            'estado' => ['nullable', 'string', Rule::in(array_keys(Donacion::estados()))],
+            'tipo_donacion' => ['nullable', 'string', Rule::in(array_keys(Donacion::tipos()))],
         ];
     }
 

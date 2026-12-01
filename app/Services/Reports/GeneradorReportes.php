@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Reports;
 
 use App\Models\Ejemplar;
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Sanction;
@@ -129,7 +129,7 @@ final class GeneradorReportes
         return match ($tipo) {
             self::TIPO_READINGS => self::READING_STATUSES,
             self::TIPO_INVENTORY => self::INVENTORY_STATUSES,
-            self::TIPO_DONATIONS => Donation::statuses(),
+            self::TIPO_DONATIONS => Donacion::estados(),
             self::TIPO_SANCTIONS => Sanction::statuses(),
             default => [],
         };
@@ -282,8 +282,8 @@ final class GeneradorReportes
      */
     private function donations(array $filtros): array
     {
-        $query = Donation::query()
-            ->with(['donor', 'decidedBy'])
+        $query = Donacion::query()
+            ->with(['donante', 'decididoPor'])
             ->orderByDesc('recibida_en')
             ->orderByDesc('id');
 
@@ -291,7 +291,7 @@ final class GeneradorReportes
 
         $estado = $this->stringFilter($filtros, 'estado');
 
-        if ($estado !== null && array_key_exists($estado, Donation::statuses())) {
+        if ($estado !== null && array_key_exists($estado, Donacion::estados())) {
             $query->where('estado', $estado);
         }
 
@@ -299,26 +299,26 @@ final class GeneradorReportes
             $query->where('donante_id', $entidad);
         }
 
-        $filas = $query->get()->map(function (Donation $donation): array {
+        $filas = $query->get()->map(function (Donacion $donacion): array {
             return [
-                'id' => $donation->id,
-                'donante' => $donation->donor?->nombre ?? '—',
-                'tipo' => $donation->typeLabel(),
-                'estado' => $donation->statusLabel(),
-                'moneda' => $donation->currencyLabel() ?? '—',
-                'monto' => $donation->monto !== null
-                    ? number_format((float) $donation->monto, 2, ',', '.')
+                'id' => $donacion->id,
+                'donante' => $donacion->donante?->nombre ?? '—',
+                'tipo' => $donacion->etiquetaTipo(),
+                'estado' => $donacion->etiquetaEstado(),
+                'moneda' => $donacion->etiquetaMoneda() ?? '—',
+                'monto' => $donacion->monto !== null
+                    ? number_format((float) $donacion->monto, 2, ',', '.')
                     : '—',
-                'recibida' => $this->date($donation->recibida_en),
-                'decidida' => $this->date($donation->decidida_en),
-                'decidida_por' => $donation->decidedBy?->nombre_completo ?? '—',
+                'recibida' => $this->date($donacion->recibida_en),
+                'decidida' => $this->date($donacion->decidida_en),
+                'decidida_por' => $donacion->decididoPor?->nombre_completo ?? '—',
             ];
         })->all();
 
         return [
             'titulo' => 'Reporte de donaciones',
             'descripcion' => 'Donaciones recibidas y su decisión, con importes separados por moneda.',
-            'filtros' => $this->filterSummary($filtros, Donation::statuses(), 'Donante'),
+            'filtros' => $this->filterSummary($filtros, Donacion::estados(), 'Donante'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'donante', 'label' => 'Donante', 'width' => 32],

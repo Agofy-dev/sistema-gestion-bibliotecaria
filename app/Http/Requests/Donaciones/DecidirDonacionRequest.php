@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Donations;
+namespace App\Http\Requests\Donaciones;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class DecideDonationRequest extends FormRequest
+class DecidirDonacionRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -25,13 +25,13 @@ class DecideDonationRequest extends FormRequest
             'decision' => [
                 'required',
                 'string',
-                Rule::in([Donation::STATUS_ACEPTADA, Donation::STATUS_RECHAZADA]),
+                Rule::in([Donacion::ESTADO_ACEPTADA, Donacion::ESTADO_RECHAZADA]),
             ],
             'observaciones_decision' => [
                 'nullable',
                 'string',
                 'max:2000',
-                'required_if:decision,'.Donation::STATUS_RECHAZADA,
+                'required_if:decision,'.Donacion::ESTADO_RECHAZADA,
             ],
         ];
     }

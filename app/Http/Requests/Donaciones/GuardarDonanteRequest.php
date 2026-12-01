@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\PhysicalInventory;
+namespace App\Http\Requests\Donaciones;
 
-use App\Models\Donor;
+use App\Models\Donante;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreDonorRequest extends FormRequest
+class GuardarDonanteRequest extends FormRequest
 {
     /**
      * La autorización la aplican el middleware de ruta y el controlador.
@@ -25,7 +25,7 @@ class StoreDonorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tipo_donante' => ['required', 'string', Rule::in(array_keys(Donor::types()))],
+            'tipo_donante' => ['required', 'string', Rule::in(array_keys(Donante::tipos()))],
             'nombre' => ['required', 'string', 'max:200'],
             'telefono' => ['nullable', 'string', 'max:30'],
             'correo' => ['nullable', 'email', 'max:255'],

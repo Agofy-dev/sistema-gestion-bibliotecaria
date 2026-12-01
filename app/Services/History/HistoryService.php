@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\History;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Incident;
 use App\Models\Inspection;
 use App\Models\Permiso;
@@ -153,8 +153,8 @@ final class HistoryService
         'Autor' => 'Autor',
         'CategoriaLibro' => 'Categoría',
         'ColeccionLibro' => 'Colección',
-        'Donor' => 'Donante',
-        'Donation' => 'Donación',
+        'Donante' => 'Donante',
+        'Donacion' => 'Donación',
         'Reading' => 'Lectura',
         'Inspection' => 'Inspección',
         'Incident' => 'Incidencia',
@@ -378,13 +378,13 @@ final class HistoryService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return Builder<Donation>
+     * @return Builder<Donacion>
      */
     private function donationsQuery(array $filtros): Builder
     {
-        $query = Donation::query()
+        $query = Donacion::query()
             ->whereNotNull('decidida_en')
-            ->with(['donor', 'decidedBy'])
+            ->with(['donante', 'decididoPor'])
             ->orderByDesc('decidida_en')
             ->orderByDesc('id');
 
@@ -408,7 +408,7 @@ final class HistoryService
             self::CATEGORIA_INSPECTIONS => $this->mapInspection($model),
             self::CATEGORIA_INCIDENTS => $this->mapIncident($model),
             self::CATEGORIA_SANCTIONS => $this->mapSanction($model),
-            self::CATEGORIA_DONATIONS => $this->mapDonation($model),
+            self::CATEGORIA_DONATIONS => $this->mapDonacion($model),
             default => $this->mapActivity($model),
         };
     }
@@ -509,21 +509,21 @@ final class HistoryService
         );
     }
 
-    private function mapDonation(Donation $donation): HistoryEntry
+    private function mapDonacion(Donacion $donacion): HistoryEntry
     {
-        $monto = $donation->monto !== null
-            ? number_format((float) $donation->monto, 2, ',', '.').' '.($donation->currencyLabel() ?? '')
-            : $donation->typeLabel();
+        $monto = $donacion->monto !== null
+            ? number_format((float) $donacion->monto, 2, ',', '.').' '.($donacion->etiquetaMoneda() ?? '')
+            : $donacion->etiquetaTipo();
 
         return new HistoryEntry(
-            fecha: $this->date($donation->decidida_en),
+            fecha: $this->date($donacion->decidida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_DONATIONS],
-            titulo: 'Donación #'.$donation->id.' · '.$donation->statusLabel(),
-            detalle: ($donation->donor?->nombre ?? 'Donante no disponible').' · '.$donation->typeLabel().' · '.$monto,
-            actor: $donation->decidedBy?->nombre_completo ?? '—',
-            url: route('donations.show', $donation),
-            badgeVariant: $donation->isAccepted() ? 'success' : 'danger',
-            badgeLabel: $donation->statusLabel(),
+            titulo: 'Donación #'.$donacion->id.' · '.$donacion->etiquetaEstado(),
+            detalle: ($donacion->donante?->nombre ?? 'Donante no disponible').' · '.$donacion->etiquetaTipo().' · '.$monto,
+            actor: $donacion->decididoPor?->nombre_completo ?? '—',
+            url: route('donaciones.mostrar', $donacion),
+            badgeVariant: $donacion->estaAceptada() ? 'success' : 'danger',
+            badgeLabel: $donacion->etiquetaEstado(),
         );
     }
 
@@ -539,7 +539,7 @@ final class HistoryService
         $description = match ($type) {
             'Usuario' => $subject?->nombre_completo,
             'Libro' => $subject?->titulo,
-            'Donation' => $subject?->descripcion,
+            'Donacion' => $subject?->descripcion,
             'Incident' => $subject?->descripcion,
             'Sanction' => $subject?->conducta_instantanea,
             'SanctionRule' => $subject?->conducta,
