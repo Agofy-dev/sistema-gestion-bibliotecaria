@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Donations;
 
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Models\Libro;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Rol;
@@ -361,9 +361,9 @@ class DonationControllerTest extends TestCase
     {
         $director = $this->createUserWithRole('super_admin');
         $donation = Donation::factory()->accepted()->create();
-        $book = Book::factory()->create(['titulo' => 'Obra Donada Única']);
-        BookCopy::factory()->fromDonation($donation)->create([
-            'libro_id' => $book->id,
+        $libro = Libro::factory()->create(['titulo' => 'Obra Donada Única']);
+        Ejemplar::factory()->desdeDonacion($donation)->create([
+            'libro_id' => $libro->id,
             'codigo_barras' => 'DON-0001',
         ]);
 

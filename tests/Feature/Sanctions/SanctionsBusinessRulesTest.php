@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Sanctions;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Permiso;
 use App\Models\Reading;
@@ -165,7 +165,7 @@ class SanctionsBusinessRulesTest extends TestCase
         $director = $this->userWithRole('director');
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
@@ -181,7 +181,7 @@ class SanctionsBusinessRulesTest extends TestCase
         // Restringido: no puede iniciar lectura.
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('lector_id');
         $this->assertSame(0, Reading::count());
 
@@ -197,7 +197,7 @@ class SanctionsBusinessRulesTest extends TestCase
         // Liberado: la lectura vuelve a ser posible.
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
         $this->assertSame(1, Reading::count());
     }

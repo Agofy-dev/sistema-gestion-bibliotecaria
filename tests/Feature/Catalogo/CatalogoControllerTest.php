@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Catalog;
+namespace Tests\Feature\Catalogo;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
-use App\Models\BookCopy;
+use App\Models\Autor;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
+use App\Models\Libro;
 use App\Models\Permiso;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -21,9 +21,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * F6-T5 · CU-04/CU-05: catálogo y disponibilidad de solo lectura.
+ * F4 · CU-04/CU-05: catálogo y disponibilidad de solo lectura.
  */
-class CatalogControllerTest extends TestCase
+class CatalogoControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -43,101 +43,101 @@ class CatalogControllerTest extends TestCase
         ]);
     }
 
-    public function test_guests_are_redirected_to_login(): void
+    public function test_invitados_son_redirigidos_al_login(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
 
-        $this->get('/catalog')->assertRedirect('/login');
-        $this->get('/catalog/'.$book->id)->assertRedirect('/login');
+        $this->get('/catalogo')->assertRedirect('/login');
+        $this->get('/catalogo/'.$libro->id)->assertRedirect('/login');
     }
 
-    public function test_the_three_roles_can_consult_the_catalog(): void
+    public function test_los_tres_roles_pueden_consultar_el_catalogo(): void
     {
-        $book = Book::factory()->create(['titulo' => 'Obra visible para todos']);
+        $libro = Libro::factory()->create(['titulo' => 'Obra visible para todos']);
 
         foreach (['lector', 'bibliotecario', 'director'] as $roleKey) {
             $user = $this->userWithRole($roleKey);
 
-            $this->actingAs($user)->get('/catalog')->assertOk()->assertSee('Obra visible para todos');
-            $this->actingAs($user)->get('/catalog/'.$book->id)->assertOk()->assertSee('Obra visible para todos');
+            $this->actingAs($user)->get('/catalogo')->assertOk()->assertSee('Obra visible para todos');
+            $this->actingAs($user)->get('/catalogo/'.$libro->id)->assertOk()->assertSee('Obra visible para todos');
         }
     }
 
-    public function test_a_role_without_consultar_catalogo_is_forbidden(): void
+    public function test_rol_sin_consultar_catalogo_es_rechazado(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $permission = Permiso::query()->where('codigo', 'consultar_catalogo')->firstOrFail();
         Rol::porClave('lector')->permisos()->detach($permission->id);
 
         $lector = $this->userWithRole('lector');
 
-        $this->actingAs($lector)->get('/catalog')->assertForbidden();
-        $this->actingAs($lector)->get('/catalog/'.$book->id)->assertForbidden();
+        $this->actingAs($lector)->get('/catalogo')->assertForbidden();
+        $this->actingAs($lector)->get('/catalogo/'.$libro->id)->assertForbidden();
     }
 
-    public function test_search_by_title_author_category_and_collection(): void
+    public function test_busqueda_por_titulo_autor_categoria_y_coleccion(): void
     {
-        $author = Author::factory()->create(['nombre' => 'José Antonio Ramos Sucre']);
-        $category = BookCategory::factory()->create(['nombre' => 'Poesía']);
-        $collection = BookCollection::factory()->create(['nombre' => 'Obras patrimoniales']);
+        $autor = Autor::factory()->create(['nombre' => 'José Antonio Ramos Sucre']);
+        $categoria = CategoriaLibro::factory()->create(['nombre' => 'Poesía']);
+        $coleccion = ColeccionLibro::factory()->create(['nombre' => 'Obras patrimoniales']);
 
-        $matching = Book::factory()->create(['titulo' => 'Obras completas']);
-        $matching->authors()->attach($author->id);
-        $matching->categories()->attach($category->id);
-        $matching->collections()->attach($collection->id);
+        $matching = Libro::factory()->create(['titulo' => 'Obras completas']);
+        $matching->autores()->attach($autor->id);
+        $matching->categorias()->attach($categoria->id);
+        $matching->colecciones()->attach($coleccion->id);
 
-        $other = Book::factory()->create(['titulo' => 'Cumaná y su historia']);
+        $other = Libro::factory()->create(['titulo' => 'Cumaná y su historia']);
 
         $lector = $this->userWithRole('lector');
 
-        $this->actingAs($lector)->get('/catalog?search=Obras')
+        $this->actingAs($lector)->get('/catalogo?search=Obras')
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?autor_id='.$author->id)
+        $this->actingAs($lector)->get('/catalogo?autor_id='.$autor->id)
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?categoria_libro_id='.$category->id)
+        $this->actingAs($lector)->get('/catalogo?categoria_libro_id='.$categoria->id)
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?coleccion_libro_id='.$collection->id)
+        $this->actingAs($lector)->get('/catalogo?coleccion_libro_id='.$coleccion->id)
             ->assertOk()->assertSee('Obras completas')->assertDontSee('Cumaná y su historia');
 
-        $this->actingAs($lector)->get('/catalog?search=No existe')
+        $this->actingAs($lector)->get('/catalogo?search=No existe')
             ->assertOk()->assertSee('Sin resultados');
     }
 
-    public function test_the_catalog_is_paginated(): void
+    public function test_catalogo_esta_paginado(): void
     {
-        Book::factory()->count(14)->create();
+        Libro::factory()->count(14)->create();
         $lector = $this->userWithRole('lector');
 
-        $first = $this->actingAs($lector)->get('/catalog');
+        $first = $this->actingAs($lector)->get('/catalogo');
         $first->assertOk();
-        $this->assertCount(12, $first->viewData('books')->items());
+        $this->assertCount(12, $first->viewData('libros')->items());
 
-        $second = $this->actingAs($lector)->get('/catalog?page=2');
+        $second = $this->actingAs($lector)->get('/catalogo?page=2');
         $second->assertOk();
-        $this->assertCount(2, $second->viewData('books')->items());
+        $this->assertCount(2, $second->viewData('libros')->items());
     }
 
-    public function test_availability_is_derived_and_restricted_copies_are_marked(): void
+    public function test_disponibilidad_es_derivada_y_ejemplares_restringidos_se_marcan(): void
     {
-        $book = Book::factory()->create(['titulo' => 'Obra con ejemplares']);
+        $libro = Libro::factory()->create(['titulo' => 'Obra con ejemplares']);
 
-        $available = BookCopy::factory()->create([
-            'libro_id' => $book->id,
+        $available = Ejemplar::factory()->create([
+            'libro_id' => $libro->id,
             'codigo_barras' => 'BC-INTERNO-01',
         ]);
-        $occupied = BookCopy::factory()->create([
-            'libro_id' => $book->id,
+        $occupied = Ejemplar::factory()->create([
+            'libro_id' => $libro->id,
             'codigo_barras' => 'BC-INTERNO-02',
         ]);
-        $lost = BookCopy::factory()->lost()->create([
-            'libro_id' => $book->id,
+        $lost = Ejemplar::factory()->perdido()->create([
+            'libro_id' => $libro->id,
             'codigo_barras' => 'BC-INTERNO-03',
         ]);
-        $restricted = BookCopy::factory()->restricted()->create([
-            'libro_id' => $book->id,
+        $restricted = Ejemplar::factory()->restringido()->create([
+            'libro_id' => $libro->id,
             'codigo_barras' => 'BC-INTERNO-04',
         ]);
 
@@ -145,7 +145,7 @@ class CatalogControllerTest extends TestCase
 
         $lector = $this->userWithRole('lector');
 
-        $response = $this->actingAs($lector)->get('/catalog/'.$book->id);
+        $response = $this->actingAs($lector)->get('/catalogo/'.$libro->id);
 
         $response->assertOk()
             ->assertSee('Disponible')
@@ -157,19 +157,19 @@ class CatalogControllerTest extends TestCase
             ->assertDontSee('BC-INTERNO-03')
             ->assertDontSee('BC-INTERNO-04');
 
-        $this->assertSame(2, $response->viewData('availableCount'));
-        $this->assertCount(4, $response->viewData('copies'));
-        $this->assertTrue($available->fresh()->isAvailable());
-        $this->assertFalse($lost->fresh()->isAvailable());
-        $this->assertTrue($restricted->fresh()->isAvailable());
+        $this->assertSame(2, $response->viewData('ejemplaresDisponibles'));
+        $this->assertCount(4, $response->viewData('ejemplares'));
+        $this->assertTrue($available->fresh()->estaDisponible());
+        $this->assertFalse($lost->fresh()->estaDisponible());
+        $this->assertTrue($restricted->fresh()->estaDisponible());
         $this->assertTrue($restricted->es_restringido);
     }
 
-    public function test_a_copy_with_a_damaged_last_inspection_is_not_available(): void
+    public function test_ejemplar_con_ultima_inspeccion_con_danos_no_esta_disponible(): void
     {
-        $book = Book::factory()->create();
-        $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
-        $reading = Reading::factory()->finalized()->create(['ejemplar_id' => $copy->id]);
+        $libro = Libro::factory()->create();
+        $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
+        $reading = Reading::factory()->finalized()->create(['ejemplar_id' => $ejemplar->id]);
 
         Inspection::factory()->create([
             'lectura_id' => $reading->id,
@@ -179,17 +179,17 @@ class CatalogControllerTest extends TestCase
         ]);
 
         $lector = $this->userWithRole('lector');
-        $response = $this->actingAs($lector)->get('/catalog/'.$book->id);
+        $response = $this->actingAs($lector)->get('/catalogo/'.$libro->id);
 
         $response->assertOk()->assertSee('No disponible');
-        $this->assertSame(0, $response->viewData('availableCount'));
+        $this->assertSame(0, $response->viewData('ejemplaresDisponibles'));
     }
 
-    public function test_without_consultar_disponibilidad_only_the_bibliographic_record_is_shown(): void
+    public function test_sin_consultar_disponibilidad_solo_se_muestra_la_ficha(): void
     {
-        $book = Book::factory()->create();
-        BookCopy::factory()->restricted()->create([
-            'libro_id' => $book->id,
+        $libro = Libro::factory()->create();
+        Ejemplar::factory()->restringido()->create([
+            'libro_id' => $libro->id,
             'codigo_barras' => 'BC-PRIVADO-99',
         ]);
 
@@ -197,29 +197,29 @@ class CatalogControllerTest extends TestCase
         Rol::porClave('lector')->permisos()->detach($permission->id);
 
         $lector = $this->userWithRole('lector');
-        $response = $this->actingAs($lector)->get('/catalog/'.$book->id);
+        $response = $this->actingAs($lector)->get('/catalogo/'.$libro->id);
 
         $response->assertOk()
             ->assertSee('no tiene el permiso de consulta de disponibilidad')
             ->assertDontSee('Solo consulta con el Director')
             ->assertDontSee('BC-PRIVADO-99');
 
-        $this->assertNull($response->viewData('availableCount'));
+        $this->assertNull($response->viewData('ejemplaresDisponibles'));
     }
 
-    public function test_the_reader_catalog_has_no_administration_actions(): void
+    public function test_catalogo_del_lector_no_tiene_acciones_de_administracion(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
 
         $lector = $this->userWithRole('lector');
 
-        $this->actingAs($lector)->get('/catalog')
+        $this->actingAs($lector)->get('/catalogo')
             ->assertOk()
             ->assertDontSee('Nuevo libro')
             ->assertDontSee('Editar')
             ->assertDontSee('Eliminar');
 
-        $this->actingAs($lector)->get('/catalog/'.$book->id)
+        $this->actingAs($lector)->get('/catalogo/'.$libro->id)
             ->assertOk()
             ->assertDontSee('Editar libro')
             ->assertDontSee('Eliminar');

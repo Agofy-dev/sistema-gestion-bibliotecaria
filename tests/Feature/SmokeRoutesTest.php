@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
-use App\Models\BookCopy;
+use App\Models\Autor;
+use App\Models\Libro;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Incident;
@@ -48,24 +48,24 @@ class SmokeRoutesTest extends TestCase
      */
     private function fixture(): array
     {
-        $author = Author::factory()->create();
-        $category = BookCategory::factory()->create();
-        $collection = BookCollection::factory()->create();
+        $autor = Autor::factory()->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
 
-        $book = Book::factory()->create();
-        $book->authors()->attach($author);
-        $book->categories()->attach($category);
-        $book->collections()->attach($collection);
+        $libro = Libro::factory()->create();
+        $libro->autores()->attach($autor);
+        $libro->categorias()->attach($categoria);
+        $libro->colecciones()->attach($coleccion);
 
-        $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
+        $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
         $reader = Usuario::factory()->create(['rol_id' => Rol::porClave('lector')->id]);
         $reading = Reading::factory()->create([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
 
         $donor = Donor::factory()->create();
-        $donation = Donation::factory()->create(['donante_id' => $donor->id]);
+        $donacion = Donation::factory()->create(['donante_id' => $donor->id]);
         $incident = Incident::factory()->create(['lector_id' => $reader->id]);
         $rule = SanctionRule::factory()->create();
         $sanction = Sanction::factory()->create([
@@ -74,15 +74,15 @@ class SmokeRoutesTest extends TestCase
         ]);
 
         return compact(
-            'author',
-            'category',
-            'collection',
-            'book',
-            'copy',
+            'autor',
+            'categoria',
+            'coleccion',
+            'libro',
+            'ejemplar',
             'reader',
             'reading',
             'donor',
-            'donation',
+            'donacion',
             'incident',
             'rule',
             'sanction'
@@ -97,31 +97,31 @@ class SmokeRoutesTest extends TestCase
     {
         return [
             ['inicio', []],
-            ['catalog.index', []],
-            ['catalog.show', [$data['book']]],
-            ['books.index', []],
-            ['books.create', []],
-            ['books.show', [$data['book']]],
-            ['books.edit', [$data['book']]],
-            ['authors.index', []],
-            ['authors.create', []],
-            ['authors.show', [$data['author']]],
-            ['authors.edit', [$data['author']]],
-            ['book-categories.index', []],
-            ['book-categories.create', []],
-            ['book-categories.show', [$data['category']]],
-            ['book-categories.edit', [$data['category']]],
-            ['book-collections.index', []],
-            ['book-collections.create', []],
-            ['book-collections.show', [$data['collection']]],
-            ['book-collections.edit', [$data['collection']]],
-            ['book-copies.index', []],
-            ['book-copies.create', []],
-            ['book-copies.show', [$data['copy']]],
-            ['book-copies.edit', [$data['copy']]],
+            ['catalogo.listar', []],
+            ['catalogo.mostrar', [$data['libro']]],
+            ['libros.listar', []],
+            ['libros.crear', []],
+            ['libros.mostrar', [$data['libro']]],
+            ['libros.editar', [$data['libro']]],
+            ['autores.listar', []],
+            ['autores.crear', []],
+            ['autores.mostrar', [$data['autor']]],
+            ['autores.editar', [$data['autor']]],
+            ['categorias-libro.listar', []],
+            ['categorias-libro.crear', []],
+            ['categorias-libro.mostrar', [$data['categoria']]],
+            ['categorias-libro.editar', [$data['categoria']]],
+            ['colecciones-libro.listar', []],
+            ['colecciones-libro.crear', []],
+            ['colecciones-libro.mostrar', [$data['coleccion']]],
+            ['colecciones-libro.editar', [$data['coleccion']]],
+            ['ejemplares.listar', []],
+            ['ejemplares.crear', []],
+            ['ejemplares.mostrar', [$data['ejemplar']]],
+            ['ejemplares.editar', [$data['ejemplar']]],
             ['donations.index', []],
             ['donations.create', []],
-            ['donations.show', [$data['donation']]],
+            ['donations.show', [$data['donacion']]],
             ['donors.index', []],
             ['donors.create', []],
             ['donors.show', [$data['donor']]],

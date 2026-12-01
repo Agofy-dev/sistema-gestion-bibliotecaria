@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Circulation;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -45,13 +45,13 @@ class ReadingControllerTest extends TestCase
     {
         $lector = $this->userWithRole('lector');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $this->actingAs($lector)->get('/readings')->assertForbidden();
         $this->actingAs($lector)->get('/readings/create')->assertForbidden();
         $this->actingAs($lector)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertForbidden();
 
         $this->assertSame(0, Reading::count());
@@ -61,11 +61,11 @@ class ReadingControllerTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $response = $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
 
         $reading = Reading::firstOrFail();
@@ -75,7 +75,7 @@ class ReadingControllerTest extends TestCase
             ->assertRedirect(route('readings.show', $reading));
 
         $this->assertSame($reader->id, $reading->lector_id);
-        $this->assertSame($copy->id, $reading->ejemplar_id);
+        $this->assertSame($ejemplar->id, $reading->ejemplar_id);
         $this->assertSame($librarian->id, $reading->registrado_por_id);
         $this->assertTrue($reading->isActive());
     }
@@ -87,12 +87,12 @@ class ReadingControllerTest extends TestCase
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => BookCopy::factory()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => BookCopy::factory()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertSessionHasErrors('lector_id');
 
         $this->assertSame(1, Reading::count());
@@ -101,16 +101,16 @@ class ReadingControllerTest extends TestCase
     public function test_a_second_active_reading_of_the_same_copy_returns_422(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $this->userWithRole('lector')->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $this->userWithRole('lector')->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('ejemplar_id');
 
         $this->assertSame(1, Reading::count());
@@ -122,7 +122,7 @@ class ReadingControllerTest extends TestCase
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $this->userWithRole('lector')->id,
-            'ejemplar_id' => BookCopy::factory()->restricted()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->restringido()->create()->id,
         ])->assertForbidden();
 
         $this->assertSame(0, Reading::count());
@@ -134,7 +134,7 @@ class ReadingControllerTest extends TestCase
 
         $response = $this->actingAs($director)->post('/readings', [
             'lector_id' => $this->userWithRole('lector')->id,
-            'ejemplar_id' => BookCopy::factory()->restricted()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->restringido()->create()->id,
         ]);
 
         $response->assertSessionHasNoErrors()->assertRedirect();
@@ -188,7 +188,7 @@ class ReadingControllerTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Reading::factory()
-            ->forCopy(BookCopy::factory()->restricted()->create())
+            ->forCopy(Ejemplar::factory()->restringido()->create())
             ->create();
 
         $this->actingAs($librarian)

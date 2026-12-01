@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Schema;
 
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Models\Libro;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Incident;
@@ -68,12 +68,12 @@ class PostgresIntegrityTest extends TestCase
         });
     }
 
-    public function test_book_copies_operational_status_rejects_unknown_values(): void
+    public function test_ejemplares_estado_operativo_rechaza_valores_desconocidos(): void
     {
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($copy): void {
-            DB::table('ejemplares')->where('id', $copy->id)->update(['estado_operativo' => 'EXTRAVIADO']);
+        $this->assertSqlState('23514', function () use ($ejemplar): void {
+            DB::table('ejemplares')->where('id', $ejemplar->id)->update(['estado_operativo' => 'EXTRAVIADO']);
         });
     }
 
@@ -234,11 +234,11 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_a_book_with_copies_cannot_be_deleted(): void
     {
-        $copy = BookCopy::factory()->create();
-        $book = Book::query()->findOrFail($copy->libro_id);
+        $ejemplar = Ejemplar::factory()->create();
+        $libro = Libro::query()->findOrFail($ejemplar->libro_id);
 
-        $this->assertSqlState('23503', function () use ($book): void {
-            DB::table('libros')->where('id', $book->id)->delete();
+        $this->assertSqlState('23503', function () use ($libro): void {
+            DB::table('libros')->where('id', $libro->id)->delete();
         });
     }
 

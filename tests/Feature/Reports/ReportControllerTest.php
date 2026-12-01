@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reports;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Incident;
 use App\Models\Reading;
@@ -125,11 +125,11 @@ class ReportControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $reader = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         Reading::factory()->finalized()->create([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
         Donation::factory()->accepted()->create();
         Sanction::factory()->create([

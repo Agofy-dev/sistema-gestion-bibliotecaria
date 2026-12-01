@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -174,7 +174,7 @@ class InspectionServiceTest extends TestCase
     public function test_a_librarian_cannot_inspect_a_restricted_copy(): void
     {
         $reading = Reading::factory()
-            ->forCopy(BookCopy::factory()->restricted()->create())
+            ->forCopy(Ejemplar::factory()->restringido()->create())
             ->create();
 
         $this->expectException(HttpException::class);
@@ -185,7 +185,7 @@ class InspectionServiceTest extends TestCase
     public function test_the_director_can_inspect_a_restricted_copy(): void
     {
         $reading = Reading::factory()
-            ->forCopy(BookCopy::factory()->restricted()->create())
+            ->forCopy(Ejemplar::factory()->restringido()->create())
             ->create();
 
         $inspection = $this->service->inspect(

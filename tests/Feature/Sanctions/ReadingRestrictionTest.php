@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Sanctions;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Permiso;
 use App\Models\Reading;
@@ -58,13 +58,13 @@ class ReadingRestrictionTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $this->applySanction($reader, $director, 'leer_en_sala');
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('lector_id');
 
         $this->assertSame(0, Reading::count());
@@ -75,7 +75,7 @@ class ReadingRestrictionTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $sanction = $this->applySanction($reader, $director, 'leer_en_sala');
 
@@ -83,7 +83,7 @@ class ReadingRestrictionTest extends TestCase
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(1, Reading::count());
@@ -94,7 +94,7 @@ class ReadingRestrictionTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $sanction = $this->applySanction($reader, $director, 'leer_en_sala');
         $sanction->update([
@@ -107,7 +107,7 @@ class ReadingRestrictionTest extends TestCase
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(1, Reading::count());
@@ -118,13 +118,13 @@ class ReadingRestrictionTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $this->applySanction($reader, $director, 'consultar_disponibilidad');
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(1, Reading::count());
@@ -135,7 +135,7 @@ class ReadingRestrictionTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        BookCopy::factory()->create();
+        Ejemplar::factory()->create();
 
         $this->applySanction($reader, $director, 'leer_en_sala');
 

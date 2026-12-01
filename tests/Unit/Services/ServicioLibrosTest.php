@@ -4,111 +4,111 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
-use App\Models\BookCopy;
+use App\Models\Autor;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
+use App\Models\Libro;
 use App\Models\Reading;
-use App\Services\BookService;
+use App\Services\ServicioLibros;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
-class BookServiceTest extends TestCase
+class ServicioLibrosTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function service(): BookService
+    private function servicio(): ServicioLibros
     {
-        return new BookService;
+        return new ServicioLibros;
     }
 
-    public function test_create_book_syncs_pivots(): void
+    public function test_crear_libro_sincroniza_pivotes(): void
     {
-        $author = Author::factory()->create();
-        $category = BookCategory::factory()->create();
-        $collection = BookCollection::factory()->create();
+        $autor = Autor::factory()->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
 
-        $book = $this->service()->createBook([
+        $libro = $this->servicio()->crearLibro([
             'titulo' => 'Servicio Libro',
             'isbn' => '9783333333333',
             'observaciones' => 'Creado desde el servicio.',
-            'authors' => [$author->id],
-            'categories' => [$category->id],
-            'collections' => [$collection->id],
+            'autores' => [$autor->id],
+            'categorias' => [$categoria->id],
+            'colecciones' => [$coleccion->id],
         ]);
 
-        $this->assertSame('Servicio Libro', $book->titulo);
-        $this->assertTrue($book->authors()->whereKey($author->id)->exists());
-        $this->assertTrue($book->categories()->whereKey($category->id)->exists());
-        $this->assertTrue($book->collections()->whereKey($collection->id)->exists());
+        $this->assertSame('Servicio Libro', $libro->titulo);
+        $this->assertTrue($libro->autores()->whereKey($autor->id)->exists());
+        $this->assertTrue($libro->categorias()->whereKey($categoria->id)->exists());
+        $this->assertTrue($libro->colecciones()->whereKey($coleccion->id)->exists());
     }
 
-    public function test_update_book_detaches_empty_pivots(): void
+    public function test_actualizar_libro_desvincula_pivotes_vacios(): void
     {
-        $book = Book::factory()->create();
-        $book->authors()->attach(Author::factory()->create()->id);
+        $libro = Libro::factory()->create();
+        $libro->autores()->attach(Autor::factory()->create()->id);
 
-        $this->service()->updateBook($book, [
+        $this->servicio()->actualizarLibro($libro, [
             'titulo' => 'Actualizado',
-            'authors' => [],
-            'categories' => [],
-            'collections' => [],
+            'autores' => [],
+            'categorias' => [],
+            'colecciones' => [],
         ]);
 
-        $this->assertCount(0, $book->refresh()->authors);
+        $this->assertCount(0, $libro->refresh()->autores);
     }
 
-    public function test_filtered_copies_searches_barcode(): void
+    public function test_consulta_ejemplares_busca_codigo_barras(): void
     {
-        $book = Book::factory()->create();
-        BookCopy::factory()->create(['libro_id' => $book->id, 'codigo_barras' => 'BC-UNIQUE-1']);
-        BookCopy::factory()->create(['libro_id' => $book->id, 'codigo_barras' => 'BC-OTHER-2']);
+        $libro = Libro::factory()->create();
+        Ejemplar::factory()->create(['libro_id' => $libro->id, 'codigo_barras' => 'BC-UNIQUE-1']);
+        Ejemplar::factory()->create(['libro_id' => $libro->id, 'codigo_barras' => 'BC-OTHER-2']);
 
-        $this->assertEquals(1, $this->service()->filteredCopies('BC-UNIQUE-1')->count());
+        $this->assertEquals(1, $this->servicio()->consultaEjemplares('BC-UNIQUE-1')->count());
     }
 
-    public function test_filtered_copies_filters_by_operational_status(): void
+    public function test_consulta_ejemplares_filtra_por_estado_operativo(): void
     {
-        $book = Book::factory()->create();
-        BookCopy::factory()->create(['libro_id' => $book->id, 'estado_operativo' => BookCopy::STATUS_ACTIVO]);
-        BookCopy::factory()->create(['libro_id' => $book->id, 'estado_operativo' => BookCopy::STATUS_PERDIDO]);
+        $libro = Libro::factory()->create();
+        Ejemplar::factory()->create(['libro_id' => $libro->id, 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
+        Ejemplar::factory()->create(['libro_id' => $libro->id, 'estado_operativo' => Ejemplar::ESTADO_PERDIDO]);
 
         $this->assertEquals(
             1,
-            $this->service()->filteredCopies('', BookCopy::STATUS_PERDIDO)->count()
+            $this->servicio()->consultaEjemplares('', Ejemplar::ESTADO_PERDIDO)->count()
         );
     }
 
-    public function test_assert_copy_available_passes_when_free(): void
+    public function test_asegurar_ejemplar_disponible_pasa_si_esta_libre(): void
     {
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
-        $this->service()->assertCopyAvailable($copy);
+        $this->servicio()->asegurarEjemplarDisponible($ejemplar);
 
         $this->assertTrue(true);
     }
 
-    public function test_assert_copy_with_active_reading_aborts_422(): void
+    public function test_asegurar_ejemplar_con_lectura_activa_aborta_422(): void
     {
-        $copy = BookCopy::factory()->create();
-        Reading::factory()->forCopy($copy)->create();
+        $ejemplar = Ejemplar::factory()->create();
+        Reading::factory()->forCopy($ejemplar)->create();
 
         $this->expectException(HttpException::class);
-        $this->service()->assertCopyAvailable($copy);
+        $this->servicio()->asegurarEjemplarDisponible($ejemplar);
     }
 
-    public function test_filtered_query_combines_search_and_collection(): void
+    public function test_consulta_filtrada_combina_busqueda_y_coleccion(): void
     {
-        $collection = BookCollection::factory()->create();
-        $matching = Book::factory()->create(['titulo' => 'Filtro Colección']);
-        $matching->collections()->attach($collection->id);
-        Book::factory()->create(['titulo' => 'Filtro Colección']);
+        $coleccion = ColeccionLibro::factory()->create();
+        $matching = Libro::factory()->create(['titulo' => 'Filtro Colección']);
+        $matching->colecciones()->attach($coleccion->id);
+        Libro::factory()->create(['titulo' => 'Filtro Colección']);
 
         $this->assertEquals(
             1,
-            $this->service()->filteredQuery('Filtro Colección', null, null, $collection->id)->count()
+            $this->servicio()->consultaFiltrada('Filtro Colección', null, null, $coleccion->id)->count()
         );
     }
 }

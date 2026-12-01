@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Sanctions;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -153,12 +153,12 @@ class IncidentControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
-        $otherCopy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
+        $otherCopy = Ejemplar::factory()->create();
 
         $reading = Reading::factory()->create([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $director->id,
         ]);
 
@@ -175,17 +175,17 @@ class IncidentControllerTest extends TestCase
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
         $otherReader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $reading = Reading::factory()->create([
             'lector_id' => $otherReader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $director->id,
         ]);
 
         $this->actingAs($director)->post('/incidents', $this->payload($reader, [
             'lectura_id' => $reading->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]))->assertSessionHasErrors('lectura_id');
 
         $this->assertSame(0, Incident::count());

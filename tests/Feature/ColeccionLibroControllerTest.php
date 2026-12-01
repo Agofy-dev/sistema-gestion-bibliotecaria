@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\BookCollection;
+use App\Models\ColeccionLibro;
+use App\Models\Libro;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -11,7 +12,7 @@ use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class BookCollectionControllerTest extends TestCase
+class ColeccionLibroControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -26,21 +27,21 @@ class BookCollectionControllerTest extends TestCase
         ]);
     }
 
-    public function test_guests_are_redirected_to_login(): void
+    public function test_invitados_son_redirigidos_al_login(): void
     {
-        $this->get('/book-collections')->assertRedirect('/login');
+        $this->get('/colecciones-libro')->assertRedirect('/login');
     }
 
-    public function test_lector_cannot_access_the_module(): void
+    public function test_lector_no_puede_acceder_al_modulo(): void
     {
         $lector = $this->createUserWithRole('lector');
 
         $this->actingAs($lector)
-            ->get('/book-collections')
+            ->get('/colecciones-libro')
             ->assertForbidden();
 
         $this->actingAs($lector)
-            ->post('/book-collections', [
+            ->post('/colecciones-libro', [
                 'nombre' => 'Colección Inválida',
                 'descripcion' => 'Sin permiso.',
             ])
@@ -49,30 +50,30 @@ class BookCollectionControllerTest extends TestCase
         $this->assertDatabaseCount('colecciones_libro', 0);
     }
 
-    public function test_admin_can_view_the_collections_index(): void
+    public function test_bibliotecario_puede_ver_el_listado_de_colecciones(): void
     {
-        BookCollection::factory()->count(3)->create();
+        ColeccionLibro::factory()->count(3)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-collections')
+            ->get('/colecciones-libro')
             ->assertOk()
             ->assertSee('Gestión de Colecciones');
     }
 
-    public function test_super_admin_can_create_a_collection(): void
+    public function test_director_puede_crear_una_coleccion(): void
     {
         $superAdmin = $this->createUserWithRole('super_admin');
 
         $response = $this->actingAs($superAdmin)
-            ->post('/book-collections', [
+            ->post('/colecciones-libro', [
                 'nombre' => 'Literatura Venezolana',
                 'descripcion' => 'Obras venezolanas.',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/book-collections')
+            ->assertRedirect('/colecciones-libro')
             ->assertSessionHas('success', 'Colección creada exitosamente.');
 
         $this->assertDatabaseHas('colecciones_libro', [
@@ -81,175 +82,175 @@ class BookCollectionControllerTest extends TestCase
         ]);
     }
 
-    public function test_name_is_required_on_creation(): void
+    public function test_nombre_es_obligatorio_al_crear(): void
     {
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-collections', [])
+            ->post('/colecciones-libro', [])
             ->assertSessionHasErrors(['nombre']);
 
         $this->assertDatabaseCount('colecciones_libro', 0);
     }
 
-    public function test_name_must_be_unique_ignoring_soft_deleted_records(): void
+    public function test_nombre_debe_ser_unico_ignorando_eliminados(): void
     {
-        BookCollection::factory()->create(['nombre' => 'Colección Activa']);
-        BookCollection::factory()->create(['nombre' => 'Colección Borrada'])->delete();
+        ColeccionLibro::factory()->create(['nombre' => 'Colección Activa']);
+        ColeccionLibro::factory()->create(['nombre' => 'Colección Borrada'])->delete();
 
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-collections', [
+            ->post('/colecciones-libro', [
                 'nombre' => 'Colección Activa',
             ])
             ->assertSessionHasErrors('nombre');
 
         $this->actingAs($admin)
-            ->post('/book-collections', [
+            ->post('/colecciones-libro', [
                 'nombre' => 'Colección Borrada',
             ])
             ->assertSessionHasNoErrors();
     }
 
-    public function test_admin_can_update_a_collection(): void
+    public function test_bibliotecario_puede_actualizar_una_coleccion(): void
     {
-        $collection = BookCollection::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
         $admin = $this->createUserWithRole('admin');
 
         $response = $this->actingAs($admin)
-            ->put("/book-collections/{$collection->id}", [
+            ->put("/colecciones-libro/{$coleccion->id}", [
                 'nombre' => 'Colección Actualizada',
-                'descripcion' => $collection->descripcion,
+                'descripcion' => $coleccion->descripcion,
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/book-collections')
+            ->assertRedirect('/colecciones-libro')
             ->assertSessionHas('success', 'Colección actualizada correctamente.');
 
-        $this->assertSame('Colección Actualizada', $collection->refresh()->nombre);
+        $this->assertSame('Colección Actualizada', $coleccion->refresh()->nombre);
     }
 
-    public function test_update_validates_name_against_other_records(): void
+    public function test_actualizacion_valida_nombre_contra_otros_registros(): void
     {
-        $other = BookCollection::factory()->create(['nombre' => 'Colección Ajena']);
-        $collection = BookCollection::factory()->create(['nombre' => 'Colección Propia']);
+        $other = ColeccionLibro::factory()->create(['nombre' => 'Colección Ajena']);
+        $coleccion = ColeccionLibro::factory()->create(['nombre' => 'Colección Propia']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->put("/book-collections/{$collection->id}", [
+            ->put("/colecciones-libro/{$coleccion->id}", [
                 'nombre' => 'Colección Propia',
             ])
             ->assertSessionHasNoErrors();
 
         $this->actingAs($admin)
-            ->put("/book-collections/{$collection->id}", [
+            ->put("/colecciones-libro/{$coleccion->id}", [
                 'nombre' => $other->nombre,
             ])
             ->assertSessionHasErrors('nombre');
     }
 
-    public function test_admin_can_delete_a_collection_with_soft_delete(): void
+    public function test_bibliotecario_puede_eliminar_coleccion_logicamente(): void
     {
-        $collection = BookCollection::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
         $superAdmin = $this->createUserWithRole('super_admin');
 
         $response = $this->actingAs($superAdmin)
-            ->delete("/book-collections/{$collection->id}");
+            ->delete("/colecciones-libro/{$coleccion->id}");
 
         $response
-            ->assertRedirect('/book-collections')
+            ->assertRedirect('/colecciones-libro')
             ->assertSessionHas('success', 'Colección eliminada correctamente.');
 
-        $this->assertSoftDeleted($collection);
+        $this->assertSoftDeleted($coleccion);
     }
 
-    public function test_name_must_be_unique_on_creation(): void
+    public function test_nombre_debe_ser_unico_al_crear(): void
     {
-        BookCollection::factory()->create(['nombre' => 'Colección Única']);
+        ColeccionLibro::factory()->create(['nombre' => 'Colección Única']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-collections', [
+            ->post('/colecciones-libro', [
                 'nombre' => 'Colección Única',
             ])
             ->assertSessionHasErrors('nombre');
     }
 
-    public function test_update_ignores_own_name(): void
+    public function test_actualizacion_ignora_el_nombre_propio(): void
     {
-        $collection = BookCollection::factory()->create(['nombre' => 'Nombre Propio']);
+        $coleccion = ColeccionLibro::factory()->create(['nombre' => 'Nombre Propio']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->put("/book-collections/{$collection->id}", [
+            ->put("/colecciones-libro/{$coleccion->id}", [
                 'nombre' => 'Nombre Propio',
             ])
             ->assertSessionHasNoErrors();
     }
 
-    public function test_admin_can_view_a_collection_with_its_books(): void
+    public function test_bibliotecario_puede_ver_una_coleccion_con_sus_libros(): void
     {
-        $collection = BookCollection::factory()->create([
+        $coleccion = ColeccionLibro::factory()->create([
             'nombre' => 'Colección Visible',
             'descripcion' => 'Descripción de la colección.',
         ]);
-        $book = \App\Models\Book::factory()->create(['titulo' => 'Libro Asociado']);
-        $book->collections()->attach($collection->id);
+        $libro = Libro::factory()->create(['titulo' => 'Libro Asociado']);
+        $libro->colecciones()->attach($coleccion->id);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get("/book-collections/{$collection->id}")
+            ->get("/colecciones-libro/{$coleccion->id}")
             ->assertOk()
             ->assertSee('Colección Visible')
             ->assertSee('Descripción de la colección.')
             ->assertSee('Libro Asociado');
     }
 
-    public function test_show_returns_404_for_soft_deleted_collection(): void
+    public function test_detalle_devuelve_404_para_coleccion_eliminada(): void
     {
-        $collection = BookCollection::factory()->create();
-        $collection->delete();
+        $coleccion = ColeccionLibro::factory()->create();
+        $coleccion->delete();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get("/book-collections/{$collection->id}")
+            ->get("/colecciones-libro/{$coleccion->id}")
             ->assertNotFound();
     }
 
-    public function test_index_supports_search_filter(): void
+    public function test_listado_soporta_filtro_de_busqueda(): void
     {
-        BookCollection::factory()->create(['nombre' => 'Literatura Venezolana']);
-        BookCollection::factory()->create(['nombre' => 'Ciencia Ficción']);
+        ColeccionLibro::factory()->create(['nombre' => 'Literatura Venezolana']);
+        ColeccionLibro::factory()->create(['nombre' => 'Ciencia Ficción']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-collections?search=venezolana')
+            ->get('/colecciones-libro?search=venezolana')
             ->assertOk()
             ->assertSee('Literatura Venezolana')
             ->assertDontSee('Ciencia Ficción');
     }
 
-    public function test_index_paginates_fifteen_records_per_page(): void
+    public function test_listado_pagina_quince_registros_por_pagina(): void
     {
-        BookCollection::factory()->count(16)->create();
+        ColeccionLibro::factory()->count(16)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-collections')
+            ->get('/colecciones-libro')
             ->assertOk()
-            ->assertViewHas('collections', function ($paginator) {
+            ->assertViewHas('colecciones', function ($paginator) {
                 return $paginator->perPage() === 15 && $paginator->total() === 16;
             });
     }
 
-    public function test_index_validates_search(): void
+    public function test_listado_valida_la_busqueda(): void
     {
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-collections?search='.str_repeat('a', 256))
+            ->get('/colecciones-libro?search='.str_repeat('a', 256))
             ->assertSessionHasErrors('search');
     }
 }

@@ -2,17 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
+use App\Models\Autor;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
+use App\Models\Libro;
 use App\Models\Permiso;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class BookControllerTest extends TestCase
+class LibroControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -68,7 +69,7 @@ class BookControllerTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function bookPayload(array $overrides = []): array
+    private function libroPayload(array $overrides = []): array
     {
         return array_merge([
             'titulo' => 'Cien Años de Soledad',
@@ -84,315 +85,315 @@ class BookControllerTest extends TestCase
         ], $overrides);
     }
 
-    public function test_books_index_requires_authentication(): void
+    public function test_listado_de_libros_exige_autenticacion(): void
     {
-        $this->get('/books')->assertRedirect('/login');
+        $this->get('/libros')->assertRedirect('/login');
     }
 
-    public function test_lector_cannot_access_books_management(): void
+    public function test_lector_no_puede_acceder_a_la_gestion_de_libros(): void
     {
         $this->actingAs($this->userWithRole($this->lectorRole))
-            ->get('/books')
+            ->get('/libros')
             ->assertForbidden();
 
         $this->actingAs($this->userWithRole($this->lectorRole))
-            ->get('/books/create')
+            ->get('/libros/crear')
             ->assertForbidden();
     }
 
-    public function test_super_admin_can_view_books_index(): void
+    public function test_director_puede_ver_el_listado_de_libros(): void
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/books')
+            ->get('/libros')
             ->assertOk();
     }
 
-    public function test_super_admin_can_store_a_book_with_all_pivots(): void
+    public function test_director_puede_registrar_un_libro_con_todos_los_pivotes(): void
     {
-        $authors = Author::factory()->count(2)->create();
-        $category = BookCategory::factory()->create();
-        $collections = BookCollection::factory()->count(2)->create();
+        $autores = Autor::factory()->count(2)->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $colecciones = ColeccionLibro::factory()->count(2)->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', $this->bookPayload([
-                'authors' => $authors->pluck('id')->all(),
-                'categories' => [$category->id],
-                'collections' => $collections->pluck('id')->all(),
+            ->post('/libros', $this->libroPayload([
+                'autores' => $autores->pluck('id')->all(),
+                'categorias' => [$categoria->id],
+                'colecciones' => $colecciones->pluck('id')->all(),
             ]))
-            ->assertRedirect('/books')
+            ->assertRedirect('/libros')
             ->assertSessionHas('success');
 
-        $book = Book::where('isbn', '9780307474728')->firstOrFail();
+        $libro = Libro::where('isbn', '9780307474728')->firstOrFail();
 
-        $this->assertSame('Cien Años de Soledad', $book->titulo);
-        $this->assertSame(1967, $book->anio_publicacion);
-        $this->assertSame(471, $book->numero_paginas);
-        $this->assertCount(2, $book->authors);
-        $this->assertCount(1, $book->categories);
-        $this->assertCount(2, $book->collections);
+        $this->assertSame('Cien Años de Soledad', $libro->titulo);
+        $this->assertSame(1967, $libro->anio_publicacion);
+        $this->assertSame(471, $libro->numero_paginas);
+        $this->assertCount(2, $libro->autores);
+        $this->assertCount(1, $libro->categorias);
+        $this->assertCount(2, $libro->colecciones);
     }
 
-    public function test_bibliotecario_can_gestionar_libros(): void
+    public function test_bibliotecario_puede_gestionar_libros(): void
     {
         $this->actingAs($this->userWithRole($this->adminRole))
-            ->get('/books/create')
+            ->get('/libros/crear')
             ->assertOk();
 
         $this->actingAs($this->userWithRole($this->adminRole))
-            ->post('/books', $this->bookPayload(['isbn' => '9780000000003']))
-            ->assertRedirect('/books')
+            ->post('/libros', $this->libroPayload(['isbn' => '9780000000003']))
+            ->assertRedirect('/libros')
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('libros', ['isbn' => '9780000000003']);
     }
 
-    public function test_book_can_be_created_without_isbn(): void
+    public function test_libro_se_crea_sin_isbn(): void
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', $this->bookPayload(['titulo' => 'Obra sin ISBN', 'isbn' => null]))
-            ->assertRedirect('/books')
+            ->post('/libros', $this->libroPayload(['titulo' => 'Obra sin ISBN', 'isbn' => null]))
+            ->assertRedirect('/libros')
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('libros', ['titulo' => 'Obra sin ISBN', 'isbn' => null]);
     }
 
-    public function test_title_is_required_on_creation(): void
+    public function test_titulo_es_obligatorio_al_crear(): void
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', [])
+            ->post('/libros', [])
             ->assertSessionHasErrors(['titulo']);
 
         $this->assertDatabaseCount('libros', 0);
     }
 
-    public function test_publication_year_and_page_count_are_validated(): void
+    public function test_anio_publicacion_y_numero_paginas_se_validan(): void
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', $this->bookPayload([
+            ->post('/libros', $this->libroPayload([
                 'anio_publicacion' => 999,
                 'numero_paginas' => 0,
             ]))
             ->assertSessionHasErrors(['anio_publicacion', 'numero_paginas']);
     }
 
-    public function test_isbn_must_be_unique_on_store(): void
+    public function test_isbn_debe_ser_unico_al_registrar(): void
     {
-        Book::factory()->create(['isbn' => '9780307474728']);
+        Libro::factory()->create(['isbn' => '9780307474728']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', $this->bookPayload())
+            ->post('/libros', $this->libroPayload())
             ->assertSessionHasErrors('isbn');
     }
 
-    public function test_isbn_can_be_reused_after_soft_delete(): void
+    public function test_isbn_puede_reutilizarse_tras_eliminacion_logica(): void
     {
-        Book::factory()->create(['isbn' => '9780307474728'])->delete();
+        Libro::factory()->create(['isbn' => '9780307474728'])->delete();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', $this->bookPayload())
+            ->post('/libros', $this->libroPayload())
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('libros', ['isbn' => '9780307474728']);
     }
 
-    public function test_super_admin_can_update_a_book_and_sync_pivots(): void
+    public function test_director_puede_actualizar_un_libro_y_sincronizar_pivotes(): void
     {
-        $book = Book::factory()->create();
-        $author = Author::factory()->create();
-        $category = BookCategory::factory()->create();
-        $collection = BookCollection::factory()->create();
+        $libro = Libro::factory()->create();
+        $autor = Autor::factory()->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->put("/books/{$book->id}", $this->bookPayload([
+            ->put("/libros/{$libro->id}", $this->libroPayload([
                 'titulo' => 'El Amor en los Tiempos del Cólera',
-                'authors' => [$author->id],
-                'categories' => [$category->id],
-                'collections' => [$collection->id],
+                'autores' => [$autor->id],
+                'categorias' => [$categoria->id],
+                'colecciones' => [$coleccion->id],
             ]))
-            ->assertRedirect('/books')
+            ->assertRedirect('/libros')
             ->assertSessionHas('success');
 
-        $book->refresh();
+        $libro->refresh();
 
-        $this->assertSame('El Amor en los Tiempos del Cólera', $book->titulo);
-        $this->assertTrue($book->authors()->whereKey($author->id)->exists());
-        $this->assertTrue($book->categories()->whereKey($category->id)->exists());
-        $this->assertTrue($book->collections()->whereKey($collection->id)->exists());
+        $this->assertSame('El Amor en los Tiempos del Cólera', $libro->titulo);
+        $this->assertTrue($libro->autores()->whereKey($autor->id)->exists());
+        $this->assertTrue($libro->categorias()->whereKey($categoria->id)->exists());
+        $this->assertTrue($libro->colecciones()->whereKey($coleccion->id)->exists());
     }
 
-    public function test_update_ignores_own_isbn(): void
+    public function test_actualizacion_ignora_el_isbn_propio(): void
     {
-        $book = Book::factory()->create(['isbn' => '9780307474728']);
+        $libro = Libro::factory()->create(['isbn' => '9780307474728']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->put("/books/{$book->id}", $this->bookPayload())
+            ->put("/libros/{$libro->id}", $this->libroPayload())
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/books');
+            ->assertRedirect('/libros');
     }
 
-    public function test_super_admin_can_soft_delete_a_book(): void
+    public function test_director_puede_eliminar_logicamente_un_libro(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->delete("/books/{$book->id}")
-            ->assertRedirect('/books')
+            ->delete("/libros/{$libro->id}")
+            ->assertRedirect('/libros')
             ->assertSessionHas('success');
 
-        $this->assertSoftDeleted('libros', ['id' => $book->id]);
+        $this->assertSoftDeleted('libros', ['id' => $libro->id]);
     }
 
-    public function test_super_admin_can_view_a_book_with_its_copies(): void
+    public function test_director_puede_ver_un_libro_con_sus_ejemplares(): void
     {
-        $book = Book::factory()->create(['titulo' => 'Libro Visible']);
-        \App\Models\BookCopy::factory()->create(['libro_id' => $book->id]);
+        $libro = Libro::factory()->create(['titulo' => 'Libro Visible']);
+        Ejemplar::factory()->create(['libro_id' => $libro->id]);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books/{$book->id}")
+            ->get("/libros/{$libro->id}")
             ->assertOk()
             ->assertSee('Libro Visible')
-            ->assertSee($book->isbn);
+            ->assertSee($libro->isbn);
     }
 
-    public function test_show_returns_404_for_soft_deleted_book(): void
+    public function test_detalle_devuelve_404_para_libro_eliminado(): void
     {
-        $book = Book::factory()->create();
-        $book->delete();
+        $libro = Libro::factory()->create();
+        $libro->delete();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books/{$book->id}")
+            ->get("/libros/{$libro->id}")
             ->assertNotFound();
     }
 
-    public function test_index_supports_search_filter(): void
+    public function test_listado_soporta_filtro_de_busqueda(): void
     {
-        Book::factory()->create(['titulo' => 'Cien Años de Soledad', 'isbn' => '9780307474728']);
-        Book::factory()->create(['titulo' => 'Otro Libro', 'isbn' => '9780000000000']);
+        Libro::factory()->create(['titulo' => 'Cien Años de Soledad', 'isbn' => '9780307474728']);
+        Libro::factory()->create(['titulo' => 'Otro Libro', 'isbn' => '9780000000000']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/books?search=soledad')
+            ->get('/libros?search=soledad')
             ->assertOk()
             ->assertSee('Cien Años de Soledad')
             ->assertDontSee('Otro Libro');
     }
 
-    public function test_index_paginates_fifteen_records_per_page(): void
+    public function test_listado_pagina_quince_registros_por_pagina(): void
     {
-        Book::factory()->count(16)->create();
+        Libro::factory()->count(16)->create();
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/books')
+            ->get('/libros')
             ->assertOk()
-            ->assertViewHas('books', function ($paginator) {
+            ->assertViewHas('libros', function ($paginator) {
                 return $paginator->perPage() === 15 && $paginator->total() === 16;
             });
     }
 
-    public function test_index_filters_by_author(): void
+    public function test_listado_filtra_por_autor(): void
     {
-        $author = Author::factory()->create();
-        $matching = Book::factory()->create(['titulo' => 'Libro del Autor']);
-        $matching->authors()->attach($author->id);
-        Book::factory()->create(['titulo' => 'Libro sin Autor']);
+        $autor = Autor::factory()->create();
+        $matching = Libro::factory()->create(['titulo' => 'Libro del Autor']);
+        $matching->autores()->attach($autor->id);
+        Libro::factory()->create(['titulo' => 'Libro sin Autor']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books?autor_id={$author->id}")
+            ->get("/libros?autor_id={$autor->id}")
             ->assertOk()
             ->assertSee('Libro del Autor')
             ->assertDontSee('Libro sin Autor');
     }
 
-    public function test_index_filters_by_category(): void
+    public function test_listado_filtra_por_categoria(): void
     {
-        $category = BookCategory::factory()->create();
-        $matching = Book::factory()->create(['titulo' => 'Libro Categorizado']);
-        $matching->categories()->attach($category->id);
-        Book::factory()->create(['titulo' => 'Libro sin Categoría']);
+        $categoria = CategoriaLibro::factory()->create();
+        $matching = Libro::factory()->create(['titulo' => 'Libro Categorizado']);
+        $matching->categorias()->attach($categoria->id);
+        Libro::factory()->create(['titulo' => 'Libro sin Categoría']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books?categoria_libro_id={$category->id}")
+            ->get("/libros?categoria_libro_id={$categoria->id}")
             ->assertOk()
             ->assertSee('Libro Categorizado')
             ->assertDontSee('Libro sin Categoría');
     }
 
-    public function test_index_filters_by_collection(): void
+    public function test_listado_filtra_por_coleccion(): void
     {
-        $collection = BookCollection::factory()->create();
-        $matching = Book::factory()->create(['titulo' => 'Libro en Colección']);
-        $matching->collections()->attach($collection->id);
-        Book::factory()->create(['titulo' => 'Libro Fuera de Colección']);
+        $coleccion = ColeccionLibro::factory()->create();
+        $matching = Libro::factory()->create(['titulo' => 'Libro en Colección']);
+        $matching->colecciones()->attach($coleccion->id);
+        Libro::factory()->create(['titulo' => 'Libro Fuera de Colección']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books?coleccion_libro_id={$collection->id}")
+            ->get("/libros?coleccion_libro_id={$coleccion->id}")
             ->assertOk()
             ->assertSee('Libro en Colección')
             ->assertDontSee('Libro Fuera de Colección');
     }
 
-    public function test_index_combines_search_with_filters(): void
+    public function test_listado_combina_busqueda_con_filtros(): void
     {
-        $author = Author::factory()->create();
-        $matching = Book::factory()->create(['titulo' => 'Crónica del Autor']);
-        $matching->authors()->attach($author->id);
-        Book::factory()->create(['titulo' => 'Crónica Ajena']);
+        $autor = Autor::factory()->create();
+        $matching = Libro::factory()->create(['titulo' => 'Crónica del Autor']);
+        $matching->autores()->attach($autor->id);
+        Libro::factory()->create(['titulo' => 'Crónica Ajena']);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books?search=".urlencode('crónica')."&autor_id={$author->id}")
+            ->get('/libros?search='.urlencode('crónica')."&autor_id={$autor->id}")
             ->assertOk()
             ->assertSee('Crónica del Autor')
             ->assertDontSee('Crónica Ajena');
     }
 
-    public function test_index_rejects_invalid_filter_values(): void
+    public function test_listado_rechaza_valores_de_filtro_invalidos(): void
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/books?autor_id=999999&coleccion_libro_id=999999')
+            ->get('/libros?autor_id=999999&coleccion_libro_id=999999')
             ->assertSessionHasErrors(['autor_id', 'coleccion_libro_id']);
     }
 
-    public function test_store_without_pivots_creates_book(): void
+    public function test_registrar_sin_pivotes_crea_libro(): void
     {
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/books', array_merge(
-                $this->bookPayload(['isbn' => '9780000000001']),
-                ['authors' => [], 'categories' => [], 'collections' => []]
+            ->post('/libros', array_merge(
+                $this->libroPayload(['isbn' => '9780000000001']),
+                ['autores' => [], 'categorias' => [], 'colecciones' => []]
             ))
-            ->assertRedirect('/books')
+            ->assertRedirect('/libros')
             ->assertSessionHas('success');
 
-        $book = Book::where('isbn', '9780000000001')->firstOrFail();
+        $libro = Libro::where('isbn', '9780000000001')->firstOrFail();
 
-        $this->assertCount(0, $book->authors);
-        $this->assertCount(0, $book->categories);
-        $this->assertCount(0, $book->collections);
+        $this->assertCount(0, $libro->autores);
+        $this->assertCount(0, $libro->categorias);
+        $this->assertCount(0, $libro->colecciones);
     }
 
-    public function test_update_detaches_pivots_when_empty(): void
+    public function test_actualizar_desvincula_pivotes_vacios(): void
     {
-        $author = Author::factory()->create();
-        $book = Book::factory()->create(['isbn' => '9780000000002']);
-        $book->authors()->attach($author->id);
+        $autor = Autor::factory()->create();
+        $libro = Libro::factory()->create(['isbn' => '9780000000002']);
+        $libro->autores()->attach($autor->id);
 
-        $payload = $this->bookPayload(['isbn' => '9780000000002', 'titulo' => 'Título Actualizado']);
-        $payload['authors'] = [];
-        $payload['categories'] = [];
-        $payload['collections'] = [];
+        $payload = $this->libroPayload(['isbn' => '9780000000002', 'titulo' => 'Título Actualizado']);
+        $payload['autores'] = [];
+        $payload['categorias'] = [];
+        $payload['colecciones'] = [];
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->put("/books/{$book->id}", $payload)
-            ->assertRedirect('/books');
+            ->put("/libros/{$libro->id}", $payload)
+            ->assertRedirect('/libros');
 
-        $this->assertCount(0, $book->refresh()->authors);
+        $this->assertCount(0, $libro->refresh()->autores);
     }
 
-    public function test_show_displays_copies(): void
+    public function test_detalle_muestra_ejemplares(): void
     {
-        $book = Book::factory()->create(['titulo' => 'Libro Con Ejemplares']);
-        \App\Models\BookCopy::factory()->create(['libro_id' => $book->id]);
+        $libro = Libro::factory()->create(['titulo' => 'Libro Con Ejemplares']);
+        Ejemplar::factory()->create(['libro_id' => $libro->id]);
 
         $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/books/{$book->id}")
+            ->get("/libros/{$libro->id}")
             ->assertOk()
             ->assertSee('Libro Con Ejemplares');
     }

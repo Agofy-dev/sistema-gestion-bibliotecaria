@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
+use App\Models\Autor;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Libro;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-class CatalogSchemaTest extends TestCase
+class EsquemaCatalogoTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_reference_tables_match_the_target_columns(): void
+    public function test_tablas_de_referencia_coinciden_con_columnas_objetivo(): void
     {
         $this->assertEqualsCanonicalizing(
             ['id', 'nombre', 'created_at', 'updated_at', 'deleted_at'],
@@ -35,7 +35,7 @@ class CatalogSchemaTest extends TestCase
         );
     }
 
-    public function test_pivots_have_only_the_two_composite_key_columns(): void
+    public function test_pivotes_solo_tienen_las_dos_columnas_de_clave_compuesta(): void
     {
         $this->assertSame(['libro_id', 'autor_id'], DB::getSchemaBuilder()->getColumnListing('autor_libro'));
         $this->assertSame(
@@ -48,30 +48,30 @@ class CatalogSchemaTest extends TestCase
         );
     }
 
-    public function test_pivot_rejects_duplicate_pairs(): void
+    public function test_pivote_rechaza_pares_duplicados(): void
     {
-        $book = Book::factory()->create();
-        $author = Author::factory()->create();
+        $libro = Libro::factory()->create();
+        $autor = Autor::factory()->create();
 
-        DB::table('autor_libro')->insert(['libro_id' => $book->id, 'autor_id' => $author->id]);
+        DB::table('autor_libro')->insert(['libro_id' => $libro->id, 'autor_id' => $autor->id]);
 
         $this->expectException(QueryException::class);
 
-        DB::table('autor_libro')->insert(['libro_id' => $book->id, 'autor_id' => $author->id]);
+        DB::table('autor_libro')->insert(['libro_id' => $libro->id, 'autor_id' => $autor->id]);
     }
 
-    public function test_relations_still_work_after_rebuilding_the_pivots(): void
+    public function test_relaciones_siguen_funcionando_tras_reconstruir_pivotes(): void
     {
-        $book = Book::factory()->create();
-        $author = Author::factory()->create();
-        $category = BookCategory::factory()->create();
-        $collection = BookCollection::factory()->create();
+        $libro = Libro::factory()->create();
+        $autor = Autor::factory()->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
 
-        $book->authors()->attach($author->id);
-        $book->categories()->attach($category->id);
+        $libro->autores()->attach($autor->id);
+        $libro->categorias()->attach($categoria->id);
 
-        $this->assertTrue($book->authors()->whereKey($author->id)->exists());
-        $this->assertTrue($book->categories()->whereKey($category->id)->exists());
-        $this->assertContains('descripcion', $collection->getFillable());
+        $this->assertTrue($libro->autores()->whereKey($autor->id)->exists());
+        $this->assertTrue($libro->categorias()->whereKey($categoria->id)->exists());
+        $this->assertContains('descripcion', $coleccion->getFillable());
     }
 }

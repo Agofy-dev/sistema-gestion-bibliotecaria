@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legacy;
 
-use App\Models\Book;
+use App\Models\Libro;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -81,7 +81,7 @@ class LegacyCirculationRemovalTest extends TestCase
         }
 
         foreach (['loans', 'reservations'] as $relation) {
-            $this->assertFalse(method_exists(Book::class, $relation));
+            $this->assertFalse(method_exists(Libro::class, $relation));
         }
     }
 

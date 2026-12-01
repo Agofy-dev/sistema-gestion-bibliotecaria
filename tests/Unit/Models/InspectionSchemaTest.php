@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -75,8 +75,8 @@ class InspectionSchemaTest extends TestCase
     {
         $inspector = Usuario::factory()->create();
         $reader = Usuario::factory()->create();
-        $firstCopy = BookCopy::factory()->create();
-        $secondCopy = BookCopy::factory()->create();
+        $firstCopy = Ejemplar::factory()->create();
+        $secondCopy = Ejemplar::factory()->create();
 
         $firstReading = $this->reading($reader->id, $inspector->id, $firstCopy->id);
         $secondReading = $this->reading(Usuario::factory()->create()->id, $inspector->id, $secondCopy->id);
@@ -94,8 +94,8 @@ class InspectionSchemaTest extends TestCase
     {
         $inspector = Usuario::factory()->create();
         $reader = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
-        $reading = $this->reading($reader->id, $inspector->id, $copy->id);
+        $ejemplar = Ejemplar::factory()->create();
+        $reading = $this->reading($reader->id, $inspector->id, $ejemplar->id);
 
         $original = $this->inspection($reading, $inspector->id);
 
@@ -115,8 +115,8 @@ class InspectionSchemaTest extends TestCase
     {
         $inspector = Usuario::factory()->create();
         $reader = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
-        $reading = $this->reading($reader->id, $inspector->id, $copy->id);
+        $ejemplar = Ejemplar::factory()->create();
+        $reading = $this->reading($reader->id, $inspector->id, $ejemplar->id);
 
         $original = $this->inspection($reading, $inspector->id);
 
@@ -138,8 +138,8 @@ class InspectionSchemaTest extends TestCase
 
         $inspector = Usuario::factory()->create();
         $reader = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
-        $reading = $this->reading($reader->id, $inspector->id, $copy->id);
+        $ejemplar = Ejemplar::factory()->create();
+        $reading = $this->reading($reader->id, $inspector->id, $ejemplar->id);
 
         $this->expectException(QueryException::class);
 

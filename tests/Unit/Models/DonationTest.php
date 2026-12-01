@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Usuario;
@@ -150,12 +150,12 @@ class DonationTest extends TestCase
         $this->assertTrue(Schema::hasColumn('ejemplares', 'donacion_id'));
     }
 
-    public function test_book_copy_belongs_to_its_donation(): void
+    public function test_ejemplar_belongs_to_its_donation(): void
     {
         $donation = Donation::factory()->accepted()->create();
-        $copy = BookCopy::factory()->fromDonation($donation)->create();
+        $ejemplar = Ejemplar::factory()->desdeDonacion($donation)->create();
 
-        $this->assertTrue($copy->donation->is($donation));
-        $this->assertTrue($donation->bookCopies->contains($copy));
+        $this->assertTrue($ejemplar->donacion->is($donation));
+        $this->assertTrue($donation->bookCopies->contains($ejemplar));
     }
 }

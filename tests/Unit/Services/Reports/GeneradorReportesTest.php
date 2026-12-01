@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Reports;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Incident;
@@ -28,10 +28,10 @@ class GeneradorReportesTest extends TestCase
     public function test_los_cuatro_tipos_iniciales_consultan_y_delegan(): void
     {
         $reader = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
         $reading = Reading::factory()->finalized()->create([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
         $donation = Donation::factory()->accepted()->create();
         $incident = Incident::factory()->sanctioned()->create(['lector_id' => $reader->id]);
@@ -85,16 +85,16 @@ class GeneradorReportesTest extends TestCase
 
     public function test_inventario_calcula_disponibilidad_sin_consultas_por_fila(): void
     {
-        $available = BookCopy::factory()->create();
-        $occupied = BookCopy::factory()->create();
-        $lost = BookCopy::factory()->lost()->create();
+        $available = Ejemplar::factory()->create();
+        $occupied = Ejemplar::factory()->create();
+        $lost = Ejemplar::factory()->perdido()->create();
 
         Reading::factory()->create(['ejemplar_id' => $occupied->id]);
 
         // El número de consultas no depende de la cantidad de ejemplares:
         // disponibilidad y última inspección viajan como subconsultas.
         foreach (range(1, 8) as $ignored) {
-            BookCopy::factory()->create();
+            Ejemplar::factory()->create();
         }
 
         DB::enableQueryLog();
@@ -113,7 +113,7 @@ class GeneradorReportesTest extends TestCase
         $this->assertSame('No', $rows[$lost->id]['en_sala']);
 
         $perdidos = (new GeneradorReportes())->datos(GeneradorReportes::TIPO_INVENTORY, [
-            'estado' => BookCopy::STATUS_PERDIDO,
+            'estado' => Ejemplar::ESTADO_PERDIDO,
         ]);
 
         $this->assertCount(1, $perdidos['filas']);

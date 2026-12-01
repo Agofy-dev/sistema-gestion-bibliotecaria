@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Circulation;
 
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Models\Libro;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -47,7 +47,7 @@ class ReadingViewsTest extends TestCase
             ->assertOk()
             ->assertSee('Lecturas en sala')
             ->assertSee($reading->reader->nombre_completo)
-            ->assertSee($reading->bookCopy->codigo_barras)
+            ->assertSee($reading->ejemplar->codigo_barras)
             ->assertSee('Lecturas')
             ->assertDontSee('Transacciones')
             ->assertSee('Registrar lectura');
@@ -75,8 +75,8 @@ class ReadingViewsTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
-        $copy = BookCopy::factory()->create([
-            'libro_id' => Book::factory()->create(['titulo' => 'Obra buscable'])->id,
+        $ejemplar = Ejemplar::factory()->create([
+            'libro_id' => Libro::factory()->create(['titulo' => 'Obra buscable'])->id,
         ]);
 
         $response = $this->actingAs($librarian)
@@ -89,16 +89,16 @@ class ReadingViewsTest extends TestCase
             ->assertOk()
             ->assertSee('Registrar lectura')
             ->assertSee($reader->cedula)
-            ->assertSee($copy->codigo_barras)
+            ->assertSee($ejemplar->codigo_barras)
             ->assertSee('solo pueden ser registrados por el Director');
     }
 
     public function test_the_create_form_hides_copies_with_an_active_reading(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $busy = BookCopy::factory()->create(['codigo_barras' => 'BC-OCUPADO']);
+        $busy = Ejemplar::factory()->create(['codigo_barras' => 'BC-OCUPADO']);
         Reading::factory()->forCopy($busy)->create();
-        BookCopy::factory()->create(['codigo_barras' => 'BC-LIBRE']);
+        Ejemplar::factory()->create(['codigo_barras' => 'BC-LIBRE']);
 
         $this->actingAs($librarian)
             ->get('/readings/create')
@@ -163,7 +163,7 @@ class ReadingViewsTest extends TestCase
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Reading::factory()
-            ->forCopy(BookCopy::factory()->restricted()->create())
+            ->forCopy(Ejemplar::factory()->restringido()->create())
             ->create();
 
         $this->actingAs($librarian)

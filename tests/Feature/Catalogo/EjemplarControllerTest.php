@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Feature\PhysicalInventory;
+namespace Tests\Feature\Catalogo;
 
-use App\Models\Book;
-use App\Models\BookCopy;
 use App\Models\Donation;
-use App\Models\Rol;
+use App\Models\Ejemplar;
+use App\Models\Libro;
 use App\Models\Reading;
+use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
@@ -14,7 +14,7 @@ use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class BookCopyControllerTest extends TestCase
+class EjemplarControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -29,316 +29,316 @@ class BookCopyControllerTest extends TestCase
         ]);
     }
 
-    public function test_guests_are_redirected_to_login(): void
+    public function test_invitados_son_redirigidos_al_login(): void
     {
-        $this->get('/book-copies')->assertRedirect('/login');
+        $this->get('/ejemplares')->assertRedirect('/login');
     }
 
-    public function test_lector_cannot_access_the_module(): void
+    public function test_lector_no_puede_acceder_al_modulo(): void
     {
         $lector = $this->createUserWithRole('lector');
 
         $this->actingAs($lector)
-            ->get('/book-copies')
+            ->get('/ejemplares')
             ->assertForbidden();
 
         $this->actingAs($lector)
-            ->post('/book-copies', [
+            ->post('/ejemplares', [
                 'libro_id' => 1,
                 'codigo_barras' => 'BC-9999',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertForbidden();
 
         $this->assertDatabaseCount('ejemplares', 0);
     }
 
-    public function test_admin_can_view_the_copies_index(): void
+    public function test_bibliotecario_puede_ver_el_listado_de_ejemplares(): void
     {
-        BookCopy::factory()->count(3)->create();
+        Ejemplar::factory()->count(3)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-copies')
+            ->get('/ejemplares')
             ->assertOk()
             ->assertSee('Gestión de Ejemplares');
     }
 
-    public function test_super_admin_can_create_a_copy(): void
+    public function test_director_puede_crear_un_ejemplar(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $superAdmin = $this->createUserWithRole('super_admin');
 
         $response = $this->actingAs($superAdmin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'codigo_barras' => 'BC-0001',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
                 'es_restringido' => 1,
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/book-copies')
+            ->assertRedirect('/ejemplares')
             ->assertSessionHas('success', 'Ejemplar creado exitosamente.');
 
         $this->assertDatabaseHas('ejemplares', [
             'codigo_barras' => 'BC-0001',
-            'estado_operativo' => BookCopy::STATUS_ACTIVO,
+            'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             'es_restringido' => true,
         ]);
     }
 
-    public function test_bibliotecario_can_create_a_copy(): void
+    public function test_bibliotecario_puede_crear_un_ejemplar(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'codigo_barras' => 'BC-BIB-1',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
-            ->assertRedirect('/book-copies')
+            ->assertRedirect('/ejemplares')
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('ejemplares', ['codigo_barras' => 'BC-BIB-1']);
     }
 
-    public function test_required_fields_are_required_on_creation(): void
+    public function test_campos_obligatorios_al_crear(): void
     {
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-copies', [])
+            ->post('/ejemplares', [])
             ->assertSessionHasErrors(['libro_id', 'codigo_barras', 'estado_operativo']);
 
         $this->assertDatabaseCount('ejemplares', 0);
     }
 
-    public function test_operational_status_must_be_a_valid_value(): void
+    public function test_estado_operativo_debe_ser_valido(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'codigo_barras' => 'BC-9999',
                 'estado_operativo' => 'EXTRAVIADO',
             ])
             ->assertSessionHasErrors('estado_operativo');
     }
 
-    public function test_barcode_must_be_unique(): void
+    public function test_codigo_barras_debe_ser_unico(): void
     {
-        BookCopy::factory()->create(['codigo_barras' => 'BC-0001']);
+        Ejemplar::factory()->create(['codigo_barras' => 'BC-0001']);
         $admin = $this->createUserWithRole('admin');
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'codigo_barras' => 'BC-0001',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasErrors('codigo_barras');
     }
 
-    public function test_barcode_can_be_reused_after_soft_delete(): void
+    public function test_codigo_barras_puede_reutilizarse_tras_eliminacion_logica(): void
     {
-        BookCopy::factory()->create(['codigo_barras' => 'BC-0002'])->delete();
+        Ejemplar::factory()->create(['codigo_barras' => 'BC-0002'])->delete();
         $admin = $this->createUserWithRole('admin');
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'codigo_barras' => 'BC-0002',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors();
     }
 
-    public function test_admin_can_update_a_copy(): void
+    public function test_bibliotecario_puede_actualizar_un_ejemplar(): void
     {
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
         $admin = $this->createUserWithRole('admin');
 
         $response = $this->actingAs($admin)
-            ->put("/book-copies/{$copy->id}", [
-                'libro_id' => $copy->libro_id,
-                'codigo_barras' => $copy->codigo_barras,
-                'estado_operativo' => BookCopy::STATUS_PERDIDO,
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $ejemplar->libro_id,
+                'codigo_barras' => $ejemplar->codigo_barras,
+                'estado_operativo' => Ejemplar::ESTADO_PERDIDO,
                 'es_restringido' => 1,
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/book-copies')
+            ->assertRedirect('/ejemplares')
             ->assertSessionHas('success', 'Ejemplar actualizado correctamente.');
 
-        $copy->refresh();
+        $ejemplar->refresh();
 
-        $this->assertSame(BookCopy::STATUS_PERDIDO, $copy->estado_operativo);
-        $this->assertTrue($copy->es_restringido);
+        $this->assertSame(Ejemplar::ESTADO_PERDIDO, $ejemplar->estado_operativo);
+        $this->assertTrue($ejemplar->es_restringido);
     }
 
-    public function test_admin_can_view_a_copy(): void
+    public function test_bibliotecario_puede_ver_un_ejemplar(): void
     {
-        $copy = BookCopy::factory()->create(['codigo_barras' => 'BC-Visible']);
+        $ejemplar = Ejemplar::factory()->create(['codigo_barras' => 'BC-Visible']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get("/book-copies/{$copy->id}")
+            ->get("/ejemplares/{$ejemplar->id}")
             ->assertOk()
             ->assertSee('BC-Visible')
-            ->assertSee(BookCopy::STATUS_ACTIVO);
+            ->assertSee(Ejemplar::ESTADO_ACTIVO);
     }
 
-    public function test_show_returns_404_for_soft_deleted_copy(): void
+    public function test_detalle_devuelve_404_para_ejemplar_eliminado(): void
     {
-        $copy = BookCopy::factory()->create();
-        $copy->delete();
+        $ejemplar = Ejemplar::factory()->create();
+        $ejemplar->delete();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get("/book-copies/{$copy->id}")
+            ->get("/ejemplares/{$ejemplar->id}")
             ->assertNotFound();
     }
 
-    public function test_index_supports_search_filter(): void
+    public function test_listado_soporta_filtro_de_busqueda(): void
     {
-        $bookA = Book::factory()->create(['titulo' => 'Libro Buscable']);
-        $bookB = Book::factory()->create(['titulo' => 'Otro Libro']);
-        BookCopy::factory()->create(['libro_id' => $bookA->id, 'codigo_barras' => 'BC-Search-1']);
-        BookCopy::factory()->create(['libro_id' => $bookB->id, 'codigo_barras' => 'BC-Search-2']);
+        $bookA = Libro::factory()->create(['titulo' => 'Libro Buscable']);
+        $bookB = Libro::factory()->create(['titulo' => 'Otro Libro']);
+        Ejemplar::factory()->create(['libro_id' => $bookA->id, 'codigo_barras' => 'BC-Search-1']);
+        Ejemplar::factory()->create(['libro_id' => $bookB->id, 'codigo_barras' => 'BC-Search-2']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-copies?search=Buscable')
+            ->get('/ejemplares?search=Buscable')
             ->assertOk()
             ->assertSee('BC-Search-1')
             ->assertDontSee('BC-Search-2');
     }
 
-    public function test_index_filters_by_operational_status_and_restriction(): void
+    public function test_listado_filtra_por_estado_operativo_y_restriccion(): void
     {
-        BookCopy::factory()->create(['codigo_barras' => 'BC-ACT', 'estado_operativo' => BookCopy::STATUS_ACTIVO]);
-        BookCopy::factory()->create(['codigo_barras' => 'BC-LOST', 'estado_operativo' => BookCopy::STATUS_PERDIDO]);
-        BookCopy::factory()->restricted()->create(['codigo_barras' => 'BC-RES', 'estado_operativo' => BookCopy::STATUS_ACTIVO]);
+        Ejemplar::factory()->create(['codigo_barras' => 'BC-ACT', 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
+        Ejemplar::factory()->create(['codigo_barras' => 'BC-LOST', 'estado_operativo' => Ejemplar::ESTADO_PERDIDO]);
+        Ejemplar::factory()->restringido()->create(['codigo_barras' => 'BC-RES', 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-copies?estado_operativo='.BookCopy::STATUS_PERDIDO)
+            ->get('/ejemplares?estado_operativo='.Ejemplar::ESTADO_PERDIDO)
             ->assertOk()
             ->assertSee('BC-LOST')
             ->assertDontSee('BC-ACT');
 
         $this->actingAs($admin)
-            ->get('/book-copies?es_restringido=1')
+            ->get('/ejemplares?es_restringido=1')
             ->assertOk()
             ->assertSee('BC-RES')
             ->assertDontSee('BC-ACT');
     }
 
-    public function test_index_paginates_fifteen_records_per_page(): void
+    public function test_listado_pagina_quince_registros_por_pagina(): void
     {
-        BookCopy::factory()->count(16)->create();
+        Ejemplar::factory()->count(16)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-copies')
+            ->get('/ejemplares')
             ->assertOk()
-            ->assertViewHas('copies', function ($paginator) {
+            ->assertViewHas('ejemplares', function ($paginator) {
                 return $paginator->perPage() === 15 && $paginator->total() === 16;
             });
     }
 
-    public function test_update_returns_422_when_copy_has_an_active_reading(): void
+    public function test_actualizar_devuelve_422_si_el_ejemplar_tiene_lectura_activa(): void
     {
-        $copy = BookCopy::factory()->create();
-        Reading::factory()->forCopy($copy)->create();
+        $ejemplar = Ejemplar::factory()->create();
+        Reading::factory()->forCopy($ejemplar)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->put("/book-copies/{$copy->id}", [
-                'libro_id' => $copy->libro_id,
-                'codigo_barras' => $copy->codigo_barras,
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $ejemplar->libro_id,
+                'codigo_barras' => $ejemplar->codigo_barras,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertStatus(422);
     }
 
-    public function test_destroy_returns_422_when_copy_has_an_active_reading(): void
+    public function test_eliminar_devuelve_422_si_el_ejemplar_tiene_lectura_activa(): void
     {
-        $copy = BookCopy::factory()->create();
-        Reading::factory()->forCopy($copy)->create();
+        $ejemplar = Ejemplar::factory()->create();
+        Reading::factory()->forCopy($ejemplar)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->delete("/book-copies/{$copy->id}")
+            ->delete("/ejemplares/{$ejemplar->id}")
             ->assertStatus(422);
 
-        $this->assertDatabaseHas('ejemplares', ['id' => $copy->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('ejemplares', ['id' => $ejemplar->id, 'deleted_at' => null]);
     }
 
-    public function test_update_allowed_when_the_reading_is_finalized(): void
+    public function test_actualizar_permitido_si_la_lectura_esta_finalizada(): void
     {
-        $copy = BookCopy::factory()->create();
-        Reading::factory()->forCopy($copy)->finalized()->create();
+        $ejemplar = Ejemplar::factory()->create();
+        Reading::factory()->forCopy($ejemplar)->finalized()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->put("/book-copies/{$copy->id}", [
-                'libro_id' => $copy->libro_id,
-                'codigo_barras' => $copy->codigo_barras,
-                'estado_operativo' => BookCopy::STATUS_DE_BAJA,
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $ejemplar->libro_id,
+                'codigo_barras' => $ejemplar->codigo_barras,
+                'estado_operativo' => Ejemplar::ESTADO_DE_BAJA,
             ])
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/book-copies');
+            ->assertRedirect('/ejemplares');
     }
 
-    public function test_admin_can_delete_a_copy_with_soft_delete(): void
+    public function test_bibliotecario_puede_eliminar_ejemplar_logicamente(): void
     {
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
         $superAdmin = $this->createUserWithRole('super_admin');
 
         $response = $this->actingAs($superAdmin)
-            ->delete("/book-copies/{$copy->id}");
+            ->delete("/ejemplares/{$ejemplar->id}");
 
         $response
-            ->assertRedirect('/book-copies')
+            ->assertRedirect('/ejemplares')
             ->assertSessionHas('success', 'Ejemplar eliminado correctamente.');
 
-        $this->assertSoftDeleted($copy);
+        $this->assertSoftDeleted($ejemplar);
     }
 
-    public function test_index_validates_search(): void
+    public function test_listado_valida_la_busqueda(): void
     {
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get('/book-copies?search='.str_repeat('a', 256))
+            ->get('/ejemplares?search='.str_repeat('a', 256))
             ->assertSessionHasErrors('search');
     }
 
-    public function test_copy_can_be_linked_to_an_accepted_bibliographic_donation(): void
+    public function test_ejemplar_puede_vincularse_a_donacion_bibliografica_aceptada(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $donation = Donation::factory()->accepted()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'donacion_id' => $donation->id,
                 'codigo_barras' => 'DON-COPY-001',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/book-copies');
+            ->assertRedirect('/ejemplares');
 
         $this->assertDatabaseHas('ejemplares', [
             'codigo_barras' => 'DON-COPY-001',
@@ -346,40 +346,40 @@ class BookCopyControllerTest extends TestCase
         ]);
     }
 
-    public function test_copy_cannot_link_a_non_bibliographic_donation(): void
+    public function test_ejemplar_no_puede_vincular_donacion_no_bibliografica(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $donation = Donation::factory()->accepted()->create([
             'tipo_donacion' => Donation::TYPE_ARTICULOS,
         ]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'donacion_id' => $donation->id,
                 'codigo_barras' => 'DON-COPY-002',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasErrors('donacion_id');
 
         $this->assertDatabaseMissing('ejemplares', ['codigo_barras' => 'DON-COPY-002']);
     }
 
-    public function test_copy_cannot_link_a_donation_that_is_not_accepted(): void
+    public function test_ejemplar_no_puede_vincular_donacion_no_aceptada(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $received = Donation::factory()->create();
         $rejected = Donation::factory()->rejected()->create();
         $admin = $this->createUserWithRole('admin');
 
         foreach ([$received, $rejected] as $donation) {
             $this->actingAs($admin)
-                ->post('/book-copies', [
-                    'libro_id' => $book->id,
+                ->post('/ejemplares', [
+                    'libro_id' => $libro->id,
                     'donacion_id' => $donation->id,
                     'codigo_barras' => 'DON-COPY-'.$donation->id,
-                    'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                    'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
                 ])
                 ->assertSessionHasErrors('donacion_id');
         }
@@ -387,61 +387,61 @@ class BookCopyControllerTest extends TestCase
         $this->assertDatabaseCount('ejemplares', 0);
     }
 
-    public function test_copy_cannot_link_an_unknown_donation(): void
+    public function test_ejemplar_no_puede_vincular_donacion_desconocida(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->post('/book-copies', [
-                'libro_id' => $book->id,
+            ->post('/ejemplares', [
+                'libro_id' => $libro->id,
                 'donacion_id' => 999999,
                 'codigo_barras' => 'DON-COPY-003',
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasErrors('donacion_id');
     }
 
-    public function test_copy_can_update_and_remove_its_donation_link(): void
+    public function test_ejemplar_puede_actualizar_y_quitar_su_donacion(): void
     {
-        $book = Book::factory()->create();
+        $libro = Libro::factory()->create();
         $donation = Donation::factory()->accepted()->create();
-        $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
+        $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->put("/book-copies/{$copy->id}", [
-                'libro_id' => $book->id,
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $libro->id,
                 'donacion_id' => $donation->id,
-                'codigo_barras' => $copy->codigo_barras,
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'codigo_barras' => $ejemplar->codigo_barras,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame($donation->id, $copy->refresh()->donacion_id);
+        $this->assertSame($donation->id, $ejemplar->refresh()->donacion_id);
 
         $this->actingAs($admin)
-            ->put("/book-copies/{$copy->id}", [
-                'libro_id' => $book->id,
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $libro->id,
                 'donacion_id' => null,
-                'codigo_barras' => $copy->codigo_barras,
-                'estado_operativo' => BookCopy::STATUS_ACTIVO,
+                'codigo_barras' => $ejemplar->codigo_barras,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors();
 
-        $this->assertNull($copy->refresh()->donacion_id);
+        $this->assertNull($ejemplar->refresh()->donacion_id);
     }
 
-    public function test_show_displays_the_donation_provenance(): void
+    public function test_detalle_muestra_la_procedencia_de_la_donacion(): void
     {
         $donation = Donation::factory()->accepted()->create([
             'descripcion' => 'Donación visible en ficha',
         ]);
-        $copy = BookCopy::factory()->fromDonation($donation)->create();
+        $ejemplar = Ejemplar::factory()->desdeDonacion($donation)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
-            ->get("/book-copies/{$copy->id}")
+            ->get("/ejemplares/{$ejemplar->id}")
             ->assertOk()
             ->assertSee('Donación #'.$donation->id)
             ->assertSee($donation->donor->nombre);

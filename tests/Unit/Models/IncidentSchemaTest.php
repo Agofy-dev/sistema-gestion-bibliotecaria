@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Reading;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
@@ -80,8 +80,8 @@ class IncidentSchemaTest extends TestCase
     {
         $reader = Usuario::factory()->create();
         $director = Usuario::factory()->create();
-        $readingCopy = BookCopy::factory()->create();
-        $otherCopy = BookCopy::factory()->create();
+        $readingCopy = Ejemplar::factory()->create();
+        $otherCopy = Ejemplar::factory()->create();
 
         $reading = Reading::factory()->create([
             'lector_id' => $reader->id,
@@ -103,11 +103,11 @@ class IncidentSchemaTest extends TestCase
     {
         $reader = Usuario::factory()->create();
         $director = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $reading = Reading::factory()->create([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $director->id,
         ]);
 
@@ -115,7 +115,7 @@ class IncidentSchemaTest extends TestCase
             'lector_id' => $reader->id,
             'registrado_por_id' => $director->id,
             'lectura_id' => $reading->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]));
 
         $this->assertSame(1, DB::table('incidencias')->count());

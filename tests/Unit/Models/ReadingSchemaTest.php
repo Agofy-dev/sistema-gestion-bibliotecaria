@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,15 +23,15 @@ class ReadingSchemaTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @return array{reader: Usuario, registeredBy: Usuario, copy: BookCopy}
+     * @return array{reader: Usuario, registeredBy: Usuario, copy: Ejemplar}
      */
     private function fixtures(): array
     {
         $reader = Usuario::factory()->create();
         $registeredBy = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
-        return compact('reader', 'registeredBy', 'copy');
+        return compact('reader', 'registeredBy', 'ejemplar');
     }
 
     /**
@@ -41,11 +41,11 @@ class ReadingSchemaTest extends TestCase
     {
         $reader = Usuario::factory()->create();
         $registeredBy = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         DB::table('lecturas')->insert(array_merge([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
             'registrado_por_id' => $registeredBy->id,
             'iniciada_en' => now(),
             'finalizada_en' => null,
@@ -82,10 +82,10 @@ class ReadingSchemaTest extends TestCase
 
         $this->insertReading([
             'lector_id' => $fixtures['reader']->id,
-            'ejemplar_id' => $fixtures['copy']->id,
+            'ejemplar_id' => $fixtures['ejemplar']->id,
         ]);
 
-        $otherCopy = BookCopy::factory()->create();
+        $otherCopy = Ejemplar::factory()->create();
 
         $this->expectException(QueryException::class);
 
@@ -106,7 +106,7 @@ class ReadingSchemaTest extends TestCase
 
         $this->insertReading([
             'lector_id' => $fixtures['reader']->id,
-            'ejemplar_id' => $fixtures['copy']->id,
+            'ejemplar_id' => $fixtures['ejemplar']->id,
         ]);
 
         $otherReader = Usuario::factory()->create();
@@ -115,7 +115,7 @@ class ReadingSchemaTest extends TestCase
 
         DB::table('lecturas')->insert([
             'lector_id' => $otherReader->id,
-            'ejemplar_id' => $fixtures['copy']->id,
+            'ejemplar_id' => $fixtures['ejemplar']->id,
             'registrado_por_id' => $fixtures['registeredBy']->id,
             'iniciada_en' => now(),
             'finalizada_en' => null,
@@ -131,7 +131,7 @@ class ReadingSchemaTest extends TestCase
         foreach ([1, 2, 3] as $sequence) {
             DB::table('lecturas')->insert([
                 'lector_id' => $fixtures['reader']->id,
-                'ejemplar_id' => $fixtures['copy']->id,
+                'ejemplar_id' => $fixtures['ejemplar']->id,
                 'registrado_por_id' => $fixtures['registeredBy']->id,
                 'iniciada_en' => now()->subDays($sequence),
                 'finalizada_en' => now()->subDays($sequence)->addHour(),
@@ -146,7 +146,7 @@ class ReadingSchemaTest extends TestCase
         // están finalizadas.
         DB::table('lecturas')->insert([
             'lector_id' => $fixtures['reader']->id,
-            'ejemplar_id' => $fixtures['copy']->id,
+            'ejemplar_id' => $fixtures['ejemplar']->id,
             'registrado_por_id' => $fixtures['registeredBy']->id,
             'iniciada_en' => now(),
             'finalizada_en' => null,
@@ -157,7 +157,7 @@ class ReadingSchemaTest extends TestCase
         $this->assertSame(4, DB::table('lecturas')->count());
     }
 
-    public function test_the_id_and_book_copy_pair_is_unique(): void
+    public function test_the_id_and_ejemplar_pair_is_unique(): void
     {
         $unique = collect(Schema::getIndexes('lecturas'))
             ->firstWhere('name', 'lecturas_id_ejemplar_unique');

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Circulation;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -50,12 +50,12 @@ class BusinessRulesTest extends TestCase
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => BookCopy::factory()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => BookCopy::factory()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertSessionHasErrors('lector_id');
 
         $this->assertSame(1, Reading::active()->count());
@@ -64,16 +64,16 @@ class BusinessRulesTest extends TestCase
     public function test_rn02_a_copy_cannot_be_in_two_active_readings(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $this->userWithRole('lector')->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $this->userWithRole('lector')->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('ejemplar_id');
 
         $this->assertSame(1, Reading::active()->count());
@@ -84,14 +84,14 @@ class BusinessRulesTest extends TestCase
         $reader = Usuario::factory()->create();
         $first = Reading::factory()
             ->forReader($reader)
-            ->forCopy(BookCopy::factory()->create())
+            ->forCopy(Ejemplar::factory()->create())
             ->create();
 
         $this->expectException(\Illuminate\Database\QueryException::class);
 
         DB::table('lecturas')->insert([
             'lector_id' => $reader->id,
-            'ejemplar_id' => BookCopy::factory()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->create()->id,
             'registrado_por_id' => $first->registrado_por_id,
             'iniciada_en' => now(),
             'finalizada_en' => null,
@@ -109,7 +109,7 @@ class BusinessRulesTest extends TestCase
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
-            'ejemplar_id' => BookCopy::factory()->create()->id,
+            'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertRedirect();
 
         $this->actingAs($librarian)->get('/readings')->assertOk();
@@ -171,8 +171,8 @@ class BusinessRulesTest extends TestCase
 
     public function test_rn05_restricted_copies_are_explicitly_flagged_in_inventory(): void
     {
-        $ordinary = BookCopy::factory()->create();
-        $restricted = BookCopy::factory()->restricted()->create();
+        $ordinary = Ejemplar::factory()->create();
+        $restricted = Ejemplar::factory()->restringido()->create();
 
         $this->assertFalse($ordinary->es_restringido);
         $this->assertTrue($restricted->es_restringido);
@@ -180,7 +180,7 @@ class BusinessRulesTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
 
         $this->actingAs($librarian)
-            ->get('/book-copies?es_restringido=1')
+            ->get('/ejemplares?es_restringido=1')
             ->assertOk()
             ->assertSee($restricted->codigo_barras)
             ->assertDontSee($ordinary->codigo_barras);
@@ -191,7 +191,7 @@ class BusinessRulesTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $restricted = BookCopy::factory()->restricted()->create();
+        $restricted = Ejemplar::factory()->restringido()->create();
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
@@ -219,7 +219,7 @@ class BusinessRulesTest extends TestCase
     {
         $director = $this->userWithRole('director');
         $reader = $this->userWithRole('lector');
-        $restricted = BookCopy::factory()->restricted()->create();
+        $restricted = Ejemplar::factory()->restringido()->create();
 
         $this->actingAs($director)->post('/readings', [
             'lector_id' => $reader->id,

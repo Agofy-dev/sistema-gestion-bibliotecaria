@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
 use App\Models\Reading;
 use App\Models\Usuario;
@@ -42,16 +42,16 @@ class ReadingTest extends TestCase
     {
         $reader = Usuario::factory()->create();
         $librarian = Usuario::factory()->create();
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
         $reading = Reading::factory()
             ->forReader($reader)
-            ->forCopy($copy)
+            ->forCopy($ejemplar)
             ->create(['registrado_por_id' => $librarian->id]);
 
         $this->assertTrue($reading->reader->is($reader));
         $this->assertTrue($reading->registeredBy->is($librarian));
-        $this->assertTrue($reading->bookCopy->is($copy));
+        $this->assertTrue($reading->ejemplar->is($ejemplar));
         $this->assertCount(0, $reading->inspections);
     }
 

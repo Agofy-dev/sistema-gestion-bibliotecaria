@@ -4,38 +4,38 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
-use App\Models\BookCopy;
-use App\Services\BookService;
+use App\Models\Autor;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
+use App\Models\Libro;
+use App\Services\ServicioLibros;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-class BookTest extends TestCase
+class LibroTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_book_can_be_created_without_isbn(): void
+    public function test_libro_se_crea_sin_isbn(): void
     {
-        $book = Book::create([
+        $libro = Libro::create([
             'titulo' => 'Obra sin ISBN',
             'observaciones' => 'Ficha incompleta.',
         ]);
 
-        $this->assertNull($book->isbn);
+        $this->assertNull($libro->isbn);
         $this->assertDatabaseHas('libros', [
-            'id' => $book->id,
+            'id' => $libro->id,
             'titulo' => 'Obra sin ISBN',
             'isbn' => null,
         ]);
     }
 
-    public function test_book_persists_the_bibliographic_fields(): void
+    public function test_libro_persiste_los_campos_bibliograficos(): void
     {
-        $book = Book::create([
+        $libro = Libro::create([
             'titulo' => 'Rayuela',
             'edicion' => '2a edición',
             'ciudad_publicacion' => 'Cumaná',
@@ -49,22 +49,22 @@ class BookTest extends TestCase
             'imagen_portada' => 'portadas/rayuela.webp',
         ]);
 
-        $book->refresh();
+        $libro->refresh();
 
-        $this->assertSame('Rayuela', $book->titulo);
-        $this->assertSame('2a edición', $book->edicion);
-        $this->assertSame('Cumaná', $book->ciudad_publicacion);
-        $this->assertSame('Editorial Institucional', $book->editorial);
-        $this->assertSame(1963, $book->anio_publicacion);
-        $this->assertSame(736, $book->numero_paginas);
-        $this->assertSame('Tomo I', $book->volumen);
-        $this->assertSame('9780307474728', $book->isbn);
-        $this->assertSame('Primera impresión.', $book->observaciones);
-        $this->assertSame('863.6 C828', $book->codigo_dewey_cutter);
-        $this->assertSame('portadas/rayuela.webp', $book->imagen_portada);
+        $this->assertSame('Rayuela', $libro->titulo);
+        $this->assertSame('2a edición', $libro->edicion);
+        $this->assertSame('Cumaná', $libro->ciudad_publicacion);
+        $this->assertSame('Editorial Institucional', $libro->editorial);
+        $this->assertSame(1963, $libro->anio_publicacion);
+        $this->assertSame(736, $libro->numero_paginas);
+        $this->assertSame('Tomo I', $libro->volumen);
+        $this->assertSame('9780307474728', $libro->isbn);
+        $this->assertSame('Primera impresión.', $libro->observaciones);
+        $this->assertSame('863.6 C828', $libro->codigo_dewey_cutter);
+        $this->assertSame('portadas/rayuela.webp', $libro->imagen_portada);
     }
 
-    public function test_books_table_matches_the_target_columns(): void
+    public function test_tabla_libros_coincide_con_las_columnas_objetivo(): void
     {
         $columns = DB::getSchemaBuilder()->getColumnListing('libros');
 
@@ -94,73 +94,73 @@ class BookTest extends TestCase
         $this->assertNotContains('estado', $columns);
     }
 
-    public function test_belongs_to_many_authors(): void
+    public function test_pertenece_a_muchos_autores(): void
     {
-        $book = Book::factory()->create();
-        $author = Author::factory()->create();
-        $book->authors()->attach($author->id);
+        $libro = Libro::factory()->create();
+        $autor = Autor::factory()->create();
+        $libro->autores()->attach($autor->id);
 
-        $this->assertTrue($book->authors()->whereKey($author->id)->exists());
+        $this->assertTrue($libro->autores()->whereKey($autor->id)->exists());
     }
 
-    public function test_belongs_to_many_categories(): void
+    public function test_pertenece_a_muchas_categorias(): void
     {
-        $book = Book::factory()->create();
-        $category = BookCategory::factory()->create();
-        $book->categories()->attach($category->id);
+        $libro = Libro::factory()->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $libro->categorias()->attach($categoria->id);
 
-        $this->assertTrue($book->categories()->whereKey($category->id)->exists());
+        $this->assertTrue($libro->categorias()->whereKey($categoria->id)->exists());
     }
 
-    public function test_book_belongs_to_many_collections(): void
+    public function test_libro_pertenece_a_muchas_colecciones(): void
     {
-        $book = Book::factory()->create();
-        $first = BookCollection::factory()->create();
-        $second = BookCollection::factory()->create();
+        $libro = Libro::factory()->create();
+        $first = ColeccionLibro::factory()->create();
+        $second = ColeccionLibro::factory()->create();
 
-        $book->collections()->attach([$first->id, $second->id]);
+        $libro->colecciones()->attach([$first->id, $second->id]);
 
         $this->assertEqualsCanonicalizing(
             [$first->id, $second->id],
-            $book->refresh()->collections->pluck('id')->all()
+            $libro->refresh()->colecciones->pluck('id')->all()
         );
     }
 
-    public function test_soft_deleted_collection_still_visible_in_relation(): void
+    public function test_coleccion_eliminada_sigue_visible_en_la_relacion(): void
     {
-        $book = Book::factory()->create();
-        $collection = BookCollection::factory()->create();
-        $book->collections()->attach($collection->id);
-        $collection->delete();
+        $libro = Libro::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
+        $libro->colecciones()->attach($coleccion->id);
+        $coleccion->delete();
 
-        $this->assertNotNull($book->refresh()->collections->first());
-        $this->assertEquals($collection->id, $book->collections->first()->id);
+        $this->assertNotNull($libro->refresh()->colecciones->first());
+        $this->assertEquals($coleccion->id, $libro->colecciones->first()->id);
     }
 
-    public function test_has_many_copies(): void
+    public function test_tiene_muchos_ejemplares(): void
     {
-        $book = Book::factory()->create();
-        BookCopy::factory()->create(['libro_id' => $book->id]);
+        $libro = Libro::factory()->create();
+        Ejemplar::factory()->create(['libro_id' => $libro->id]);
 
-        $this->assertCount(1, $book->fresh()->copies);
+        $this->assertCount(1, $libro->fresh()->ejemplares);
     }
 
-    public function test_soft_deletes_book(): void
+    public function test_elimina_libro_con_soft_delete(): void
     {
-        $book = Book::factory()->create();
-        $book->delete();
+        $libro = Libro::factory()->create();
+        $libro->delete();
 
-        $this->assertSoftDeleted('libros', ['id' => $book->id]);
-        $this->assertNull(Book::find($book->id));
+        $this->assertSoftDeleted('libros', ['id' => $libro->id]);
+        $this->assertNull(Libro::find($libro->id));
     }
 
-    public function test_filtered_query_searches_title_and_isbn(): void
+    public function test_consulta_filtrada_busca_titulo_e_isbn(): void
     {
-        $service = app(BookService::class);
-        Book::factory()->create(['titulo' => 'Rayuela Única', 'isbn' => '9781111111111']);
-        Book::factory()->create(['titulo' => 'Otro Título', 'isbn' => '9782222222222']);
+        $service = app(ServicioLibros::class);
+        Libro::factory()->create(['titulo' => 'Rayuela Única', 'isbn' => '9781111111111']);
+        Libro::factory()->create(['titulo' => 'Otro Título', 'isbn' => '9782222222222']);
 
-        $this->assertEquals(1, $service->filteredQuery('rayuela')->count());
-        $this->assertEquals(1, $service->filteredQuery('9782222222222')->count());
+        $this->assertEquals(1, $service->consultaFiltrada('rayuela')->count());
+        $this->assertEquals(1, $service->consultaFiltrada('9782222222222')->count());
     }
 }

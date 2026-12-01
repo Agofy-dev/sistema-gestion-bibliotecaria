@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Schema;
 
-use App\Models\BookCopy;
 use App\Models\Donation;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Inspection;
 use App\Models\Rol;
@@ -21,11 +21,11 @@ use Tests\TestCase;
  * catálogos de la aplicación. Los CHECK reales corren en PostgreSQL
  * (`PostgresIntegrityTest`, `@group pgsql`).
  */
-class DomainCatalogTest extends TestCase
+class DominioCatalogoTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_eleven_domains_match_the_dictionary(): void
+    public function test_los_once_dominios_coinciden_con_el_diccionario(): void
     {
         $this->seed(RolSeeder::class);
 
@@ -37,7 +37,7 @@ class DomainCatalogTest extends TestCase
         $this->assertSame(['ACTIVA', 'DESHABILITADA'], [Usuario::ESTADO_ACTIVA, Usuario::ESTADO_DESHABILITADA]);
         $this->assertSame(
             ['ACTIVO', 'PERDIDO', 'DE_BAJA'],
-            [BookCopy::STATUS_ACTIVO, BookCopy::STATUS_PERDIDO, BookCopy::STATUS_DE_BAJA]
+            [Ejemplar::ESTADO_ACTIVO, Ejemplar::ESTADO_PERDIDO, Ejemplar::ESTADO_DE_BAJA]
         );
         $this->assertSame(
             ['BIBLIOGRAFICA', 'ARTICULOS', 'MONETARIA'],

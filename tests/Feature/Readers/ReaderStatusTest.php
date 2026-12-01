@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Readers;
 
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Models\Libro;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Permiso;
 use App\Models\Reading;
@@ -98,11 +98,11 @@ class ReaderStatusTest extends TestCase
         $permission = Permiso::query()->where('codigo', 'consultar_catalogo')->firstOrFail();
         $sanction->permissions()->attach($permission->id);
 
-        $book = Book::factory()->create(['titulo' => 'Obra exclusiva del lector']);
-        $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
+        $libro = Libro::factory()->create(['titulo' => 'Obra exclusiva del lector']);
+        $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
         Reading::factory()->create([
             'lector_id' => $reader->id,
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
 
         $otherIncident = Incident::factory()->sanctioned()->create(['lector_id' => $other->id]);
@@ -154,11 +154,11 @@ class ReaderStatusTest extends TestCase
         $reader = $this->userWithRole('lector');
 
         foreach (range(1, 6) as $index) {
-            $book = Book::factory()->create(['titulo' => 'Obra histórica '.$index]);
-            $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
+            $libro = Libro::factory()->create(['titulo' => 'Obra histórica '.$index]);
+            $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
             Reading::factory()->finalized()->create([
                 'lector_id' => $reader->id,
-                'ejemplar_id' => $copy->id,
+                'ejemplar_id' => $ejemplar->id,
                 'finalizada_en' => now()->subDays($index),
             ]);
         }

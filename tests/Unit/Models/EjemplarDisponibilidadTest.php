@@ -4,32 +4,33 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
+use App\Models\Libro;
 use App\Models\Reading;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-class BookCopyAvailabilityTest extends TestCase
+class EjemplarDisponibilidadTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function copy(string $status): BookCopy
+    private function ejemplar(string $status): Ejemplar
     {
-        return BookCopy::factory()->create([
-            'libro_id' => Book::factory()->create()->id,
+        return Ejemplar::factory()->create([
+            'libro_id' => Libro::factory()->create()->id,
             'estado_operativo' => $status,
         ]);
     }
 
-    public function test_available_scope_returns_only_active_copies(): void
+    public function test_scope_disponibles_devuelve_solo_ejemplares_activos(): void
     {
-        $active = $this->copy(BookCopy::STATUS_ACTIVO);
-        $lost = $this->copy(BookCopy::STATUS_PERDIDO);
-        $retired = $this->copy(BookCopy::STATUS_DE_BAJA);
+        $active = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
+        $lost = $this->ejemplar(Ejemplar::ESTADO_PERDIDO);
+        $retired = $this->ejemplar(Ejemplar::ESTADO_DE_BAJA);
 
-        $ids = BookCopy::available()->pluck('id')->all();
+        $ids = Ejemplar::disponibles()->pluck('id')->all();
 
         $this->assertContains($active->id, $ids);
         $this->assertNotContains($lost->id, $ids);
@@ -37,88 +38,88 @@ class BookCopyAvailabilityTest extends TestCase
         $this->assertCount(1, $ids);
     }
 
-    public function test_lost_and_retired_copies_are_never_available(): void
+    public function test_ejemplares_perdidos_y_de_baja_nunca_estan_disponibles(): void
     {
-        $lost = $this->copy(BookCopy::STATUS_PERDIDO);
-        $retired = $this->copy(BookCopy::STATUS_DE_BAJA);
+        $lost = $this->ejemplar(Ejemplar::ESTADO_PERDIDO);
+        $retired = $this->ejemplar(Ejemplar::ESTADO_DE_BAJA);
 
-        $this->assertFalse($lost->is_available);
-        $this->assertFalse($retired->is_available);
+        $this->assertFalse($lost->esta_disponible);
+        $this->assertFalse($retired->esta_disponible);
     }
 
-    public function test_active_copy_is_available_without_inspections(): void
+    public function test_ejemplar_activo_esta_disponible_sin_inspecciones(): void
     {
-        $active = $this->copy(BookCopy::STATUS_ACTIVO);
+        $active = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
 
-        $this->assertTrue($active->is_available);
-        $this->assertNull($active->physical_condition);
-        $this->assertFalse($active->hasActiveReading());
+        $this->assertTrue($active->esta_disponible);
+        $this->assertNull($active->condicion_fisica);
+        $this->assertFalse($active->tieneLecturaActiva());
     }
 
-    public function test_availability_is_not_persisted_as_a_column(): void
+    public function test_disponibilidad_no_se_persiste_como_columna(): void
     {
-        $columns = \Illuminate\Support\Facades\Schema::getColumnListing('book_copies');
+        $columns = Schema::getColumnListing('ejemplares');
 
-        $this->assertNotContains('is_available', $columns);
-        $this->assertNotContains('physical_condition', $columns);
+        $this->assertNotContains('esta_disponible', $columns);
+        $this->assertNotContains('condicion_fisica', $columns);
         $this->assertNotContains('condition', $columns);
     }
 
-    public function test_a_copy_with_an_active_reading_is_not_available(): void
+    public function test_ejemplar_con_lectura_activa_no_esta_disponible(): void
     {
-        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
-        Reading::factory()->forCopy($copy)->create();
+        $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
+        Reading::factory()->forCopy($ejemplar)->create();
 
-        $this->assertTrue($copy->hasActiveReading());
-        $this->assertTrue($copy->fresh()->hasActiveReading());
-        $this->assertFalse($copy->fresh()->is_available);
-        $this->assertSame([], BookCopy::available()->pluck('id')->all());
+        $this->assertTrue($ejemplar->tieneLecturaActiva());
+        $this->assertTrue($ejemplar->fresh()->tieneLecturaActiva());
+        $this->assertFalse($ejemplar->fresh()->esta_disponible);
+        $this->assertSame([], Ejemplar::disponibles()->pluck('id')->all());
     }
 
-    public function test_a_finalized_reading_with_good_conditions_keeps_the_copy_available(): void
+    public function test_lectura_finalizada_en_buenas_condiciones_mantiene_disponible_el_ejemplar(): void
     {
-        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
-        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
+        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
         Inspection::factory()->create(['lectura_id' => $reading->id]);
 
-        $copy->refresh();
+        $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $copy->physical_condition);
-        $this->assertTrue($copy->is_available);
+        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $ejemplar->condicion_fisica);
+        $this->assertTrue($ejemplar->esta_disponible);
     }
 
-    public function test_a_valid_damage_inspection_makes_the_copy_unavailable(): void
+    public function test_inspeccion_valida_con_danos_deja_no_disponible_el_ejemplar(): void
     {
-        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
-        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
+        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
         Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
 
-        $copy->refresh();
+        $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $copy->physical_condition);
-        $this->assertFalse($copy->is_available);
-        $this->assertSame([], BookCopy::available()->pluck('id')->all());
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $ejemplar->condicion_fisica);
+        $this->assertFalse($ejemplar->esta_disponible);
+        $this->assertSame([], Ejemplar::disponibles()->pluck('id')->all());
     }
 
-    public function test_a_corrected_damage_inspection_stops_blocking_availability(): void
+    public function test_inspeccion_con_danos_corregida_deja_de_bloquear_la_disponibilidad(): void
     {
-        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
-        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
+        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
         $original = Inspection::factory()->withDamage()->create(['lectura_id' => $reading->id]);
         Inspection::factory()->correcting($original)->create([
             'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
         ]);
 
-        $copy->refresh();
+        $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $copy->physical_condition);
-        $this->assertTrue($copy->is_available);
+        $this->assertSame(Inspection::RESULT_BUENAS_CONDICIONES, $ejemplar->condicion_fisica);
+        $this->assertTrue($ejemplar->esta_disponible);
     }
 
-    public function test_only_the_latest_valid_inspection_decides_the_condition(): void
+    public function test_solo_la_ultima_inspeccion_valida_decide_la_condicion(): void
     {
-        $copy = $this->copy(BookCopy::STATUS_ACTIVO);
-        $reading = Reading::factory()->forCopy($copy)->finalized()->create();
+        $ejemplar = $this->ejemplar(Ejemplar::ESTADO_ACTIVO);
+        $reading = Reading::factory()->forCopy($ejemplar)->finalized()->create();
 
         Inspection::factory()->create([
             'lectura_id' => $reading->id,
@@ -129,9 +130,9 @@ class BookCopyAvailabilityTest extends TestCase
             'inspeccionada_en' => now(),
         ]);
 
-        $copy->refresh();
+        $ejemplar->refresh();
 
-        $this->assertSame(Inspection::RESULT_CON_DANOS, $copy->physical_condition);
-        $this->assertFalse($copy->is_available);
+        $this->assertSame(Inspection::RESULT_CON_DANOS, $ejemplar->condicion_fisica);
+        $this->assertFalse($ejemplar->esta_disponible);
     }
 }

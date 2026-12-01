@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Sanctions;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Database\Seeders\PermisoSeeder;
@@ -78,11 +78,11 @@ class FinesArchivedTest extends TestCase
             ->assertSee(route('sanctions.index'), false);
     }
 
-    public function test_a_book_copy_still_works_without_the_legacy_fine_relation(): void
+    public function test_a_ejemplar_still_works_without_the_legacy_fine_relation(): void
     {
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
-        $this->assertNotNull($copy->fresh());
+        $this->assertNotNull($ejemplar->fresh());
         $this->assertFileDoesNotExist(app_path('Models/Loan.php'));
     }
 }
