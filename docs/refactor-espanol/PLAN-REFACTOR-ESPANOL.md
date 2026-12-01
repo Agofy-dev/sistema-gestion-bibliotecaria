@@ -488,30 +488,32 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 
 **Gate G1:** esquema español completo, suite verde, `schema-final.sql` regenerado en español.
 
-### F2 — Núcleo de código (5 tareas)
+### F2 — Núcleo de código (5 tareas) — ✅ cerrada 2026-11-30
 
-- [ ] **F2-T1 — Middleware.**
+> Commit: `f09322e`. Middleware (`MiddlewareAdministrador`, `MiddlewareSuperAdministrador`, `VerificarPermiso`, `MiddlewarePermiso`, `CabecerasSeguridad`), excepción (`ExcepcionReglaNegocio`), componentes Blade propios (`alerta`, `enlace-accion`, `estado-vacio`, `marca-institucional`, `encabezado-pagina`, `estado-lector`, `etiqueta-estado`), comando `sanciones:expirar` y claves de caché (`catalogo.*`, `roles.todos`, `permisos.agrupados`). 520 tests, 485 pasan, 35 omitidos, 0 fallos; guard 4.583 (−99).
+
+- [x] **F2-T1 — Middleware.**
   - `MiddlewareAdministrador`, `MiddlewareSuperAdministrador`, `VerificarPermiso`, `MiddlewarePermiso`, `CabecerasSeguridad`.
   - Aliases: `administrador`, `super_administrador`, `verificar_permiso`, `permiso`.
   - Actualizar `bootstrap/app.php`, rutas y tests.
 
-- [ ] **F2-T2 — Excepciones.**
+- [x] **F2-T2 — Excepciones.**
   - `ExcepcionReglaNegocio`.
   - Mensajes y claves de validación en español.
   - Actualizar `Handler`/render y tests.
 
-- [ ] **F2-T3 — Componentes Blade propios.**
+- [x] **F2-T3 — Componentes Blade propios.**
   - `encabezado-pagina`, `etiqueta-estado`, `enlace-accion`, `estado-vacio`, `marca-institucional`, `estado-lector`.
   - `panel` y `alert` se conservan (ya son español).
   - Breeze (`primary-button`, `text-input`, etc.) se conserva.
   - Actualizar 92 vistas y tests de componentes.
 
-- [ ] **F2-T4 — Comandos y claves de caché.**
+- [x] **F2-T4 — Comandos y claves de caché.**
   - `ExpirarSanciones` (`sanciones:expirar`).
   - Claves de caché `catalog.authors` → `catalogo.autores`, etc.
   - Actualizar `routes/console.php`/scheduler y tests.
 
-- [ ] **F2-T5 — Bootstrap, providers y aliases.**
+- [x] **F2-T5 — Bootstrap, providers y aliases.**
   - Revisar `app/Providers`, `bootstrap/app.php`, `config/app.php` (locale `es` ya está).
   - Verificar que no queden aliases ingleses.
   - **Criterio:** suite verde.
