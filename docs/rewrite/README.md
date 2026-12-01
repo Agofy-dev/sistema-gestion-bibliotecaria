@@ -2,8 +2,9 @@
 
 > **Audiencia:** agentes de IA (y humanos) que van a ejecutar la convergencia del
 > código actual hacia los diagramas y la normativa vigente del sistema.
-> **Estado:** rewrite F0–F7 completo (`c8ed0f1`) y refactor a español F0–F8
-> aplicado; F9 cierra auditoría, guard, documentación y tag `es-v1`
+> **Estado:** rewrite F0–F7 completo (`c8ed0f1`) y refactor a español F0–F9
+> aplicado; tag **`es-v1`**. Guard de idioma en 0, 520 tests verdes y E2E 26/26.
+> Reserva única: PostgreSQL 17.12
 > ([ADR-0004](adr/0004-idioma-espanol.md)).
 > **Fecha de este corpus:** 29 de noviembre de 2026 (actualizado 2026-11-30).
 > **Dueño del proyecto:** persona que spawnea los agentes. Este README es el

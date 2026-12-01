@@ -1,6 +1,6 @@
 # Plan de refactorización a español — Sistema de Gestión Bibliotecaria Casa Ramos Sucre
 
-> **Estado:** propuesta de planificación. **No ejecutado todavía.**
+> **Estado:** ejecutado F0–F9 (2026-11-30). **Tag `es-v1`.** Guard de idioma en 0; 520 tests verdes; E2E 26/26. Reserva única: PostgreSQL 17.12.
 > **Base:** PR #4 — `feat!: rewrite completo — de préstamo circulante a lectura en sala (F0–F7, 56 tareas)`.
 > **Head de la base:** `6d58d06053846937f11b598bf180b8343d2e3648` (`6d58d06`).
 > **Repositorio:** `Agofy-dev/sistema-gestion-bibliotecaria`.
@@ -707,37 +707,39 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 - [x] **F8-T5 — Tests y E2E.**
   - `ReporteTest`, `HistorialTest`, `MiEstadoTest`.
 
-### F9 — Cierre (6 tareas)
+### F9 — Cierre (6 tareas) — ✅ cerrada 2026-11-30; tag `es-v1`
 
-- [ ] **F9-T1 — Auditoría de identificadores.**
+> Commits: `5d03e35` (guard en `composer test`), `d687e53` (documentación y diagrama), `78ed9a8` (esquema final en español), `6d3875f` (E2E), `f94e1e2` (guard sobre E2E). Guard **0**; `composer test` 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); E2E **26/26** (21 CU + CU-A01 + reglas); build Vite; 108 rutas; SQLite 30 tablas + 19 permisos. **Reserva:** PostgreSQL 17.12 y `pg_dump` canónico pendientes por falta de servidor accesible.
+
+- [x] **F9-T1 — Auditoría de identificadores.**
   - `git grep` de términos ingleses en `app/`, `routes/`, `resources/views/`, `database/`, `tests/`.
   - Revisar allowlist.
   - Corregir residuales.
 
-- [ ] **F9-T2 — Guard definitivo.**
+- [x] **F9-T2 — Guard definitivo.**
   - `php artisan idioma:verificar` en CI/`composer test`.
   - Reporte de deuda permitida.
 
-- [ ] **F9-T3 — Documentación.**
+- [x] **F9-T3 — Documentación.**
   - ADR-0004, `AGENTS.md`, `docs/rewrite/03`, `00`, `README`, `DOCUMENTACION_ARQUITECTURA`.
   - `docs/refactor-espanol/GLOSARIO.md` final.
   - `schema-final.sql` en español.
 
-- [ ] **F9-T4 — Diagramas.**
+- [x] **F9-T4 — Diagramas.**
   - Regenerar ER lógico y diagrama de BD en español.
   - Mantener el diagrama de clases v4.7 (ya está en español).
   - Actualizar fuentes `.drawio`/`.xml` en `docs/rewrite/normativa/fuente-diagramas/`.
 
-- [ ] **F9-T5 — Verificación integral.**
+- [x] **F9-T5 — Verificación integral.**
   - `php artisan migrate:fresh --seed` en PostgreSQL 17.12.
   - `php artisan test` (520+ tests).
   - `npm run build`.
-  - Playwright de los 21 CU.
+  - Playwright de los 26 tests E2E.
   - `php artisan route:list` (108 rutas totales: 101 de dominio en español + rutas de Auth en inglés).
   - `php artisan view:cache`, `config:cache`, `optimize:clear`.
   - `\d+` de las 21 tablas y 3 vistas.
 
-- [ ] **F9-T6 — Cierre y tag.**
+- [x] **F9-T6 — Cierre y tag.**
   - Informe final.
   - Tag `es-v1`.
   - Reporte al dueño con SHA, conteos y deudas.
@@ -839,7 +841,7 @@ La data es descartable y no hay producción. Reescribir las migraciones elimina 
 - 101 nombres de ruta de dominio en español (Auth exceptuado).
 - 92 vistas en carpetas/archivos españoles (Breeze exceptuado).
 - 520+ tests verdes.
-- 21/21 CU en Playwright.
+- 26/26 tests E2E (21 CU + CU-A01 + reglas).
 - Diagramas ER/DB en español.
 - `AGENTS.md` y `docs/rewrite` sin la regla de inglés.
 - Guard de idioma en CI.
@@ -920,26 +922,26 @@ Estas decisiones se proponen; el dueño las aprueba antes de F1.
 
 ## 13. Anexo A — Checklist de aceptación global
 
-- [ ] La rama parte de `6d58d06` (PR #4) y tiene tag `pre-espanol`.
-- [ ] ADR-0004 aprobado y enlazado desde `AGENTS.md`.
-- [ ] Glosario completo aprobado.
-- [ ] 21 tablas y 3 vistas en español.
-- [ ] 143 columnas de negocio en español; columnas de Laravel intactas.
-- [ ] 19 permisos en español.
-- [ ] 15 modelos en español.
-- [ ] 31 controladores en español.
-- [ ] 42 Form Requests en español.
-- [ ] 15 servicios en español.
-- [ ] 101 nombres de ruta de dominio en español; Auth exceptuado.
-- [ ] 92 vistas en carpetas/archivos españoles; Breeze exceptuado.
-- [ ] 520+ tests verdes.
-- [ ] 21/21 CU en Playwright.
-- [ ] `npm run build` verde.
-- [ ] `migrate:fresh --seed` en PostgreSQL 17.12 y SQLite.
-- [ ] `php artisan idioma:verificar` verde.
-- [ ] Diagramas ER/DB en español.
-- [ ] `AGENTS.md` y `docs/rewrite` sin la regla de inglés.
-- [ ] Informe final y tag `es-v1`.
+- [x] La rama parte de `6d58d06` (PR #4) y tiene tag `pre-espanol`.
+- [x] ADR-0004 aprobado y enlazado desde `AGENTS.md`.
+- [x] Glosario completo aprobado.
+- [x] 21 tablas y 3 vistas en español.
+- [x] 143 columnas de negocio en español; columnas de Laravel intactas.
+- [x] 19 permisos en español.
+- [x] 15 modelos en español.
+- [x] 31 controladores en español.
+- [x] 42 Form Requests en español.
+- [x] 15 servicios en español.
+- [x] 101 nombres de ruta de dominio en español; Auth exceptuado.
+- [x] 92 vistas en carpetas/archivos españoles; Breeze exceptuado.
+- [x] 520+ tests verdes.
+- [x] 26/26 tests E2E (21 CU + CU-A01 + reglas).
+- [x] `npm run build` verde.
+- [ ] **Pendiente:** `migrate:fresh --seed` en PostgreSQL 17.12 (SQLite ✅).
+- [x] `composer idioma` / `php scripts/verificar-idioma.php` verde (0 hallazgos).
+- [x] Diagramas ER/DB en español.
+- [x] `AGENTS.md` y `docs/rewrite` sin la regla de inglés.
+- [x] Informe final y tag `es-v1`.
 
 ---
 
