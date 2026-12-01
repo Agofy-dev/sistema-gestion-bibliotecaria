@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Illuminate\Support\Carbon|null $finalizada_en
  * @property-read Usuario $reader
  * @property-read Usuario $registeredBy
- * @property-read BookCopy $bookCopy
+ * @property-read Ejemplar $ejemplar
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Inspection> $inspections
  *
  * @method static Builder<Reading> active()
@@ -64,9 +64,9 @@ class Reading extends Model
         return $this->belongsTo(Usuario::class, 'registrado_por_id')->withTrashed();
     }
 
-    public function bookCopy(): BelongsTo
+    public function ejemplar(): BelongsTo
     {
-        return $this->belongsTo(BookCopy::class, 'ejemplar_id')->withTrashed();
+        return $this->belongsTo(Ejemplar::class, 'ejemplar_id')->withTrashed();
     }
 
     public function inspections(): HasMany

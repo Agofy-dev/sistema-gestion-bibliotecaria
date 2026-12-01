@@ -2,16 +2,16 @@
 
 namespace Database\Factories;
 
-use App\Models\Author;
+use App\Models\Autor;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Author>
+ * @extends Factory<Autor>
  */
-class AuthorFactory extends Factory
+class AutorFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * Define el estado predeterminado del modelo.
      *
      * @return array<string, mixed>
      */

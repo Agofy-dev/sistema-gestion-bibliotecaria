@@ -235,6 +235,6 @@ class Donation extends Model
 
     public function bookCopies(): HasMany
     {
-        return $this->hasMany(BookCopy::class, 'donacion_id');
+        return $this->hasMany(Ejemplar::class, 'donacion_id');
     }
 }

@@ -9,19 +9,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class BookCollection extends Model
+class Autor extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $table = 'colecciones_libro';
+    protected $table = 'autores';
 
     protected $fillable = [
         'nombre',
-        'descripcion',
     ];
 
-    public function books(): BelongsToMany
+    public function libros(): BelongsToMany
     {
-        return $this->belongsToMany(Book::class, 'libro_coleccion', 'coleccion_libro_id', 'libro_id');
+        return $this->belongsToMany(Libro::class, 'autor_libro', 'autor_id', 'libro_id');
     }
 }

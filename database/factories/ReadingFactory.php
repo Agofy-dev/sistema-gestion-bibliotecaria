@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Reading;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,7 +21,7 @@ class ReadingFactory extends Factory
     {
         return [
             'lector_id' => Usuario::factory(),
-            'ejemplar_id' => BookCopy::factory(),
+            'ejemplar_id' => Ejemplar::factory(),
             'registrado_por_id' => Usuario::factory(),
             'iniciada_en' => now(),
             'finalizada_en' => null,
@@ -42,10 +42,10 @@ class ReadingFactory extends Factory
         ]);
     }
 
-    public function forCopy(BookCopy $copy): static
+    public function forCopy(Ejemplar $ejemplar): static
     {
         return $this->state(fn (array $attributes): array => [
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
     }
 }

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Book extends Model
+class Libro extends Model
 {
     use HasFactory, SoftDeletes;
 
@@ -38,23 +38,23 @@ class Book extends Model
         ];
     }
 
-    public function authors(): BelongsToMany
+    public function autores(): BelongsToMany
     {
-        return $this->belongsToMany(Author::class, 'autor_libro', 'libro_id', 'autor_id');
+        return $this->belongsToMany(Autor::class, 'autor_libro', 'libro_id', 'autor_id');
     }
 
-    public function categories(): BelongsToMany
+    public function categorias(): BelongsToMany
     {
-        return $this->belongsToMany(BookCategory::class, 'libro_categoria', 'libro_id', 'categoria_libro_id');
+        return $this->belongsToMany(CategoriaLibro::class, 'libro_categoria', 'libro_id', 'categoria_libro_id');
     }
 
-    public function collections(): BelongsToMany
+    public function colecciones(): BelongsToMany
     {
-        return $this->belongsToMany(BookCollection::class, 'libro_coleccion', 'libro_id', 'coleccion_libro_id')->withTrashed();
+        return $this->belongsToMany(ColeccionLibro::class, 'libro_coleccion', 'libro_id', 'coleccion_libro_id')->withTrashed();
     }
 
-    public function copies(): HasMany
+    public function ejemplares(): HasMany
     {
-        return $this->hasMany(BookCopy::class, 'libro_id');
+        return $this->hasMany(Ejemplar::class, 'libro_id');
     }
 }

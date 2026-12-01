@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Usuario;
@@ -62,10 +62,10 @@ class IncidentFactory extends Factory
         ]);
     }
 
-    public function forCopy(BookCopy $copy): static
+    public function forCopy(Ejemplar $ejemplar): static
     {
         return $this->state(fn (array $attributes): array => [
-            'ejemplar_id' => $copy->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
     }
 }

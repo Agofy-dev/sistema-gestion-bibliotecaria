@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read Usuario $reader
  * @property-read Usuario $registeredBy
  * @property-read Reading|null $reading
- * @property-read BookCopy|null $bookCopy
+ * @property-read Ejemplar|null $ejemplar
  * @property-read Sanction|null $sanction
  *
  * @method static Builder<Incident> pending()
@@ -88,9 +88,9 @@ class Incident extends Model
         return $this->belongsTo(Reading::class, 'lectura_id');
     }
 
-    public function bookCopy(): BelongsTo
+    public function ejemplar(): BelongsTo
     {
-        return $this->belongsTo(BookCopy::class, 'ejemplar_id')->withTrashed();
+        return $this->belongsTo(Ejemplar::class, 'ejemplar_id')->withTrashed();
     }
 
     /**

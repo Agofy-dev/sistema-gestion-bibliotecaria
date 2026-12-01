@@ -12,15 +12,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
-class BookCopy extends Model
+class Ejemplar extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $table = 'ejemplares';
 
-    public const STATUS_ACTIVO = 'ACTIVO';
-    public const STATUS_PERDIDO = 'PERDIDO';
-    public const STATUS_DE_BAJA = 'DE_BAJA';
+    public const ESTADO_ACTIVO = 'ACTIVO';
+
+    public const ESTADO_PERDIDO = 'PERDIDO';
+
+    public const ESTADO_DE_BAJA = 'DE_BAJA';
 
     protected $fillable = [
         'libro_id',
@@ -44,14 +46,14 @@ class BookCopy extends Model
      * misma semántica con subconsultas: estado ACTIVO, sin lectura activa y
      * sin una inspección válida CON_DAÑOS como última.
      *
-     * @param Builder<BookCopy> $query
-     * @return Builder<BookCopy>
+     * @param  Builder<Ejemplar>  $query
+     * @return Builder<Ejemplar>
      */
-    public function scopeAvailable(Builder $query): Builder
+    public function scopeDisponibles(Builder $query): Builder
     {
-        $query->where('estado_operativo', self::STATUS_ACTIVO)
-            ->whereDoesntHave('readings', function (Builder $readings): void {
-                $readings->whereNull('finalizada_en');
+        $query->where('estado_operativo', self::ESTADO_ACTIVO)
+            ->whereDoesntHave('lecturas', function (Builder $lecturas): void {
+                $lecturas->whereNull('finalizada_en');
             });
 
         if (DB::getDriverName() === 'pgsql') {
@@ -95,81 +97,62 @@ class BookCopy extends Model
     /**
      * Condición física derivada de la última inspección válida.
      */
-    public function getPhysicalConditionAttribute(): ?string
+    public function getCondicionFisicaAttribute(): ?string
     {
-        if (array_key_exists('condicion_fisica', $this->attributes)) {
-            return $this->attributes['condicion_fisica'];
-        }
-
-        if (! $this->exists) {
-            return null;
-        }
-
-        $status = $this->viewStatus();
-
-        if ($status !== null) {
-            return $status->condicion_fisica;
-        }
-
-        if (! $this->conditionResolved) {
-            $this->condition = $this->latestValidInspectionResult();
-            $this->conditionResolved = true;
-        }
-
-        return $this->condition;
+        return $this->condicionFisica();
     }
 
     /**
      * Indica si el ejemplar tiene una lectura activa (RN-02).
      */
-    public function hasActiveReading(): bool
+    public function tieneLecturaActiva(): bool
     {
         if (! $this->exists) {
             return false;
         }
 
-        $status = $this->viewStatus();
+        $estado = $this->estadoVista();
 
-        if ($status !== null) {
-            return (bool) $status->tiene_lectura_activa;
+        if ($estado !== null) {
+            return (bool) $estado->tiene_lectura_activa;
         }
 
-        if ($this->activeReadingResolved === null) {
-            $this->activeReadingResolved = $this->readings()
+        if ($this->lecturaActivaResuelta === null) {
+            $this->lecturaActivaResuelta = $this->lecturas()
                 ->whereNull('finalizada_en')
                 ->exists();
         }
 
-        return $this->activeReadingResolved;
+        return $this->lecturaActivaResuelta;
     }
 
-    public function isAvailable(): bool
+    public function estaDisponible(): bool
     {
-        $status = $this->viewStatus();
+        $estado = $this->estadoVista();
 
-        if ($status !== null) {
-            return (bool) $status->esta_disponible;
+        if ($estado !== null) {
+            return (bool) $estado->esta_disponible;
         }
 
-        $condition = $this->physical_condition;
+        $condicion = $this->condicionFisica();
 
-        return $this->estado_operativo === self::STATUS_ACTIVO
-            && ! $this->hasActiveReading()
-            && ($condition === null || $condition === Inspection::RESULT_BUENAS_CONDICIONES);
+        return $this->estado_operativo === self::ESTADO_ACTIVO
+            && ! $this->tieneLecturaActiva()
+            && ($condicion === null || $condicion === Inspection::RESULT_BUENAS_CONDICIONES);
     }
 
-    public function getIsAvailableAttribute(): bool
+    public function getEstaDisponibleAttribute(): bool
     {
-        return $this->isAvailable();
+        return $this->estaDisponible();
     }
 
     /**
      * Disponibilidad a partir de los atributos ya cargados por una consulta
      * con `lectura_activa_id` y `ultimo_resultado_inspeccion` (catálogo/reportes).
      */
-    public function isAvailableFromSnapshot(): bool
+    public function estaDisponibleDesdeInstantanea(): bool
     {
-        return $this->estado_operativo === self::STATUS_ACTIVO
+        return $this->estado_operativo === self::ESTADO_ACTIVO
             && $this->getAttribute('lectura_activa_id') === null
             && in_array($this->getAttribute('ultimo_resultado_inspeccion'), [null, Inspection::RESULT_BUENAS_CONDICIONES], true);
     }
@@ -180,36 +163,60 @@ class BookCopy extends Model
      * Las pantallas de ejemplar leen la disponibilidad y la condición desde la
      * vista; en SQLite (tests) se usan las consultas equivalentes.
      */
-    private function viewStatus(): ?object
+    private function estadoVista(): ?object
     {
-        if ($this->viewStatusResolved) {
-            return $this->viewStatusRow;
+        if ($this->estadoVistaResuelto) {
+            return $this->filaEstadoVista;
         }
 
-        $this->viewStatusResolved = true;
+        $this->estadoVistaResuelto = true;
 
         if (DB::getDriverName() !== 'pgsql' || ! $this->exists) {
             return null;
         }
 
-        $this->viewStatusRow = DB::table('v_estado_ejemplar')
+        $this->filaEstadoVista = DB::table('v_estado_ejemplar')
             ->where('ejemplar_id', $this->getKey())
             ->first();
 
-        return $this->viewStatusRow;
+        return $this->filaEstadoVista;
     }
 
-    private ?string $condition = null;
+    private ?string $condicion = null;
 
-    private bool $conditionResolved = false;
+    private bool $condicionResuelta = false;
 
-    private ?bool $activeReadingResolved = null;
+    private ?bool $lecturaActivaResuelta = null;
 
-    private bool $viewStatusResolved = false;
+    private bool $estadoVistaResuelto = false;
 
-    private ?object $viewStatusRow = null;
+    private ?object $filaEstadoVista = null;
 
-    private function latestValidInspectionResult(): ?string
+    private function condicionFisica(): ?string
+    {
+        if (array_key_exists('condicion_fisica', $this->attributes)) {
+            return $this->attributes['condicion_fisica'];
+        }
+
+        if (! $this->exists) {
+            return null;
+        }
+
+        $estado = $this->estadoVista();
+
+        if ($estado !== null) {
+            return $estado->condicion_fisica;
+        }
+
+        if (! $this->condicionResuelta) {
+            $this->condicion = $this->ultimoResultadoInspeccionValida();
+            $this->condicionResuelta = true;
+        }
+
+        return $this->condicion;
+    }
+
+    private function ultimoResultadoInspeccionValida(): ?string
     {
         return Inspection::query()
             ->valid()
@@ -221,17 +228,17 @@ class BookCopy extends Model
             ->value('resultado');
     }
 
-    public function book(): BelongsTo
+    public function libro(): BelongsTo
     {
-        return $this->belongsTo(Book::class, 'libro_id')->withTrashed();
+        return $this->belongsTo(Libro::class, 'libro_id')->withTrashed();
     }
 
-    public function donation(): BelongsTo
+    public function donacion(): BelongsTo
     {
         return $this->belongsTo(Donation::class, 'donacion_id');
     }
 
-    public function readings(): HasMany
+    public function lecturas(): HasMany
     {
         return $this->hasMany(Reading::class, 'ejemplar_id');
     }

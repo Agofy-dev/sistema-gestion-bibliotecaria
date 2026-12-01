@@ -2,16 +2,16 @@
 
 namespace Database\Factories;
 
-use App\Models\BookCategory;
+use App\Models\ColeccionLibro;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<BookCategory>
+ * @extends Factory<ColeccionLibro>
  */
-class BookCategoryFactory extends Factory
+class ColeccionLibroFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * Define el estado predeterminado del modelo.
      *
      * @return array<string, mixed>
      */

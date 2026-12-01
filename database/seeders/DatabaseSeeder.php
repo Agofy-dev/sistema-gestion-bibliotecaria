@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment(['local', 'testing'])) {
-            $this->call(CatalogSeeder::class);
+            $this->call(CatalogoSeeder::class);
         }
     }
 }
