@@ -26,7 +26,7 @@
                         <div>
                             <x-input-label for="busqueda_lector" value="Lector (nombre o cédula)" />
                             <x-text-input id="busqueda_lector" name="busqueda_lector" type="text"
-                                :value="$lectorSearch" class="mt-1 block w-full"
+                                :value="$busquedaLector" class="mt-1 block w-full"
                                 placeholder="Ej. Pérez o V-12345678" />
                         </div>
                         <div>
@@ -41,7 +41,7 @@
                                 class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             Buscar
                         </button>
-                        @if ($lectorSearch !== '' || $busquedaEjemplar !== '')
+                        @if ($busquedaLector !== '' || $busquedaEjemplar !== '')
                             <a href="{{ route('lecturas.crear') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
