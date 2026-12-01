@@ -622,29 +622,31 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 - [x] **F5-T5 — Tests y E2E.**
   - `DonanteTest`, `DonacionTest`, `CU14Test`.
 
-### F6 — Lecturas e inspecciones (6 tareas)
+### F6 — Lecturas e inspecciones (6 tareas) — ✅ cerrada 2026-11-30, G6 con reserva PostgreSQL
 
-- [ ] **F6-T1 — Modelos `Lectura` e `Inspeccion`.**
+> Commits: `30ffb8b` (modelos), `8bab484` (controladores/requests/servicios), `dcfb00f` (rutas/vistas/navegación), `ac5c76c` (variables de formulario), `409c57d` (tests). `Lectura`, `Inspeccion`, `ServicioLecturas`, `ServicioInspecciones`; `Circulation`→`Circulacion`; rutas `/lecturas`, `/inspecciones`; 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); guard 1.143 (−633). **Reserva:** PostgreSQL 17.12 sigue pendiente.
+
+- [x] **F6-T1 — Modelos `Lectura` e `Inspeccion`.**
   - `lector_id`, `ejemplar_id`, `registrado_por_id`, `iniciada_en`, `finalizada_en`.
   - `inspeccionado_por_id`, `resultado`, `corrige_inspeccion_id`.
 
-- [ ] **F6-T2 — `ServicioLecturas` y `ServicioInspecciones`.**
+- [x] **F6-T2 — `ServicioLecturas` y `ServicioInspecciones`.**
   - Locks, transacciones, reglas RN-01…RN-07.
   - Finalización obligatoria con inspección.
 
-- [ ] **F6-T3 — Requests y controladores.**
+- [x] **F6-T3 — Requests y controladores.**
   - `GuardarLecturaRequest`, `FinalizarLecturaRequest`, `CorregirInspeccionRequest`.
   - `LecturaController`, `InspeccionController`.
 
-- [ ] **F6-T4 — Rutas y vistas.**
+- [x] **F6-T4 — Rutas y vistas.**
   - `/lecturas`, `/inspecciones`.
   - Vistas `lecturas/`, `inspecciones/`.
 
-- [ ] **F6-T5 — Vistas SQL y disponibilidad.**
+- [x] **F6-T5 — Vistas SQL y disponibilidad.**
   - `v_estado_ejemplar`, `v_inspecciones_validas`.
   - Scopes y tests de disponibilidad.
 
-- [ ] **F6-T6 — Tests y E2E.**
+- [x] **F6-T6 — Tests y E2E.**
   - `LecturaTest`, `InspeccionTest`, `ReadingServiceTest` → `ServicioLecturasTest`.
 
 ### F7 — Incidencias, reglas y sanciones (8 tareas)
