@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\SanctionRule;
 use Illuminate\Database\Seeder;
 
@@ -49,21 +49,21 @@ class SanctionRuleSeeder extends Seeder
             'gravedad' => SanctionRule::SEVERITY_MEDIO,
             'tipo_medida' => SanctionRule::MEASURE_REPOSICION_EJEMPLAR,
             'dias_duracion' => null,
-            'permissions' => ['read_in_room'],
+            'permissions' => ['leer_en_sala'],
         ],
         [
             'conducta' => 'Reincidencia en daños',
             'gravedad' => SanctionRule::SEVERITY_ALTO,
             'tipo_medida' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
             'dias_duracion' => 30,
-            'permissions' => ['read_in_room'],
+            'permissions' => ['leer_en_sala'],
         ],
         [
             'conducta' => 'Sustraer un ejemplar',
             'gravedad' => SanctionRule::SEVERITY_ALTO,
             'tipo_medida' => SanctionRule::MEASURE_BLOQUEO_DEFINITIVO,
             'dias_duracion' => null,
-            'permissions' => Permission::LECTOR_PERMISSIONS,
+            'permissions' => Permiso::PERMISOS_LECTOR,
         ],
     ];
 
@@ -81,7 +81,7 @@ class SanctionRuleSeeder extends Seeder
                 ]
             );
 
-            $permissionIds = Permission::query()
+            $permissionIds = Permiso::query()
                 ->whereIn('codigo', $definition['permissions'])
                 ->pluck('id')
                 ->all();

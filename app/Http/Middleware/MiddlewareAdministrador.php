@@ -13,10 +13,10 @@ class MiddlewareAdministrador
         $user = auth()->user();
 
         // Permite el acceso si el usuario es SuperAdmin o Admin
-        if ($user && $user->hasRole(['super_admin', 'admin'])) {
+        if ($user && $user->tieneRol(['super_admin', 'admin'])) {
             return $next($request);
         }
 
-        return redirect()->route('dashboard')->with('error', 'Acceso Denegado. Se requieren permisos de administrador.');
+        return redirect()->route('inicio')->with('error', 'Acceso Denegado. Se requieren permisos de administrador.');
     }
 }

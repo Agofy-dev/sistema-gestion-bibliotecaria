@@ -7,7 +7,7 @@ namespace Database\Factories;
 use App\Models\BookCopy;
 use App\Models\Incident;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,8 +21,8 @@ class IncidentFactory extends Factory
     public function definition(): array
     {
         return [
-            'lector_id' => User::factory(),
-            'registrado_por_id' => User::factory(),
+            'lector_id' => Usuario::factory(),
+            'registrado_por_id' => Usuario::factory(),
             'ocurrida_en' => now(),
             'descripcion' => $this->faker->sentence(12),
             'observaciones' => null,

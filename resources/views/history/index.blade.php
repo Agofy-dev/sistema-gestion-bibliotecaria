@@ -42,7 +42,7 @@
                                 <option value="">Todos los usuarios</option>
                                 @foreach ($usuarios as $usuario)
                                     <option value="{{ $usuario->id }}" @selected((string) old('usuario') === (string) $usuario->id)>
-                                        {{ $usuario->full_name }}
+                                        {{ $usuario->nombre_completo }}
                                     </option>
                                 @endforeach
                             </select>

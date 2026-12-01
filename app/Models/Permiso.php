@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class Permission extends Model
+class Permiso extends Model
 {
     use HasFactory;
 
@@ -19,46 +19,46 @@ class Permission extends Model
      *
      * Solo estos permisos pueden restringirse mediante una sanción: la sanción
      * afecta al Lector como sujeto de la operación, nunca a las facultades del
-     * personal. Es la lista canónica que valida F5-T6 y aplica F5-T8.
+     * personal.
      *
      * @var array<int, string>
      */
-    public const LECTOR_PERMISSIONS = [
-        'consult_catalog',
-        'consult_availability',
-        'consult_institutional_info',
-        'consult_own_status',
-        'read_in_room',
+    public const PERMISOS_LECTOR = [
+        'consultar_catalogo',
+        'consultar_disponibilidad',
+        'consultar_informacion_institucional',
+        'consultar_estado_propio',
+        'leer_en_sala',
     ];
 
     /**
      * Etiquetas en español para la UI.
      *
      * El código `codigo` sigue siendo el identificador canónico del RF y no se
-     * muestra en pantalla; las vistas usan `label()`.
+     * muestra en pantalla; las vistas usan `etiqueta()`.
      *
      * @var array<string, string>
      */
-    public const LABELS = [
-        'consult_catalog' => 'Consultar catálogo',
-        'consult_availability' => 'Consultar disponibilidad',
-        'consult_institutional_info' => 'Consultar información institucional',
-        'consult_own_status' => 'Consultar estado propio',
-        'read_in_room' => 'Lectura en sala',
-        'manage_readings' => 'Gestionar lecturas',
-        'manage_returns' => 'Gestionar devoluciones',
-        'manage_books' => 'Gestionar obras y autores',
-        'manage_book_copies' => 'Gestionar ejemplares',
-        'manage_categories' => 'Gestionar categorías y colecciones',
-        'register_donations' => 'Registrar donaciones',
-        'decide_donations' => 'Decidir donaciones',
-        'manage_users' => 'Gestionar usuarios',
-        'manage_user_roles' => 'Gestionar roles',
-        'manage_role_permissions' => 'Gestionar permisos',
-        'manage_reports' => 'Gestionar reportes',
-        'consult_history' => 'Consultar historial',
-        'manage_incidents_sanctions' => 'Gestionar incidencias y sanciones',
-        'manage_sanction_rules' => 'Administrar reglas de sanción',
+    public const ETIQUETAS = [
+        'consultar_catalogo' => 'Consultar catálogo',
+        'consultar_disponibilidad' => 'Consultar disponibilidad',
+        'consultar_informacion_institucional' => 'Consultar información institucional',
+        'consultar_estado_propio' => 'Consultar estado propio',
+        'leer_en_sala' => 'Lectura en sala',
+        'gestionar_lecturas' => 'Gestionar lecturas',
+        'gestionar_devoluciones' => 'Gestionar devoluciones',
+        'gestionar_libros' => 'Gestionar obras y autores',
+        'gestionar_ejemplares' => 'Gestionar ejemplares',
+        'gestionar_categorias' => 'Gestionar categorías y colecciones',
+        'registrar_donaciones' => 'Registrar donaciones',
+        'decidir_donaciones' => 'Decidir donaciones',
+        'gestionar_usuarios' => 'Gestionar usuarios',
+        'gestionar_roles_usuarios' => 'Gestionar roles',
+        'gestionar_permisos_roles' => 'Gestionar permisos',
+        'gestionar_reportes' => 'Gestionar reportes',
+        'consultar_historial' => 'Consultar historial',
+        'gestionar_incidencias_sanciones' => 'Gestionar incidencias y sanciones',
+        'administrar_reglas_sancion' => 'Administrar reglas de sanción',
     ];
 
     protected $fillable = [
@@ -66,18 +66,23 @@ class Permission extends Model
         'descripcion',
     ];
 
-    public function label(): string
+    public function etiqueta(): string
     {
-        return self::LABELS[$this->codigo] ?? $this->descripcion ?? $this->codigo;
+        return self::ETIQUETAS[$this->codigo] ?? $this->descripcion ?? $this->codigo;
     }
 
-    public function isLectorPermission(): bool
+    public function esPermisoLector(): bool
     {
-        return in_array($this->codigo, self::LECTOR_PERMISSIONS, true);
+        return in_array($this->codigo, self::PERMISOS_LECTOR, true);
     }
 
+    /**
+     * Roles que tienen asignado el permiso.
+     *
+     * @return BelongsToMany<Rol, $this>
+     */
     public function roles(): BelongsToMany
     {
-        return $this->belongsToMany(Role::class, 'rol_permiso', 'permiso_id', 'rol_id');
+        return $this->belongsToMany(Rol::class, 'rol_permiso', 'permiso_id', 'rol_id');
     }
 }

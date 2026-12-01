@@ -7,7 +7,7 @@ namespace App\Services\History;
 use App\Models\Donation;
 use App\Models\Incident;
 use App\Models\Inspection;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
 use App\Models\Sanction;
 use Illuminate\Database\Eloquent\Builder;
@@ -147,7 +147,7 @@ final class HistoryService
      * @var array<string, string>
      */
     private const SUBJECT_LABELS = [
-        'User' => 'Usuario',
+        'Usuario' => 'Usuario',
         'Book' => 'Obra',
         'BookCopy' => 'Ejemplar',
         'Author' => 'Autor',
@@ -160,8 +160,8 @@ final class HistoryService
         'Incident' => 'Incidencia',
         'Sanction' => 'Sanción',
         'SanctionRule' => 'Regla de sanción',
-        'Role' => 'Rol',
-        'Permission' => 'Permiso',
+        'Rol' => 'Rol',
+        'Permiso' => 'Permiso',
     ];
 
     /**
@@ -427,7 +427,7 @@ final class HistoryService
             detalle: in_array($description, ['created', 'updated', 'deleted', 'restored'], true)
                 ? $label.' del registro'
                 : $description,
-            actor: $activity->causer?->full_name ?? 'Sistema',
+            actor: $activity->causer?->nombre_completo ?? 'Sistema',
             url: null,
             badgeVariant: match ($event) {
                 'created' => 'success',
@@ -448,8 +448,8 @@ final class HistoryService
             fecha: $this->date($reading->finalizada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_READINGS],
             titulo: 'Lectura #'.$reading->id.' finalizada',
-            detalle: ($reading->reader?->full_name ?? 'Lector no disponible').' · '.$book.' · Ejemplar #'.($reading->bookCopy?->id ?? '—'),
-            actor: $reading->registeredBy?->full_name ?? '—',
+            detalle: ($reading->reader?->nombre_completo ?? 'Lector no disponible').' · '.$book.' · Ejemplar #'.($reading->bookCopy?->id ?? '—'),
+            actor: $reading->registeredBy?->nombre_completo ?? '—',
             url: route('readings.show', $reading),
             badgeVariant: 'success',
             badgeLabel: 'Finalizada',
@@ -465,8 +465,8 @@ final class HistoryService
             fecha: $this->date($inspection->inspeccionada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INSPECTIONS],
             titulo: ($inspection->isCorrection() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
-            detalle: $inspection->resultLabel().' · '.($reading?->reader?->full_name ?? 'Lector no disponible').' · '.$book,
-            actor: $inspection->inspectedBy?->full_name ?? '—',
+            detalle: $inspection->resultLabel().' · '.($reading?->reader?->nombre_completo ?? 'Lector no disponible').' · '.$book,
+            actor: $inspection->inspectedBy?->nombre_completo ?? '—',
             url: $reading !== null ? route('readings.show', $reading) : null,
             badgeVariant: $inspection->resultado === Inspection::RESULT_CON_DANOS ? 'warning' : 'success',
             badgeLabel: $inspection->resultLabel(),
@@ -481,8 +481,8 @@ final class HistoryService
             fecha: $this->date($incident->ocurrida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INCIDENTS],
             titulo: 'Incidencia #'.$incident->id.' · '.$incident->statusLabel(),
-            detalle: $descripcion.' · '.($incident->reader?->full_name ?? 'Lector no disponible'),
-            actor: $incident->registeredBy?->full_name ?? '—',
+            detalle: $descripcion.' · '.($incident->reader?->nombre_completo ?? 'Lector no disponible'),
+            actor: $incident->registeredBy?->nombre_completo ?? '—',
             url: route('incidents.show', $incident),
             badgeVariant: match ($incident->estado) {
                 Incident::STATUS_SANCIONADA => 'danger',
@@ -499,10 +499,10 @@ final class HistoryService
             fecha: $this->date($sanction->aplicada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_SANCTIONS],
             titulo: 'Sanción #'.$sanction->id.' · '.$sanction->statusLabel(),
-            detalle: ($sanction->incident?->reader?->full_name ?? 'Lector no disponible')
+            detalle: ($sanction->incident?->reader?->nombre_completo ?? 'Lector no disponible')
                 .' · '.$sanction->conducta_instantanea
                 .' · '.$sanction->measureLabel(),
-            actor: $sanction->decidedBy?->full_name ?? '—',
+            actor: $sanction->decidedBy?->nombre_completo ?? '—',
             url: route('sanctions.show', $sanction),
             badgeVariant: $sanction->isActive() ? 'danger' : 'neutral',
             badgeLabel: $sanction->statusLabel(),
@@ -520,7 +520,7 @@ final class HistoryService
             categoria: self::CATEGORIAS[self::CATEGORIA_DONATIONS],
             titulo: 'Donación #'.$donation->id.' · '.$donation->statusLabel(),
             detalle: ($donation->donor?->nombre ?? 'Donante no disponible').' · '.$donation->typeLabel().' · '.$monto,
-            actor: $donation->decidedBy?->full_name ?? '—',
+            actor: $donation->decidedBy?->nombre_completo ?? '—',
             url: route('donations.show', $donation),
             badgeVariant: $donation->isAccepted() ? 'success' : 'danger',
             badgeLabel: $donation->statusLabel(),
@@ -537,13 +537,14 @@ final class HistoryService
         $subject = $activity->subject;
 
         $description = match ($type) {
-            'User' => $subject?->full_name,
+            'Usuario' => $subject?->nombre_completo,
             'Book' => $subject?->titulo,
             'Donation' => $subject?->descripcion,
             'Incident' => $subject?->descripcion,
             'Sanction' => $subject?->conducta_instantanea,
             'SanctionRule' => $subject?->conducta,
-            'Role', 'Permission' => $subject?->nombre,
+            'Rol' => $subject?->nombre,
+            'Permiso' => $subject?->codigo,
             default => null,
         };
 
@@ -654,10 +655,10 @@ final class HistoryService
         }
 
         if (is_array($value) && in_array($key, ['permissions', 'restricted_permissions'], true)) {
-            $labels = Permission::query()
+            $labels = Permiso::query()
                 ->whereIn('codigo', array_filter($value, 'is_string'))
                 ->get()
-                ->map(static fn (Permission $permission): string => $permission->label())
+                ->map(static fn (Permiso $permiso): string => $permiso->etiqueta())
                 ->all();
 
             return $labels === [] ? '—' : implode(', ', $labels);

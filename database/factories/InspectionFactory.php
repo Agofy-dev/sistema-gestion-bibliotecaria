@@ -6,7 +6,7 @@ namespace Database\Factories;
 
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +21,7 @@ class InspectionFactory extends Factory
     {
         return [
             'lectura_id' => Reading::factory(),
-            'inspeccionado_por_id' => User::factory(),
+            'inspeccionado_por_id' => Usuario::factory(),
             'inspeccionada_en' => now(),
             'resultado' => Inspection::RESULT_BUENAS_CONDICIONES,
             'observaciones' => null,

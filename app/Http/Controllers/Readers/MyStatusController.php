@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Readers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\Readers\ReaderStatusService;
 use Illuminate\View\View;
 
@@ -16,7 +16,7 @@ final class MyStatusController extends Controller
 {
     public function show(ReaderStatusService $statusService): View
     {
-        /** @var User $user */
+        /** @var Usuario $user */
         $user = auth()->user();
 
         return view('my-status.index', [

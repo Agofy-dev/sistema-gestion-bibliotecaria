@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\BookCopy;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -24,12 +24,12 @@ class ReadingService
      *
      * @throws ExcepcionReglaNegocio si el lector o el ejemplar no pueden usarse
      */
-    public function register(User $reader, BookCopy $copy, User $registeredBy): Reading
+    public function register(Usuario $reader, BookCopy $copy, Usuario $registeredBy): Reading
     {
         try {
             return DB::transaction(function () use ($reader, $copy, $registeredBy): Reading {
-                /** @var User|null $lockedReader */
-                $lockedReader = User::query()
+                /** @var Usuario|null $lockedReader */
+                $lockedReader = Usuario::query()
                     ->whereKey($reader->getKey())
                     ->lockForUpdate()
                     ->first();
@@ -40,21 +40,21 @@ class ReadingService
                     ->lockForUpdate()
                     ->first();
 
-                if ($lockedReader === null || $lockedReader->estado !== User::STATUS_ACTIVA) {
+                if ($lockedReader === null || $lockedReader->estado !== Usuario::ESTADO_ACTIVA) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector no existe o su cuenta está deshabilitada.'
                     );
                 }
 
-                if ($lockedReader->hasActiveRestriction('read_in_room')) {
+                if ($lockedReader->tieneRestriccionActiva('leer_en_sala')) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector tiene una sanción vigente que restringe la lectura en sala (RF-20).'
                     );
                 }
 
-                if (! $lockedReader->hasPermission('read_in_room')) {
+                if (! $lockedReader->tienePermiso('leer_en_sala')) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector no tiene habilitada la lectura en sala.'
@@ -86,7 +86,7 @@ class ReadingService
                     );
                 }
 
-                if ($lockedCopy->es_restringido && ! $registeredBy->hasRole('director')) {
+                if ($lockedCopy->es_restringido && ! $registeredBy->tieneRol('director')) {
                     abort(403, 'Solo el Director puede registrar lecturas de ejemplares restringidos (RN-06).');
                 }
 
@@ -132,7 +132,7 @@ class ReadingService
      *
      * @param array{result: string, observaciones?: string|null} $inspection
      */
-    public function finalize(Reading $reading, User $actor, array $inspection): Reading
+    public function finalize(Reading $reading, Usuario $actor, array $inspection): Reading
     {
         /** @var InspectionService $inspections */
         $inspections = app(InspectionService::class);
@@ -147,7 +147,7 @@ class ReadingService
         return $reading->refresh();
     }
 
-    private function hasActiveReadingForReader(User $reader): bool
+    private function hasActiveReadingForReader(Usuario $reader): bool
     {
         return Reading::query()
             ->where('lector_id', $reader->id)

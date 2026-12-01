@@ -22,7 +22,7 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la incidencia"
-                description="{{ $incident->reader?->full_name ?? 'Lector' }} · {{ $incident->ocurrida_en?->format('d/m/Y H:i') }}">
+                description="{{ $incident->reader?->nombre_completo ?? 'Lector' }} · {{ $incident->ocurrida_en?->format('d/m/Y H:i') }}">
                 <x-slot name="breadcrumb">
                     <a href="{{ route('incidents.index') }}" class="hover:text-coffee">← Volver a incidencias</a>
                 </x-slot>
@@ -58,7 +58,7 @@
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                                    <dd class="mt-1 text-ink">{{ $incident->registeredBy?->full_name ?? '—' }}</dd>
+                                    <dd class="mt-1 text-ink">{{ $incident->registeredBy?->nombre_completo ?? '—' }}</dd>
                                 </div>
                             </div>
                         </dl>
@@ -98,11 +98,11 @@
 
                 <div class="space-y-6">
                     <x-panel title="Lector involucrado">
-                        <p class="text-sm font-semibold text-ink">{{ $incident->reader?->full_name ?? '—' }}</p>
+                        <p class="text-sm font-semibold text-ink">{{ $incident->reader?->nombre_completo ?? '—' }}</p>
                         <p class="mt-1 text-sm text-muted">{{ $incident->reader?->cedula ?? '—' }}</p>
                         @if ($incident->reader)
                             <div class="mt-4">
-                                <x-enlace-accion :href="route('users.index')">Ver usuarios</x-enlace-accion>
+                                <x-enlace-accion :href="route('usuarios.listar')">Ver usuarios</x-enlace-accion>
                             </div>
                         @endif
                     </x-panel>

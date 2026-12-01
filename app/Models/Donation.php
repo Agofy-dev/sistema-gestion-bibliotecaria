@@ -225,12 +225,12 @@ class Donation extends Model
 
     public function registeredBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'registrado_por_id')->withTrashed();
+        return $this->belongsTo(Usuario::class, 'registrado_por_id')->withTrashed();
     }
 
     public function decidedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decidido_por_id')->withTrashed();
+        return $this->belongsTo(Usuario::class, 'decidido_por_id')->withTrashed();
     }
 
     public function bookCopies(): HasMany

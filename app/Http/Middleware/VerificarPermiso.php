@@ -12,7 +12,7 @@ class VerificarPermiso
     {
         $user = auth()->user();
 
-        if (! $user || ! $user->hasPermission($permission, $action)) {
+        if (! $user || ! $user->tienePermiso($permission, $action)) {
             abort(403, 'No tiene permisos para realizar esta acción.');
         }
 

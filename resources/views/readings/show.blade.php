@@ -1,8 +1,8 @@
 <x-app-layout>
     @php
         $copy = $reading->bookCopy;
-        $canManageReturns = Auth::user()->hasPermission('manage_returns');
-        $isDirector = Auth::user()->hasRole('director');
+        $canManageReturns = Auth::user()->tienePermiso('gestionar_devoluciones');
+        $isDirector = Auth::user()->tieneRol('director');
         $restrictedBlocked = (bool) $copy?->es_restringido && ! $isDirector;
         $condition = $copy?->physical_condition;
         $conditionLabel = $condition !== null
@@ -30,7 +30,7 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la lectura"
-                :description="'Lectura #'.$reading->id.' · '.($reading->reader?->full_name ?? 'Lector eliminado')">
+                :description="'Lectura #'.$reading->id.' · '.($reading->reader?->nombre_completo ?? 'Lector eliminado')">
                 <x-slot name="actions">
                     @if ($reading->isActive())
                         <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
@@ -56,7 +56,7 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Lector</dt>
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
-                                    {{ $reading->reader?->full_name ?? '—' }}
+                                    {{ $reading->reader?->nombre_completo ?? '—' }}
                                     <span class="block text-xs font-normal text-muted">
                                         {{ $reading->reader?->cedula ?? '—' }}
                                     </span>
@@ -73,7 +73,7 @@
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->registeredBy?->full_name ?? '—' }}</dd>
+                                <dd class="text-sm text-ink sm:col-span-2">{{ $reading->registeredBy?->nombre_completo ?? '—' }}</dd>
                             </div>
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Inicio</dt>
@@ -124,7 +124,7 @@
                                         </div>
 
                                         <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                                            {{ $inspection->inspectedBy?->full_name ?? 'Inspector eliminado' }}
+                                            {{ $inspection->inspectedBy?->nombre_completo ?? 'Inspector eliminado' }}
                                             · {{ $inspection->inspeccionada_en?->format('d/m/Y H:i') }}
                                         </p>
 

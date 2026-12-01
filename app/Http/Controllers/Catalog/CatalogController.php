@@ -28,7 +28,7 @@ final class CatalogController extends Controller
     {
         $data = $request->validated();
         $search = is_string($data['search'] ?? null) ? trim($data['search']) : '';
-        $canSeeAvailability = $request->user()->hasPermission('consult_availability');
+        $canSeeAvailability = $request->user()->tienePermiso('consultar_disponibilidad');
 
         $query = $bookService
             ->filteredQuery(
@@ -63,7 +63,7 @@ final class CatalogController extends Controller
     {
         $book->load(['authors', 'categories', 'collections'])->loadCount('copies');
 
-        $canSeeAvailability = auth()->user()->hasPermission('consult_availability');
+        $canSeeAvailability = auth()->user()->tienePermiso('consultar_disponibilidad');
         $copies = $canSeeAvailability ? $bookService->copiesWithAvailability($book) : collect();
         $availableCount = $canSeeAvailability
             ? $copies->filter(fn (BookCopy $copy): bool => $copy->isAvailableFromSnapshot())->count()

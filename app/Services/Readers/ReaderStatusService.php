@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Readers;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
 use App\Models\Sanction;
-use App\Models\User;
+use App\Models\Usuario;
 
 /**
  * CU-07 · Estado de un lector frente a la biblioteca.
@@ -17,9 +17,9 @@ use App\Models\User;
  */
 final class ReaderStatusService
 {
-    public function for(User $user): ReaderStatus
+    public function for(Usuario $user): ReaderStatus
     {
-        $user->loadMissing('role');
+        $user->loadMissing('rol');
 
         $activeSanctions = Sanction::query()
             ->with(['permissions', 'incident'])
@@ -58,8 +58,8 @@ final class ReaderStatusService
             ->limit(5)
             ->get();
 
-        $restrictions = Permission::query()
-            ->whereIn('codigo', $user->activeRestrictions())
+        $restrictions = Permiso::query()
+            ->whereIn('codigo', $user->restriccionesActivas())
             ->orderBy('codigo')
             ->get();
 

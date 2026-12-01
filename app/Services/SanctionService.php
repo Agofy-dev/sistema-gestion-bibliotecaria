@@ -8,7 +8,7 @@ use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Incident;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +27,7 @@ class SanctionService
      *
      * @throws ExcepcionReglaNegocio si la incidencia no es sancionable o la regla está inactiva
      */
-    public function apply(Incident $incident, SanctionRule $rule, User $director): Sanction
+    public function apply(Incident $incident, SanctionRule $rule, Usuario $director): Sanction
     {
         return DB::transaction(function () use ($incident, $rule, $director): Sanction {
             /** @var Incident|null $locked */
@@ -121,7 +121,7 @@ class SanctionService
      *
      * @throws ExcepcionReglaNegocio si la sanción no está vigente o el cierre no corresponde a la medida
      */
-    public function close(Sanction $sanction, User $director, string $outcome): Sanction
+    public function close(Sanction $sanction, Usuario $director, string $outcome): Sanction
     {
         if (! in_array($outcome, [Sanction::STATUS_LEVANTADA, Sanction::STATUS_CUMPLIDA], true)) {
             throw new ExcepcionReglaNegocio(

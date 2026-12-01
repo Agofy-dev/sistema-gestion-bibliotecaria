@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\SanctionRule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -43,11 +43,11 @@ class SanctionRuleFactory extends Factory
         ]);
     }
 
-    public function restricting(Permission ...$permissions): static
+    public function restricting(Permiso ...$permissions): static
     {
         return $this->afterCreating(function (SanctionRule $rule) use ($permissions): void {
             $rule->permissions()->sync(array_map(
-                static fn (Permission $permission): int => $permission->id,
+                static fn (Permiso $permission): int => $permission->id,
                 $permissions
             ));
         });

@@ -21,7 +21,7 @@
                 eyebrow="Administración"
                 title="Gestión de Donantes"
                 description="Administre las personas naturales y jurídicas que realizan donaciones a la biblioteca.">
-                @if (Auth::user()->hasPermission('register_donations'))
+                @if (Auth::user()->tienePermiso('registrar_donaciones'))
                     @slot('actions')
                         <a href="{{ route('donors.create') }}"
                             class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
@@ -125,7 +125,7 @@
                                             <x-estado-vacio
                                                 title="Aún no hay donantes registrados"
                                                 description="Registre el primer donante para documentar el origen de las donaciones de la biblioteca.">
-                                                @if (Auth::user()->hasPermission('register_donations'))
+                                                @if (Auth::user()->tienePermiso('registrar_donaciones'))
                                                     <x-slot:action>
                                                         <a href="{{ route('donors.create') }}"
                                                             class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">

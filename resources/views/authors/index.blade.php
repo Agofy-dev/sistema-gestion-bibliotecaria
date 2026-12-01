@@ -20,7 +20,7 @@
                 eyebrow="Acervo y catálogo"
                 title="Gestión de autores"
                 description="Administre el catálogo de autores registrados en la biblioteca.">
-                @if (Auth::user()->hasPermission('manage_books'))
+                @if (Auth::user()->tienePermiso('gestionar_libros'))
                     @slot('actions')
                         <a href="{{ route('authors.create') }}"
                             class="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
@@ -78,19 +78,19 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            @if(Auth::user()->hasPermission('manage_books'))
+                                            @if(Auth::user()->tienePermiso('gestionar_libros'))
                                                 <x-enlace-accion :href="route('authors.show', $author)">
                                                     Ver
                                                 </x-enlace-accion>
                                             @endif
 
-                                            @if(Auth::user()->hasPermission('manage_books'))
+                                            @if(Auth::user()->tienePermiso('gestionar_libros'))
                                                 <x-enlace-accion :href="route('authors.edit', $author)" variant="edit">
                                                     Editar
                                                 </x-enlace-accion>
                                             @endif
 
-                                            @if(Auth::user()->hasPermission('manage_books'))
+                                            @if(Auth::user()->tienePermiso('gestionar_libros'))
                                                 <x-enlace-accion :href="route('authors.destroy', $author)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este autor?">
                                                     Eliminar
@@ -110,7 +110,7 @@
                                             <x-estado-vacio
                                                 title="Aún no hay autores registrados"
                                                 description="No se encontraron autores registrados en la base de datos.">
-                                                @if (Auth::user()->hasPermission('manage_books'))
+                                                @if (Auth::user()->tienePermiso('gestionar_libros'))
                                                     @slot('action')
                                                         <a href="{{ route('authors.create') }}"
                                                             class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">

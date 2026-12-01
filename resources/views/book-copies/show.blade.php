@@ -37,7 +37,7 @@
                         <dd class="text-sm text-ink sm:col-span-2">
                             @if ($copy->donation)
                                 <span class="block font-semibold">
-                                    @if (Auth::user()->hasPermission('register_donations'))
+                                    @if (Auth::user()->tienePermiso('registrar_donaciones'))
                                         <a href="{{ route('donations.show', $copy->donation) }}" class="text-coffee underline-offset-2 hover:underline">
                                             Donación #{{ $copy->donation->id }}
                                         </a>

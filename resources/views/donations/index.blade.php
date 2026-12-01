@@ -31,7 +31,7 @@
                 eyebrow="Circulación"
                 title="Gestión de donaciones"
                 description="Registre las donaciones recibidas y consulte la decisión institucional del Director.">
-                @if (Auth::user()->hasPermission('register_donations'))
+                @if (Auth::user()->tienePermiso('registrar_donaciones'))
                     <x-slot name="actions">
                         <a href="{{ route('donations.create') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
@@ -137,7 +137,7 @@
                                         </x-etiqueta-estado>
                                     </td>
                                     <td class="px-4 py-3 text-muted">
-                                        {{ $donation->registeredBy?->full_name ?? '—' }}
+                                        {{ $donation->registeredBy?->nombre_completo ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">

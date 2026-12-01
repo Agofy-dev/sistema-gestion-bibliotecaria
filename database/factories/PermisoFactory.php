@@ -2,25 +2,25 @@
 
 namespace Database\Factories;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Permission>
+ * @extends Factory<Permiso>
  */
-class PermissionFactory extends Factory
+class PermisoFactory extends Factory
 {
-    protected static int $counter = 0;
+    protected static int $contador = 0;
 
     /**
      * @return array<string, mixed>
      */
     public function definition(): array
     {
-        self::$counter++;
+        self::$contador++;
 
         return [
-            'codigo' => 'permission_'.self::$counter.'_'.strtolower(fake()->unique()->bothify('####')),
+            'codigo' => 'permiso_'.self::$contador.'_'.strtolower(fake()->unique()->bothify('####')),
             'descripcion' => fake()->sentence(),
         ];
     }

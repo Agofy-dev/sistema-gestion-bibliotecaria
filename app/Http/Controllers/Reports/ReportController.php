@@ -15,7 +15,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * CU-18 · Gestionar reportes (solo Director, `manage_reports`).
+ * CU-18 · Gestionar reportes (solo Director, `gestionar_reportes`).
  *
  * El controlador solo orquesta: recibe filtros validados, delega en
  * `GeneradorReportes` y devuelve el archivo generado. El archivo se elimina

@@ -12,7 +12,7 @@ use App\Http\Requests\Sanctions\StoreSanctionRequest;
 use App\Models\Incident;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\SanctionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +22,7 @@ use Illuminate\View\View;
 /**
  * Gestión de sanciones (RF-20).
  *
- * Solo el Director accede (`manage_incidents_sanctions`). La aplicación y el
+ * Solo el Director accede (`gestionar_incidencias_sanciones`). La aplicación y el
  * cierre delegarán siempre en `SanctionService`; el controlador orquesta.
  */
 class SanctionController extends Controller
@@ -84,7 +84,7 @@ class SanctionController extends Controller
         $incident = Incident::query()->findOrFail($data['incidencia_id']);
         /** @var SanctionRule $rule */
         $rule = SanctionRule::query()->findOrFail($data['regla_sancion_id']);
-        /** @var User $director */
+        /** @var Usuario $director */
         $director = $request->user();
 
         try {
@@ -104,7 +104,7 @@ class SanctionController extends Controller
     {
         $data = $request->validated();
 
-        /** @var User $director */
+        /** @var Usuario $director */
         $director = $request->user();
 
         try {

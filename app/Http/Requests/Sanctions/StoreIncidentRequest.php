@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests\Sanctions;
 
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,7 +32,7 @@ class StoreIncidentRequest extends FormRequest
      */
     public function rules(): array
     {
-        $lectorRoleId = Role::byKey('lector')?->id;
+        $lectorRoleId = Rol::porClave('lector')?->id;
 
         return [
             'lector_id' => [

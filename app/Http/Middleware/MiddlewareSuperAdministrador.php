@@ -12,7 +12,7 @@ class MiddlewareSuperAdministrador
     {
         $user = auth()->user();
 
-        if ($user && $user->hasRole('super_admin')) {
+        if ($user && $user->tieneRol('super_admin')) {
             return $next($request);
         }
 

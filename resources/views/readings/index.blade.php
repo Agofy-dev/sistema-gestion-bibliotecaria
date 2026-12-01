@@ -112,7 +112,7 @@
                                     @endphp
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $reading->reader?->full_name ?? '—' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $reading->reader?->nombre_completo ?? '—' }}</div>
                                             <div class="text-xs text-muted">{{ $reading->reader?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RegisterUserRequest;
-use App\Models\Role;
-use App\Models\User;
+use App\Http\Requests\RegistrarUsuarioRequest;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -27,35 +27,35 @@ class RegisteredUserController extends Controller
     /**
      * Procesa la solicitud de registro.
      */
-    public function store(RegisterUserRequest $request): RedirectResponse
+    public function store(RegistrarUsuarioRequest $request): RedirectResponse
     {
         $validated = $request->validated();
 
-        $lectorRole = Role::firstOrCreate(
-            ['name' => 'lector'],
+        $rolLector = Rol::firstOrCreate(
+            ['nombre' => 'lector'],
             [
-                'description' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
+                'descripcion' => 'Usuario registrado para consulta de catálogo y lectura en sala.',
             ]
         );
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'second_name' => $validated['second_name'],
-            'last_name' => $validated['last_name'],
-            'second_last_name' => $validated['second_last_name'],
+        $usuario = Usuario::create([
+            'primer_nombre' => $validated['primer_nombre'],
+            'segundo_nombre' => $validated['segundo_nombre'],
+            'primer_apellido' => $validated['primer_apellido'],
+            'segundo_apellido' => $validated['segundo_apellido'],
             'cedula' => $validated['cedula'],
             'telefono' => $validated['telefono'] ?? null,
             'email' => $validated['email'],
             'password' => $validated['password'],
-            'role_id' => $lectorRole->id,
+            'rol_id' => $rolLector->id,
         ]);
 
-        event(new Registered($user));
+        event(new Registered($usuario));
 
-        Auth::login($user);
+        Auth::login($usuario);
 
         $request->session()->regenerate();
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('inicio', absolute: false));
     }
 }

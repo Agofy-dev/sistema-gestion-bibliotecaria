@@ -78,7 +78,7 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
                                 <dd class="text-sm text-muted sm:col-span-2">
-                                    {{ $donation->registeredBy?->full_name ?? '—' }}
+                                    {{ $donation->registeredBy?->nombre_completo ?? '—' }}
                                     <span class="block text-xs">{{ $donation->created_at?->format('d/m/Y H:i') ?? '—' }}</span>
                                 </dd>
                             </div>
@@ -121,7 +121,7 @@
                 <div class="space-y-6">
                     <x-panel title="Decisión institucional">
                         @if ($donation->isReceived())
-                            @if (Auth::user()->hasPermission('decide_donations'))
+                            @if (Auth::user()->tienePermiso('decidir_donaciones'))
                                 <p class="mb-4 text-sm text-muted">
                                     La decisión es única y no reversible. Puede aceptar o rechazar la donación completa.
                                 </p>
@@ -179,7 +179,7 @@
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Decidida por</dt>
-                                    <dd class="mt-1 text-sm text-ink">{{ $donation->decidedBy?->full_name ?? '—' }}</dd>
+                                    <dd class="mt-1 text-sm text-ink">{{ $donation->decidedBy?->nombre_completo ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Fecha de decisión</dt>

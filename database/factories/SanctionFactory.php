@@ -7,7 +7,7 @@ namespace Database\Factories;
 use App\Models\Incident;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -23,7 +23,7 @@ class SanctionFactory extends Factory
         return [
             'incidencia_id' => Incident::factory()->sanctioned(),
             'regla_sancion_id' => SanctionRule::factory(),
-            'decidido_por_id' => User::factory(),
+            'decidido_por_id' => Usuario::factory(),
             'aplicada_en' => now(),
             'estado' => Sanction::STATUS_VIGENTE,
             'vence_en' => null,
@@ -50,7 +50,7 @@ class SanctionFactory extends Factory
         return $this->state(fn (array $attributes): array => [
             'estado' => $status,
             'cerrada_en' => now(),
-            'cerrado_por_id' => User::factory(),
+            'cerrado_por_id' => Usuario::factory(),
         ]);
     }
 

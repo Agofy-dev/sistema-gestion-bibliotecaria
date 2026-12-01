@@ -5,14 +5,14 @@
 @props(['status'])
 
 @php
-    $user = $status->user;
-    $initials = mb_strtoupper(mb_substr((string) $user->primer_nombre, 0, 1).mb_substr((string) $user->primer_apellido, 0, 1));
-    $roleName = $user->role?->nombre ?? 'Sin rol';
-    $roleLabel = match ($roleName) {
+    $usuario = $status->user;
+    $iniciales = mb_strtoupper(mb_substr((string) $usuario->primer_nombre, 0, 1).mb_substr((string) $usuario->primer_apellido, 0, 1));
+    $nombreRol = $usuario->rol?->nombre ?? 'Sin rol';
+    $etiquetaRol = match ($nombreRol) {
         'director' => 'Director',
         'bibliotecario' => 'Bibliotecario',
         'lector' => 'Lector',
-        default => $roleName,
+        default => $nombreRol,
     };
 @endphp
 
@@ -21,12 +21,12 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex min-w-0 items-center gap-4">
                 <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-xl font-bold text-parchment" aria-hidden="true">
-                    {{ $initials !== '' ? $initials : 'L' }}
+                    {{ $iniciales !== '' ? $iniciales : 'L' }}
                 </span>
                 <div class="min-w-0">
-                    <h2 class="truncate font-serif text-xl font-bold text-ink">{{ $user->full_name }}</h2>
-                    <p class="truncate text-sm text-muted">{{ $user->email }} · {{ $roleLabel }}</p>
-                    <p class="text-xs text-muted">Cédula: {{ $user->cedula ?? '—' }}</p>
+                    <h2 class="truncate font-serif text-xl font-bold text-ink">{{ $usuario->nombre_completo }}</h2>
+                    <p class="truncate text-sm text-muted">{{ $usuario->email }} · {{ $etiquetaRol }}</p>
+                    <p class="text-xs text-muted">Cédula: {{ $usuario->cedula ?? '—' }}</p>
                 </div>
             </div>
 
@@ -75,8 +75,8 @@
                     <p class="mt-1 text-sm text-muted">Sin restricciones activas.</p>
                 @else
                     <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
-                        @foreach ($status->restrictions as $permission)
-                            <li>{{ $permission->descripcion }}</li>
+                        @foreach ($status->restrictions as $permiso)
+                            <li>{{ $permiso->descripcion }}</li>
                         @endforeach
                     </ul>
                 @endif
@@ -107,7 +107,7 @@
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registeredBy?->full_name ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registeredBy?->nombre_completo ?? '—' }}</dd>
                     </div>
                     @if ($copy?->es_restringido)
                         <div class="flex items-end">

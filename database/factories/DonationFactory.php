@@ -6,7 +6,7 @@ namespace Database\Factories;
 
 use App\Models\Donation;
 use App\Models\Donor;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +21,7 @@ class DonationFactory extends Factory
     {
         return [
             'donante_id' => Donor::factory(),
-            'registrado_por_id' => User::factory(),
+            'registrado_por_id' => Usuario::factory(),
             'tipo_donacion' => Donation::TYPE_BIBLIOGRAFICA,
             'recibida_en' => now(),
             'descripcion' => fake()->sentence(),
@@ -49,7 +49,7 @@ class DonationFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'estado' => Donation::STATUS_ACEPTADA,
-            'decidido_por_id' => User::factory(),
+            'decidido_por_id' => Usuario::factory(),
             'decidida_en' => now(),
         ]);
     }
@@ -58,7 +58,7 @@ class DonationFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'estado' => Donation::STATUS_RECHAZADA,
-            'decidido_por_id' => User::factory(),
+            'decidido_por_id' => Usuario::factory(),
             'decidida_en' => now(),
             'observaciones_decision' => 'No cumple con los criterios institucionales.',
         ]);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Donation;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
 
 class DonationService
@@ -39,9 +39,9 @@ class DonationService
      *
      * @param array<string, mixed> $validated
      */
-    public function decide(Donation $donation, array $validated, User $decider): Donation
+    public function decide(Donation $donation, array $validated, Usuario $decider): Donation
     {
-        if (! $decider->hasPermission('decide_donations')) {
+        if (! $decider->tienePermiso('decidir_donaciones')) {
             abort(403, 'No tiene permisos para decidir donaciones.');
         }
 

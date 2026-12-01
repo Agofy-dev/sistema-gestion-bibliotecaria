@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $tipo_medida
  * @property int|null $dias_duracion
  * @property bool $activa
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Permission> $permissions
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Permiso> $permissions
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Sanction> $sanctions
  *
  * @method static Builder<SanctionRule> active()
@@ -81,7 +81,7 @@ class SanctionRule extends Model
 
     public function permissions(): BelongsToMany
     {
-        return $this->belongsToMany(Permission::class, 'regla_sancion_permiso', 'regla_sancion_id', 'permiso_id');
+        return $this->belongsToMany(Permiso::class, 'regla_sancion_permiso', 'regla_sancion_id', 'permiso_id');
     }
 
     public function sanctions(): HasMany

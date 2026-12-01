@@ -75,7 +75,7 @@
                                     @foreach ($readers as $reader)
                                         @php($restricted = in_array($reader->id, $restrictedReaderIds ?? [], true))
                                         <option value="{{ $reader->id }}" @selected(old('lector_id') == $reader->id) @disabled($restricted)>
-                                            {{ $reader->full_name }} — {{ $reader->cedula }}{{ $restricted ? ' · RESTRINGIDO por sanción' : '' }}
+                                            {{ $reader->nombre_completo }} — {{ $reader->cedula }}{{ $restricted ? ' · RESTRINGIDO por sanción' : '' }}
                                         </option>
                                     @endforeach
                                 </select>

@@ -168,13 +168,13 @@ final class GeneradorReportes
         $filas = $query->get()->map(function (Reading $reading): array {
             return [
                 'id' => $reading->id,
-                'lector' => $reading->reader?->full_name ?? '—',
+                'lector' => $reading->reader?->nombre_completo ?? '—',
                 'obra' => $reading->bookCopy?->book?->titulo ?? '—',
                 'ejemplar' => $reading->bookCopy !== null ? '#'.$reading->bookCopy->id : '—',
                 'inicio' => $this->date($reading->iniciada_en),
                 'fin' => $this->date($reading->finalizada_en),
                 'estado' => $reading->isActive() ? 'En sala' : 'Finalizada',
-                'registrada_por' => $reading->registeredBy?->full_name ?? '—',
+                'registrada_por' => $reading->registeredBy?->nombre_completo ?? '—',
             ];
         })->all();
 
@@ -311,7 +311,7 @@ final class GeneradorReportes
                     : '—',
                 'recibida' => $this->date($donation->recibida_en),
                 'decidida' => $this->date($donation->decidida_en),
-                'decidida_por' => $donation->decidedBy?->full_name ?? '—',
+                'decidida_por' => $donation->decidedBy?->nombre_completo ?? '—',
             ];
         })->all();
 
@@ -362,14 +362,14 @@ final class GeneradorReportes
         $filas = $query->get()->map(function (Sanction $sanction): array {
             return [
                 'id' => $sanction->id,
-                'lector' => $sanction->incident?->reader?->full_name ?? '—',
+                'lector' => $sanction->incident?->reader?->nombre_completo ?? '—',
                 'conducta' => $sanction->conducta_instantanea,
                 'gravedad' => $sanction->severityLabel(),
                 'medida' => $sanction->measureLabel(),
                 'aplicada' => $this->date($sanction->aplicada_en),
                 'vence' => $this->date($sanction->vence_en),
                 'estado' => $sanction->statusLabel(),
-                'decidida_por' => $sanction->decidedBy?->full_name ?? '—',
+                'decidida_por' => $sanction->decidedBy?->nombre_completo ?? '—',
             ];
         })->all();
 

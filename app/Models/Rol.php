@@ -10,9 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Role extends Model
+class Rol extends Model
 {
     use HasFactory, SoftDeletes;
+
+    protected $table = 'roles';
 
     protected $fillable = [
         'nombre',
@@ -20,52 +22,23 @@ class Role extends Model
     ];
 
     /**
-     * Compatibilidad transitoria con el scaffold de Breeze.
+     * Usuarios que tienen asignado el rol.
      *
-     * `Auth/RegisteredUserController` usa `Role::firstOrCreate(['name' => ...,
-     * 'description' => ...])` y queda fuera del alcance de F1; este puente
-     * traduce las claves inglesas al esquema español hasta F3.
-     *
-     * @param array<string, mixed> $attributes
-     * @param array<string, mixed> $values
+     * @return HasMany<Usuario, $this>
      */
-    public static function firstOrCreate(array $attributes = [], array $values = []): static
+    public function usuarios(): HasMany
     {
-        return static::query()->firstOrCreate(
-            self::translateLegacyKeys($attributes),
-            self::translateLegacyKeys($values),
-        );
+        return $this->hasMany(Usuario::class, 'rol_id');
     }
 
     /**
-     * @param array<string, mixed> $attributes
-     * @return array<string, mixed>
+     * Busca un rol por su nombre normalizado, aceptando alias de compatibilidad.
      */
-    private static function translateLegacyKeys(array $attributes): array
+    public static function porClave(string $clave): ?self
     {
-        if (array_key_exists('name', $attributes)) {
-            $attributes['nombre'] = $attributes['name'];
-            unset($attributes['name']);
-        }
+        $normalizar = static fn (string $valor): string => strtolower(str_replace([' ', '_', '-'], '', $valor));
 
-        if (array_key_exists('description', $attributes)) {
-            $attributes['descripcion'] = $attributes['description'];
-            unset($attributes['description']);
-        }
-
-        return $attributes;
-    }
-
-    public function users(): HasMany
-    {
-        return $this->hasMany(User::class, 'rol_id');
-    }
-
-    public static function byKey(string $key): ?self
-    {
-        $normalize = static fn (string $value): string => strtolower(str_replace([' ', '_', '-'], '', $value));
-
-        $aliases = [
+        $alias = [
             'superadmin' => 'director',
             'director' => 'director',
             'admin' => 'bibliotecario',
@@ -73,14 +46,19 @@ class Role extends Model
             'lector' => 'lector',
         ];
 
-        $normalized = $normalize($key);
-        $name = $aliases[$normalized] ?? $normalized;
+        $normalizada = $normalizar($clave);
+        $nombre = $alias[$normalizada] ?? $normalizada;
 
-        return static::where('nombre', $name)->first();
+        return static::where('nombre', $nombre)->first();
     }
 
-    public function permissions(): BelongsToMany
+    /**
+     * Permisos asignados al rol.
+     *
+     * @return BelongsToMany<Permiso, $this>
+     */
+    public function permisos(): BelongsToMany
     {
-        return $this->belongsToMany(Permission::class, 'rol_permiso', 'rol_id', 'permiso_id');
+        return $this->belongsToMany(Permiso::class, 'rol_permiso', 'rol_id', 'permiso_id');
     }
 }

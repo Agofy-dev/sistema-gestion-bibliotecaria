@@ -64,7 +64,7 @@ class LoginRequest extends FormRequest
 
         $user = Auth::user();
 
-        if ($user !== null && $user->status !== 'ACTIVA') {
+        if ($user !== null && $user->estado !== 'ACTIVA') {
             Auth::logout();
 
             throw ValidationException::withMessages([

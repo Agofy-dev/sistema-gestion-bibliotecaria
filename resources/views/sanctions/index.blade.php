@@ -100,7 +100,7 @@
                                 @foreach ($sanctions as $sanction)
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $sanction->incident?->reader?->full_name ?? '—' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $sanction->incident?->reader?->nombre_completo ?? '—' }}</div>
                                             <div class="text-xs text-muted">{{ $sanction->incident?->reader?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">

@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,7 +23,7 @@ class InspectionService
     /**
      * @throws ExcepcionReglaNegocio si la lectura ya está finalizada o el resultado no es válido
      */
-    public function inspect(Reading $reading, User $inspector, string $result, ?string $observaciones): Inspection
+    public function inspect(Reading $reading, Usuario $inspector, string $result, ?string $observaciones): Inspection
     {
         $this->assertValidResult($result);
         $this->assertDirectorForRestricted($reading, $inspector);
@@ -89,7 +89,7 @@ class InspectionService
      *
      * @throws ExcepcionReglaNegocio si la original ya fue corregida, es una corrección o la lectura no está finalizada
      */
-    public function correct(Inspection $original, User $inspector, string $result, ?string $observaciones): Inspection
+    public function correct(Inspection $original, Usuario $inspector, string $result, ?string $observaciones): Inspection
     {
         $this->assertValidResult($result);
 
@@ -174,11 +174,11 @@ class InspectionService
         }
     }
 
-    private function assertDirectorForRestricted(Reading $reading, User $inspector): void
+    private function assertDirectorForRestricted(Reading $reading, Usuario $inspector): void
     {
         $copy = $reading->bookCopy;
 
-        if ($copy !== null && $copy->es_restringido && ! $inspector->hasRole('director')) {
+        if ($copy !== null && $copy->es_restringido && ! $inspector->tieneRol('director')) {
             abort(403, 'Solo el Director puede inspeccionar ejemplares restringidos (RN-06).');
         }
     }

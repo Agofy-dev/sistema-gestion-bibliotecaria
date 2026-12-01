@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $observaciones
  * @property int|null $corrige_inspeccion_id
  * @property-read Reading $reading
- * @property-read User $inspectedBy
+ * @property-read Usuario $inspectedBy
  * @property-read Inspection|null $corrects
  * @property-read Inspection|null $correction
  *
@@ -73,7 +73,7 @@ class Inspection extends Model
 
     public function inspectedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'inspeccionado_por_id')->withTrashed();
+        return $this->belongsTo(Usuario::class, 'inspeccionado_por_id')->withTrashed();
     }
 
     /**

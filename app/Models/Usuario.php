@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
+use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -16,25 +17,25 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class Usuario extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
+    /** @use HasFactory<UsuarioFactory> */
     use HasFactory, LogsActivity, Notifiable, SoftDeletes;
 
     protected $table = 'usuarios';
 
-    public const STATUS_ACTIVA = 'ACTIVA';
-    public const STATUS_DESHABILITADA = 'DESHABILITADA';
+    public const ESTADO_ACTIVA = 'ACTIVA';
+    public const ESTADO_DESHABILITADA = 'DESHABILITADA';
 
     /** @var array<string, bool> */
-    private array $permissionMemo = [];
+    private array $memoPermisos = [];
 
     /**
      * Permisos retirados por sanciones vigentes del usuario como Lector.
      *
      * @var array<int, string>|null
      */
-    private ?array $activeRestrictionMemo = null;
+    private ?array $memoRestriccionesActivas = null;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -47,10 +48,9 @@ class User extends Authenticatable
     /**
      * Atributos asignables de forma masiva.
      *
-     * Los alias `name`, `second_name`, `last_name`, `second_last_name`,
-     * `rol_id` y `telefono` se conservan solo durante F1 para no romper el
-     * scaffold de Breeze (`Auth/RegisteredUserController`), que queda fuera
-     * del alcance de esta fase; F3 los retira.
+     * `telefono` se conserva como campo de formulario aunque la tabla
+     * `usuarios` no tenga columna: el accesor de abajo lo descarta. El resto
+     * son las columnas reales del esquema español.
      *
      * @var array<int, string>
      */
@@ -63,21 +63,45 @@ class User extends Authenticatable
         'email',
         'password',
         'rol_id',
-        // Alias transitorios de Breeze (F3 los elimina).
-        'name',
-        'second_name',
-        'last_name',
-        'second_last_name',
-        'role_id',
         'telefono',
     ];
 
     /**
      * Relación con el Rol del usuario.
      */
-    public function role(): BelongsTo
+    public function rol(): BelongsTo
     {
-        return $this->belongsTo(Role::class, 'rol_id');
+        return $this->belongsTo(Rol::class, 'rol_id');
+    }
+
+    /**
+     * Lecturas en sala registradas por el usuario como lector.
+     *
+     * @return HasMany<Reading, $this>
+     */
+    public function lecturas(): HasMany
+    {
+        return $this->hasMany(Reading::class, 'lector_id');
+    }
+
+    /**
+     * Sanciones aplicadas al usuario como lector.
+     *
+     * @return HasMany<Sanction, $this>
+     */
+    public function sanciones(): HasMany
+    {
+        return $this->hasMany(Sanction::class, 'lector_id');
+    }
+
+    /**
+     * Incidencias registradas contra el usuario como lector.
+     *
+     * @return HasMany<Incident, $this>
+     */
+    public function incidencias(): HasMany
+    {
+        return $this->hasMany(Incident::class, 'lector_id');
     }
 
     /**
@@ -93,7 +117,7 @@ class User extends Authenticatable
     /**
      * Accesor para obtener el nombre completo del usuario limpiando espacios sobrantes.
      */
-    protected function fullName(): Attribute
+    protected function nombreCompleto(): Attribute
     {
         return Attribute::make(
             get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->primer_nombre} {$this->segundo_nombre} {$this->primer_apellido} {$this->segundo_apellido}"))
@@ -101,59 +125,9 @@ class User extends Authenticatable
     }
 
     /**
-     * Alias transitorios de los nombres antiguos (F3 los retira).
+     * `usuarios` no tiene columna `telefono`; el formulario lo envía y aquí se
+     * descarta para no alterar el esquema aprobado en F1.
      */
-    protected function name(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->primer_nombre,
-            set: fn (?string $value): array => ['primer_nombre' => $value],
-        );
-    }
-
-    protected function secondName(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->segundo_nombre,
-            set: fn (?string $value): array => ['segundo_nombre' => $value],
-        );
-    }
-
-    protected function lastName(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->primer_apellido,
-            set: fn (?string $value): array => ['primer_apellido' => $value],
-        );
-    }
-
-    protected function secondLastName(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->segundo_apellido,
-            set: fn (?string $value): array => ['segundo_apellido' => $value],
-        );
-    }
-
-    protected function roleId(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?int => $this->rol_id,
-            set: fn (int|string|null $value): array => ['rol_id' => $value],
-        );
-    }
-
-    /**
-     * Alias de `estado` para `Auth/LoginRequest` (Breeze queda fuera de F1).
-     */
-    protected function status(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->estado,
-            set: fn (?string $value): array => ['estado' => $value],
-        );
-    }
-
     protected function telefono(): Attribute
     {
         return Attribute::make(
@@ -166,17 +140,17 @@ class User extends Authenticatable
      * Verifica si el usuario posee un rol específico.
      * Soporta 'super_admin', 'superadmin', 'admin', 'lector', etc.
      */
-    public function hasRole(string|array $roles): bool
+    public function tieneRol(string|array $roles): bool
     {
-        if (! $this->role) {
+        if (! $this->rol) {
             return false;
         }
 
-        $rolesToCheck = is_array($roles) ? $roles : [$roles];
+        $rolesARevisar = is_array($roles) ? $roles : [$roles];
 
-        $normalize = static fn (string $value): string => strtolower(str_replace([' ', '_', '-'], '', $value));
+        $normalizar = static fn (string $valor): string => strtolower(str_replace([' ', '_', '-'], '', $valor));
 
-        $aliases = [
+        $alias = [
             'superadmin' => 'director',
             'director' => 'director',
             'admin' => 'bibliotecario',
@@ -184,14 +158,13 @@ class User extends Authenticatable
             'lector' => 'lector',
         ];
 
-        $userKey = $normalize($this->role->key ?? '');
-        $userName = $normalize($this->role->nombre ?? '');
+        $nombreUsuario = $normalizar($this->rol->nombre ?? '');
 
-        foreach ($rolesToCheck as $role) {
-            $targetRole = $normalize($role);
-            $targetRole = $aliases[$targetRole] ?? $targetRole;
+        foreach ($rolesARevisar as $rol) {
+            $rolObjetivo = $normalizar($rol);
+            $rolObjetivo = $alias[$rolObjetivo] ?? $rolObjetivo;
 
-            if ($userKey === $targetRole || $userName === $targetRole) {
+            if ($nombreUsuario === $rolObjetivo) {
                 return true;
             }
         }
@@ -203,17 +176,17 @@ class User extends Authenticatable
      * Verifica si el usuario posee un permiso específico por módulo y acción.
      * Memoiza por request para evitar N+1 en tablas y menús.
      */
-    public function hasPermission(string $permission, ?string $action = null): bool
+    public function tienePermiso(string $permiso, ?string $accion = null): bool
     {
-        if ($action === null) {
-            $codes = array_merge([$permission], $this->legacyPermissionAliases($permission));
+        if ($accion === null) {
+            $codigos = array_merge([$permiso], $this->aliasPermisosLegados($permiso));
         } else {
-            // Compatibilidad transitoria: acepta el código nuevo y el par legado.
-            $codes = [$permission.'.'.$action, $this->legacyPermissionCode($permission, $action)];
+            // Compatibilidad transitoria: acepta el código canónico y el par módulo.acción.
+            $codigos = [$permiso.'.'.$accion, $this->codigoPermisoLegado($permiso, $accion)];
         }
 
-        foreach (array_unique($codes) as $code) {
-            if ($this->hasPermissionCode($code)) {
+        foreach (array_unique($codigos) as $codigo) {
+            if ($this->tieneCodigoPermiso($codigo)) {
                 return true;
             }
         }
@@ -222,83 +195,83 @@ class User extends Authenticatable
     }
 
     /**
-     * Nombres legados que siguen existiendo en pruebas o instalaciones previas.
+     * Nombres de módulo que siguen existiendo en pruebas o instalaciones previas.
      *
      * @return array<int, string>
      */
-    private function legacyPermissionAliases(string $code): array
+    private function aliasPermisosLegados(string $codigo): array
     {
-        $aliases = [
-            'manage_users' => ['users'],
-            'manage_user_roles' => ['roles'],
-            'manage_role_permissions' => ['permissions'],
-            'manage_books' => ['books', 'authors'],
-            'manage_book_copies' => ['book_copies'],
-            'manage_categories' => ['book_categories', 'book_collections'],
-            'register_donations' => ['donors'],
-            'manage_sanction_rules' => ['sanction_rules'],
-            'manage_reports' => ['reports'],
-            'consult_history' => ['history'],
-            'consult_catalog' => ['catalog.read'],
+        $alias = [
+            'gestionar_usuarios' => ['usuarios'],
+            'gestionar_roles_usuarios' => ['roles'],
+            'gestionar_permisos_roles' => ['permisos'],
+            'gestionar_libros' => ['libros', 'autores'],
+            'gestionar_ejemplares' => ['ejemplares'],
+            'gestionar_categorias' => ['categorias_libro', 'colecciones_libro'],
+            'registrar_donaciones' => ['donantes'],
+            'administrar_reglas_sancion' => ['reglas_sancion'],
+            'gestionar_reportes' => ['reportes'],
+            'consultar_historial' => ['historial'],
+            'consultar_catalogo' => ['catalogo.leer'],
         ];
 
-        if (! isset($aliases[$code])) {
+        if (! isset($alias[$codigo])) {
             return [];
         }
 
-        $legacy = [];
+        $legado = [];
 
-        foreach ($aliases[$code] as $prefix) {
-            if (str_contains($prefix, '.')) {
-                $legacy[] = $prefix;
+        foreach ($alias[$codigo] as $prefijo) {
+            if (str_contains($prefijo, '.')) {
+                $legado[] = $prefijo;
 
                 continue;
             }
 
-            foreach (['read', 'create', 'update', 'delete'] as $action) {
-                $legacy[] = $prefix.'.'.$action;
+            foreach (['leer', 'crear', 'actualizar', 'eliminar'] as $accion) {
+                $legado[] = $prefijo.'.'.$accion;
             }
         }
 
-        return $legacy;
+        return $legado;
     }
 
-    private function hasPermissionCode(string $code): bool
+    private function tieneCodigoPermiso(string $codigo): bool
     {
         /** @var array<string, bool> $memo */
-        $memo = $this->permissionMemo ?? [];
+        $memo = $this->memoPermisos ?? [];
 
-        if (array_key_exists($code, $memo)) {
-            return $memo[$code];
+        if (array_key_exists($codigo, $memo)) {
+            return $memo[$codigo];
         }
 
-        if (! $this->role) {
-            $memo[$code] = false;
-            $this->permissionMemo = $memo;
+        if (! $this->rol) {
+            $memo[$codigo] = false;
+            $this->memoPermisos = $memo;
 
             return false;
         }
 
-        $this->loadMissing('role.permissions');
+        $this->loadMissing('rol.permisos');
 
-        $result = $this->role->permissions->contains('codigo', $code);
+        $resultado = $this->rol->permisos->contains('codigo', $codigo);
 
-        if ($result === false) {
-            $result = $this->role->permissions()
-                ->where('codigo', $code)
+        if ($resultado === false) {
+            $resultado = $this->rol->permisos()
+                ->where('codigo', $codigo)
                 ->exists();
         }
 
         // Una sanción VIGENTE retira el permiso en tiempo de autorización
         // (RF-20); no se escriben columnas en `usuarios`.
-        if ($result && in_array($code, $this->activeRestrictions(), true)) {
-            $result = false;
+        if ($resultado && in_array($codigo, $this->restriccionesActivas(), true)) {
+            $resultado = false;
         }
 
-        $memo[$code] = $result;
-        $this->permissionMemo = $memo;
+        $memo[$codigo] = $resultado;
+        $this->memoPermisos = $memo;
 
-        return $result;
+        return $resultado;
     }
 
     /**
@@ -309,13 +282,13 @@ class User extends Authenticatable
      *
      * @return array<int, string>
      */
-    public function activeRestrictions(): array
+    public function restriccionesActivas(): array
     {
-        if ($this->activeRestrictionMemo !== null) {
-            return $this->activeRestrictionMemo;
+        if ($this->memoRestriccionesActivas !== null) {
+            return $this->memoRestriccionesActivas;
         }
 
-        $this->activeRestrictionMemo = Permission::query()
+        $this->memoRestriccionesActivas = Permiso::query()
             ->join('sancion_permiso', 'sancion_permiso.permiso_id', '=', 'permisos.id')
             ->join('sanciones', 'sanciones.id', '=', 'sancion_permiso.sancion_id')
             ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
@@ -326,15 +299,15 @@ class User extends Authenticatable
             ->pluck('permisos.codigo')
             ->all();
 
-        return $this->activeRestrictionMemo;
+        return $this->memoRestriccionesActivas;
     }
 
     /**
      * Comprueba si una sanción vigente retira un permiso concreto.
      */
-    public function hasActiveRestriction(string $permission): bool
+    public function tieneRestriccionActiva(string $permiso): bool
     {
-        return in_array($permission, $this->activeRestrictions(), true);
+        return in_array($permiso, $this->restriccionesActivas(), true);
     }
 
     /**
@@ -343,57 +316,59 @@ class User extends Authenticatable
      *
      * @return array<int, string>
      */
-    public function effectivePermissions(): array
+    public function permisosEfectivos(): array
     {
-        $this->loadMissing('role.permissions');
+        $this->loadMissing('rol.permisos');
 
-        $rolePermissions = $this->role?->permissions->pluck('codigo')->all() ?? [];
+        $permisosRol = $this->rol?->permisos->pluck('codigo')->all() ?? [];
 
-        return array_values(array_diff($rolePermissions, $this->activeRestrictions()));
+        return array_values(array_diff($permisosRol, $this->restriccionesActivas()));
     }
 
     /**
-     * Traduce una autorización legada `module.action` al código de 19 permisos.
+     * Traduce una autorización legada `módulo.acción` al código de 19 permisos.
      */
-    private function legacyPermissionCode(string $module, string $action): string
+    private function codigoPermisoLegado(string $modulo, string $accion): string
     {
-        $map = [
-            'users' => 'manage_users',
-            'roles' => 'manage_user_roles',
-            'permissions' => 'manage_role_permissions',
-            'authors' => 'manage_books',
-            'books' => 'manage_books',
-            'book_copies' => 'manage_book_copies',
-            'book_categories' => 'manage_categories',
-            'book_collections' => 'manage_categories',
-            'donors' => 'register_donations',
-            'reports' => 'manage_reports',
-            'history' => 'consult_history',
-            'sanctions' => 'manage_incidents_sanctions',
-            'sanction_rules' => 'manage_sanction_rules',
-            'catalog' => 'consult_catalog',
+        $mapa = [
+            'usuarios' => 'gestionar_usuarios',
+            'roles' => 'gestionar_roles_usuarios',
+            'permisos' => 'gestionar_permisos_roles',
+            'autores' => 'gestionar_libros',
+            'libros' => 'gestionar_libros',
+            'ejemplares' => 'gestionar_ejemplares',
+            'categorias_libro' => 'gestionar_categorias',
+            'colecciones_libro' => 'gestionar_categorias',
+            'donantes' => 'registrar_donaciones',
+            'reportes' => 'gestionar_reportes',
+            'historial' => 'consultar_historial',
+            'sanciones' => 'gestionar_incidencias_sanciones',
+            'reglas_sancion' => 'administrar_reglas_sancion',
+            'catalogo' => 'consultar_catalogo',
         ];
 
-        return $map[$module] ?? $module.'.'.$action;
+        return $mapa[$modulo] ?? $modulo.'.'.$accion;
     }
 
     /**
      * Verifica si el usuario posee al menos uno de los permisos especificados.
-     * Acepta strings 'module.action' o arrays ['module', 'action'].
+     * Acepta strings 'módulo.acción' o arrays ['módulo', 'acción'].
+     *
+     * @param array<int, string|array<int, string>> $permisos
      */
-    public function hasAnyPermission(array $permissions): bool
+    public function tieneAlgunPermiso(array $permisos): bool
     {
-        foreach ($permissions as $permission) {
-            if (is_string($permission)) {
-                if (str_contains($permission, '.')) {
-                    [$module, $action] = explode('.', $permission, 2);
-                    if ($this->hasPermission($module, $action)) {
+        foreach ($permisos as $permiso) {
+            if (is_string($permiso)) {
+                if (str_contains($permiso, '.')) {
+                    [$modulo, $accion] = explode('.', $permiso, 2);
+                    if ($this->tienePermiso($modulo, $accion)) {
                         return true;
                     }
-                } elseif ($this->hasPermission($permission)) {
+                } elseif ($this->tienePermiso($permiso)) {
                     return true;
                 }
-            } elseif (is_array($permission) && $this->hasPermission($permission[0], $permission[1] ?? null)) {
+            } elseif (is_array($permiso) && $this->tienePermiso($permiso[0], $permiso[1] ?? null)) {
                 return true;
             }
         }

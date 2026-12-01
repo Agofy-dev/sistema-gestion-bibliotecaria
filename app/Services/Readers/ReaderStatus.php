@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Readers;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
 use App\Models\Sanction;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Collection;
 
 /**
@@ -21,10 +21,10 @@ final class ReaderStatus
      * @param  Collection<int, Sanction>  $activeSanctions
      * @param  Collection<int, Sanction>  $sanctionHistory
      * @param  Collection<int, Reading>  $recentReadings
-     * @param  Collection<int, Permission>  $restrictions
+     * @param  Collection<int, Permiso>  $restrictions
      */
     public function __construct(
-        public readonly User $user,
+        public readonly Usuario $user,
         public readonly Collection $activeSanctions,
         public readonly Collection $sanctionHistory,
         public readonly ?Reading $activeReading,
@@ -39,6 +39,6 @@ final class ReaderStatus
 
     public function isAccountActive(): bool
     {
-        return $this->user->estado !== User::STATUS_DESHABILITADA;
+        return $this->user->estado !== Usuario::ESTADO_DESHABILITADA;
     }
 }

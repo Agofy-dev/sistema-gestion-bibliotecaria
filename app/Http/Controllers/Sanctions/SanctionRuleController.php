@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Sanctions\IndexSanctionRuleRequest;
 use App\Http\Requests\Sanctions\StoreSanctionRuleRequest;
 use App\Http\Requests\Sanctions\UpdateSanctionRuleRequest;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\SanctionRule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +18,7 @@ use Illuminate\View\View;
 /**
  * Administración de reglas de sanción (RF-21).
  *
- * Solo el Director accede (`manage_sanction_rules`). Una regla con sanciones no
+ * Solo el Director accede (`administrar_reglas_sancion`). Una regla con sanciones no
  * se elimina: se desactiva para que no pueda aplicarse a nuevas sanciones. Los
  * permisos restringidos se limitan a los cinco de nivel Lector.
  */
@@ -152,12 +152,12 @@ class SanctionRuleController extends Controller
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, Permission>
+     * @return \Illuminate\Database\Eloquent\Collection<int, Permiso>
      */
     private function lectorPermissions(): \Illuminate\Database\Eloquent\Collection
     {
-        return Permission::query()
-            ->whereIn('codigo', Permission::LECTOR_PERMISSIONS)
+        return Permiso::query()
+            ->whereIn('codigo', Permiso::PERMISOS_LECTOR)
             ->orderBy('codigo')
             ->get();
     }

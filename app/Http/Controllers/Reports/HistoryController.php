@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\ExportHistoryRequest;
 use App\Http\Requests\Reports\IndexHistoryRequest;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\History\HistoryService;
 use App\Services\Reports\FormateadorExcel;
 use App\Services\Reports\FormateadorPdf;
@@ -41,7 +41,7 @@ final class HistoryController extends Controller
             'filtros' => $filtros + ['categoria' => $categoria],
             'categoria' => $categoria,
             'categorias' => HistoryService::CATEGORIAS,
-            'usuarios' => User::query()
+            'usuarios' => Usuario::query()
                 ->orderBy('primer_apellido')
                 ->orderBy('primer_nombre')
                 ->get(),

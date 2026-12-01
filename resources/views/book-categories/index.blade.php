@@ -14,7 +14,7 @@
                 eyebrow="Acervo y catálogo"
                 title="Gestión de Categorías"
                 description="Administre las categorías bibliográficas registradas en la biblioteca.">
-                @if (Auth::user()->hasPermission('manage_categories'))
+                @if (Auth::user()->tienePermiso('gestionar_categorias'))
                     <x-slot name="actions">
                         <a href="{{ route('book-categories.create') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
@@ -73,13 +73,13 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
-                                            @if (Auth::user()->hasPermission('manage_categories'))
+                                            @if (Auth::user()->tienePermiso('gestionar_categorias'))
                                                 <x-enlace-accion :href="route('book-categories.show', $category)" variant="view">Ver</x-enlace-accion>
                                             @endif
-                                            @if (Auth::user()->hasPermission('manage_categories'))
+                                            @if (Auth::user()->tienePermiso('gestionar_categorias'))
                                                 <x-enlace-accion :href="route('book-categories.edit', $category)" variant="edit">Editar</x-enlace-accion>
                                             @endif
-                                            @if (Auth::user()->hasPermission('manage_categories'))
+                                            @if (Auth::user()->tienePermiso('gestionar_categorias'))
                                                 <x-enlace-accion :href="route('book-categories.destroy', $category)" variant="delete"
                                                                method="DELETE" confirm="¿Está seguro de eliminar esta categoría?">Eliminar</x-enlace-accion>
                                             @endif
@@ -97,7 +97,7 @@
                                             <x-estado-vacio
                                                 title="Aún no hay categorías registradas"
                                                 description="Cree la primera categoría bibliográfica para clasificar el acervo de la biblioteca.">
-                                                @if (Auth::user()->hasPermission('manage_categories'))
+                                                @if (Auth::user()->tienePermiso('gestionar_categorias'))
                                                     <x-slot name="action">
                                                         <a href="{{ route('book-categories.create') }}"
                                                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">

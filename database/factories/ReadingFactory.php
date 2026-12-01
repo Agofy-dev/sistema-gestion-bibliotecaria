@@ -6,7 +6,7 @@ namespace Database\Factories;
 
 use App\Models\BookCopy;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,9 +20,9 @@ class ReadingFactory extends Factory
     public function definition(): array
     {
         return [
-            'lector_id' => User::factory(),
+            'lector_id' => Usuario::factory(),
             'ejemplar_id' => BookCopy::factory(),
-            'registrado_por_id' => User::factory(),
+            'registrado_por_id' => Usuario::factory(),
             'iniciada_en' => now(),
             'finalizada_en' => null,
         ];
@@ -35,7 +35,7 @@ class ReadingFactory extends Factory
         ]);
     }
 
-    public function forReader(User $reader): static
+    public function forReader(Usuario $reader): static
     {
         return $this->state(fn (array $attributes): array => [
             'lector_id' => $reader->id,

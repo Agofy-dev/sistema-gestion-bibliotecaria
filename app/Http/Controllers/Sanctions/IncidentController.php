@@ -10,8 +10,8 @@ use App\Http\Requests\Sanctions\StoreIncidentRequest;
 use App\Models\BookCopy;
 use App\Models\Incident;
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +20,7 @@ use Illuminate\View\View;
 /**
  * Incidencias (RF-20, RN-10, RN-11).
  *
- * Solo el Director accede: las rutas exigen `manage_incidents_sanctions`. Una
+ * Solo el Director accede: las rutas exigen `gestionar_incidencias_sanciones`. Una
  * incidencia no se elimina y no genera sanción por sí sola; el Director decide
  * después entre sancionar o cerrar con `SIN_SANCION`.
  */
@@ -57,11 +57,11 @@ class IncidentController extends Controller
 
     public function create(): View
     {
-        $lectorRoleId = Role::byKey('lector')?->id;
+        $lectorRoleId = Rol::porClave('lector')?->id;
 
-        $readers = User::query()
+        $readers = Usuario::query()
             ->when($lectorRoleId !== null, fn (Builder $query) => $query->where('rol_id', $lectorRoleId))
-            ->where('estado', User::STATUS_ACTIVA)
+            ->where('estado', Usuario::ESTADO_ACTIVA)
             ->orderBy('primer_apellido')
             ->orderBy('primer_nombre')
             ->limit(200)
@@ -87,7 +87,7 @@ class IncidentController extends Controller
     {
         $data = $request->validated();
 
-        /** @var User $director */
+        /** @var Usuario $director */
         $director = $request->user();
 
         $incident = DB::transaction(function () use ($data, $director): Incident {

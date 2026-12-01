@@ -27,7 +27,7 @@
                                 <option value="">Seleccione un lector…</option>
                                 @foreach ($readers as $reader)
                                     <option value="{{ $reader->id }}" @selected(old('lector_id') == $reader->id)>
-                                        {{ $reader->full_name }} — {{ $reader->cedula }}
+                                        {{ $reader->nombre_completo }} — {{ $reader->cedula }}
                                     </option>
                                 @endforeach
                             </select>
@@ -68,7 +68,7 @@
                                 <option value="">Sin lectura relacionada</option>
                                 @foreach ($readings as $reading)
                                     <option value="{{ $reading->id }}" @selected(old('lectura_id') == $reading->id)>
-                                        #{{ $reading->id }} · {{ $reading->reader?->full_name ?? 'Lector' }} ·
+                                        #{{ $reading->id }} · {{ $reading->reader?->nombre_completo ?? 'Lector' }} ·
                                         {{ $reading->bookCopy?->book?->titulo ?? 'Ejemplar' }}
                                         ({{ $reading->iniciada_en?->format('d/m/Y') }})
                                     </option>

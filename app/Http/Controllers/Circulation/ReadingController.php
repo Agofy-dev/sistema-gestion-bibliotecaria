@@ -11,7 +11,7 @@ use App\Http\Requests\Circulation\IndexReadingRequest;
 use App\Http\Requests\Circulation\StoreReadingRequest;
 use App\Models\BookCopy;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\ReadingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -79,8 +79,8 @@ class ReadingController extends Controller
         $readerSearch = trim((string) $request->query('reader_search', ''));
         $copySearch = trim((string) $request->query('copy_search', ''));
 
-        $readers = User::query()
-            ->where('estado', User::STATUS_ACTIVA)
+        $readers = Usuario::query()
+            ->where('estado', Usuario::ESTADO_ACTIVA)
             ->when($readerSearch !== '', function (Builder $query) use ($readerSearch): void {
                 $this->applyReaderSearch($query, $this->pattern($readerSearch));
             })
@@ -106,12 +106,12 @@ class ReadingController extends Controller
             ->limit(50)
             ->get();
 
-        $restrictedReaderIds = \App\Models\Permission::query()
+        $restrictedReaderIds = \App\Models\Permiso::query()
             ->join('sancion_permiso', 'sancion_permiso.permiso_id', '=', 'permisos.id')
             ->join('sanciones', 'sanciones.id', '=', 'sancion_permiso.sancion_id')
             ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
             ->whereIn('incidencias.lector_id', $readers->pluck('id'))
-            ->where('permisos.codigo', 'read_in_room')
+            ->where('permisos.codigo', 'leer_en_sala')
             ->where('sanciones.estado', \App\Models\Sanction::STATUS_VIGENTE)
             ->distinct()
             ->pluck('incidencias.lector_id')
@@ -124,11 +124,11 @@ class ReadingController extends Controller
     {
         $data = $request->validated();
 
-        /** @var User $reader */
-        $reader = User::findOrFail($data['lector_id']);
+        /** @var Usuario $reader */
+        $reader = Usuario::findOrFail($data['lector_id']);
         /** @var BookCopy $copy */
         $copy = BookCopy::findOrFail($data['ejemplar_id']);
-        /** @var User $actor */
+        /** @var Usuario $actor */
         $actor = $request->user();
 
         try {
@@ -160,7 +160,7 @@ class ReadingController extends Controller
 
     public function finalize(FinalizeReadingRequest $request, Reading $reading): RedirectResponse
     {
-        /** @var User $actor */
+        /** @var Usuario $actor */
         $actor = $request->user();
 
         try {
@@ -184,7 +184,7 @@ class ReadingController extends Controller
     /**
      * Búsqueda por nombre completo o cédula.
      *
-     * @param Builder<User> $query
+     * @param Builder<Usuario> $query
      */
     private function applyReaderSearch(Builder $query, string $pattern): void
     {

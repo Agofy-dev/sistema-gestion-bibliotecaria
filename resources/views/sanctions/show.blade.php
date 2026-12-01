@@ -22,7 +22,7 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la sanción"
-                description="{{ $sanction->conducta_instantanea }} · {{ $sanction->incident?->reader?->full_name ?? 'Lector' }}">
+                description="{{ $sanction->conducta_instantanea }} · {{ $sanction->incident?->reader?->nombre_completo ?? 'Lector' }}">
                 <x-slot name="breadcrumb">
                     <a href="{{ route('sanctions.index') }}" class="hover:text-coffee">← Volver a sanciones</a>
                 </x-slot>
@@ -64,7 +64,7 @@
                     <x-panel title="Permisos restringidos">
                         @forelse ($sanction->permissions as $permission)
                             <span class="mr-2 mb-2 inline-flex rounded-full border border-line-strong bg-surface-muted px-3 py-1 text-xs font-bold text-ink">
-                                {{ $permission->label() }}
+                                {{ $permission->etiqueta() }}
                             </span>
                         @empty
                             <p class="text-sm text-muted">Esta regla no restringió permisos del Lector.</p>
@@ -87,7 +87,7 @@
                             </div>
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Cerrada por</dt>
-                                <dd class="mt-1 text-ink">{{ $sanction->closedBy?->full_name ?? '—' }}</dd>
+                                <dd class="mt-1 text-ink">{{ $sanction->closedBy?->nombre_completo ?? '—' }}</dd>
                             </div>
                         </dl>
                     </x-panel>
@@ -103,7 +103,7 @@
                     </x-panel>
 
                     <x-panel title="Decisión">
-                        <p class="text-sm text-ink">{{ $sanction->decidedBy?->full_name ?? '—' }}</p>
+                        <p class="text-sm text-ink">{{ $sanction->decidedBy?->nombre_completo ?? '—' }}</p>
                         <p class="mt-1 text-xs text-muted">Director responsable de la sanción</p>
                     </x-panel>
 

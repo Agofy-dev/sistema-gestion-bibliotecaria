@@ -33,9 +33,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int|null $dias_duracion_instantanea
  * @property-read Incident $incident
  * @property-read SanctionRule $rule
- * @property-read User $decidedBy
- * @property-read User|null $closedBy
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Permission> $permissions
+ * @property-read Usuario $decidedBy
+ * @property-read Usuario|null $closedBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Permiso> $permissions
  *
  * @method static Builder<Sanction> active()
  */
@@ -98,17 +98,17 @@ class Sanction extends Model
 
     public function decidedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decidido_por_id')->withTrashed();
+        return $this->belongsTo(Usuario::class, 'decidido_por_id')->withTrashed();
     }
 
     public function closedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'cerrado_por_id')->withTrashed();
+        return $this->belongsTo(Usuario::class, 'cerrado_por_id')->withTrashed();
     }
 
     public function permissions(): BelongsToMany
     {
-        return $this->belongsToMany(Permission::class, 'sancion_permiso', 'sancion_id', 'permiso_id');
+        return $this->belongsToMany(Permiso::class, 'sancion_permiso', 'sancion_id', 'permiso_id');
     }
 
     /**
