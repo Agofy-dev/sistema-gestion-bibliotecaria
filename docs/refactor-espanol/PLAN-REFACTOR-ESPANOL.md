@@ -561,39 +561,41 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
   - E2E de login, registro, usuarios, roles, permisos.
   - **Criterio:** G3 verde.
 
-### F4 — Catálogo (8 tareas)
+### F4 — Catálogo (8 tareas) — ✅ cerrada 2026-11-30, G4 con reserva PostgreSQL
 
-- [ ] **F4-T1 — Modelos `Autor`, `Libro`, `CategoriaLibro`, `ColeccionLibro`, `Ejemplar`.**
+> Commits: `1fb4505` (modelos), `b7d6a49` (controladores/requests/servicio), `8943630` (rutas/vistas/navegación), `5a16a58` (tests). `Autor`, `Libro`, `CategoriaLibro`, `ColeccionLibro`, `Ejemplar`; rutas `/autores`, `/libros`, `/categorias-libro`, `/colecciones-libro`, `/ejemplares`, `/catalogo`; 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); guard 2.397 (−1.295). **Reserva:** PostgreSQL 17.12 sigue pendiente; se retoma en F9 o cuando `clementine` vuelva.
+
+- [x] **F4-T1 — Modelos `Autor`, `Libro`, `CategoriaLibro`, `ColeccionLibro`, `Ejemplar`.**
   - Relaciones y pivotes `autor_libro`, `libro_categoria`, `libro_coleccion`.
   - Constantes `ESTADO_ACTIVO`, `ESTADO_PERDIDO`, `ESTADO_DE_BAJA`.
   - Scopes `disponibles()`, `activos()`.
 
-- [ ] **F4-T2 — Factories y seeders.**
+- [x] **F4-T2 — Factories y seeders.**
   - `AutorFactory`, `LibroFactory`, `CategoriaLibroFactory`, `ColeccionLibroFactory`, `EjemplarFactory`.
   - `CatalogoSeeder`.
 
-- [ ] **F4-T3 — Requests.**
+- [x] **F4-T3 — Requests.**
   - `GuardarAutorRequest`, `ActualizarAutorRequest`, `ListarAutoresRequest`.
   - Equivalentes para libros, categorías, colecciones y ejemplares.
 
-- [ ] **F4-T4 — Controladores.**
+- [x] **F4-T4 — Controladores.**
   - `AutorController`, `LibroController`, `CategoriaLibroController`, `ColeccionLibroController`, `EjemplarController`, `CatalogoController`.
   - Métodos `listar/crear/guardar/mostrar/editar/actualizar/eliminar`.
 
-- [ ] **F4-T5 — Servicios y caché.**
+- [x] **F4-T5 — Servicios y caché.**
   - `ServicioLibros` (disponibilidad derivada, caché).
   - Claves `catalogo.libros`, `catalogo.autores`, `catalogo.categorias`, `catalogo.colecciones`.
 
-- [ ] **F4-T6 — Rutas.**
+- [x] **F4-T6 — Rutas.**
   - `/catalogo`, `/libros`, `/autores`, `/categorias-libro`, `/colecciones-libro`, `/ejemplares`.
   - Nombres `libros.listar`, etc.
 
-- [ ] **F4-T7 — Vistas.**
+- [x] **F4-T7 — Vistas.**
   - `catalogo/`, `libros/`, `autores/`, `categorias-libro/`, `colecciones-libro/`, `ejemplares/`.
   - Archivos `listar/crear/editar/mostrar`.
   - Actualizar sidebar y breadcrumbs.
 
-- [ ] **F4-T8 — Tests y E2E.**
+- [x] **F4-T8 — Tests y E2E.**
   - `AutorTest`, `LibroTest`, `CategoriaLibroTest`, `ColeccionLibroTest`, `EjemplarTest`, `CatalogoTest`.
   - E2E de catálogo y disponibilidad.
 
