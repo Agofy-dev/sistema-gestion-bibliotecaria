@@ -7,11 +7,11 @@ namespace Tests\Feature\Circulation;
 use App\Models\BookCopy;
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Rol;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -31,15 +31,15 @@ class BusinessRulesTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -81,7 +81,7 @@ class BusinessRulesTest extends TestCase
 
     public function test_rn02_the_database_also_rejects_a_second_active_reading(): void
     {
-        $reader = User::factory()->create();
+        $reader = Usuario::factory()->create();
         $first = Reading::factory()
             ->forReader($reader)
             ->forCopy(BookCopy::factory()->create())
@@ -258,7 +258,7 @@ class BusinessRulesTest extends TestCase
         $this->assertSame(2, Inspection::count());
     }
 
-    public function test_a_lector_cannot_manage_readings_or_inspections(): void
+    public function test_a_lector_cannot_gestionar_lecturas_or_inspections(): void
     {
         $lector = $this->userWithRole('lector');
         $reading = Reading::factory()->finalized()->create();

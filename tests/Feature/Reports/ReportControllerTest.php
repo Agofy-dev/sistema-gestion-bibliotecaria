@@ -8,12 +8,12 @@ use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Incident;
 use App\Models\Reading;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
@@ -29,15 +29,15 @@ class ReportControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -124,7 +124,7 @@ class ReportControllerTest extends TestCase
     public function test_the_four_report_types_export_in_pdf_and_excel(): void
     {
         $director = $this->userWithRole('director');
-        $reader = User::factory()->create();
+        $reader = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
 
         Reading::factory()->finalized()->create([
@@ -238,7 +238,7 @@ class ReportControllerTest extends TestCase
     public function test_filters_are_applied_to_the_exported_data(): void
     {
         $director = $this->userWithRole('director');
-        $reader = User::factory()->create();
+        $reader = Usuario::factory()->create();
 
         Reading::factory()->finalized()->create([
             'lector_id' => $reader->id,

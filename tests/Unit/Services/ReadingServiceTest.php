@@ -6,14 +6,14 @@ namespace Tests\Unit\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\BookCopy;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 use App\Services\ReadingService;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
@@ -28,17 +28,17 @@ class ReadingServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
 
         $this->service = app(ReadingService::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -98,7 +98,7 @@ class ReadingServiceTest extends TestCase
     public function test_a_disabled_reader_is_rejected(): void
     {
         $reader = $this->userWithRole('lector');
-        $reader->forceFill(['estado' => User::STATUS_DESHABILITADA])->save();
+        $reader->forceFill(['estado' => Usuario::ESTADO_DESHABILITADA])->save();
 
         $this->expectException(ExcepcionReglaNegocio::class);
 
@@ -112,16 +112,16 @@ class ReadingServiceTest extends TestCase
         }
     }
 
-    public function test_a_reader_without_read_in_room_permission_is_rejected(): void
+    public function test_a_reader_without_leer_en_sala_permission_is_rejected(): void
     {
-        $role = Role::byKey('lector');
-        $role->permissions()->sync(Permission::where('codigo', 'consult_catalog')->pluck('id'));
+        $role = Rol::porClave('lector');
+        $role->permisos()->sync(Permiso::where('codigo', 'consultar_catalogo')->pluck('id'));
 
-        $reader = User::factory()->create(['rol_id' => $role->id]);
+        $reader = Usuario::factory()->create(['rol_id' => $role->id]);
 
         try {
             $this->service->register($reader, BookCopy::factory()->create(), $this->userWithRole('bibliotecario'));
-            $this->fail('Se esperaba el rechazo por falta de read_in_room.');
+            $this->fail('Se esperaba el rechazo por falta de leer_en_sala.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('lector_id', $exception->campo);
         }

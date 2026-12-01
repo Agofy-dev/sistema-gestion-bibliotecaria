@@ -6,12 +6,12 @@ namespace Tests\Unit\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Incident;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\SanctionService;
-use Database\Seeders\PermissionSeeder;
+use Database\Seeders\PermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -28,13 +28,13 @@ class SanctionServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(PermissionSeeder::class);
+        $this->seed(PermisoSeeder::class);
         $this->service = app(SanctionService::class);
     }
 
-    private function director(): User
+    private function director(): Usuario
     {
-        return User::factory()->create();
+        return Usuario::factory()->create();
     }
 
     private function pendingIncident(): Incident
@@ -44,7 +44,7 @@ class SanctionServiceTest extends TestCase
 
     public function test_apply_copies_the_rule_snapshot_and_permissions(): void
     {
-        $permission = Permission::query()->where('codigo', 'read_in_room')->firstOrFail();
+        $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
         $rule = SanctionRule::factory()
             ->suspension(30)
             ->restricting($permission)
@@ -59,7 +59,7 @@ class SanctionServiceTest extends TestCase
         $this->assertSame(SanctionRule::MEASURE_SUSPENSION_TEMPORAL, $sanction->medida_instantanea);
         $this->assertSame(30, $sanction->dias_duracion_instantanea);
         $this->assertNotNull($sanction->vence_en);
-        $this->assertSame(['read_in_room'], $sanction->permissions->pluck('codigo')->all());
+        $this->assertSame(['leer_en_sala'], $sanction->permissions->pluck('codigo')->all());
         $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->estado);
     }
 

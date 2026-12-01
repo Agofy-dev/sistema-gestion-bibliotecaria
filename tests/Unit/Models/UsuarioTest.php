@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Permiso;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class UserTest extends TestCase
+class UsuarioTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function role(string $key = 'lector'): Role
+    private function rol(string $clave = 'lector'): Rol
     {
-        $map = [
+        $mapa = [
             'super_admin' => 'director',
             'superadmin' => 'director',
             'director' => 'director',
@@ -24,85 +25,86 @@ class UserTest extends TestCase
             'lector' => 'lector',
         ];
 
-        return Role::firstOrCreate(
-            ['nombre' => $map[$key] ?? $key],
+        return Rol::firstOrCreate(
+            ['nombre' => $mapa[$clave] ?? $clave],
             ['descripcion' => 'Test']
         );
     }
 
-    public function test_has_role_normalizes_keys(): void
+    public function test_tiene_rol_normaliza_claves(): void
     {
-        $user = User::factory()->create(['rol_id' => $this->role('super_admin')->id]);
+        $usuario = Usuario::factory()->create(['rol_id' => $this->rol('super_admin')->id]);
 
-        $this->assertTrue($user->hasRole('super_admin'));
-        $this->assertTrue($user->hasRole('superadmin'));
-        $this->assertTrue($user->hasRole('super-admin'));
-        $this->assertFalse($user->hasRole('lector'));
+        $this->assertTrue($usuario->tieneRol('super_admin'));
+        $this->assertTrue($usuario->tieneRol('superadmin'));
+        $this->assertTrue($usuario->tieneRol('super-admin'));
+        $this->assertFalse($usuario->tieneRol('lector'));
     }
 
-    public function test_has_role_accepts_array(): void
+    public function test_tiene_rol_acepta_arreglo(): void
     {
-        $user = User::factory()->create(['rol_id' => $this->role('admin')->id]);
+        $usuario = Usuario::factory()->create(['rol_id' => $this->rol('admin')->id]);
 
-        $this->assertTrue($user->hasRole(['lector', 'admin']));
-        $this->assertFalse($user->hasRole(['lector']));
+        $this->assertTrue($usuario->tieneRol(['lector', 'admin']));
+        $this->assertFalse($usuario->tieneRol(['lector']));
     }
 
-    public function test_has_role_false_without_role(): void
+    public function test_tiene_rol_falso_sin_rol(): void
     {
-        $user = User::factory()->make();
-        $user->rol_id = 999999;
-        $user->setRelation('role', null);
+        $usuario = Usuario::factory()->make();
+        $usuario->rol_id = 999999;
+        $usuario->setRelation('rol', null);
 
-        $this->assertFalse($user->hasRole('admin'));
+        $this->assertFalse($usuario->tieneRol('admin'));
     }
 
-    public function test_full_name_accessor_trims_spaces(): void
+    public function test_nombre_completo_limpia_espacios(): void
     {
-        $user = User::factory()->make(['primer_nombre' => '  Ana ', 'segundo_nombre' => '', 'primer_apellido' => 'Pérez', 'segundo_apellido' => ' ']);
+        $usuario = Usuario::factory()->make(['primer_nombre' => '  Ana ', 'segundo_nombre' => '', 'primer_apellido' => 'Pérez', 'segundo_apellido' => ' ']);
 
-        $this->assertEquals('Ana Pérez', $user->full_name);
+        $this->assertEquals('Ana Pérez', $usuario->nombre_completo);
     }
 
-    public function test_email_mutator_lowercases_and_trims(): void
+    public function test_mutador_de_correo_convierte_a_minusculas_y_limpia(): void
     {
-        $user = User::factory()->create(['email' => '  MAYUSCULAS@Example.COM  ']);
+        $usuario = Usuario::factory()->create(['email' => '  MAYUSCULAS@Example.COM  ']);
 
-        $this->assertEquals('mayusculas@example.com', $user->refresh()->email);
+        $this->assertEquals('mayusculas@example.com', $usuario->refresh()->email);
     }
 
-    public function test_password_is_hashed_cast(): void
+    public function test_contrasena_se_cifra_con_cast(): void
     {
-        $user = User::factory()->create();
+        $usuario = Usuario::factory()->create();
 
-        $this->assertNotEquals('password', $user->password);
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password', $user->password));
+        $this->assertNotEquals('password', $usuario->password);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password', $usuario->password));
     }
 
-    public function test_belongs_to_role(): void
+    public function test_pertenece_a_un_rol(): void
     {
-        $role = $this->role('lector');
-        $user = User::factory()->create(['rol_id' => $role->id]);
+        $rol = $this->rol('lector');
+        $usuario = Usuario::factory()->create(['rol_id' => $rol->id]);
 
-        $this->assertInstanceOf(Role::class, $user->role);
-        $this->assertEquals($role->id, $user->role->id);
+        $this->assertInstanceOf(Rol::class, $usuario->rol);
+        $this->assertEquals($rol->id, $usuario->rol->id);
     }
 
-    public function test_has_permission_checks_module_action(): void
+    public function test_tiene_permiso_comprueba_modulo_y_accion(): void
     {
-        $role = $this->role('admin');
-        $perm = \App\Models\Permission::create(['codigo' => 'books.read', 'module' => 'books', 'action' => 'read']);
-        $role->permissions()->sync([$perm->id]);
-        $user = User::factory()->create(['rol_id' => $role->id]);
+        $rol = $this->rol('admin');
+        $permiso = Permiso::create(['codigo' => 'libros.leer']);
+        $rol->permisos()->sync([$permiso->id]);
+        $usuario = Usuario::factory()->create(['rol_id' => $rol->id]);
 
-        $this->assertTrue($user->hasPermission('books', 'read'));
-        $this->assertFalse($user->hasPermission('books', 'delete'));
+        $this->assertTrue($usuario->tienePermiso('libros', 'leer'));
+        $this->assertFalse($usuario->tienePermiso('libros', 'eliminar'));
+        $this->assertTrue($usuario->tienePermiso('gestionar_libros'));
     }
 
-    public function test_logs_activity_only_dirty_attributes(): void
+    public function test_registra_actividad_solo_de_atributos_modificados(): void
     {
-        $options = (new User)->getActivitylogOptions();
+        $opciones = (new Usuario)->getActivitylogOptions();
 
-        $this->assertInstanceOf(\Spatie\Activitylog\LogOptions::class, $options);
+        $this->assertInstanceOf(\Spatie\Activitylog\LogOptions::class, $opciones);
     }
 }

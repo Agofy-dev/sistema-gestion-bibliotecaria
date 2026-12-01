@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Incident;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
 use Database\Seeders\SanctionRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -40,8 +40,8 @@ class SanctionModelsTest extends TestCase
 
     public function test_incident_relations_are_resolved(): void
     {
-        $reader = User::factory()->create();
-        $director = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $director = Usuario::factory()->create();
 
         $incident = Incident::factory()->create([
             'lector_id' => $reader->id,
@@ -79,11 +79,11 @@ class SanctionModelsTest extends TestCase
 
     public function test_sanction_rule_restricts_only_the_permissions_attached(): void
     {
-        $permission = Permission::factory()->create(['codigo' => 'read_in_room']);
+        $permission = Permiso::factory()->create(['codigo' => 'leer_en_sala']);
         $rule = SanctionRule::factory()->restricting($permission)->create();
 
         $this->assertCount(1, $rule->fresh()->permissions);
-        $this->assertSame('read_in_room', $rule->fresh()->permissions->first()->codigo);
+        $this->assertSame('leer_en_sala', $rule->fresh()->permissions->first()->codigo);
     }
 
     public function test_sanction_exposes_status_relations_and_labels(): void
@@ -112,7 +112,7 @@ class SanctionModelsTest extends TestCase
 
     public function test_a_closed_sanction_is_not_active_and_keeps_its_seal(): void
     {
-        $director = User::factory()->create();
+        $director = Usuario::factory()->create();
 
         $sanction = Sanction::factory()->closedSanction()->create([
             'cerrado_por_id' => $director->id,
@@ -126,7 +126,7 @@ class SanctionModelsTest extends TestCase
 
     public function test_the_sanction_rule_seeder_is_idempotent(): void
     {
-        $this->seed(PermissionSeeder::class);
+        $this->seed(PermisoSeeder::class);
         $this->seed(SanctionRuleSeeder::class);
 
         $rules = SanctionRule::query()->with('permissions')->get();

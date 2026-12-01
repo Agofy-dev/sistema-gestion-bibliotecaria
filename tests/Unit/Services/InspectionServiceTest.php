@@ -8,13 +8,13 @@ use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\BookCopy;
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 use App\Services\InspectionService;
 use App\Services\ReadingService;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -30,17 +30,17 @@ class InspectionServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
 
         $this->service = app(InspectionService::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 

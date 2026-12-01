@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,13 +19,13 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
-        $this->seed(RoleSeeder::class);
+        $this->seed(RolSeeder::class);
 
         $response = $this->post('/register', [
-            'name' => 'Test',
-            'second_name' => 'User',
-            'last_name' => 'Example',
-            'second_last_name' => 'Name',
+            'primer_nombre' => 'Test',
+            'segundo_nombre' => 'Usuario',
+            'primer_apellido' => 'Example',
+            'segundo_apellido' => 'Name',
             'cedula' => 'V-12345678',
             'email' => 'test@example.com',
             'password' => 'password',
@@ -33,18 +33,18 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('inicio', absolute: false));
     }
 
     public function test_registration_assigns_lector_role(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(\Database\Seeders\RolSeeder::class);
 
         $this->post('/register', [
-            'name' => 'Lector',
-            'second_name' => 'Nuevo',
-            'last_name' => 'Registro',
-            'second_last_name' => 'Prueba',
+            'primer_nombre' => 'Lector',
+            'segundo_nombre' => 'Nuevo',
+            'primer_apellido' => 'Registro',
+            'segundo_apellido' => 'Prueba',
             'cedula' => 'V-87654321',
             'email' => 'lector.nuevo@example.com',
             'password' => 'password',
@@ -53,20 +53,20 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('usuarios', ['email' => 'lector.nuevo@example.com']);
-        $user = \App\Models\User::where('email', 'lector.nuevo@example.com')->first();
-        $this->assertEquals('lector', $user->role->nombre);
+        $usuario = \App\Models\Usuario::where('email', 'lector.nuevo@example.com')->first();
+        $this->assertEquals('lector', $usuario->rol->nombre);
     }
 
     public function test_registration_rejects_duplicate_cedula(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
-        \App\Models\User::factory()->create(['cedula' => 'V-11111111']);
+        $this->seed(\Database\Seeders\RolSeeder::class);
+        \App\Models\Usuario::factory()->create(['cedula' => 'V-11111111']);
 
         $this->post('/register', [
-            'name' => 'Otro',
-            'second_name' => 'Nombre',
-            'last_name' => 'Apellido',
-            'second_last_name' => 'Segundo',
+            'primer_nombre' => 'Otro',
+            'segundo_nombre' => 'Nombre',
+            'primer_apellido' => 'Apellido',
+            'segundo_apellido' => 'Segundo',
             'cedula' => 'V-11111111',
             'email' => 'otro@example.com',
             'password' => 'password',
@@ -78,14 +78,14 @@ class RegistrationTest extends TestCase
 
     public function test_registration_rejects_duplicate_email(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
-        \App\Models\User::factory()->create(['email' => 'duplicado@example.com']);
+        $this->seed(\Database\Seeders\RolSeeder::class);
+        \App\Models\Usuario::factory()->create(['email' => 'duplicado@example.com']);
 
         $this->post('/register', [
-            'name' => 'Otro',
-            'second_name' => 'Nombre',
-            'last_name' => 'Apellido',
-            'second_last_name' => 'Segundo',
+            'primer_nombre' => 'Otro',
+            'segundo_nombre' => 'Nombre',
+            'primer_apellido' => 'Apellido',
+            'segundo_apellido' => 'Segundo',
             'cedula' => 'V-22222222',
             'email' => 'duplicado@example.com',
             'password' => 'password',
@@ -97,13 +97,13 @@ class RegistrationTest extends TestCase
 
     public function test_registration_rejects_short_password(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(\Database\Seeders\RolSeeder::class);
 
         $this->post('/register', [
-            'name' => 'Corto',
-            'second_name' => 'Nombre',
-            'last_name' => 'Apellido',
-            'second_last_name' => 'Segundo',
+            'primer_nombre' => 'Corto',
+            'segundo_nombre' => 'Nombre',
+            'primer_apellido' => 'Apellido',
+            'segundo_apellido' => 'Segundo',
             'cedula' => 'V-33333333',
             'email' => 'corto@example.com',
             'password' => 'short',
@@ -115,13 +115,13 @@ class RegistrationTest extends TestCase
 
     public function test_registration_rejects_password_mismatch(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(\Database\Seeders\RolSeeder::class);
 
         $this->post('/register', [
-            'name' => 'Distinto',
-            'second_name' => 'Nombre',
-            'last_name' => 'Apellido',
-            'second_last_name' => 'Segundo',
+            'primer_nombre' => 'Distinto',
+            'segundo_nombre' => 'Nombre',
+            'primer_apellido' => 'Apellido',
+            'segundo_apellido' => 'Segundo',
             'cedula' => 'V-44444444',
             'email' => 'distinto@example.com',
             'password' => 'password123',

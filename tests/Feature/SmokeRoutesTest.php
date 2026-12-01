@@ -13,13 +13,13 @@ use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\Incident;
 use App\Models\Reading;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,9 +38,9 @@ class SmokeRoutesTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
     /**
@@ -58,7 +58,7 @@ class SmokeRoutesTest extends TestCase
         $book->collections()->attach($collection);
 
         $copy = BookCopy::factory()->create(['libro_id' => $book->id]);
-        $reader = User::factory()->create(['rol_id' => Role::byKey('lector')->id]);
+        $reader = Usuario::factory()->create(['rol_id' => Rol::porClave('lector')->id]);
         $reading = Reading::factory()->create([
             'lector_id' => $reader->id,
             'ejemplar_id' => $copy->id,
@@ -96,7 +96,7 @@ class SmokeRoutesTest extends TestCase
     private function routes(array $data): array
     {
         return [
-            ['dashboard', []],
+            ['inicio', []],
             ['catalog.index', []],
             ['catalog.show', [$data['book']]],
             ['books.index', []],
@@ -139,15 +139,15 @@ class SmokeRoutesTest extends TestCase
             ['sanctions.show', [$data['sanction']]],
             ['reports.index', []],
             ['history.index', []],
-            ['users.index', []],
-            ['users.create', []],
-            ['users.edit', [$data['reader']]],
-            ['roles.index', []],
-            ['roles.edit', [Role::byKey('lector')]],
-            ['permissions.index', []],
+            ['usuarios.listar', []],
+            ['usuarios.crear', []],
+            ['usuarios.editar', [$data['reader']]],
+            ['roles.listar', []],
+            ['roles.editar', [Rol::porClave('lector')]],
+            ['permisos.listar', []],
             ['readers.status', [$data['reader']]],
             ['my-status', []],
-            ['profile.edit', []],
+            ['perfil.editar', []],
         ];
     }
 
@@ -156,7 +156,7 @@ class SmokeRoutesTest extends TestCase
         $data = $this->fixture();
 
         foreach (['director', 'bibliotecario', 'lector'] as $roleKey) {
-            $user = User::factory()->create(['rol_id' => Role::byKey($roleKey)->id]);
+            $user = Usuario::factory()->create(['rol_id' => Rol::porClave($roleKey)->id]);
 
             foreach ($this->routes($data) as [$name, $parameters]) {
                 $status = $this->actingAs($user)

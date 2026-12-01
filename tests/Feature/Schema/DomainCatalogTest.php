@@ -8,11 +8,11 @@ use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Incident;
 use App\Models\Inspection;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,14 +27,14 @@ class DomainCatalogTest extends TestCase
 
     public function test_the_eleven_domains_match_the_dictionary(): void
     {
-        $this->seed(RoleSeeder::class);
+        $this->seed(RolSeeder::class);
 
         $this->assertSame(
             ['bibliotecario', 'director', 'lector'],
-            Role::query()->orderBy('nombre')->pluck('nombre')->all()
+            Rol::query()->orderBy('nombre')->pluck('nombre')->all()
         );
 
-        $this->assertSame(['ACTIVA', 'DESHABILITADA'], [User::STATUS_ACTIVA, User::STATUS_DESHABILITADA]);
+        $this->assertSame(['ACTIVA', 'DESHABILITADA'], [Usuario::ESTADO_ACTIVA, Usuario::ESTADO_DESHABILITADA]);
         $this->assertSame(
             ['ACTIVO', 'PERDIDO', 'DE_BAJA'],
             [BookCopy::STATUS_ACTIVO, BookCopy::STATUS_PERDIDO, BookCopy::STATUS_DE_BAJA]

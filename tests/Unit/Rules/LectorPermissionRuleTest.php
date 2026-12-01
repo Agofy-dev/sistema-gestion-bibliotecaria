@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Rules;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Rules\LectorPermissionRule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
@@ -30,8 +30,8 @@ class LectorPermissionRuleTest extends TestCase
 
     public function test_the_five_lector_permissions_are_accepted(): void
     {
-        $ids = collect(Permission::LECTOR_PERMISSIONS)
-            ->map(fn (string $name): int => Permission::factory()->create(['codigo' => $name])->id)
+        $ids = collect(Permiso::PERMISOS_LECTOR)
+            ->map(fn (string $name): int => Permiso::factory()->create(['codigo' => $name])->id)
             ->all();
 
         $this->assertTrue($this->validate($ids)->passes());
@@ -39,7 +39,7 @@ class LectorPermissionRuleTest extends TestCase
 
     public function test_a_staff_permission_is_rejected(): void
     {
-        $staff = Permission::factory()->create(['codigo' => 'manage_books']);
+        $staff = Permiso::factory()->create(['codigo' => 'gestionar_libros']);
 
         $validator = $this->validate([$staff->id]);
 
@@ -52,8 +52,8 @@ class LectorPermissionRuleTest extends TestCase
 
     public function test_a_mix_of_lector_and_staff_permissions_is_rejected(): void
     {
-        $lector = Permission::factory()->create(['codigo' => 'read_in_room']);
-        $staff = Permission::factory()->create(['codigo' => 'manage_reports']);
+        $lector = Permiso::factory()->create(['codigo' => 'leer_en_sala']);
+        $staff = Permiso::factory()->create(['codigo' => 'gestionar_reportes']);
 
         $this->assertTrue($this->validate([$lector->id, $staff->id])->fails());
     }

@@ -6,16 +6,16 @@ namespace Tests\Feature\Sanctions;
 
 use App\Models\BookCopy;
 use App\Models\Incident;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\SanctionService;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,21 +30,21 @@ class ReadingRestrictionTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
-    private function applySanction(User $reader, User $director, string $permissionName): Sanction
+    private function applySanction(Usuario $reader, Usuario $director, string $permissionName): Sanction
     {
-        $permission = Permission::query()->where('codigo', $permissionName)->firstOrFail();
+        $permission = Permiso::query()->where('codigo', $permissionName)->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
         $incident = Incident::factory()->pendingIncident()->create([
             'lector_id' => $reader->id,
@@ -60,7 +60,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $copy = BookCopy::factory()->create();
 
-        $this->applySanction($reader, $director, 'read_in_room');
+        $this->applySanction($reader, $director, 'leer_en_sala');
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
@@ -77,7 +77,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $copy = BookCopy::factory()->create();
 
-        $sanction = $this->applySanction($reader, $director, 'read_in_room');
+        $sanction = $this->applySanction($reader, $director, 'leer_en_sala');
 
         app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_LEVANTADA);
 
@@ -96,7 +96,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $copy = BookCopy::factory()->create();
 
-        $sanction = $this->applySanction($reader, $director, 'read_in_room');
+        $sanction = $this->applySanction($reader, $director, 'leer_en_sala');
         $sanction->update([
             'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
             'dias_duracion_instantanea' => 30,
@@ -120,7 +120,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         $copy = BookCopy::factory()->create();
 
-        $this->applySanction($reader, $director, 'consult_availability');
+        $this->applySanction($reader, $director, 'consultar_disponibilidad');
 
         $this->actingAs($librarian)->post('/readings', [
             'lector_id' => $reader->id,
@@ -137,7 +137,7 @@ class ReadingRestrictionTest extends TestCase
         $reader = $this->userWithRole('lector');
         BookCopy::factory()->create();
 
-        $this->applySanction($reader, $director, 'read_in_room');
+        $this->applySanction($reader, $director, 'leer_en_sala');
 
         $this->actingAs($librarian)->get('/readings/create')
             ->assertOk()

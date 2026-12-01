@@ -7,7 +7,7 @@ namespace Tests\Unit\Models;
 use App\Models\BookCopy;
 use App\Models\Donation;
 use App\Models\Donor;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
@@ -67,8 +67,8 @@ class DonationTest extends TestCase
     public function test_relations_resolve_donor_and_users(): void
     {
         $donor = Donor::factory()->create();
-        $registered = User::factory()->create();
-        $decider = User::factory()->create();
+        $registered = Usuario::factory()->create();
+        $decider = Usuario::factory()->create();
 
         $donation = Donation::factory()->create([
             'donante_id' => $donor->id,

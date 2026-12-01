@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Author;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Permiso;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,19 +13,19 @@ class AuthorControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected Role $superAdminRole;
+    protected Rol $superAdminRole;
 
-    protected Role $adminRole;
+    protected Rol $adminRole;
 
-    protected Role $lectorRole;
+    protected Rol $lectorRole;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
-        $this->adminRole = Role::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
-        $this->lectorRole = Role::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
+        $this->superAdminRole = Rol::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
+        $this->adminRole = Rol::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
+        $this->lectorRole = Rol::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
 
         $this->seedPermissions();
     }
@@ -33,34 +33,34 @@ class AuthorControllerTest extends TestCase
     private function seedPermissions(): void
     {
         $lector = [
-            'consult_catalog', 'consult_availability', 'consult_institutional_info',
-            'consult_own_status', 'read_in_room',
+            'consultar_catalogo', 'consultar_disponibilidad', 'consultar_informacion_institucional',
+            'consultar_estado_propio', 'leer_en_sala',
         ];
 
         $bibliotecario = array_merge($lector, [
-            'manage_readings', 'manage_returns', 'manage_books',
-            'manage_book_copies', 'manage_categories', 'register_donations',
+            'gestionar_lecturas', 'gestionar_devoluciones', 'gestionar_libros',
+            'gestionar_ejemplares', 'gestionar_categorias', 'registrar_donaciones',
         ]);
 
         $director = array_merge($bibliotecario, [
-            'decide_donations', 'manage_users', 'manage_user_roles',
-            'manage_role_permissions', 'manage_reports', 'consult_history',
-            'manage_incidents_sanctions', 'manage_sanction_rules',
+            'decidir_donaciones', 'gestionar_usuarios', 'gestionar_roles_usuarios',
+            'gestionar_permisos_roles', 'gestionar_reportes', 'consultar_historial',
+            'gestionar_incidencias_sanciones', 'administrar_reglas_sancion',
         ]);
 
         foreach ($director as $code) {
-            Permission::firstOrCreate(['codigo' => $code], ['descripcion' => $code]);
+            Permiso::firstOrCreate(['codigo' => $code], ['descripcion' => $code]);
         }
 
-        $this->superAdminRole->permissions()->sync(Permission::whereIn('codigo', $director)->pluck('id'));
-        $this->adminRole->permissions()->sync(Permission::whereIn('codigo', $bibliotecario)->pluck('id'));
-        $this->lectorRole->permissions()->sync(Permission::whereIn('codigo', $lector)->pluck('id'));
+        $this->superAdminRole->permisos()->sync(Permiso::whereIn('codigo', $director)->pluck('id'));
+        $this->adminRole->permisos()->sync(Permiso::whereIn('codigo', $bibliotecario)->pluck('id'));
+        $this->lectorRole->permisos()->sync(Permiso::whereIn('codigo', $lector)->pluck('id'));
     }
 
 
-    private function userWithRole(Role $role): User
+    private function userWithRole(Rol $role): Usuario
     {
-        return User::factory()->create(['rol_id' => $role->id]);
+        return Usuario::factory()->create(['rol_id' => $role->id]);
     }
 
     public function test_authors_index_requires_authentication(): void

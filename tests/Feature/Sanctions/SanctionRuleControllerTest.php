@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature\Sanctions;
 
 use App\Models\Incident;
-use App\Models\Permission;
-use App\Models\Role;
+use App\Models\Permiso;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Database\Seeders\SanctionRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -29,22 +29,22 @@ class SanctionRuleControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
         $this->seed(SanctionRuleSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
     private function permissionId(string $name): int
     {
-        return Permission::query()->where('codigo', $name)->value('id');
+        return Permiso::query()->where('codigo', $name)->value('id');
     }
 
     /**
@@ -68,7 +68,7 @@ class SanctionRuleControllerTest extends TestCase
         $this->post('/sanction-rules', [])->assertRedirect('/login');
     }
 
-    public function test_bibliotecario_and_lector_cannot_manage_sanction_rules(): void
+    public function test_bibliotecario_and_lector_cannot_administrar_reglas_sancion(): void
     {
         foreach (['bibliotecario', 'lector'] as $roleKey) {
             $user = $this->userWithRole($roleKey);
@@ -84,7 +84,7 @@ class SanctionRuleControllerTest extends TestCase
     public function test_the_director_creates_a_rule_with_lector_permissions(): void
     {
         $director = $this->userWithRole('director');
-        $permissionId = $this->permissionId('read_in_room');
+        $permissionId = $this->permissionId('leer_en_sala');
 
         $response = $this->actingAs($director)->post('/sanction-rules', $this->payload([
             'conducta' => 'Suspensión por reincidencia',
@@ -102,7 +102,7 @@ class SanctionRuleControllerTest extends TestCase
 
         $this->assertTrue($rule->activa);
         $this->assertSame(30, $rule->dias_duracion);
-        $this->assertSame(['read_in_room'], $rule->permissions->pluck('codigo')->all());
+        $this->assertSame(['leer_en_sala'], $rule->permissions->pluck('codigo')->all());
     }
 
     public function test_the_duration_is_required_for_temporary_suspension(): void
@@ -158,7 +158,7 @@ class SanctionRuleControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)->post('/sanction-rules', $this->payload([
-            'permissions' => [$this->permissionId('manage_books')],
+            'permissions' => [$this->permissionId('gestionar_libros')],
         ]))->assertSessionHasErrors('permissions.0');
 
         $this->assertSame(5, SanctionRule::count());

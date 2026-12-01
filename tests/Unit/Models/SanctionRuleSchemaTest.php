@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +70,7 @@ class SanctionRuleSchemaTest extends TestCase
         $this->assertSame(['regla_sancion_id', 'permiso_id'], array_values($primary['columns']));
 
         $ruleId = $this->createRule();
-        $permissionId = Permission::factory()->create(['codigo' => 'read_in_room'])->id;
+        $permissionId = Permiso::factory()->create(['codigo' => 'leer_en_sala'])->id;
 
         DB::table('regla_sancion_permiso')->insert([
             'regla_sancion_id' => $ruleId,

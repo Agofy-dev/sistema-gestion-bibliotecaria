@@ -6,7 +6,7 @@ namespace Tests\Unit\Models;
 
 use App\Models\BookCopy;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +30,8 @@ class IncidentSchemaTest extends TestCase
     private function incidentAttributes(array $overrides = []): array
     {
         return array_merge([
-            'lector_id' => User::factory()->create()->id,
-            'registrado_por_id' => User::factory()->create()->id,
+            'lector_id' => Usuario::factory()->create()->id,
+            'registrado_por_id' => Usuario::factory()->create()->id,
             'ocurrida_en' => now(),
             'descripcion' => 'Hecho registrado por el Director.',
             'observaciones' => null,
@@ -78,8 +78,8 @@ class IncidentSchemaTest extends TestCase
 
     public function test_an_incoherent_reading_and_copy_pair_is_rejected(): void
     {
-        $reader = User::factory()->create();
-        $director = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $director = Usuario::factory()->create();
         $readingCopy = BookCopy::factory()->create();
         $otherCopy = BookCopy::factory()->create();
 
@@ -101,8 +101,8 @@ class IncidentSchemaTest extends TestCase
 
     public function test_a_coherent_reading_and_copy_pair_is_accepted(): void
     {
-        $reader = User::factory()->create();
-        $director = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $director = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
 
         $reading = Reading::factory()->create([

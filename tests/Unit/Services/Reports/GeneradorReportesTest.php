@@ -10,7 +10,7 @@ use App\Models\Donor;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Sanction;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\Reports\FormateadorReporte;
 use App\Services\Reports\GeneradorReportes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +27,7 @@ class GeneradorReportesTest extends TestCase
 
     public function test_los_cuatro_tipos_iniciales_consultan_y_delegan(): void
     {
-        $reader = User::factory()->create();
+        $reader = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
         $reading = Reading::factory()->finalized()->create([
             'lector_id' => $reader->id,
@@ -138,8 +138,8 @@ class GeneradorReportesTest extends TestCase
 
     public function test_filtra_sanciones_por_lector_y_estado(): void
     {
-        $reader = User::factory()->create();
-        $other = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $other = Usuario::factory()->create();
 
         Sanction::factory()->create([
             'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $reader->id])->id,
@@ -152,7 +152,7 @@ class GeneradorReportesTest extends TestCase
 
         $vigentes = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['estado' => Sanction::STATUS_VIGENTE]);
         $this->assertCount(1, $vigentes['filas']);
-        $this->assertSame($reader->full_name, $vigentes['filas'][0]['lector']);
+        $this->assertSame($reader->nombre_completo, $vigentes['filas'][0]['lector']);
 
         $delLector = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['entidad' => $reader->id]);
         $this->assertCount(1, $delLector['filas']);

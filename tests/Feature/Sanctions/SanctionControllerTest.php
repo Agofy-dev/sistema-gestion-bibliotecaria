@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Sanctions;
 
 use App\Models\Incident;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Database\Seeders\SanctionRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -27,16 +27,16 @@ class SanctionControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
         $this->seed(SanctionRuleSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -86,7 +86,7 @@ class SanctionControllerTest extends TestCase
         $this->assertSame(Sanction::STATUS_VIGENTE, $sanction->estado);
         $this->assertNotNull($sanction->vence_en);
         $this->assertSame(Incident::STATUS_SANCIONADA, $incident->fresh()->estado);
-        $this->assertSame(['read_in_room'], $sanction->permissions->pluck('codigo')->all());
+        $this->assertSame(['leer_en_sala'], $sanction->permissions->pluck('codigo')->all());
     }
 
     public function test_a_second_sanction_for_the_same_incident_returns_422(): void

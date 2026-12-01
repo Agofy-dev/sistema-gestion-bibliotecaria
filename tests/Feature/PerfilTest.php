@@ -2,33 +2,33 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class ProfileTest extends TestCase
+class PerfilTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_page_is_displayed(): void
+    public function test_la_pagina_de_perfil_se_muestra(): void
     {
-        $user = User::factory()->create();
+        $usuario = Usuario::factory()->create();
 
         $response = $this
-            ->actingAs($user)
-            ->get('/profile');
+            ->actingAs($usuario)
+            ->get('/perfil');
 
         $response->assertOk();
     }
 
-    public function test_profile_information_can_be_updated(): void
+    public function test_la_informacion_del_perfil_se_puede_actualizar(): void
     {
-        $user = User::factory()->create();
+        $usuario = Usuario::factory()->create();
 
         $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'primer_nombre' => 'Test User',
+            ->actingAs($usuario)
+            ->patch('/perfil', [
+                'primer_nombre' => 'Test Usuario',
                 'segundo_nombre' => 'Middle',
                 'primer_apellido' => 'Doe',
                 'segundo_apellido' => 'Smith',
@@ -39,45 +39,45 @@ class ProfileTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect('/perfil');
 
-        $user->refresh();
+        $usuario->refresh();
 
-        $this->assertSame('Test User', $user->primer_nombre);
-        $this->assertSame('Doe', $user->primer_apellido);
-        $this->assertSame('12345678', $user->cedula);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
+        $this->assertSame('Test Usuario', $usuario->primer_nombre);
+        $this->assertSame('Doe', $usuario->primer_apellido);
+        $this->assertSame('12345678', $usuario->cedula);
+        $this->assertSame('test@example.com', $usuario->email);
+        $this->assertNull($usuario->email_verified_at);
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
+    public function test_la_verificacion_del_correo_no_cambia_si_el_correo_no_cambia(): void
     {
-        $user = User::factory()->create();
+        $usuario = Usuario::factory()->create();
 
         $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'primer_nombre' => 'Test User',
-                'primer_apellido' => $user->primer_apellido,
-                'cedula' => $user->cedula,
-                'telefono' => $user->telefono,
-                'email' => $user->email,
+            ->actingAs($usuario)
+            ->patch('/perfil', [
+                'primer_nombre' => 'Test Usuario',
+                'primer_apellido' => $usuario->primer_apellido,
+                'cedula' => $usuario->cedula,
+                'telefono' => $usuario->telefono,
+                'email' => $usuario->email,
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect('/perfil');
 
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $this->assertNotNull($usuario->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_el_usuario_puede_eliminar_su_cuenta(): void
     {
-        $user = User::factory()->create();
+        $usuario = Usuario::factory()->create();
 
         $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
+            ->actingAs($usuario)
+            ->delete('/perfil', [
                 'password' => 'password',
             ]);
 
@@ -86,24 +86,24 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertSoftDeleted('usuarios', ['id' => $user->id]);
+        $this->assertSoftDeleted('usuarios', ['id' => $usuario->id]);
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_se_exige_la_contrasena_correcta_para_eliminar_la_cuenta(): void
     {
-        $user = User::factory()->create();
+        $usuario = Usuario::factory()->create();
 
         $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
+            ->actingAs($usuario)
+            ->from('/perfil')
+            ->delete('/perfil', [
                 'password' => 'wrong-password',
             ]);
 
         $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
+            ->assertSessionHasErrorsIn('eliminacionUsuario', 'password')
+            ->assertRedirect('/perfil');
 
-        $this->assertNotNull($user->fresh());
+        $this->assertNotNull($usuario->fresh());
     }
 }

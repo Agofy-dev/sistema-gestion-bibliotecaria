@@ -7,7 +7,7 @@ namespace Tests\Unit\Models;
 use App\Models\BookCopy;
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -40,8 +40,8 @@ class ReadingTest extends TestCase
 
     public function test_reading_relations_are_exposed(): void
     {
-        $reader = User::factory()->create();
-        $librarian = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $librarian = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
 
         $reading = Reading::factory()

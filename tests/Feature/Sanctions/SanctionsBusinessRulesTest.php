@@ -6,16 +6,16 @@ namespace Tests\Feature\Sanctions;
 
 use App\Models\BookCopy;
 use App\Models\Incident;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\SanctionService;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Database\Seeders\SanctionRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -36,16 +36,16 @@ class SanctionsBusinessRulesTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
         $this->seed(SanctionRuleSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -53,7 +53,7 @@ class SanctionsBusinessRulesTest extends TestCase
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
      */
-    private function incidentPayload(User $reader, array $overrides = []): array
+    private function incidentPayload(Usuario $reader, array $overrides = []): array
     {
         return array_merge([
             'lector_id' => $reader->id,
@@ -107,7 +107,7 @@ class SanctionsBusinessRulesTest extends TestCase
     public function test_the_sanction_keeps_snapshots_and_permissions_after_the_rule_changes(): void
     {
         $director = $this->userWithRole('director');
-        $permission = Permission::query()->where('codigo', 'read_in_room')->firstOrFail();
+        $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
 
         $rule = SanctionRule::factory()->restricting($permission)->create([
             'conducta' => 'Conducta original',
@@ -136,7 +136,7 @@ class SanctionsBusinessRulesTest extends TestCase
 
         $this->assertSame('Conducta original', $sanction->conducta_instantanea);
         $this->assertSame(SanctionRule::SEVERITY_MEDIO, $sanction->gravedad_instantanea);
-        $this->assertSame(['read_in_room'], $sanction->permissions->pluck('codigo')->all());
+        $this->assertSame(['leer_en_sala'], $sanction->permissions->pluck('codigo')->all());
         $this->assertSame(0, $rule->fresh()->permissions()->count());
     }
 
@@ -167,7 +167,7 @@ class SanctionsBusinessRulesTest extends TestCase
         $reader = $this->userWithRole('lector');
         $copy = BookCopy::factory()->create();
 
-        $permission = Permission::query()->where('codigo', 'read_in_room')->firstOrFail();
+        $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
         $incident = Incident::factory()->pendingIncident()->create(['lector_id' => $reader->id]);
 
@@ -248,7 +248,7 @@ class SanctionsBusinessRulesTest extends TestCase
     public function test_a_staff_permission_cannot_be_restricted_by_a_rule(): void
     {
         $director = $this->userWithRole('director');
-        $staffPermission = Permission::query()->where('codigo', 'manage_books')->firstOrFail();
+        $staffPermission = Permiso::query()->where('codigo', 'gestionar_libros')->firstOrFail();
 
         $this->actingAs($director)->post('/sanction-rules', [
             'conducta' => 'Conducta con permiso indebido',
@@ -265,11 +265,11 @@ class SanctionsBusinessRulesTest extends TestCase
     {
         $reader = $this->userWithRole('lector');
 
-        $this->assertSame([], $reader->activeRestrictions());
-        $this->assertTrue($reader->hasPermission('read_in_room'));
+        $this->assertSame([], $reader->restriccionesActivas());
+        $this->assertTrue($reader->tienePermiso('leer_en_sala'));
 
-        foreach (Permission::LECTOR_PERMISSIONS as $permission) {
-            $this->assertTrue($reader->hasPermission($permission), "El lector debe conservar {$permission}.");
+        foreach (Permiso::PERMISOS_LECTOR as $permission) {
+            $this->assertTrue($reader->tienePermiso($permission), "El lector debe conservar {$permission}.");
         }
     }
 }

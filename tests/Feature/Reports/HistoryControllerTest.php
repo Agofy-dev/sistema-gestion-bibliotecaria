@@ -6,11 +6,11 @@ namespace Tests\Feature\Reports;
 
 use App\Models\Incident;
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Rol;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,15 +25,15 @@ class HistoryControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -72,16 +72,16 @@ class HistoryControllerTest extends TestCase
     public function test_a_role_change_appears_in_the_history(): void
     {
         $director = $this->userWithRole('director');
-        $user = User::factory()->create();
-        $user->update(['rol_id' => Role::byKey('director')->id]);
+        $user = Usuario::factory()->create();
+        $user->update(['rol_id' => Rol::porClave('director')->id]);
 
         $this->assertDatabaseHas('activity_log', [
-            'subject_type' => User::class,
+            'subject_type' => Usuario::class,
             'subject_id' => $user->id,
         ]);
 
         $this->actingAs($director)
-            ->get('/history?categoria=activity&entidad=User')
+            ->get('/history?categoria=activity&entidad=Usuario')
             ->assertOk()
             ->assertSee('Modificación')
             ->assertSee('Rol');
@@ -138,7 +138,7 @@ class HistoryControllerTest extends TestCase
     public function test_domain_categories_and_user_filters_work(): void
     {
         $director = $this->userWithRole('director');
-        $reader = User::factory()->create();
+        $reader = Usuario::factory()->create();
         $reading = Reading::factory()->finalized()->create([
             'lector_id' => $reader->id,
             'finalizada_en' => now()->subDay(),
@@ -149,7 +149,7 @@ class HistoryControllerTest extends TestCase
             ->get('/history?categoria=readings&usuario='.$reader->id)
             ->assertOk()
             ->assertSee('Lectura #'.$reading->id.' finalizada')
-            ->assertSee($reader->full_name);
+            ->assertSee($reader->nombre_completo);
 
         $this->actingAs($director)
             ->get('/history?categoria=readings&usuario='.$reader->id.'&desde='.now()->toDateString())

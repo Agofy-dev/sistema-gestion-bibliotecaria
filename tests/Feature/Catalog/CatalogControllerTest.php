@@ -10,13 +10,13 @@ use App\Models\BookCategory;
 use App\Models\BookCollection;
 use App\Models\BookCopy;
 use App\Models\Inspection;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
-use App\Models\Role;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Rol;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -31,15 +31,15 @@ class CatalogControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -63,11 +63,11 @@ class CatalogControllerTest extends TestCase
         }
     }
 
-    public function test_a_role_without_consult_catalog_is_forbidden(): void
+    public function test_a_role_without_consultar_catalogo_is_forbidden(): void
     {
         $book = Book::factory()->create();
-        $permission = Permission::query()->where('codigo', 'consult_catalog')->firstOrFail();
-        Role::byKey('lector')->permissions()->detach($permission->id);
+        $permission = Permiso::query()->where('codigo', 'consultar_catalogo')->firstOrFail();
+        Rol::porClave('lector')->permisos()->detach($permission->id);
 
         $lector = $this->userWithRole('lector');
 
@@ -185,7 +185,7 @@ class CatalogControllerTest extends TestCase
         $this->assertSame(0, $response->viewData('availableCount'));
     }
 
-    public function test_without_consult_availability_only_the_bibliographic_record_is_shown(): void
+    public function test_without_consultar_disponibilidad_only_the_bibliographic_record_is_shown(): void
     {
         $book = Book::factory()->create();
         BookCopy::factory()->restricted()->create([
@@ -193,8 +193,8 @@ class CatalogControllerTest extends TestCase
             'codigo_barras' => 'BC-PRIVADO-99',
         ]);
 
-        $permission = Permission::query()->where('codigo', 'consult_availability')->firstOrFail();
-        Role::byKey('lector')->permissions()->detach($permission->id);
+        $permission = Permiso::query()->where('codigo', 'consultar_disponibilidad')->firstOrFail();
+        Rol::porClave('lector')->permisos()->detach($permission->id);
 
         $lector = $this->userWithRole('lector');
         $response = $this->actingAs($lector)->get('/catalog/'.$book->id);

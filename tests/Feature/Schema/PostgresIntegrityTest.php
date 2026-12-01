@@ -11,10 +11,10 @@ use App\Models\Donor;
 use App\Models\Incident;
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +61,7 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_users_status_rejects_unknown_values(): void
     {
-        $user = User::factory()->create();
+        $user = Usuario::factory()->create();
 
         $this->assertSqlState('23514', function () use ($user): void {
             DB::table('usuarios')->where('id', $user->id)->update(['estado' => 'PENDIENTE']);
@@ -244,8 +244,8 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_a_role_with_users_cannot_be_deleted(): void
     {
-        $user = User::factory()->create();
-        $role = Role::query()->findOrFail($user->rol_id);
+        $user = Usuario::factory()->create();
+        $role = Rol::query()->findOrFail($user->rol_id);
 
         $this->assertSqlState('23503', function () use ($role): void {
             DB::table('roles')->where('id', $role->id)->delete();

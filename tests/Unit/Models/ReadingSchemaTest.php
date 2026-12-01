@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\BookCopy;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +23,12 @@ class ReadingSchemaTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @return array{reader: User, registeredBy: User, copy: BookCopy}
+     * @return array{reader: Usuario, registeredBy: Usuario, copy: BookCopy}
      */
     private function fixtures(): array
     {
-        $reader = User::factory()->create();
-        $registeredBy = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $registeredBy = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
 
         return compact('reader', 'registeredBy', 'copy');
@@ -39,8 +39,8 @@ class ReadingSchemaTest extends TestCase
      */
     private function insertReading(array $overrides = []): void
     {
-        $reader = User::factory()->create();
-        $registeredBy = User::factory()->create();
+        $reader = Usuario::factory()->create();
+        $registeredBy = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
 
         DB::table('lecturas')->insert(array_merge([
@@ -109,7 +109,7 @@ class ReadingSchemaTest extends TestCase
             'ejemplar_id' => $fixtures['copy']->id,
         ]);
 
-        $otherReader = User::factory()->create();
+        $otherReader = Usuario::factory()->create();
 
         $this->expectException(QueryException::class);
 

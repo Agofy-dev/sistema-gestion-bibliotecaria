@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\BookCopy;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -73,13 +73,13 @@ class InspectionSchemaTest extends TestCase
 
     public function test_a_correction_cannot_point_to_an_inspection_of_another_reading(): void
     {
-        $inspector = User::factory()->create();
-        $reader = User::factory()->create();
+        $inspector = Usuario::factory()->create();
+        $reader = Usuario::factory()->create();
         $firstCopy = BookCopy::factory()->create();
         $secondCopy = BookCopy::factory()->create();
 
         $firstReading = $this->reading($reader->id, $inspector->id, $firstCopy->id);
-        $secondReading = $this->reading(User::factory()->create()->id, $inspector->id, $secondCopy->id);
+        $secondReading = $this->reading(Usuario::factory()->create()->id, $inspector->id, $secondCopy->id);
 
         $original = $this->inspection($firstReading, $inspector->id);
 
@@ -92,8 +92,8 @@ class InspectionSchemaTest extends TestCase
 
     public function test_an_inspection_can_only_be_corrected_once(): void
     {
-        $inspector = User::factory()->create();
-        $reader = User::factory()->create();
+        $inspector = Usuario::factory()->create();
+        $reader = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
         $reading = $this->reading($reader->id, $inspector->id, $copy->id);
 
@@ -113,8 +113,8 @@ class InspectionSchemaTest extends TestCase
 
     public function test_a_correction_of_the_same_reading_is_accepted(): void
     {
-        $inspector = User::factory()->create();
-        $reader = User::factory()->create();
+        $inspector = Usuario::factory()->create();
+        $reader = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
         $reading = $this->reading($reader->id, $inspector->id, $copy->id);
 
@@ -136,8 +136,8 @@ class InspectionSchemaTest extends TestCase
             $this->markTestSkipped('El CHECK de dominio se define solo en PostgreSQL; en SQLite lo cubren Form Requests y tests.');
         }
 
-        $inspector = User::factory()->create();
-        $reader = User::factory()->create();
+        $inspector = Usuario::factory()->create();
+        $reader = Usuario::factory()->create();
         $copy = BookCopy::factory()->create();
         $reading = $this->reading($reader->id, $inspector->id, $copy->id);
 

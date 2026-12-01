@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Permission;
-use App\Models\User;
+use App\Models\Permiso;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -35,8 +35,8 @@ class SanctionSchemaTest extends TestCase
     private function createIncidentId(?int $readerId = null): int
     {
         return DB::table('incidencias')->insertGetId([
-            'lector_id' => $readerId ?? User::factory()->create()->id,
-            'registrado_por_id' => User::factory()->create()->id,
+            'lector_id' => $readerId ?? Usuario::factory()->create()->id,
+            'registrado_por_id' => Usuario::factory()->create()->id,
             'ocurrida_en' => now(),
             'descripcion' => 'Hecho registrado por el Director.',
             'observaciones' => null,
@@ -56,7 +56,7 @@ class SanctionSchemaTest extends TestCase
         return DB::table('sanciones')->insertGetId(array_merge([
             'incidencia_id' => $this->createIncidentId(),
             'regla_sancion_id' => $this->createRuleId(),
-            'decidido_por_id' => User::factory()->create()->id,
+            'decidido_por_id' => Usuario::factory()->create()->id,
             'aplicada_en' => now(),
             'estado' => 'VIGENTE',
             'vence_en' => null,
@@ -111,7 +111,7 @@ class SanctionSchemaTest extends TestCase
         $this->assertSame(['sancion_id', 'permiso_id'], array_values($primary['columns']));
 
         $sanctionId = $this->createSanction();
-        $permissionId = Permission::factory()->create(['codigo' => 'read_in_room'])->id;
+        $permissionId = Permiso::factory()->create(['codigo' => 'leer_en_sala'])->id;
 
         DB::table('sancion_permiso')->insert([
             'sancion_id' => $sanctionId,
@@ -174,7 +174,7 @@ class SanctionSchemaTest extends TestCase
         $sanctionId = $this->createSanction([
             'estado' => 'CUMPLIDA',
             'cerrada_en' => now(),
-            'cerrado_por_id' => User::factory()->create()->id,
+            'cerrado_por_id' => Usuario::factory()->create()->id,
         ]);
 
         $this->assertSame('CUMPLIDA', DB::table('sanciones')->where('id', $sanctionId)->value('estado'));

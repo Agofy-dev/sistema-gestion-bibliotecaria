@@ -7,15 +7,15 @@ namespace Tests\Feature\Readers;
 use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Incident;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Reading;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,15 +30,15 @@ class ReaderStatusTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function userWithRole(string $roleKey): User
+    private function userWithRole(string $roleKey): Usuario
     {
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 
@@ -56,7 +56,7 @@ class ReaderStatusTest extends TestCase
                 ->get('/my-status')
                 ->assertOk()
                 ->assertSee('Mi estado')
-                ->assertSee($user->full_name)
+                ->assertSee($user->nombre_completo)
                 ->assertSee('Sin sanciones vigentes');
         }
     }
@@ -82,7 +82,7 @@ class ReaderStatusTest extends TestCase
                 ->get('/readers/'.$reader->id.'/status')
                 ->assertOk()
                 ->assertSee('Estado del lector')
-                ->assertSee($reader->full_name);
+                ->assertSee($reader->nombre_completo);
         }
     }
 
@@ -95,7 +95,7 @@ class ReaderStatusTest extends TestCase
         $sanction = Sanction::factory()->forIncident($incident)->create([
             'conducta_instantanea' => 'Deterioro del ejemplar asignado',
         ]);
-        $permission = Permission::query()->where('codigo', 'consult_catalog')->firstOrFail();
+        $permission = Permiso::query()->where('codigo', 'consultar_catalogo')->firstOrFail();
         $sanction->permissions()->attach($permission->id);
 
         $book = Book::factory()->create(['titulo' => 'Obra exclusiva del lector']);
@@ -117,7 +117,7 @@ class ReaderStatusTest extends TestCase
             ->assertSee('Obra exclusiva del lector')
             ->assertSee('Consultar el catálogo bibliográfico.')
             ->assertDontSee('Sanción que no debe aparecer')
-            ->assertDontSee($other->full_name);
+            ->assertDontSee($other->nombre_completo);
 
         $this->actingAs($other)
             ->get('/my-status')
@@ -138,7 +138,7 @@ class ReaderStatusTest extends TestCase
             'dias_duracion_instantanea' => 15,
         ]);
 
-        $permission = Permission::query()->where('codigo', 'consult_availability')->firstOrFail();
+        $permission = Permiso::query()->where('codigo', 'consultar_disponibilidad')->firstOrFail();
         $sanction->permissions()->attach($permission->id);
 
         $this->actingAs($reader)
@@ -174,7 +174,7 @@ class ReaderStatusTest extends TestCase
     public function test_a_disabled_account_is_clearly_marked(): void
     {
         $reader = $this->userWithRole('lector');
-        $reader->forceFill(['estado' => User::STATUS_DESHABILITADA])->save();
+        $reader->forceFill(['estado' => Usuario::ESTADO_DESHABILITADA])->save();
 
         $this->actingAs($reader)
             ->get('/my-status')
@@ -187,7 +187,7 @@ class ReaderStatusTest extends TestCase
         $reader = $this->userWithRole('lector');
 
         $this->actingAs($reader)
-            ->get('/dashboard')
+            ->get('/inicio')
             ->assertOk()
             ->assertSee('Mi estado')
             ->assertSee(route('my-status'), false);

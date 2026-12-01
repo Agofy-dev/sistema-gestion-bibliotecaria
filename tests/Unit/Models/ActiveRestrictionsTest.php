@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Incident;
-use App\Models\Permission;
+use App\Models\Permiso;
 use App\Models\Sanction;
 use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Usuario;
 use App\Services\SanctionService;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,76 +27,76 @@ class ActiveRestrictionsTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function reader(): User
+    private function reader(): Usuario
     {
-        return User::factory()->create();
+        return Usuario::factory()->create();
     }
 
-    private function sanctionRestricting(User $reader, string $permissionName): Sanction
+    private function sanctionRestricting(Usuario $reader, string $permissionName): Sanction
     {
-        $permission = Permission::query()->where('codigo', $permissionName)->firstOrFail();
+        $permission = Permiso::query()->where('codigo', $permissionName)->firstOrFail();
         $rule = SanctionRule::factory()->restricting($permission)->create();
 
         $incident = Incident::factory()->pendingIncident()->create([
             'lector_id' => $reader->id,
         ]);
 
-        return app(SanctionService::class)->apply($incident, $rule, User::factory()->create());
+        return app(SanctionService::class)->apply($incident, $rule, Usuario::factory()->create());
     }
 
     public function test_an_active_sanction_removes_the_permission_from_the_reader(): void
     {
         $reader = $this->reader();
-        $before = $reader->effectivePermissions();
+        $before = $reader->permisosEfectivos();
 
-        $this->assertContains('read_in_room', $before);
+        $this->assertContains('leer_en_sala', $before);
 
-        $this->sanctionRestricting($reader, 'read_in_room');
+        $this->sanctionRestricting($reader, 'leer_en_sala');
 
         $fresh = $reader->fresh();
 
-        $this->assertSame(['read_in_room'], $fresh->activeRestrictions());
-        $this->assertTrue($fresh->hasActiveRestriction('read_in_room'));
-        $this->assertFalse($fresh->hasPermission('read_in_room'));
-        $this->assertNotContains('read_in_room', $fresh->effectivePermissions());
-        $this->assertContains('consult_catalog', $fresh->effectivePermissions());
+        $this->assertSame(['leer_en_sala'], $fresh->restriccionesActivas());
+        $this->assertTrue($fresh->tieneRestriccionActiva('leer_en_sala'));
+        $this->assertFalse($fresh->tienePermiso('leer_en_sala'));
+        $this->assertNotContains('leer_en_sala', $fresh->permisosEfectivos());
+        $this->assertContains('consultar_catalogo', $fresh->permisosEfectivos());
     }
 
     public function test_a_lifted_sanction_restores_the_permission(): void
     {
         $reader = $this->reader();
-        $director = User::factory()->create();
-        $sanction = $this->sanctionRestricting($reader, 'read_in_room');
+        $director = Usuario::factory()->create();
+        $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
 
         app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_LEVANTADA);
 
         $fresh = $reader->fresh();
 
-        $this->assertSame([], $fresh->activeRestrictions());
-        $this->assertTrue($fresh->hasPermission('read_in_room'));
+        $this->assertSame([], $fresh->restriccionesActivas());
+        $this->assertTrue($fresh->tienePermiso('leer_en_sala'));
     }
 
     public function test_a_completed_sanction_restores_the_permission(): void
     {
         $reader = $this->reader();
-        $director = User::factory()->create();
-        $sanction = $this->sanctionRestricting($reader, 'read_in_room');
+        $director = Usuario::factory()->create();
+        $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
 
         app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_CUMPLIDA);
 
-        $this->assertSame([], $reader->fresh()->activeRestrictions());
-        $this->assertTrue($reader->fresh()->hasPermission('read_in_room'));
+        $this->assertSame([], $reader->fresh()->restriccionesActivas());
+        $this->assertTrue($reader->fresh()->tienePermiso('leer_en_sala'));
     }
 
     public function test_an_expired_sanction_restores_the_permission(): void
     {
         $reader = $this->reader();
-        $sanction = $this->sanctionRestricting($reader, 'read_in_room');
+        $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
 
         $sanction->update([
             'medida_instantanea' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
@@ -108,8 +108,8 @@ class ActiveRestrictionsTest extends TestCase
 
         $fresh = $reader->fresh();
 
-        $this->assertSame([], $fresh->activeRestrictions());
-        $this->assertTrue($fresh->hasPermission('read_in_room'));
+        $this->assertSame([], $fresh->restriccionesActivas());
+        $this->assertTrue($fresh->tienePermiso('leer_en_sala'));
     }
 
     public function test_restrictions_do_not_affect_other_readers(): void
@@ -117,19 +117,19 @@ class ActiveRestrictionsTest extends TestCase
         $reader = $this->reader();
         $other = $this->reader();
 
-        $this->sanctionRestricting($reader, 'read_in_room');
+        $this->sanctionRestricting($reader, 'leer_en_sala');
 
-        $this->assertSame([], $other->fresh()->activeRestrictions());
-        $this->assertTrue($other->fresh()->hasPermission('read_in_room'));
+        $this->assertSame([], $other->fresh()->restriccionesActivas());
+        $this->assertTrue($other->fresh()->tienePermiso('leer_en_sala'));
     }
 
     public function test_only_lector_permissions_can_be_restricted(): void
     {
         $reader = $this->reader();
-        $this->sanctionRestricting($reader, 'read_in_room');
+        $this->sanctionRestricting($reader, 'leer_en_sala');
 
-        $restrictions = $reader->fresh()->activeRestrictions();
+        $restrictions = $reader->fresh()->restriccionesActivas();
 
-        $this->assertEmpty(array_diff($restrictions, Permission::LECTOR_PERMISSIONS));
+        $this->assertEmpty(array_diff($restrictions, Permiso::PERMISOS_LECTOR));
     }
 }

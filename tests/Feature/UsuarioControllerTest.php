@@ -2,93 +2,92 @@
 
 namespace Tests\Feature;
 
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Permiso;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class UserControllerTest extends TestCase
+class UsuarioControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected Role $superAdminRole;
+    protected Rol $rolDirector;
 
-    protected Role $adminRole;
+    protected Rol $rolBibliotecario;
 
-    protected Role $lectorRole;
+    protected Rol $rolLector;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
-        $this->adminRole = Role::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
-        $this->lectorRole = Role::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
+        $this->rolDirector = Rol::create(['nombre' => 'director', 'descripcion' => 'Acceso total']);
+        $this->rolBibliotecario = Rol::create(['nombre' => 'bibliotecario', 'descripcion' => 'Gestión']);
+        $this->rolLector = Rol::create(['nombre' => 'lector', 'descripcion' => 'Consulta']);
 
-        $this->seedPermissions();
+        $this->sembrarPermisos();
     }
 
-    private function seedPermissions(): void
+    private function sembrarPermisos(): void
     {
         $lector = [
-            'consult_catalog', 'consult_availability', 'consult_institutional_info',
-            'consult_own_status', 'read_in_room',
+            'consultar_catalogo', 'consultar_disponibilidad', 'consultar_informacion_institucional',
+            'consultar_estado_propio', 'leer_en_sala',
         ];
 
         $bibliotecario = array_merge($lector, [
-            'manage_readings', 'manage_returns', 'manage_books',
-            'manage_book_copies', 'manage_categories', 'register_donations',
+            'gestionar_lecturas', 'gestionar_devoluciones', 'gestionar_libros',
+            'gestionar_ejemplares', 'gestionar_categorias', 'registrar_donaciones',
         ]);
 
         $director = array_merge($bibliotecario, [
-            'decide_donations', 'manage_users', 'manage_user_roles',
-            'manage_role_permissions', 'manage_reports', 'consult_history',
-            'manage_incidents_sanctions', 'manage_sanction_rules',
+            'decidir_donaciones', 'gestionar_usuarios', 'gestionar_roles_usuarios',
+            'gestionar_permisos_roles', 'gestionar_reportes', 'consultar_historial',
+            'gestionar_incidencias_sanciones', 'administrar_reglas_sancion',
         ]);
 
-        foreach ($director as $code) {
-            Permission::firstOrCreate(['codigo' => $code], ['descripcion' => $code]);
+        foreach ($director as $codigo) {
+            Permiso::firstOrCreate(['codigo' => $codigo], ['descripcion' => $codigo]);
         }
 
-        $this->superAdminRole->permissions()->sync(Permission::whereIn('codigo', $director)->pluck('id'));
-        $this->adminRole->permissions()->sync(Permission::whereIn('codigo', $bibliotecario)->pluck('id'));
-        $this->lectorRole->permissions()->sync(Permission::whereIn('codigo', $lector)->pluck('id'));
+        $this->rolDirector->permisos()->sync(Permiso::whereIn('codigo', $director)->pluck('id'));
+        $this->rolBibliotecario->permisos()->sync(Permiso::whereIn('codigo', $bibliotecario)->pluck('id'));
+        $this->rolLector->permisos()->sync(Permiso::whereIn('codigo', $lector)->pluck('id'));
     }
 
-
-    private function userWithRole(Role $role): User
+    private function usuarioConRol(Rol $rol): Usuario
     {
-        return User::factory()->create(['rol_id' => $role->id]);
+        return Usuario::factory()->create(['rol_id' => $rol->id]);
     }
 
-    public function test_users_index_requires_authentication(): void
+    public function test_listado_de_usuarios_exige_autenticacion(): void
     {
-        $this->get('/users')->assertRedirect('/login');
+        $this->get('/usuarios')->assertRedirect('/login');
     }
 
-    public function test_lector_cannot_access_users_management(): void
+    public function test_lector_no_puede_acceder_a_la_gestion_de_usuarios(): void
     {
-        $this->actingAs($this->userWithRole($this->lectorRole))
-            ->get('/users')
+        $this->actingAs($this->usuarioConRol($this->rolLector))
+            ->get('/usuarios')
             ->assertForbidden();
 
-        $this->actingAs($this->userWithRole($this->lectorRole))
-            ->get('/users/create')
+        $this->actingAs($this->usuarioConRol($this->rolLector))
+            ->get('/usuarios/crear')
             ->assertForbidden();
     }
 
-    public function test_super_admin_can_view_users_index(): void
+    public function test_director_puede_ver_el_listado_de_usuarios(): void
     {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/users')
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->get('/usuarios')
             ->assertOk();
     }
 
-    public function test_super_admin_can_store_a_user(): void
+    public function test_director_puede_registrar_un_usuario(): void
     {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/users', [
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->post('/usuarios', [
                 'primer_nombre' => 'Nuevo',
                 'segundo_nombre' => 'Usuario',
                 'primer_apellido' => 'Ejemplo',
@@ -98,164 +97,163 @@ class UserControllerTest extends TestCase
                 'email' => 'nuevo@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'rol_id' => $this->lectorRole->id,
+                'rol_id' => $this->rolLector->id,
             ])
-            ->assertRedirect('/users')
+            ->assertRedirect('/usuarios')
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('usuarios', [
             'email' => 'nuevo@example.com',
             'cedula' => '99999999',
-            'rol_id' => $this->lectorRole->id,
+            'rol_id' => $this->rolLector->id,
         ]);
     }
 
-    public function test_non_super_admin_cannot_create_users(): void
+    public function test_bibliotecario_no_puede_crear_usuarios(): void
     {
-        $this->actingAs($this->userWithRole($this->adminRole))
-            ->post('/users', [
+        $this->actingAs($this->usuarioConRol($this->rolBibliotecario))
+            ->post('/usuarios', [
                 'primer_nombre' => 'Nuevo',
                 'primer_apellido' => 'Ejemplo',
                 'cedula' => '88888888',
                 'email' => 'nuevo2@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'rol_id' => $this->lectorRole->id,
+                'rol_id' => $this->rolLector->id,
             ])
             ->assertForbidden();
     }
 
-    public function test_user_cedula_must_be_unique_on_store(): void
+    public function test_la_cedula_de_usuario_debe_ser_unica_al_registrar(): void
     {
-        $this->userWithRole($this->superAdminRole);
+        $this->usuarioConRol($this->rolDirector);
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/users', [
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->post('/usuarios', [
                 'primer_nombre' => 'Nuevo',
                 'primer_apellido' => 'Ejemplo',
-                'cedula' => $this->superAdminRole->users()->first()->cedula,
+                'cedula' => $this->rolDirector->usuarios()->first()->cedula,
                 'email' => 'nuevo3@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'rol_id' => $this->lectorRole->id,
+                'rol_id' => $this->rolLector->id,
             ])
             ->assertSessionHasErrors('cedula');
     }
 
-    public function test_super_admin_can_update_a_user_preserving_unique_fields(): void
+    public function test_director_puede_actualizar_un_usuario_conservando_campos_unicos(): void
     {
-        $target = $this->userWithRole($this->lectorRole);
+        $objetivo = $this->usuarioConRol($this->rolLector);
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->put("/users/{$target->id}", [
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->put("/usuarios/{$objetivo->id}", [
                 'primer_nombre' => 'Modificado',
-                'primer_apellido' => $target->primer_apellido,
-                'cedula' => $target->cedula,
-                'telefono' => $target->telefono,
-                'email' => $target->email,
-                'rol_id' => $this->adminRole->id,
+                'primer_apellido' => $objetivo->primer_apellido,
+                'cedula' => $objetivo->cedula,
+                'telefono' => $objetivo->telefono,
+                'email' => $objetivo->email,
+                'rol_id' => $this->rolBibliotecario->id,
             ])
-            ->assertRedirect('/users')
+            ->assertRedirect('/usuarios')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('usuarios', ['id' => $target->id, 'primer_nombre' => 'Modificado', 'rol_id' => $this->adminRole->id]);
+        $this->assertDatabaseHas('usuarios', ['id' => $objetivo->id, 'primer_nombre' => 'Modificado', 'rol_id' => $this->rolBibliotecario->id]);
     }
 
-    public function test_super_admin_can_soft_delete_a_user(): void
+    public function test_director_puede_eliminar_logicamente_un_usuario(): void
     {
-        $target = $this->userWithRole($this->lectorRole);
+        $objetivo = $this->usuarioConRol($this->rolLector);
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->delete("/users/{$target->id}")
-            ->assertRedirect('/users')
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->delete("/usuarios/{$objetivo->id}")
+            ->assertRedirect('/usuarios')
             ->assertSessionHas('success');
 
-        $this->assertSoftDeleted('usuarios', ['id' => $target->id]);
+        $this->assertSoftDeleted('usuarios', ['id' => $objetivo->id]);
     }
 
-    public function test_bibliotecario_cannot_update_users(): void
+    public function test_bibliotecario_no_puede_actualizar_usuarios(): void
     {
-        $target = $this->userWithRole($this->lectorRole);
+        $objetivo = $this->usuarioConRol($this->rolLector);
 
-        $this->actingAs($this->userWithRole($this->adminRole))
-            ->put("/users/{$target->id}", [
+        $this->actingAs($this->usuarioConRol($this->rolBibliotecario))
+            ->put("/usuarios/{$objetivo->id}", [
                 'primer_nombre' => 'Intento',
-                'primer_apellido' => $target->primer_apellido,
-                'cedula' => $target->cedula,
-                'email' => $target->email,
-                'rol_id' => $this->superAdminRole->id,
+                'primer_apellido' => $objetivo->primer_apellido,
+                'cedula' => $objetivo->cedula,
+                'email' => $objetivo->email,
+                'rol_id' => $this->rolDirector->id,
             ])
             ->assertForbidden();
 
-        $this->assertDatabaseHas('usuarios', ['id' => $target->id, 'rol_id' => $this->lectorRole->id]);
+        $this->assertDatabaseHas('usuarios', ['id' => $objetivo->id, 'rol_id' => $this->rolLector->id]);
     }
 
-    public function test_users_index_paginates_fifteen_records_per_page(): void
+    public function test_el_listado_pagina_quince_registros_por_pagina(): void
     {
-        \App\Models\User::factory()->count(16)->create(['rol_id' => $this->lectorRole->id]);
+        Usuario::factory()->count(16)->create(['rol_id' => $this->rolLector->id]);
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/users')
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->get('/usuarios')
             ->assertOk()
-            ->assertViewHas('users', function ($paginator) {
-                return $paginator->perPage() === 15;
+            ->assertViewHas('usuarios', function ($paginador) {
+                return $paginador->perPage() === 15;
             });
     }
 
-    public function test_store_hashes_password(): void
+    public function test_el_registro_cifra_la_contrasena(): void
     {
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->post('/users', [
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->post('/usuarios', [
                 'primer_nombre' => 'Hash',
                 'primer_apellido' => 'Prueba',
                 'cedula' => 'V-77777777',
                 'email' => 'hash@example.com',
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
-                'rol_id' => $this->lectorRole->id,
+                'rol_id' => $this->rolLector->id,
             ])
-            ->assertRedirect('/users');
+            ->assertRedirect('/usuarios');
 
-        $user = \App\Models\User::where('email', 'hash@example.com')->first();
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('secret123', $user->password));
+        $usuario = Usuario::where('email', 'hash@example.com')->first();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('secret123', $usuario->password));
     }
 
-    public function test_update_without_password_keeps_current_password(): void
+    public function test_actualizar_sin_contrasena_conserva_la_actual(): void
     {
-        $target = $this->userWithRole($this->lectorRole);
-        $originalHash = $target->password;
+        $objetivo = $this->usuarioConRol($this->rolLector);
+        $hashOriginal = $objetivo->password;
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->put("/users/{$target->id}", [
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->put("/usuarios/{$objetivo->id}", [
                 'primer_nombre' => 'SinClave',
-                'primer_apellido' => $target->primer_apellido,
-                'cedula' => $target->cedula,
-                'email' => $target->email,
-                'rol_id' => $this->lectorRole->id,
+                'primer_apellido' => $objetivo->primer_apellido,
+                'cedula' => $objetivo->cedula,
+                'email' => $objetivo->email,
+                'rol_id' => $this->rolLector->id,
             ])
-            ->assertRedirect('/users');
+            ->assertRedirect('/usuarios');
 
-        $this->assertEquals($originalHash, $target->refresh()->password);
+        $this->assertEquals($hashOriginal, $objetivo->refresh()->password);
     }
 
-    public function test_soft_deleted_user_excluded_from_index(): void
+    public function test_usuario_eliminado_no_aparece_en_el_listado(): void
     {
-        $target = $this->userWithRole($this->lectorRole);
-        $target->delete();
+        $objetivo = $this->usuarioConRol($this->rolLector);
+        $objetivo->delete();
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get('/users')
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->get('/usuarios')
             ->assertOk()
-            ->assertDontSee($target->email);
+            ->assertDontSee($objetivo->email);
     }
 
-    public function test_admin_can_view_edit_form(): void
+    public function test_director_puede_ver_el_formulario_de_edicion(): void
     {
-        $target = $this->userWithRole($this->lectorRole);
+        $objetivo = $this->usuarioConRol($this->rolLector);
 
-        $this->actingAs($this->userWithRole($this->superAdminRole))
-            ->get("/users/{$target->id}/edit")
+        $this->actingAs($this->usuarioConRol($this->rolDirector))
+            ->get("/usuarios/{$objetivo->id}/editar")
             ->assertOk();
     }
-
 }

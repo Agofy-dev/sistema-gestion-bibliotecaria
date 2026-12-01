@@ -5,12 +5,12 @@ namespace Tests\Feature\PhysicalInventory;
 use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Donation;
-use App\Models\Role;
+use App\Models\Rol;
 use App\Models\Reading;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,14 +18,14 @@ class BookCopyControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function createUserWithRole(string $roleKey): User
+    private function createUserWithRole(string $roleKey): Usuario
     {
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
 
-        return User::factory()->create([
-            'rol_id' => Role::byKey($roleKey)->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave($roleKey)->id,
         ]);
     }
 

@@ -6,7 +6,7 @@ namespace Tests\Unit\Models;
 
 use App\Models\Inspection;
 use App\Models\Reading;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -58,7 +58,7 @@ class InspectionTest extends TestCase
 
     public function test_inspection_relations_are_exposed(): void
     {
-        $inspector = User::factory()->create();
+        $inspector = Usuario::factory()->create();
         $reading = Reading::factory()->finalized()->create();
 
         $original = Inspection::factory()->create([

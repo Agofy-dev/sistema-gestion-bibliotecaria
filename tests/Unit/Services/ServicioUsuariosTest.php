@@ -4,48 +4,48 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Models\Role;
-use App\Services\UserService;
+use App\Models\Permiso;
+use App\Services\ServicioUsuarios;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class UserServiceTest extends TestCase
+class ServicioUsuariosTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function service(): UserService
+    private function servicio(): ServicioUsuarios
     {
-        return new UserService;
+        return new ServicioUsuarios;
     }
 
-    public function test_lector_role_is_first_or_created(): void
+    public function test_el_rol_lector_se_crea_si_no_existe(): void
     {
-        $role = $this->service()->lectorRole();
+        $rol = $this->servicio()->rolLector();
 
-        $this->assertEquals('lector', $role->nombre);
-        $this->assertEquals($role->id, $this->service()->lectorRole()->id);
+        $this->assertEquals('lector', $rol->nombre);
+        $this->assertEquals($rol->id, $this->servicio()->rolLector()->id);
     }
 
-    public function test_resolve_role_id_for_super_admin(): void
+    public function test_resuelve_el_rol_para_super_admin(): void
     {
-        $this->assertEquals(9, $this->service()->resolveRoleId(9, true));
+        $this->assertEquals(9, $this->servicio()->resolverRolId(9, true));
     }
 
-    public function test_resolve_role_id_defaults_to_lector(): void
+    public function test_resuelve_el_rol_lector_por_defecto(): void
     {
-        $lector = $this->service()->lectorRole()->id;
+        $lector = $this->servicio()->rolLector()->id;
 
-        $this->assertEquals($lector, $this->service()->resolveRoleId(null, false));
-        $this->assertEquals(5, $this->service()->resolveRoleId(null, false, 5));
+        $this->assertEquals($lector, $this->servicio()->resolverRolId(null, false));
+        $this->assertEquals(5, $this->servicio()->resolverRolId(null, false, 5));
     }
 
-    public function test_sync_role_permissions(): void
+    public function test_sincroniza_los_permisos_del_rol(): void
     {
-        $role = $this->service()->lectorRole();
-        $perm = \App\Models\Permission::factory()->create();
+        $rol = $this->servicio()->rolLector();
+        $permiso = Permiso::factory()->create();
 
-        $this->service()->syncRolePermissions($role, [$perm->id]);
+        $this->servicio()->sincronizarPermisosRol($rol, [$permiso->id]);
 
-        $this->assertTrue($role->permissions()->whereKey($perm->id)->exists());
+        $this->assertTrue($rol->permisos()->whereKey($permiso->id)->exists());
     }
 }
