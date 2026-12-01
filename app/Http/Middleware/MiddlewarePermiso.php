@@ -14,11 +14,11 @@ class MiddlewarePermiso
      * Verifica que el usuario tenga al menos uno de los permisos especificados.
      * Formato: 'módulo.acción' (ej: 'usuarios.leer', 'autores.crear')
      */
-    public function handle(Request $request, Closure $next, string ...$permissions): Response
+    public function handle(Request $request, Closure $next, string ...$permisos): Response
     {
         $user = auth()->user();
 
-        if (! $user || ! $user->tieneAlgunPermiso($permissions)) {
+        if (! $user || ! $user->tieneAlgunPermiso($permisos)) {
             abort(403, 'No tiene permisos para realizar esta acción.');
         }
 

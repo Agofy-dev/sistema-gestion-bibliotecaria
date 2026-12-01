@@ -26,38 +26,38 @@ use Spatie\Activitylog\Models\Activity;
  */
 final class ServicioHistorial
 {
-    public const CATEGORIA_ACTIVITY = 'activity';
+    public const CATEGORIA_ACTIVIDAD = 'actividad';
 
-    public const CATEGORIA_READINGS = 'readings';
+    public const CATEGORIA_LECTURAS = 'lecturas';
 
-    public const CATEGORIA_INSPECTIONS = 'inspections';
+    public const CATEGORIA_INSPECCIONES = 'inspecciones';
 
-    public const CATEGORIA_INCIDENTS = 'incidents';
+    public const CATEGORIA_INCIDENCIAS = 'incidencias';
 
-    public const CATEGORIA_SANCTIONS = 'sanctions';
+    public const CATEGORIA_SANCIONES = 'sanciones';
 
-    public const CATEGORIA_DONATIONS = 'donations';
+    public const CATEGORIA_DONACIONES = 'donaciones';
 
     /**
      * @var array<string, string>
      */
     public const CATEGORIAS = [
-        self::CATEGORIA_ACTIVITY => 'Actividad administrativa',
-        self::CATEGORIA_READINGS => 'Lecturas finalizadas',
-        self::CATEGORIA_INSPECTIONS => 'Inspecciones',
-        self::CATEGORIA_INCIDENTS => 'Incidencias',
-        self::CATEGORIA_SANCTIONS => 'Sanciones',
-        self::CATEGORIA_DONATIONS => 'Donaciones decididas',
+        self::CATEGORIA_ACTIVIDAD => 'Actividad administrativa',
+        self::CATEGORIA_LECTURAS => 'Lecturas finalizadas',
+        self::CATEGORIA_INSPECCIONES => 'Inspecciones',
+        self::CATEGORIA_INCIDENCIAS => 'Incidencias',
+        self::CATEGORIA_SANCIONES => 'Sanciones',
+        self::CATEGORIA_DONACIONES => 'Donaciones decididas',
     ];
 
-    public const PER_PAGE = 20;
+    public const POR_PAGINA = 20;
 
     /**
      * Claves que jamás se muestran ni se exportan.
      *
      * @var array<int, string>
      */
-    private const SENSITIVE_KEYS = [
+    private const CLAVES_SENSIBLES = [
         'password',
         'password_confirmation',
         'remember_token',
@@ -71,7 +71,7 @@ final class ServicioHistorial
     /**
      * @var array<string, string>
      */
-    private const FIELD_LABELS = [
+    private const ETIQUETAS_CAMPOS = [
         'rol_id' => 'Rol',
         'primer_nombre' => 'Nombre',
         'segundo_nombre' => 'Segundo nombre',
@@ -133,11 +133,11 @@ final class ServicioHistorial
     /**
      * @var array<string, string>
      */
-    private const EVENT_LABELS = [
+    private const ETIQUETAS_EVENTOS = [
         'created' => 'Alta',
         'updated' => 'Modificación',
         'deleted' => 'Baja',
-        'export' => 'Exportación',
+        'exportacion' => 'Exportación',
         'restored' => 'Restauración',
     ];
 
@@ -146,7 +146,7 @@ final class ServicioHistorial
      *
      * @var array<string, string>
      */
-    private const SUBJECT_LABELS = [
+    private const ETIQUETAS_SUJETOS = [
         'Usuario' => 'Usuario',
         'Libro' => 'Obra',
         'Ejemplar' => 'Ejemplar',
@@ -169,25 +169,25 @@ final class ServicioHistorial
      */
     public function categoria(array $filtros): string
     {
-        $categoria = $filtros['categoria'] ?? self::CATEGORIA_ACTIVITY;
+        $categoria = $filtros['categoria'] ?? self::CATEGORIA_ACTIVIDAD;
 
         return is_string($categoria) && array_key_exists($categoria, self::CATEGORIAS)
             ? $categoria
-            : self::CATEGORIA_ACTIVITY;
+            : self::CATEGORIA_ACTIVIDAD;
     }
 
     /**
      * @param  array<string, mixed>  $filtros
      * @return LengthAwarePaginator<int, EntradaHistorial>
      */
-    public function paginate(array $filtros): LengthAwarePaginator
+    public function paginar(array $filtros): LengthAwarePaginator
     {
         $categoria = $this->categoria($filtros);
 
-        return $this->query($categoria, $filtros)
-            ->paginate(self::PER_PAGE)
+        return $this->consulta($categoria, $filtros)
+            ->paginate(self::POR_PAGINA)
             ->withQueryString()
-            ->through(fn (Model $model): EntradaHistorial => $this->map($categoria, $model));
+            ->through(fn (Model $model): EntradaHistorial => $this->mapear($categoria, $model));
     }
 
     /**
@@ -196,27 +196,27 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
-    public function exportData(array $filtros): array
+    public function datosExportacion(array $filtros): array
     {
         $categoria = $this->categoria($filtros);
 
-        $filas = $this->query($categoria, $filtros)
+        $filas = $this->consulta($categoria, $filtros)
             ->get()
-            ->map(fn (Model $model): EntradaHistorial => $this->map($categoria, $model))
-            ->map(fn (EntradaHistorial $entry): array => [
-                'fecha' => $entry->fecha,
-                'categoria' => $entry->categoria,
-                'evento' => $entry->badgeLabel,
-                'detalle' => trim($entry->titulo.' — '.$entry->detalle),
-                'actor' => $entry->actor,
-                'cambios' => $this->changesAsText($entry->cambios),
+            ->map(fn (Model $model): EntradaHistorial => $this->mapear($categoria, $model))
+            ->map(fn (EntradaHistorial $entrada): array => [
+                'fecha' => $entrada->fecha,
+                'categoria' => $entrada->categoria,
+                'evento' => $entrada->etiqueta,
+                'detalle' => trim($entrada->titulo.' — '.$entrada->detalle),
+                'actor' => $entrada->actor,
+                'cambios' => $this->cambiosComoTexto($entrada->cambios),
             ])
             ->all();
 
         return [
             'titulo' => 'Historial · '.self::CATEGORIAS[$categoria],
             'descripcion' => 'Consulta histórica de solo lectura (CU-19). No se editan ni borran registros desde este reporte.',
-            'filtros' => $this->filterSummary($filtros, $categoria),
+            'filtros' => $this->resumenFiltros($filtros, $categoria),
             'columnas' => [
                 ['key' => 'fecha', 'label' => 'Fecha', 'width' => 18],
                 ['key' => 'categoria', 'label' => 'Categoría', 'width' => 24],
@@ -233,15 +233,15 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Model>
      */
-    private function query(string $categoria, array $filtros): Builder
+    private function consulta(string $categoria, array $filtros): Builder
     {
         return match ($categoria) {
-            self::CATEGORIA_READINGS => $this->readingsQuery($filtros),
-            self::CATEGORIA_INSPECTIONS => $this->inspectionsQuery($filtros),
-            self::CATEGORIA_INCIDENTS => $this->incidentsQuery($filtros),
-            self::CATEGORIA_SANCTIONS => $this->sanctionsQuery($filtros),
-            self::CATEGORIA_DONATIONS => $this->donationsQuery($filtros),
-            default => $this->activityQuery($filtros),
+            self::CATEGORIA_LECTURAS => $this->consultaLecturas($filtros),
+            self::CATEGORIA_INSPECCIONES => $this->consultaInspecciones($filtros),
+            self::CATEGORIA_INCIDENCIAS => $this->consultaIncidencias($filtros),
+            self::CATEGORIA_SANCIONES => $this->consultaSanciones($filtros),
+            self::CATEGORIA_DONACIONES => $this->consultaDonaciones($filtros),
+            default => $this->consultaActividad($filtros),
         };
     }
 
@@ -249,24 +249,24 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Activity>
      */
-    private function activityQuery(array $filtros): Builder
+    private function consultaActividad(array $filtros): Builder
     {
         $query = Activity::query()
             ->with(['causer', 'subject'])
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'created_at', $filtros);
+        $this->aplicarRangoFechas($query, 'created_at', $filtros);
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
             $query->where('causer_id', $usuario);
         }
 
-        if ($evento = $this->stringFilter($filtros, 'evento')) {
+        if ($evento = $this->filtroTexto($filtros, 'evento')) {
             $query->where('event', $evento);
         }
 
-        if ($entidad = $this->stringFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroTexto($filtros, 'entidad')) {
             if (ctype_digit($entidad)) {
                 $query->where('subject_id', (int) $entidad);
             } else {
@@ -281,7 +281,7 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Lectura>
      */
-    private function readingsQuery(array $filtros): Builder
+    private function consultaLecturas(array $filtros): Builder
     {
         $query = Lectura::query()
             ->finalizadas()
@@ -289,13 +289,13 @@ final class ServicioHistorial
             ->orderByDesc('finalizada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'finalizada_en', $filtros);
+        $this->aplicarRangoFechas($query, 'finalizada_en', $filtros);
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
             $query->where('lector_id', $usuario);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->whereKey($entidad);
         }
 
@@ -306,20 +306,20 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Inspeccion>
      */
-    private function inspectionsQuery(array $filtros): Builder
+    private function consultaInspecciones(array $filtros): Builder
     {
         $query = Inspeccion::query()
             ->with(['lectura.lector', 'lectura.ejemplar.libro', 'inspeccionadoPor', 'corrige'])
             ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'inspeccionada_en', $filtros);
+        $this->aplicarRangoFechas($query, 'inspeccionada_en', $filtros);
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
             $query->where('inspeccionado_por_id', $usuario);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->whereKey($entidad);
         }
 
@@ -330,20 +330,20 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Incidencia>
      */
-    private function incidentsQuery(array $filtros): Builder
+    private function consultaIncidencias(array $filtros): Builder
     {
         $query = Incidencia::query()
             ->with(['lector', 'registradoPor', 'sancion'])
             ->orderByDesc('ocurrida_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'ocurrida_en', $filtros);
+        $this->aplicarRangoFechas($query, 'ocurrida_en', $filtros);
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
             $query->where('lector_id', $usuario);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->whereKey($entidad);
         }
 
@@ -354,22 +354,22 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Sancion>
      */
-    private function sanctionsQuery(array $filtros): Builder
+    private function consultaSanciones(array $filtros): Builder
     {
         $query = Sancion::query()
             ->with(['incidencia.lector', 'decididoPor'])
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'aplicada_en', $filtros);
+        $this->aplicarRangoFechas($query, 'aplicada_en', $filtros);
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
             $query->whereHas('incidencia', function (Builder $incidencia) use ($usuario): void {
                 $incidencia->where('lector_id', $usuario);
             });
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->whereKey($entidad);
         }
 
@@ -380,7 +380,7 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return Builder<Donacion>
      */
-    private function donationsQuery(array $filtros): Builder
+    private function consultaDonaciones(array $filtros): Builder
     {
         $query = Donacion::query()
             ->whereNotNull('decidida_en')
@@ -388,171 +388,171 @@ final class ServicioHistorial
             ->orderByDesc('decidida_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'decidida_en', $filtros);
+        $this->aplicarRangoFechas($query, 'decidida_en', $filtros);
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
             $query->where('decidido_por_id', $usuario);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->whereKey($entidad);
         }
 
         return $query;
     }
 
-    private function map(string $categoria, Model $model): EntradaHistorial
+    private function mapear(string $categoria, Model $model): EntradaHistorial
     {
         return match ($categoria) {
-            self::CATEGORIA_READINGS => $this->mapReading($model),
-            self::CATEGORIA_INSPECTIONS => $this->mapInspection($model),
-            self::CATEGORIA_INCIDENTS => $this->mapIncident($model),
-            self::CATEGORIA_SANCTIONS => $this->mapSanction($model),
-            self::CATEGORIA_DONATIONS => $this->mapDonacion($model),
-            default => $this->mapActivity($model),
+            self::CATEGORIA_LECTURAS => $this->mapearLectura($model),
+            self::CATEGORIA_INSPECCIONES => $this->mapearInspeccion($model),
+            self::CATEGORIA_INCIDENCIAS => $this->mapearIncidencia($model),
+            self::CATEGORIA_SANCIONES => $this->mapearSancion($model),
+            self::CATEGORIA_DONACIONES => $this->mapearDonacion($model),
+            default => $this->mapearActividad($model),
         };
     }
 
-    private function mapActivity(Activity $activity): EntradaHistorial
+    private function mapearActividad(Activity $actividad): EntradaHistorial
     {
-        $event = (string) ($activity->event ?? 'updated');
-        $label = self::EVENT_LABELS[$event] ?? ucfirst($event);
-        $subject = $this->subjectLabel($activity);
-        $description = (string) $activity->description;
+        $evento = (string) ($actividad->event ?? 'updated');
+        $etiqueta = self::ETIQUETAS_EVENTOS[$evento] ?? ucfirst($evento);
+        $sujeto = $this->etiquetaSujeto($actividad);
+        $descripcion = (string) $actividad->description;
 
         return new EntradaHistorial(
-            fecha: $this->date($activity->created_at),
-            categoria: self::CATEGORIAS[self::CATEGORIA_ACTIVITY],
-            titulo: $subject !== '' ? $label.' · '.$subject : $label,
-            detalle: in_array($description, ['created', 'updated', 'deleted', 'restored'], true)
-                ? $label.' del registro'
-                : $description,
-            actor: $activity->causer?->nombre_completo ?? 'Sistema',
+            fecha: $this->fecha($actividad->created_at),
+            categoria: self::CATEGORIAS[self::CATEGORIA_ACTIVIDAD],
+            titulo: $sujeto !== '' ? $etiqueta.' · '.$sujeto : $etiqueta,
+            detalle: in_array($descripcion, ['created', 'updated', 'deleted', 'restored'], true)
+                ? $etiqueta.' del registro'
+                : $descripcion,
+            actor: $actividad->causer?->nombre_completo ?? 'Sistema',
             url: null,
-            badgeVariant: match ($event) {
+            varianteEtiqueta: match ($evento) {
                 'created' => 'success',
                 'deleted' => 'danger',
-                'export' => 'info',
+                'exportacion' => 'info',
                 default => 'neutral',
             },
-            badgeLabel: $label,
-            cambios: $this->changes($activity),
+            etiqueta: $etiqueta,
+            cambios: $this->cambios($actividad),
         );
     }
 
-    private function mapReading(Lectura $reading): EntradaHistorial
+    private function mapearLectura(Lectura $lectura): EntradaHistorial
     {
-        $libro = $reading->ejemplar?->libro?->titulo ?? 'Obra no disponible';
+        $libro = $lectura->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
         return new EntradaHistorial(
-            fecha: $this->date($reading->finalizada_en),
-            categoria: self::CATEGORIAS[self::CATEGORIA_READINGS],
-            titulo: 'Lectura #'.$reading->id.' finalizada',
-            detalle: ($reading->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro.' · Ejemplar #'.($reading->ejemplar?->id ?? '—'),
-            actor: $reading->registradoPor?->nombre_completo ?? '—',
-            url: route('lecturas.mostrar', $reading),
-            badgeVariant: 'success',
-            badgeLabel: 'Finalizada',
+            fecha: $this->fecha($lectura->finalizada_en),
+            categoria: self::CATEGORIAS[self::CATEGORIA_LECTURAS],
+            titulo: 'Lectura #'.$lectura->id.' finalizada',
+            detalle: ($lectura->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro.' · Ejemplar #'.($lectura->ejemplar?->id ?? '—'),
+            actor: $lectura->registradoPor?->nombre_completo ?? '—',
+            url: route('lecturas.mostrar', $lectura),
+            varianteEtiqueta: 'success',
+            etiqueta: 'Finalizada',
         );
     }
 
-    private function mapInspection(Inspeccion $inspection): EntradaHistorial
+    private function mapearInspeccion(Inspeccion $inspeccion): EntradaHistorial
     {
-        $reading = $inspection->lectura;
-        $libro = $reading?->ejemplar?->libro?->titulo ?? 'Obra no disponible';
+        $lectura = $inspeccion->lectura;
+        $libro = $lectura?->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
         return new EntradaHistorial(
-            fecha: $this->date($inspection->inspeccionada_en),
-            categoria: self::CATEGORIAS[self::CATEGORIA_INSPECTIONS],
-            titulo: ($inspection->esCorreccion() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
-            detalle: $inspection->etiquetaResultado().' · '.($reading?->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro,
-            actor: $inspection->inspeccionadoPor?->nombre_completo ?? '—',
-            url: $reading !== null ? route('lecturas.mostrar', $reading) : null,
-            badgeVariant: $inspection->resultado === Inspeccion::RESULTADO_CON_DANOS ? 'warning' : 'success',
-            badgeLabel: $inspection->etiquetaResultado(),
+            fecha: $this->fecha($inspeccion->inspeccionada_en),
+            categoria: self::CATEGORIAS[self::CATEGORIA_INSPECCIONES],
+            titulo: ($inspeccion->esCorreccion() ? 'Corrección de inspección #' : 'Inspección #').$inspeccion->id,
+            detalle: $inspeccion->etiquetaResultado().' · '.($lectura?->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro,
+            actor: $inspeccion->inspeccionadoPor?->nombre_completo ?? '—',
+            url: $lectura !== null ? route('lecturas.mostrar', $lectura) : null,
+            varianteEtiqueta: $inspeccion->resultado === Inspeccion::RESULTADO_CON_DANOS ? 'warning' : 'success',
+            etiqueta: $inspeccion->etiquetaResultado(),
         );
     }
 
-    private function mapIncident(Incidencia $incidencia): EntradaHistorial
+    private function mapearIncidencia(Incidencia $incidencia): EntradaHistorial
     {
         $descripcion = mb_strimwidth($incidencia->descripcion, 0, 120, '…');
 
         return new EntradaHistorial(
-            fecha: $this->date($incidencia->ocurrida_en),
-            categoria: self::CATEGORIAS[self::CATEGORIA_INCIDENTS],
+            fecha: $this->fecha($incidencia->ocurrida_en),
+            categoria: self::CATEGORIAS[self::CATEGORIA_INCIDENCIAS],
             titulo: 'Incidencia #'.$incidencia->id.' · '.$incidencia->etiquetaEstado(),
             detalle: $descripcion.' · '.($incidencia->lector?->nombre_completo ?? 'Lector no disponible'),
             actor: $incidencia->registradoPor?->nombre_completo ?? '—',
             url: route('incidencias.mostrar', $incidencia),
-            badgeVariant: match ($incidencia->estado) {
+            varianteEtiqueta: match ($incidencia->estado) {
                 Incidencia::ESTADO_SANCIONADA => 'danger',
                 Incidencia::ESTADO_PENDIENTE => 'warning',
                 default => 'neutral',
             },
-            badgeLabel: $incidencia->etiquetaEstado(),
+            etiqueta: $incidencia->etiquetaEstado(),
         );
     }
 
-    private function mapSanction(Sancion $sancion): EntradaHistorial
+    private function mapearSancion(Sancion $sancion): EntradaHistorial
     {
         return new EntradaHistorial(
-            fecha: $this->date($sancion->aplicada_en),
-            categoria: self::CATEGORIAS[self::CATEGORIA_SANCTIONS],
+            fecha: $this->fecha($sancion->aplicada_en),
+            categoria: self::CATEGORIAS[self::CATEGORIA_SANCIONES],
             titulo: 'Sanción #'.$sancion->id.' · '.$sancion->etiquetaEstado(),
             detalle: ($sancion->incidencia?->lector?->nombre_completo ?? 'Lector no disponible')
                 .' · '.$sancion->conducta_instantanea
                 .' · '.$sancion->etiquetaMedida(),
             actor: $sancion->decididoPor?->nombre_completo ?? '—',
             url: route('sanciones.mostrar', $sancion),
-            badgeVariant: $sancion->estaActiva() ? 'danger' : 'neutral',
-            badgeLabel: $sancion->etiquetaEstado(),
+            varianteEtiqueta: $sancion->estaActiva() ? 'danger' : 'neutral',
+            etiqueta: $sancion->etiquetaEstado(),
         );
     }
 
-    private function mapDonacion(Donacion $donacion): EntradaHistorial
+    private function mapearDonacion(Donacion $donacion): EntradaHistorial
     {
         $monto = $donacion->monto !== null
             ? number_format((float) $donacion->monto, 2, ',', '.').' '.($donacion->etiquetaMoneda() ?? '')
             : $donacion->etiquetaTipo();
 
         return new EntradaHistorial(
-            fecha: $this->date($donacion->decidida_en),
-            categoria: self::CATEGORIAS[self::CATEGORIA_DONATIONS],
+            fecha: $this->fecha($donacion->decidida_en),
+            categoria: self::CATEGORIAS[self::CATEGORIA_DONACIONES],
             titulo: 'Donación #'.$donacion->id.' · '.$donacion->etiquetaEstado(),
             detalle: ($donacion->donante?->nombre ?? 'Donante no disponible').' · '.$donacion->etiquetaTipo().' · '.$monto,
             actor: $donacion->decididoPor?->nombre_completo ?? '—',
             url: route('donaciones.mostrar', $donacion),
-            badgeVariant: $donacion->estaAceptada() ? 'success' : 'danger',
-            badgeLabel: $donacion->etiquetaEstado(),
+            varianteEtiqueta: $donacion->estaAceptada() ? 'success' : 'danger',
+            etiqueta: $donacion->etiquetaEstado(),
         );
     }
 
-    private function subjectLabel(Activity $activity): string
+    private function etiquetaSujeto(Activity $actividad): string
     {
-        if ($activity->subject_type === null) {
+        if ($actividad->subject_type === null) {
             return '';
         }
 
-        $type = class_basename((string) $activity->subject_type);
-        $subject = $activity->subject;
+        $tipo = class_basename((string) $actividad->subject_type);
+        $sujeto = $actividad->subject;
 
-        $description = match ($type) {
-            'Usuario' => $subject?->nombre_completo,
-            'Libro' => $subject?->titulo,
-            'Donacion' => $subject?->descripcion,
-            'Incidencia' => $subject?->descripcion,
-            'Sancion' => $subject?->conducta_instantanea,
-            'ReglaSancion' => $subject?->conducta,
-            'Rol' => $subject?->nombre,
-            'Permiso' => $subject?->codigo,
+        $descripcion = match ($tipo) {
+            'Usuario' => $sujeto?->nombre_completo,
+            'Libro' => $sujeto?->titulo,
+            'Donacion' => $sujeto?->descripcion,
+            'Incidencia' => $sujeto?->descripcion,
+            'Sancion' => $sujeto?->conducta_instantanea,
+            'ReglaSancion' => $sujeto?->conducta,
+            'Rol' => $sujeto?->nombre,
+            'Permiso' => $sujeto?->codigo,
             default => null,
         };
 
-        $base = self::SUBJECT_LABELS[$type] ?? 'Registro';
-        $id = $activity->subject_id !== null ? '#'.$activity->subject_id : '';
+        $base = self::ETIQUETAS_SUJETOS[$tipo] ?? 'Registro';
+        $id = $actividad->subject_id !== null ? '#'.$actividad->subject_id : '';
 
-        return $description !== null && $description !== ''
-            ? trim($base.' '.$id.' · '.mb_strimwidth((string) $description, 0, 80, '…'))
+        return $descripcion !== null && $descripcion !== ''
+            ? trim($base.' '.$id.' · '.mb_strimwidth((string) $descripcion, 0, 80, '…'))
             : trim($base.' '.$id);
     }
 
@@ -561,82 +561,82 @@ final class ServicioHistorial
      *
      * @return array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}>
      */
-    private function changes(Activity $activity): array
+    private function cambios(Activity $actividad): array
     {
-        $properties = $this->sanitize($activity->properties->toArray());
+        $propiedades = $this->sanear($actividad->properties->toArray());
 
-        $old = is_array($properties['old'] ?? null) ? $properties['old'] : [];
-        $new = is_array($properties['attributes'] ?? null) ? $properties['attributes'] : [];
+        $antiguos = is_array($propiedades['old'] ?? null) ? $propiedades['old'] : [];
+        $nuevos = is_array($propiedades['attributes'] ?? null) ? $propiedades['attributes'] : [];
 
-        $keys = array_unique(array_merge(array_keys($old), array_keys($new)));
-        $changes = [];
+        $claves = array_unique(array_merge(array_keys($antiguos), array_keys($nuevos)));
+        $cambios = [];
 
-        if ($keys === []) {
+        if ($claves === []) {
             // Eventos personalizados (p. ej. exportaciones): sus propiedades son
             // el detalle del suceso, no un diff.
-            foreach ($properties as $key => $value) {
-                if (in_array($key, ['old', 'attributes'], true)) {
+            foreach ($propiedades as $clave => $valor) {
+                if (in_array($clave, ['old', 'attributes'], true)) {
                     continue;
                 }
 
-                $changes[] = [
-                    'campo' => (string) $key,
-                    'etiqueta' => self::FIELD_LABELS[$key] ?? (string) $key,
+                $cambios[] = [
+                    'campo' => (string) $clave,
+                    'etiqueta' => self::ETIQUETAS_CAMPOS[$clave] ?? (string) $clave,
                     'antiguo' => '—',
-                    'nuevo' => $this->stringify($value, (string) $key),
+                    'nuevo' => $this->formatearValor($valor, (string) $clave),
                 ];
             }
 
-            return $changes;
+            return $cambios;
         }
 
-        foreach ($keys as $key) {
-            $before = $this->stringify($old[$key] ?? null, (string) $key);
-            $after = $this->stringify($new[$key] ?? null, (string) $key);
+        foreach ($claves as $clave) {
+            $anterior = $this->formatearValor($antiguos[$clave] ?? null, (string) $clave);
+            $nuevo = $this->formatearValor($nuevos[$clave] ?? null, (string) $clave);
 
-            if ($before === $after) {
+            if ($anterior === $nuevo) {
                 continue;
             }
 
-            $changes[] = [
-                'campo' => (string) $key,
-                'etiqueta' => self::FIELD_LABELS[$key] ?? (string) $key,
-                'antiguo' => $before,
-                'nuevo' => $after,
+            $cambios[] = [
+                'campo' => (string) $clave,
+                'etiqueta' => self::ETIQUETAS_CAMPOS[$clave] ?? (string) $clave,
+                'antiguo' => $anterior,
+                'nuevo' => $nuevo,
             ];
         }
 
-        return $changes;
+        return $cambios;
     }
 
     /**
      * Elimina recursivamente claves sensibles.
      */
-    private function sanitize(mixed $value): mixed
+    private function sanear(mixed $valor): mixed
     {
-        if (! is_array($value)) {
-            return $value;
+        if (! is_array($valor)) {
+            return $valor;
         }
 
-        $clean = [];
+        $limpio = [];
 
-        foreach ($value as $key => $item) {
-            if (is_string($key) && $this->isSensitive($key)) {
+        foreach ($valor as $clave => $elemento) {
+            if (is_string($clave) && $this->esSensible($clave)) {
                 continue;
             }
 
-            $clean[$key] = $this->sanitize($item);
+            $limpio[$clave] = $this->sanear($elemento);
         }
 
-        return $clean;
+        return $limpio;
     }
 
-    private function isSensitive(string $key): bool
+    private function esSensible(string $clave): bool
     {
-        $normalized = strtolower($key);
+        $normalizado = strtolower($clave);
 
-        foreach (self::SENSITIVE_KEYS as $sensitive) {
-            if ($normalized === $sensitive || str_contains($normalized, 'password') || str_contains($normalized, 'token')) {
+        foreach (self::CLAVES_SENSIBLES as $sensible) {
+            if ($normalizado === $sensible || str_contains($normalizado, 'password') || str_contains($normalizado, 'token')) {
                 return true;
             }
         }
@@ -644,42 +644,42 @@ final class ServicioHistorial
         return false;
     }
 
-    private function stringify(mixed $value, ?string $key = null): string
+    private function formatearValor(mixed $valor, ?string $clave = null): string
     {
-        if ($value === null || $value === '') {
+        if ($valor === null || $valor === '') {
             return '—';
         }
 
-        if (is_bool($value)) {
-            return $value ? 'Sí' : 'No';
+        if (is_bool($valor)) {
+            return $valor ? 'Sí' : 'No';
         }
 
-        if (is_array($value) && in_array($key, ['permisos', 'permisos_restringidos'], true)) {
-            $labels = Permiso::query()
-                ->whereIn('codigo', array_filter($value, 'is_string'))
+        if (is_array($valor) && in_array($clave, ['permisos', 'permisos_restringidos'], true)) {
+            $etiquetas = Permiso::query()
+                ->whereIn('codigo', array_filter($valor, 'is_string'))
                 ->get()
                 ->map(static fn (Permiso $permiso): string => $permiso->etiqueta())
                 ->all();
 
-            return $labels === [] ? '—' : implode(', ', $labels);
+            return $etiquetas === [] ? '—' : implode(', ', $etiquetas);
         }
 
-        if (is_scalar($value)) {
-            return (string) $value;
+        if (is_scalar($valor)) {
+            return (string) $valor;
         }
 
-        $encoded = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $codificado = json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        return $encoded === false ? '—' : mb_strimwidth($encoded, 0, 300, '…');
+        return $codificado === false ? '—' : mb_strimwidth($codificado, 0, 300, '…');
     }
 
     /**
-     * @param  array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}>  $changes
+     * @param  array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}>  $cambios
      */
-    private function changesAsText(array $changes): string
+    private function cambiosComoTexto(array $cambios): string
     {
-        return (new Collection($changes))
-            ->map(fn (array $change): string => $change['etiqueta'].': '.$change['antiguo'].' → '.$change['nuevo'])
+        return (new Collection($cambios))
+            ->map(fn (array $cambio): string => $cambio['etiqueta'].': '.$cambio['antiguo'].' → '.$cambio['nuevo'])
             ->implode('; ');
     }
 
@@ -687,80 +687,80 @@ final class ServicioHistorial
      * @param  array<string, mixed>  $filtros
      * @return array<int, array{etiqueta: string, valor: string}>
      */
-    private function filterSummary(array $filtros, string $categoria): array
+    private function resumenFiltros(array $filtros, string $categoria): array
     {
-        $summary = [
+        $resumen = [
             ['etiqueta' => 'Categoría', 'valor' => self::CATEGORIAS[$categoria]],
         ];
 
-        if ($desde = $this->stringFilter($filtros, 'desde')) {
-            $summary[] = ['etiqueta' => 'Desde', 'valor' => Carbon::parse($desde)->format('d/m/Y')];
+        if ($desde = $this->filtroTexto($filtros, 'desde')) {
+            $resumen[] = ['etiqueta' => 'Desde', 'valor' => Carbon::parse($desde)->format('d/m/Y')];
         }
 
-        if ($hasta = $this->stringFilter($filtros, 'hasta')) {
-            $summary[] = ['etiqueta' => 'Hasta', 'valor' => Carbon::parse($hasta)->format('d/m/Y')];
+        if ($hasta = $this->filtroTexto($filtros, 'hasta')) {
+            $resumen[] = ['etiqueta' => 'Hasta', 'valor' => Carbon::parse($hasta)->format('d/m/Y')];
         }
 
-        if ($usuario = $this->intFilter($filtros, 'usuario')) {
-            $summary[] = ['etiqueta' => 'Usuario', 'valor' => '#'.$usuario];
+        if ($usuario = $this->filtroEntero($filtros, 'usuario')) {
+            $resumen[] = ['etiqueta' => 'Usuario', 'valor' => '#'.$usuario];
         }
 
-        if ($evento = $this->stringFilter($filtros, 'evento')) {
-            $summary[] = ['etiqueta' => 'Evento', 'valor' => self::EVENT_LABELS[$evento] ?? $evento];
+        if ($evento = $this->filtroTexto($filtros, 'evento')) {
+            $resumen[] = ['etiqueta' => 'Evento', 'valor' => self::ETIQUETAS_EVENTOS[$evento] ?? $evento];
         }
 
-        if ($entidad = $this->stringFilter($filtros, 'entidad')) {
-            $summary[] = ['etiqueta' => 'Entidad', 'valor' => $entidad];
+        if ($entidad = $this->filtroTexto($filtros, 'entidad')) {
+            $resumen[] = ['etiqueta' => 'Entidad', 'valor' => $entidad];
         }
 
-        return $summary;
+        return $resumen;
     }
 
     /**
      * @param Builder<*> $query
      * @param  array<string, mixed>  $filtros
      */
-    private function applyDateRange(Builder $query, string $column, array $filtros): void
+    private function aplicarRangoFechas(Builder $query, string $columna, array $filtros): void
     {
-        if ($desde = $this->stringFilter($filtros, 'desde')) {
-            $query->where($column, '>=', Carbon::parse($desde)->startOfDay());
+        if ($desde = $this->filtroTexto($filtros, 'desde')) {
+            $query->where($columna, '>=', Carbon::parse($desde)->startOfDay());
         }
 
-        if ($hasta = $this->stringFilter($filtros, 'hasta')) {
-            $query->where($column, '<=', Carbon::parse($hasta)->endOfDay());
+        if ($hasta = $this->filtroTexto($filtros, 'hasta')) {
+            $query->where($columna, '<=', Carbon::parse($hasta)->endOfDay());
         }
     }
 
     /**
      * @param  array<string, mixed>  $filtros
      */
-    private function stringFilter(array $filtros, string $key): ?string
+    private function filtroTexto(array $filtros, string $clave): ?string
     {
-        $value = $filtros[$key] ?? null;
+        $valor = $filtros[$clave] ?? null;
 
-        if (! is_string($value) || trim($value) === '') {
+        if (! is_string($valor) || trim($valor) === '') {
             return null;
         }
 
-        return trim($value);
+        return trim($valor);
     }
 
     /**
      * @param  array<string, mixed>  $filtros
      */
-    private function intFilter(array $filtros, string $key): ?int
+    private function filtroEntero(array $filtros, string $clave): ?int
     {
-        $value = $filtros[$key] ?? null;
+        $valor = $filtros[$clave] ?? null;
 
-        if ($value === null || $value === '' || ! is_numeric($value) || (int) $value <= 0) {
+        if ($valor === null || $valor === '' || ! is_numeric($valor) || (int) $valor <= 0) {
             return null;
         }
 
-        return (int) $value;
+        return (int) $valor;
     }
 
-    private function date(?Carbon $value): string
+    private function fecha(?Carbon $valor): string
     {
-        return $value?->format('d/m/Y H:i') ?? '—';
+        return $valor?->format('d/m/Y H:i') ?? '—';
     }
 }

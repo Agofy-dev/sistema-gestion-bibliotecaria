@@ -17,10 +17,10 @@ use Illuminate\View\View;
  */
 final class EstadoLectorController extends Controller
 {
-    public function mostrar(Usuario $usuario, ServicioEstadoLector $statusService): View
+    public function mostrar(Usuario $usuario, ServicioEstadoLector $servicioEstado): View
     {
         return view('lectores.estado', [
-            'status' => $statusService->for($usuario),
+            'estado' => $servicioEstado->estadoDe($usuario),
         ]);
     }
 }

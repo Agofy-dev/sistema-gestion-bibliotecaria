@@ -26,49 +26,49 @@ use InvalidArgumentException;
  */
 final class GeneradorReportes
 {
-    public const TIPO_READINGS = 'readings';
+    public const TIPO_LECTURAS = 'lecturas';
 
-    public const TIPO_INVENTORY = 'inventory';
+    public const TIPO_INVENTARIO = 'inventario';
 
-    public const TIPO_DONATIONS = 'donations';
+    public const TIPO_DONACIONES = 'donaciones';
 
-    public const TIPO_SANCTIONS = 'sanctions';
+    public const TIPO_SANCIONES = 'sanciones';
 
-    public const TIPO_HISTORY = 'history';
+    public const TIPO_HISTORIAL = 'historial';
 
     /**
      * Tipos visibles en la pantalla de reportes (CU-18).
      *
-     * `history` es un tipo de exportación interno de CU-19: reutiliza el mismo
+     * `historial` es un tipo de exportación interno de CU-19: reutiliza el mismo
      * generador pero no aparece en el selector de reportes.
      *
      * @var array<string, string>
      */
     public const TIPOS = [
-        self::TIPO_READINGS => 'Lecturas en sala',
-        self::TIPO_INVENTORY => 'Estado del acervo',
-        self::TIPO_DONATIONS => 'Donaciones',
-        self::TIPO_SANCTIONS => 'Sanciones',
+        self::TIPO_LECTURAS => 'Lecturas en sala',
+        self::TIPO_INVENTARIO => 'Estado del acervo',
+        self::TIPO_DONACIONES => 'Donaciones',
+        self::TIPO_SANCIONES => 'Sanciones',
     ];
 
     /**
      * @var array<string, string>
      */
-    private const READING_STATUSES = [
-        'active' => 'En sala',
-        'finalized' => 'Finalizada',
+    private const ESTADOS_LECTURA = [
+        'en_sala' => 'En sala',
+        'finalizada' => 'Finalizada',
     ];
 
     /**
      * @var array<string, string>
      */
-    private const INVENTORY_STATUSES = [
+    private const ESTADOS_INVENTARIO = [
         Ejemplar::ESTADO_ACTIVO => 'Activo',
         Ejemplar::ESTADO_PERDIDO => 'Perdido',
         Ejemplar::ESTADO_DE_BAJA => 'De baja',
     ];
 
-    public function __construct(private ?ServicioHistorial $history = null) {}
+    public function __construct(private ?ServicioHistorial $historial = null) {}
 
     /**
      * @param  array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null}  $filtros
@@ -96,11 +96,11 @@ final class GeneradorReportes
     public function datos(string $tipo, array $filtros): array
     {
         $reporte = match ($tipo) {
-            self::TIPO_READINGS => $this->readings($filtros),
-            self::TIPO_INVENTORY => $this->inventory($filtros),
-            self::TIPO_DONATIONS => $this->donations($filtros),
-            self::TIPO_SANCTIONS => $this->sanctions($filtros),
-            self::TIPO_HISTORY => $this->historyService()->exportData($filtros),
+            self::TIPO_LECTURAS => $this->lecturas($filtros),
+            self::TIPO_INVENTARIO => $this->inventario($filtros),
+            self::TIPO_DONACIONES => $this->donaciones($filtros),
+            self::TIPO_SANCIONES => $this->sanciones($filtros),
+            self::TIPO_HISTORIAL => $this->servicioHistorial()->datosExportacion($filtros),
             default => throw new InvalidArgumentException("Tipo de reporte no soportado: {$tipo}"),
         };
 
@@ -127,61 +127,61 @@ final class GeneradorReportes
     public function estados(string $tipo): array
     {
         return match ($tipo) {
-            self::TIPO_READINGS => self::READING_STATUSES,
-            self::TIPO_INVENTORY => self::INVENTORY_STATUSES,
-            self::TIPO_DONATIONS => Donacion::estados(),
-            self::TIPO_SANCTIONS => Sancion::estados(),
+            self::TIPO_LECTURAS => self::ESTADOS_LECTURA,
+            self::TIPO_INVENTARIO => self::ESTADOS_INVENTARIO,
+            self::TIPO_DONACIONES => Donacion::estados(),
+            self::TIPO_SANCIONES => Sancion::estados(),
             default => [],
         };
     }
 
-    private function historyService(): ServicioHistorial
+    private function servicioHistorial(): ServicioHistorial
     {
-        return $this->history ??= app(ServicioHistorial::class);
+        return $this->historial ??= app(ServicioHistorial::class);
     }
 
     /**
      * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
-    private function readings(array $filtros): array
+    private function lecturas(array $filtros): array
     {
         $query = Lectura::query()
             ->with(['lector', 'ejemplar.libro', 'registradoPor'])
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'iniciada_en', $filtros);
+        $this->aplicarRangoFechas($query, 'iniciada_en', $filtros);
 
-        $estado = $this->stringFilter($filtros, 'estado');
+        $estado = $this->filtroTexto($filtros, 'estado');
 
-        if ($estado === 'active') {
+        if ($estado === 'en_sala') {
             $query->whereNull('finalizada_en');
-        } elseif ($estado === 'finalized') {
+        } elseif ($estado === 'finalizada') {
             $query->whereNotNull('finalizada_en');
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->where('lector_id', $entidad);
         }
 
-        $filas = $query->get()->map(function (Lectura $reading): array {
+        $filas = $query->get()->map(function (Lectura $lectura): array {
             return [
-                'id' => $reading->id,
-                'lector' => $reading->lector?->nombre_completo ?? '—',
-                'obra' => $reading->ejemplar?->libro?->titulo ?? '—',
-                'ejemplar' => $reading->ejemplar !== null ? '#'.$reading->ejemplar->id : '—',
-                'inicio' => $this->date($reading->iniciada_en),
-                'fin' => $this->date($reading->finalizada_en),
-                'estado' => $reading->estaActiva() ? 'En sala' : 'Finalizada',
-                'registrada_por' => $reading->registradoPor?->nombre_completo ?? '—',
+                'id' => $lectura->id,
+                'lector' => $lectura->lector?->nombre_completo ?? '—',
+                'obra' => $lectura->ejemplar?->libro?->titulo ?? '—',
+                'ejemplar' => $lectura->ejemplar !== null ? '#'.$lectura->ejemplar->id : '—',
+                'inicio' => $this->fecha($lectura->iniciada_en),
+                'fin' => $this->fecha($lectura->finalizada_en),
+                'estado' => $lectura->estaActiva() ? 'En sala' : 'Finalizada',
+                'registrada_por' => $lectura->registradoPor?->nombre_completo ?? '—',
             ];
         })->all();
 
         return [
             'titulo' => 'Reporte de lecturas en sala',
             'descripcion' => 'Lecturas registradas, con su lector, ejemplar y estado actual.',
-            'filtros' => $this->filterSummary($filtros, self::READING_STATUSES, 'Lector'),
+            'filtros' => $this->resumenFiltros($filtros, self::ESTADOS_LECTURA, 'Lector'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'lector', 'label' => 'Lector', 'width' => 32],
@@ -200,21 +200,21 @@ final class GeneradorReportes
      * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
-    private function inventory(array $filtros): array
+    private function inventario(array $filtros): array
     {
-        $activeReading = Lectura::query()
+        $lecturaActiva = Lectura::query()
             ->select('id')
             ->whereColumn('lecturas.ejemplar_id', 'ejemplares.id')
             ->whereNull('finalizada_en')
             ->limit(1);
 
-        $lastInspection = Inspeccion::query()
+        $ultimaInspeccion = Inspeccion::query()
             ->from('inspecciones as i')
             ->select('i.resultado')
             ->join('lecturas as r', 'r.id', '=', 'i.lectura_id')
             ->whereColumn('r.ejemplar_id', 'ejemplares.id')
-            ->whereNotExists(function (QueryBuilder $correction): void {
-                $correction->select(DB::raw('1'))
+            ->whereNotExists(function (QueryBuilder $correccion): void {
+                $correccion->select(DB::raw('1'))
                     ->from('inspecciones as c')
                     ->whereColumn('c.corrige_inspeccion_id', 'i.id');
             })
@@ -225,25 +225,25 @@ final class GeneradorReportes
         $query = Ejemplar::query()
             ->with(['libro', 'donacion'])
             ->addSelect([
-                'lectura_activa_id' => $activeReading,
-                'ultimo_resultado_inspeccion' => $lastInspection,
+                'lectura_activa_id' => $lecturaActiva,
+                'ultimo_resultado_inspeccion' => $ultimaInspeccion,
             ])
             ->orderBy('ejemplares.id');
 
-        $this->applyDateRange($query, 'ejemplares.created_at', $filtros);
+        $this->aplicarRangoFechas($query, 'ejemplares.created_at', $filtros);
 
-        $estado = $this->stringFilter($filtros, 'estado');
+        $estado = $this->filtroTexto($filtros, 'estado');
 
-        if ($estado !== null && array_key_exists($estado, self::INVENTORY_STATUSES)) {
+        if ($estado !== null && array_key_exists($estado, self::ESTADOS_INVENTARIO)) {
             $query->where('ejemplares.estado_operativo', $estado);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->where('ejemplares.libro_id', $entidad);
         }
 
         $filas = $query->get()->map(function (Ejemplar $ejemplar): array {
-            $available = $ejemplar->estado_operativo === Ejemplar::ESTADO_ACTIVO
+            $disponible = $ejemplar->estado_operativo === Ejemplar::ESTADO_ACTIVO
                 && $ejemplar->lectura_activa_id === null
                 && ($ejemplar->ultimo_resultado_inspeccion === null
                     || $ejemplar->ultimo_resultado_inspeccion === Inspeccion::RESULTADO_BUENAS_CONDICIONES);
@@ -251,10 +251,10 @@ final class GeneradorReportes
             return [
                 'id' => $ejemplar->id,
                 'obra' => $ejemplar->libro?->titulo ?? '—',
-                'estado' => self::INVENTORY_STATUSES[$ejemplar->estado_operativo] ?? $ejemplar->estado_operativo,
+                'estado' => self::ESTADOS_INVENTARIO[$ejemplar->estado_operativo] ?? $ejemplar->estado_operativo,
                 'restringido' => $ejemplar->es_restringido ? 'Sí' : 'No',
                 'en_sala' => $ejemplar->lectura_activa_id !== null ? 'Sí' : 'No',
-                'disponible' => $available ? 'Sí' : 'No',
+                'disponible' => $disponible ? 'Sí' : 'No',
                 'donacion' => $ejemplar->donacion !== null ? '#'.$ejemplar->donacion->id : '—',
             ];
         })->all();
@@ -262,7 +262,7 @@ final class GeneradorReportes
         return [
             'titulo' => 'Reporte del estado del acervo',
             'descripcion' => 'Ejemplares registrados, su estado operativo y disponibilidad derivada.',
-            'filtros' => $this->filterSummary($filtros, self::INVENTORY_STATUSES, 'Obra'),
+            'filtros' => $this->resumenFiltros($filtros, self::ESTADOS_INVENTARIO, 'Obra'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'obra', 'label' => 'Obra', 'width' => 44],
@@ -280,22 +280,22 @@ final class GeneradorReportes
      * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
-    private function donations(array $filtros): array
+    private function donaciones(array $filtros): array
     {
         $query = Donacion::query()
             ->with(['donante', 'decididoPor'])
             ->orderByDesc('recibida_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'recibida_en', $filtros);
+        $this->aplicarRangoFechas($query, 'recibida_en', $filtros);
 
-        $estado = $this->stringFilter($filtros, 'estado');
+        $estado = $this->filtroTexto($filtros, 'estado');
 
         if ($estado !== null && array_key_exists($estado, Donacion::estados())) {
             $query->where('estado', $estado);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->where('donante_id', $entidad);
         }
 
@@ -309,8 +309,8 @@ final class GeneradorReportes
                 'monto' => $donacion->monto !== null
                     ? number_format((float) $donacion->monto, 2, ',', '.')
                     : '—',
-                'recibida' => $this->date($donacion->recibida_en),
-                'decidida' => $this->date($donacion->decidida_en),
+                'recibida' => $this->fecha($donacion->recibida_en),
+                'decidida' => $this->fecha($donacion->decidida_en),
                 'decidida_por' => $donacion->decididoPor?->nombre_completo ?? '—',
             ];
         })->all();
@@ -318,7 +318,7 @@ final class GeneradorReportes
         return [
             'titulo' => 'Reporte de donaciones',
             'descripcion' => 'Donaciones recibidas y su decisión, con importes separados por moneda.',
-            'filtros' => $this->filterSummary($filtros, Donacion::estados(), 'Donante'),
+            'filtros' => $this->resumenFiltros($filtros, Donacion::estados(), 'Donante'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'donante', 'label' => 'Donante', 'width' => 32],
@@ -338,22 +338,22 @@ final class GeneradorReportes
      * @param  array<string, mixed>  $filtros
      * @return array<string, mixed>
      */
-    private function sanctions(array $filtros): array
+    private function sanciones(array $filtros): array
     {
         $query = Sancion::query()
             ->with(['incidencia.lector', 'decididoPor'])
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id');
 
-        $this->applyDateRange($query, 'aplicada_en', $filtros);
+        $this->aplicarRangoFechas($query, 'aplicada_en', $filtros);
 
-        $estado = $this->stringFilter($filtros, 'estado');
+        $estado = $this->filtroTexto($filtros, 'estado');
 
         if ($estado !== null && array_key_exists($estado, Sancion::estados())) {
             $query->where('estado', $estado);
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
             $query->whereHas('incidencia', function (Builder $incidencia) use ($entidad): void {
                 $incidencia->where('lector_id', $entidad);
             });
@@ -366,8 +366,8 @@ final class GeneradorReportes
                 'conducta' => $sancion->conducta_instantanea,
                 'gravedad' => $sancion->etiquetaGravedad(),
                 'medida' => $sancion->etiquetaMedida(),
-                'aplicada' => $this->date($sancion->aplicada_en),
-                'vence' => $this->date($sancion->vence_en),
+                'aplicada' => $this->fecha($sancion->aplicada_en),
+                'vence' => $this->fecha($sancion->vence_en),
                 'estado' => $sancion->etiquetaEstado(),
                 'decidida_por' => $sancion->decididoPor?->nombre_completo ?? '—',
             ];
@@ -376,7 +376,7 @@ final class GeneradorReportes
         return [
             'titulo' => 'Reporte de sanciones',
             'descripcion' => 'Sanciones aplicadas por el Director, con su medida y vigencia.',
-            'filtros' => $this->filterSummary($filtros, Sancion::estados(), 'Lector'),
+            'filtros' => $this->resumenFiltros($filtros, Sancion::estados(), 'Lector'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'lector', 'label' => 'Lector', 'width' => 30],
@@ -396,10 +396,10 @@ final class GeneradorReportes
      * @param Builder<*> $query
      * @param  array<string, mixed>  $filtros
      */
-    private function applyDateRange(Builder $query, string $column, array $filtros): void
+    private function aplicarRangoFechas(Builder $query, string $column, array $filtros): void
     {
-        $desde = $this->stringFilter($filtros, 'desde');
-        $hasta = $this->stringFilter($filtros, 'hasta');
+        $desde = $this->filtroTexto($filtros, 'desde');
+        $hasta = $this->filtroTexto($filtros, 'hasta');
 
         if ($desde !== null) {
             $query->where($column, '>=', Carbon::parse($desde)->startOfDay());
@@ -412,36 +412,36 @@ final class GeneradorReportes
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @param  array<string, string>  $statusLabels
+     * @param  array<string, string>  $etiquetasEstado
      * @return array<int, array{etiqueta: string, valor: string}>
      */
-    private function filterSummary(array $filtros, array $statusLabels, string $entityLabel): array
+    private function resumenFiltros(array $filtros, array $etiquetasEstado, string $etiquetaEntidad): array
     {
-        $summary = [];
+        $resumen = [];
 
-        if ($desde = $this->stringFilter($filtros, 'desde')) {
-            $summary[] = ['etiqueta' => 'Desde', 'valor' => Carbon::parse($desde)->format('d/m/Y')];
+        if ($desde = $this->filtroTexto($filtros, 'desde')) {
+            $resumen[] = ['etiqueta' => 'Desde', 'valor' => Carbon::parse($desde)->format('d/m/Y')];
         }
 
-        if ($hasta = $this->stringFilter($filtros, 'hasta')) {
-            $summary[] = ['etiqueta' => 'Hasta', 'valor' => Carbon::parse($hasta)->format('d/m/Y')];
+        if ($hasta = $this->filtroTexto($filtros, 'hasta')) {
+            $resumen[] = ['etiqueta' => 'Hasta', 'valor' => Carbon::parse($hasta)->format('d/m/Y')];
         }
 
-        if ($estado = $this->stringFilter($filtros, 'estado')) {
-            $summary[] = ['etiqueta' => 'Estado', 'valor' => $statusLabels[$estado] ?? $estado];
+        if ($estado = $this->filtroTexto($filtros, 'estado')) {
+            $resumen[] = ['etiqueta' => 'Estado', 'valor' => $etiquetasEstado[$estado] ?? $estado];
         }
 
-        if ($entidad = $this->intFilter($filtros, 'entidad')) {
-            $summary[] = ['etiqueta' => $entityLabel, 'valor' => '#'.$entidad];
+        if ($entidad = $this->filtroEntero($filtros, 'entidad')) {
+            $resumen[] = ['etiqueta' => $etiquetaEntidad, 'valor' => '#'.$entidad];
         }
 
-        return $summary;
+        return $resumen;
     }
 
     /**
      * @param  array<string, mixed>  $filtros
      */
-    private function stringFilter(array $filtros, string $key): ?string
+    private function filtroTexto(array $filtros, string $key): ?string
     {
         $value = $filtros[$key] ?? null;
 
@@ -455,7 +455,7 @@ final class GeneradorReportes
     /**
      * @param  array<string, mixed>  $filtros
      */
-    private function intFilter(array $filtros, string $key): ?int
+    private function filtroEntero(array $filtros, string $key): ?int
     {
         $value = $filtros[$key] ?? null;
 
@@ -466,7 +466,7 @@ final class GeneradorReportes
         return (int) $value;
     }
 
-    private function date(?Carbon $value): string
+    private function fecha(?Carbon $value): string
     {
         return $value?->format('d/m/Y H:i') ?? '—';
     }

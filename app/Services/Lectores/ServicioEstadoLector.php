@@ -17,24 +17,24 @@ use App\Models\Usuario;
  */
 final class ServicioEstadoLector
 {
-    public function for(Usuario $user): EstadoLector
+    public function estadoDe(Usuario $usuario): EstadoLector
     {
-        $user->loadMissing('rol');
+        $usuario->loadMissing('rol');
 
-        $activeSanctions = Sancion::query()
+        $sancionesActivas = Sancion::query()
             ->with(['permisos', 'incidencia'])
-            ->whereHas('incidencia', function ($incidencia) use ($user): void {
-                $incidencia->where('lector_id', $user->getKey());
+            ->whereHas('incidencia', function ($incidencia) use ($usuario): void {
+                $incidencia->where('lector_id', $usuario->getKey());
             })
             ->where('estado', Sancion::ESTADO_VIGENTE)
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id')
             ->get();
 
-        $sanctionHistory = Sancion::query()
+        $historialSanciones = Sancion::query()
             ->with(['permisos', 'incidencia'])
-            ->whereHas('incidencia', function ($incidencia) use ($user): void {
-                $incidencia->where('lector_id', $user->getKey());
+            ->whereHas('incidencia', function ($incidencia) use ($usuario): void {
+                $incidencia->where('lector_id', $usuario->getKey());
             })
             ->where('estado', '!=', Sancion::ESTADO_VIGENTE)
             ->orderByDesc('aplicada_en')
@@ -42,34 +42,34 @@ final class ServicioEstadoLector
             ->limit(10)
             ->get();
 
-        $activeReading = Lectura::query()
+        $lecturaActiva = Lectura::query()
             ->activas()
             ->with(['ejemplar.libro', 'registradoPor'])
-            ->where('lector_id', $user->getKey())
+            ->where('lector_id', $usuario->getKey())
             ->orderByDesc('iniciada_en')
             ->first();
 
-        $recentReadings = Lectura::query()
+        $lecturasRecientes = Lectura::query()
             ->finalizadas()
             ->with(['ejemplar.libro'])
-            ->where('lector_id', $user->getKey())
+            ->where('lector_id', $usuario->getKey())
             ->orderByDesc('finalizada_en')
             ->orderByDesc('id')
             ->limit(5)
             ->get();
 
-        $restrictions = Permiso::query()
-            ->whereIn('codigo', $user->restriccionesActivas())
+        $restricciones = Permiso::query()
+            ->whereIn('codigo', $usuario->restriccionesActivas())
             ->orderBy('codigo')
             ->get();
 
         return new EstadoLector(
-            user: $user,
-            activeSanctions: $activeSanctions,
-            sanctionHistory: $sanctionHistory,
-            activeReading: $activeReading,
-            recentReadings: $recentReadings,
-            restrictions: $restrictions,
+            usuario: $usuario,
+            sancionesActivas: $sancionesActivas,
+            historialSanciones: $historialSanciones,
+            lecturaActiva: $lecturaActiva,
+            lecturasRecientes: $lecturasRecientes,
+            restricciones: $restricciones,
         );
     }
 }

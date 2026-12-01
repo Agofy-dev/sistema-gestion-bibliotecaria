@@ -14,13 +14,13 @@ use Illuminate\View\View;
  */
 final class MiEstadoController extends Controller
 {
-    public function mostrar(ServicioEstadoLector $statusService): View
+    public function mostrar(ServicioEstadoLector $servicioEstado): View
     {
-        /** @var Usuario $user */
-        $user = auth()->user();
+        /** @var Usuario $usuario */
+        $usuario = auth()->user();
 
         return view('mi-estado.index', [
-            'status' => $statusService->for($user),
+            'estado' => $servicioEstado->estadoDe($usuario),
         ]);
     }
 }

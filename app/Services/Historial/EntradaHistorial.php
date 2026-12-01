@@ -22,8 +22,8 @@ final class EntradaHistorial
         public readonly string $detalle,
         public readonly string $actor,
         public readonly ?string $url,
-        public readonly string $badgeVariant,
-        public readonly string $badgeLabel,
+        public readonly string $varianteEtiqueta,
+        public readonly string $etiqueta,
         public readonly array $cambios = [],
     ) {}
 }

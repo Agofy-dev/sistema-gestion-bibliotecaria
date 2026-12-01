@@ -28,16 +28,16 @@ final class ReporteController extends Controller
     public function listar(Request $request): View
     {
         $tipos = $this->generador->tipos();
-        $tipo = $this->queryString($request, 'tipo') ?? GeneradorReportes::TIPO_READINGS;
+        $tipo = $this->filtroUrl($request, 'tipo') ?? GeneradorReportes::TIPO_LECTURAS;
 
         if (! array_key_exists($tipo, $tipos)) {
-            $tipo = GeneradorReportes::TIPO_READINGS;
+            $tipo = GeneradorReportes::TIPO_LECTURAS;
         }
 
         $estados = [];
 
-        foreach (array_keys($tipos) as $key) {
-            $estados[$key] = $this->generador->estados($key);
+        foreach (array_keys($tipos) as $clave) {
+            $estados[$clave] = $this->generador->estados($clave);
         }
 
         return view('reportes.listar', [
@@ -45,10 +45,10 @@ final class ReporteController extends Controller
             'tipoSeleccionado' => $tipo,
             'estados' => $estados,
             'filtros' => [
-                'desde' => $this->queryString($request, 'desde'),
-                'hasta' => $this->queryString($request, 'hasta'),
-                'estado' => $this->queryString($request, 'estado'),
-                'entidad' => $this->queryString($request, 'entidad'),
+                'desde' => $this->filtroUrl($request, 'desde'),
+                'hasta' => $this->filtroUrl($request, 'hasta'),
+                'estado' => $this->filtroUrl($request, 'estado'),
+                'entidad' => $this->filtroUrl($request, 'entidad'),
             ],
         ]);
     }
@@ -56,60 +56,60 @@ final class ReporteController extends Controller
     /**
      * Lee un filtro de la URL sin aceptar arreglos ni valores vacíos.
      */
-    private function queryString(Request $request, string $key): ?string
+    private function filtroUrl(Request $request, string $clave): ?string
     {
-        $value = $request->query($key);
+        $valor = $request->query($clave);
 
-        if (! is_string($value) || trim($value) === '') {
+        if (! is_string($valor) || trim($valor) === '') {
             return null;
         }
 
-        return trim($value);
+        return trim($valor);
     }
 
     public function exportar(ExportarReporteRequest $request): BinaryFileResponse
     {
-        $data = $request->validated();
+        $datos = $request->validated();
 
-        $formateador = $data['formato'] === 'pdf'
+        $formateador = $datos['formato'] === 'pdf'
             ? new FormateadorPdf
             : new FormateadorExcel;
 
         $filtros = [
-            'desde' => $data['desde'] ?? null,
-            'hasta' => $data['hasta'] ?? null,
-            'estado' => $data['estado'] ?? null,
-            'entidad' => $data['entidad'] ?? null,
+            'desde' => $datos['desde'] ?? null,
+            'hasta' => $datos['hasta'] ?? null,
+            'estado' => $datos['estado'] ?? null,
+            'entidad' => $datos['entidad'] ?? null,
         ];
 
-        $path = $this->generador->generar($data['tipo'], $filtros, $formateador);
+        $ruta = $this->generador->generar($datos['tipo'], $filtros, $formateador);
 
         // RN-07 / CU-18: toda exportación queda atribuida a su causante.
         activity()
             ->causedBy($request->user())
-            ->useLog('reports')
-            ->event('export')
+            ->useLog('reportes')
+            ->event('exportacion')
             ->withProperties([
-                'tipo' => $data['tipo'],
-                'formato' => $data['formato'],
-                'filtros' => array_filter($filtros, static fn ($value): bool => $value !== null && $value !== ''),
+                'tipo' => $datos['tipo'],
+                'formato' => $datos['formato'],
+                'filtros' => array_filter($filtros, static fn ($valor): bool => $valor !== null && $valor !== ''),
             ])
             ->log('Reporte exportado');
 
-        $extension = $data['formato'] === 'pdf' ? 'pdf' : 'xlsx';
-        $mime = $data['formato'] === 'pdf'
+        $extension = $datos['formato'] === 'pdf' ? 'pdf' : 'xlsx';
+        $tipoMime = $datos['formato'] === 'pdf'
             ? 'application/pdf'
             : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-        $filename = sprintf(
+        $nombreArchivo = sprintf(
             'reporte-%s-%s.%s',
-            $data['tipo'],
+            $datos['tipo'],
             Carbon::now()->format('Ymd-His'),
             $extension
         );
 
         return response()
-            ->download($path, $filename, ['Content-Type' => $mime])
+            ->download($ruta, $nombreArchivo, ['Content-Type' => $tipoMime])
             ->deleteFileAfterSend(true);
     }
 }

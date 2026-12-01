@@ -18,27 +18,27 @@ use Illuminate\Support\Collection;
 final class EstadoLector
 {
     /**
-     * @param  Collection<int, Sancion>  $activeSanctions
-     * @param  Collection<int, Sancion>  $sanctionHistory
-     * @param  Collection<int, Lectura>  $recentReadings
-     * @param  Collection<int, Permiso>  $restrictions
+     * @param  Collection<int, Sancion>  $sancionesActivas
+     * @param  Collection<int, Sancion>  $historialSanciones
+     * @param  Collection<int, Lectura>  $lecturasRecientes
+     * @param  Collection<int, Permiso>  $restricciones
      */
     public function __construct(
-        public readonly Usuario $user,
-        public readonly Collection $activeSanctions,
-        public readonly Collection $sanctionHistory,
-        public readonly ?Lectura $activeReading,
-        public readonly Collection $recentReadings,
-        public readonly Collection $restrictions,
+        public readonly Usuario $usuario,
+        public readonly Collection $sancionesActivas,
+        public readonly Collection $historialSanciones,
+        public readonly ?Lectura $lecturaActiva,
+        public readonly Collection $lecturasRecientes,
+        public readonly Collection $restricciones,
     ) {}
 
-    public function hasActiveSanctions(): bool
+    public function tieneSancionesActivas(): bool
     {
-        return $this->activeSanctions->isNotEmpty();
+        return $this->sancionesActivas->isNotEmpty();
     }
 
-    public function isAccountActive(): bool
+    public function estaCuentaActiva(): bool
     {
-        return $this->user->estado !== Usuario::ESTADO_DESHABILITADA;
+        return $this->usuario->estado !== Usuario::ESTADO_DESHABILITADA;
     }
 }

@@ -3,10 +3,10 @@
         $tipoActual = old('tipo', $tipoSeleccionado);
         $formatoActual = old('formato', 'pdf');
         $descripciones = [
-            \App\Services\Reportes\GeneradorReportes::TIPO_READINGS => 'Lecturas en sala: lector, obra, ejemplar, inicio, fin y estado.',
-            \App\Services\Reportes\GeneradorReportes::TIPO_INVENTORY => 'Estado del acervo: ejemplares, estado operativo, restricción y disponibilidad derivada.',
-            \App\Services\Reportes\GeneradorReportes::TIPO_DONATIONS => 'Donaciones: donante, tipo, estado, moneda y monto (sin mezclar monedas).',
-            \App\Services\Reportes\GeneradorReportes::TIPO_SANCTIONS => 'Sanciones: lector, conducta, gravedad, medida y vigencia.',
+            \App\Services\Reportes\GeneradorReportes::TIPO_LECTURAS => 'Lecturas en sala: lector, obra, ejemplar, inicio, fin y estado.',
+            \App\Services\Reportes\GeneradorReportes::TIPO_INVENTARIO => 'Estado del acervo: ejemplares, estado operativo, restricción y disponibilidad derivada.',
+            \App\Services\Reportes\GeneradorReportes::TIPO_DONACIONES => 'Donaciones: donante, tipo, estado, moneda y monto (sin mezclar monedas).',
+            \App\Services\Reportes\GeneradorReportes::TIPO_SANCIONES => 'Sanciones: lector, conducta, gravedad, medida y vigencia.',
         ];
     @endphp
 
@@ -29,11 +29,11 @@
                         @csrf
 
                         <div>
-                            <x-input-label for="report-type" value="Tipo de reporte" />
-                            <select id="report-type" name="tipo" x-model="tipo"
+                            <x-input-label for="reporte-tipo" value="Tipo de reporte" />
+                            <select id="reporte-tipo" name="tipo" x-model="tipo"
                                     class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                @foreach ($tipos as $value => $label)
-                                    <option value="{{ $value }}" @selected($tipoActual === $value)>{{ $label }}</option>
+                                @foreach ($tipos as $valor => $etiqueta)
+                                    <option value="{{ $valor }}" @selected($tipoActual === $valor)>{{ $etiqueta }}</option>
                                 @endforeach
                             </select>
                             <x-input-error :messages="$errors->get('tipo')" class="mt-2" name="tipo" />
@@ -64,14 +64,14 @@
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
-                                <x-input-label for="report-from" value="Desde" />
-                                <x-text-input id="report-from" name="desde" type="date" class="mt-1 block w-full"
+                                <x-input-label for="reporte-desde" value="Desde" />
+                                <x-text-input id="reporte-desde" name="desde" type="date" class="mt-1 block w-full"
                                               :value="old('desde', $filtros['desde'])" />
                                 <x-input-error :messages="$errors->get('desde')" class="mt-2" name="desde" />
                             </div>
                             <div>
-                                <x-input-label for="report-to" value="Hasta" />
-                                <x-text-input id="report-to" name="hasta" type="date" class="mt-1 block w-full"
+                                <x-input-label for="reporte-hasta" value="Hasta" />
+                                <x-text-input id="reporte-hasta" name="hasta" type="date" class="mt-1 block w-full"
                                               :value="old('hasta', $filtros['hasta'])" />
                                 <x-input-error :messages="$errors->get('hasta')" class="mt-2" name="hasta" />
                             </div>
@@ -80,13 +80,13 @@
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <x-input-label value="Estado" />
-                                @foreach ($tipos as $key => $label)
-                                    <select id="report-status-{{ $key }}" name="estado"
-                                            x-show="tipo === @js($key)" :disabled="tipo !== @js($key)" x-cloak
+                                @foreach ($tipos as $clave => $etiqueta)
+                                    <select id="reporte-estado-{{ $clave }}" name="estado"
+                                            x-show="tipo === @js($clave)" :disabled="tipo !== @js($clave)" x-cloak
                                             class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                         <option value="">Todos los estados</option>
-                                        @foreach ($estados[$key] as $value => $statusLabel)
-                                            <option value="{{ $value }}" @selected(old('estado') === $value)>{{ $statusLabel }}</option>
+                                        @foreach ($estados[$clave] as $valor => $etiquetaEstado)
+                                            <option value="{{ $valor }}" @selected(old('estado') === $valor)>{{ $etiquetaEstado }}</option>
                                         @endforeach
                                     </select>
                                 @endforeach
@@ -94,8 +94,8 @@
                                 <x-input-error :messages="$errors->get('estado')" class="mt-2" name="estado" />
                             </div>
                             <div>
-                                <x-input-label for="report-entity" value="Entidad relacionada (ID)" />
-                                <x-text-input id="report-entity" name="entidad" type="number" min="1" class="mt-1 block w-full"
+                                <x-input-label for="reporte-entidad" value="Entidad relacionada (ID)" />
+                                <x-text-input id="reporte-entidad" name="entidad" type="number" min="1" class="mt-1 block w-full"
                                               :value="old('entidad', $filtros['entidad'])" placeholder="Opcional" />
                                 <p class="mt-1 text-xs text-muted">Lector, obra o donante según el reporte.</p>
                                 <x-input-error :messages="$errors->get('entidad')" class="mt-2" name="entidad" />
@@ -116,12 +116,12 @@
 
                 <x-panel title="Reportes disponibles" description="Cuatro grupos confirmados por el RF-18.">
                     <ul class="space-y-4">
-                        @foreach ($tipos as $value => $label)
+                        @foreach ($tipos as $valor => $etiqueta)
                             <li class="rounded-md border border-line bg-surface-muted/50 p-4">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <h3 class="text-sm font-bold text-ink">{{ $label }}</h3>
-                                        <p class="mt-1 text-xs text-muted">{{ $descripciones[$value] ?? '' }}</p>
+                                        <h3 class="text-sm font-bold text-ink">{{ $etiqueta }}</h3>
+                                        <p class="mt-1 text-xs text-muted">{{ $descripciones[$valor] ?? '' }}</p>
                                     </div>
                                     <x-etiqueta-estado variant="info">PDF · Excel</x-etiqueta-estado>
                                 </div>

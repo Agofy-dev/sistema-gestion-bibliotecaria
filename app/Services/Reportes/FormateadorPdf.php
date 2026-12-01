@@ -11,7 +11,7 @@ use Dompdf\Options;
  * Salida PDF de los reportes (CU-18).
  *
  * Construye un HTML autocontenido con la identidad institucional y lo convierte
- * con dompdf. El archivo se escribe en `storage/app/reports/`; la capa web lo
+ * con dompdf. El archivo se escribe en `storage/app/reportes/`; la capa web lo
  * descarga y lo elimina.
  */
 final class FormateadorPdf implements FormateadorReporte
@@ -29,21 +29,21 @@ final class FormateadorPdf implements FormateadorReporte
      */
     public function formatear(array $datos): string
     {
-        $options = new Options;
-        $options->set('defaultFont', 'DejaVu Sans');
-        $options->set('isRemoteEnabled', false);
-        $options->set('isHtml5ParserEnabled', true);
+        $opciones = new Options;
+        $opciones->set('defaultFont', 'DejaVu Sans');
+        $opciones->set('isRemoteEnabled', false);
+        $opciones->set('isHtml5ParserEnabled', true);
 
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($this->html($datos), 'UTF-8');
-        $dompdf->setPaper('A4', count($datos['columnas']) > 6 ? 'landscape' : 'portrait');
-        $dompdf->render();
+        $documento = new Dompdf($opciones);
+        $documento->loadHtml($this->plantillaHtml($datos), 'UTF-8');
+        $documento->setPaper('A4', count($datos['columnas']) > 6 ? 'landscape' : 'portrait');
+        $documento->render();
 
-        $path = ArchivoReporte::path($datos['tipo'], 'pdf');
+        $ruta = ArchivoReporte::ruta($datos['tipo'], 'pdf');
 
-        file_put_contents($path, $dompdf->output());
+        file_put_contents($ruta, $documento->output());
 
-        return $path;
+        return $ruta;
     }
 
     /**
@@ -57,44 +57,44 @@ final class FormateadorPdf implements FormateadorReporte
      *     filas: array<int, array<string, string|int|float|null>>
      * } $datos
      */
-    private function html(array $datos): string
+    private function plantillaHtml(array $datos): string
     {
-        $columns = $datos['columnas'];
-        $totalWidth = max(1, array_sum(array_map(
-            static fn (array $column): int => (int) ($column['width'] ?? 18),
-            $columns
+        $columnas = $datos['columnas'];
+        $anchoTotal = max(1, array_sum(array_map(
+            static fn (array $columna): int => (int) ($columna['width'] ?? 18),
+            $columnas
         )));
 
-        $colgroup = '';
-        foreach ($columns as $column) {
-            $percentage = ((int) ($column['width'] ?? 18)) / $totalWidth * 100;
-            $colgroup .= sprintf('<col style="width: %.2f%%">', $percentage);
+        $grupoColumnas = '';
+        foreach ($columnas as $columna) {
+            $porcentaje = ((int) ($columna['width'] ?? 18)) / $anchoTotal * 100;
+            $grupoColumnas .= sprintf('<col style="width: %.2f%%">', $porcentaje);
         }
 
-        $head = '';
-        foreach ($columns as $column) {
-            $head .= '<th>'.$this->e($column['label']).'</th>';
+        $encabezado = '';
+        foreach ($columnas as $columna) {
+            $encabezado .= '<th>'.$this->escapar($columna['label']).'</th>';
         }
 
-        $body = '';
+        $cuerpo = '';
         foreach ($datos['filas'] as $fila) {
-            $body .= '<tr>';
-            foreach ($columns as $column) {
-                $body .= '<td>'.$this->e((string) ($fila[$column['key']] ?? '—')).'</td>';
+            $cuerpo .= '<tr>';
+            foreach ($columnas as $columna) {
+                $cuerpo .= '<td>'.$this->escapar((string) ($fila[$columna['key']] ?? '—')).'</td>';
             }
-            $body .= '</tr>';
+            $cuerpo .= '</tr>';
         }
 
-        if ($body === '') {
-            $body = '<tr><td class="empty" colspan="'.count($columns).'">Sin registros para los filtros seleccionados.</td></tr>';
+        if ($cuerpo === '') {
+            $cuerpo = '<tr><td class="empty" colspan="'.count($columnas).'">Sin registros para los filtros seleccionados.</td></tr>';
         }
 
         $filtros = '';
         foreach ($datos['filtros'] as $filtro) {
             $filtros .= sprintf(
                 '<span class="chip"><strong>%s:</strong> %s</span>',
-                $this->e($filtro['etiqueta']),
-                $this->e($filtro['valor'])
+                $this->escapar($filtro['etiqueta']),
+                $this->escapar($filtro['valor'])
             );
         }
 
@@ -107,7 +107,7 @@ final class FormateadorPdf implements FormateadorReporte
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>{$this->e($datos['titulo'])}</title>
+<title>{$this->escapar($datos['titulo'])}</title>
 <style>
     @page { margin: 24px 28px 32px 28px; }
     * { box-sizing: border-box; }
@@ -134,18 +134,18 @@ final class FormateadorPdf implements FormateadorReporte
         <div class="subtitle">Casa Ramos Sucre · Cumaná · Universidad de Oriente</div>
     </div>
 
-    <h1>{$this->e($datos['titulo'])}</h1>
-    <p class="description">{$this->e($datos['descripcion'])}</p>
+    <h1>{$this->escapar($datos['titulo'])}</h1>
+    <p class="description">{$this->escapar($datos['descripcion'])}</p>
 
     <div class="meta">
-        <span class="chip"><strong>Generado:</strong> {$this->e($datos['generado_en'])}</span>
+        <span class="chip"><strong>Generado:</strong> {$this->escapar($datos['generado_en'])}</span>
         {$filtros}
     </div>
 
     <table>
-        <colgroup>{$colgroup}</colgroup>
-        <thead><tr>{$head}</tr></thead>
-        <tbody>{$body}</tbody>
+        <colgroup>{$grupoColumnas}</colgroup>
+        <thead><tr>{$encabezado}</tr></thead>
+        <tbody>{$cuerpo}</tbody>
     </table>
 
     <div class="footer">
@@ -156,8 +156,8 @@ final class FormateadorPdf implements FormateadorReporte
 HTML;
     }
 
-    private function e(string $value): string
+    private function escapar(string $valor): string
     {
-        return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        return htmlspecialchars($valor, ENT_QUOTES, 'UTF-8');
     }
 }

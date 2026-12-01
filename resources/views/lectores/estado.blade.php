@@ -14,7 +14,7 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-estado-lector :status="$status" />
+            <x-estado-lector :estado="$estado" />
         </div>
     </div>
 </x-app-layout>

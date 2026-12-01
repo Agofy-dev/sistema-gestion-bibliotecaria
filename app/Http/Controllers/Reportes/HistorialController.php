@@ -37,7 +37,7 @@ final class HistorialController extends Controller
         $categoria = $this->historial->categoria($filtros);
 
         return view('historial.listar', [
-            'entries' => $this->historial->paginate($filtros),
+            'entradas' => $this->historial->paginar($filtros),
             'filtros' => $filtros + ['categoria' => $categoria],
             'categoria' => $categoria,
             'categorias' => ServicioHistorial::CATEGORIAS,
@@ -55,41 +55,41 @@ final class HistorialController extends Controller
 
     public function exportar(ExportarHistorialRequest $request): BinaryFileResponse
     {
-        $data = $request->validated();
+        $datos = $request->validated();
 
-        $formateador = $data['formato'] === 'pdf'
+        $formateador = $datos['formato'] === 'pdf'
             ? new FormateadorPdf
             : new FormateadorExcel;
 
         $filtros = [
-            'categoria' => $data['categoria'] ?? ServicioHistorial::CATEGORIA_ACTIVITY,
-            'desde' => $data['desde'] ?? null,
-            'hasta' => $data['hasta'] ?? null,
-            'usuario' => $data['usuario'] ?? null,
-            'evento' => $data['evento'] ?? null,
-            'entidad' => $data['entidad'] ?? null,
+            'categoria' => $datos['categoria'] ?? ServicioHistorial::CATEGORIA_ACTIVIDAD,
+            'desde' => $datos['desde'] ?? null,
+            'hasta' => $datos['hasta'] ?? null,
+            'usuario' => $datos['usuario'] ?? null,
+            'evento' => $datos['evento'] ?? null,
+            'entidad' => $datos['entidad'] ?? null,
         ];
 
-        $path = $this->generador->generar(GeneradorReportes::TIPO_HISTORY, $filtros, $formateador);
+        $ruta = $this->generador->generar(GeneradorReportes::TIPO_HISTORIAL, $filtros, $formateador);
 
         // RN-07: la exportación del histórico también queda auditada.
         activity()
             ->causedBy($request->user())
-            ->useLog('history')
-            ->event('export')
+            ->useLog('historial')
+            ->event('exportacion')
             ->withProperties([
                 'categoria' => $filtros['categoria'],
-                'formato' => $data['formato'],
-                'filtros' => array_filter($filtros, static fn ($value): bool => $value !== null && $value !== ''),
+                'formato' => $datos['formato'],
+                'filtros' => array_filter($filtros, static fn ($valor): bool => $valor !== null && $valor !== ''),
             ])
             ->log('Historial exportado');
 
-        $extension = $data['formato'] === 'pdf' ? 'pdf' : 'xlsx';
-        $mime = $data['formato'] === 'pdf'
+        $extension = $datos['formato'] === 'pdf' ? 'pdf' : 'xlsx';
+        $tipoMime = $datos['formato'] === 'pdf'
             ? 'application/pdf'
             : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-        $filename = sprintf(
+        $nombreArchivo = sprintf(
             'historial-%s-%s.%s',
             $filtros['categoria'],
             Carbon::now()->format('Ymd-His'),
@@ -97,7 +97,7 @@ final class HistorialController extends Controller
         );
 
         return response()
-            ->download($path, $filename, ['Content-Type' => $mime])
+            ->download($ruta, $nombreArchivo, ['Content-Type' => $tipoMime])
             ->deleteFileAfterSend(true);
     }
 }

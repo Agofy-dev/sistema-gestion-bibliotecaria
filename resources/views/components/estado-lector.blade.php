@@ -1,11 +1,11 @@
 {{--
     Estado del lector (CU-07), reutilizado por «Mi estado» y por la ficha que
-    consulta el personal. Todos los datos llegan resueltos en `$status`.
+    consulta el personal. Todos los datos llegan resueltos en `$estado`.
 --}}
-@props(['status'])
+@props(['estado'])
 
 @php
-    $usuario = $status->user;
+    $usuario = $estado->usuario;
     $iniciales = mb_strtoupper(mb_substr((string) $usuario->primer_nombre, 0, 1).mb_substr((string) $usuario->primer_apellido, 0, 1));
     $nombreRol = $usuario->rol?->nombre ?? 'Sin rol';
     $etiquetaRol = match ($nombreRol) {
@@ -31,8 +31,8 @@
             </div>
 
             <div class="shrink-0">
-                <x-etiqueta-estado :variant="$status->isAccountActive() ? 'success' : 'danger'" dot>
-                    Cuenta {{ $status->isAccountActive() ? 'ACTIVA' : 'DESHABILITADA' }}
+                <x-etiqueta-estado :variant="$estado->estaCuentaActiva() ? 'success' : 'danger'" dot>
+                    Cuenta {{ $estado->estaCuentaActiva() ? 'ACTIVA' : 'DESHABILITADA' }}
                 </x-etiqueta-estado>
             </div>
         </div>
@@ -40,26 +40,26 @@
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <x-panel title="Sanciones vigentes" description="Medida, motivo y vigencia de las sanciones que producen efectos ahora.">
-            @if (! $status->hasActiveSanctions())
+            @if (! $estado->tieneSancionesActivas())
                 <p class="rounded-md border border-success-line bg-success-soft px-4 py-3 text-sm font-semibold text-success">
                     Sin sanciones vigentes.
                 </p>
             @else
                 <ul class="space-y-3">
-                    @foreach ($status->activeSanctions as $sanction)
+                    @foreach ($estado->sancionesActivas as $sancion)
                         <li class="rounded-md border border-danger-line bg-danger-soft/40 p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <x-etiqueta-estado variant="danger" dot>{{ $sanction->etiquetaEstado() }}</x-etiqueta-estado>
+                                <x-etiqueta-estado variant="danger" dot>{{ $sancion->etiquetaEstado() }}</x-etiqueta-estado>
                                 <span class="text-xs text-muted">
-                                    Aplicada: {{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}
+                                    Aplicada: {{ $sancion->aplicada_en?->format('d/m/Y') ?? '—' }}
                                 </span>
                             </div>
-                            <p class="mt-2 text-sm font-bold text-ink">{{ $sanction->etiquetaMedida() }}</p>
-                            <p class="mt-1 text-sm text-ink">Motivo: {{ $sanction->conducta_instantanea }}</p>
+                            <p class="mt-2 text-sm font-bold text-ink">{{ $sancion->etiquetaMedida() }}</p>
+                            <p class="mt-1 text-sm text-ink">Motivo: {{ $sancion->conducta_instantanea }}</p>
                             <p class="mt-1 text-xs text-muted">
                                 Vigencia:
-                                @if ($sanction->vence_en !== null)
-                                    hasta {{ $sanction->vence_en->format('d/m/Y') }}
+                                @if ($sancion->vence_en !== null)
+                                    hasta {{ $sancion->vence_en->format('d/m/Y') }}
                                 @else
                                     sin vencimiento registrado
                                 @endif
@@ -71,11 +71,11 @@
 
             <div class="mt-4 border-t border-line pt-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-coffee">Permisos restringidos actualmente</h3>
-                @if ($status->restrictions->isEmpty())
+                @if ($estado->restricciones->isEmpty())
                     <p class="mt-1 text-sm text-muted">Sin restricciones activas.</p>
                 @else
                     <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
-                        @foreach ($status->restrictions as $permiso)
+                        @foreach ($estado->restricciones as $permiso)
                             <li>{{ $permiso->descripcion }}</li>
                         @endforeach
                     </ul>
@@ -84,13 +84,13 @@
         </x-panel>
 
         <x-panel title="Lectura activa" description="Lectura en sala sin devolución definitiva registrada.">
-            @if ($status->activeReading === null)
+            @if ($estado->lecturaActiva === null)
                 <p class="rounded-md border border-line bg-surface-muted px-4 py-3 text-sm text-muted">
                     Sin lectura activa en sala.
                 </p>
             @else
                 @php
-                    $ejemplar = $status->activeReading->ejemplar;
+                    $ejemplar = $estado->lecturaActiva->ejemplar;
                 @endphp
                 <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
@@ -103,11 +103,11 @@
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Inicio</dt>
-                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-ink">{{ $estado->lecturaActiva->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                        <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registradoPor?->nombre_completo ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-ink">{{ $estado->lecturaActiva->registradoPor?->nombre_completo ?? '—' }}</dd>
                     </div>
                     @if ($ejemplar?->es_restringido)
                         <div class="flex items-end">
@@ -120,7 +120,7 @@
     </div>
 
     <x-panel :padded="false" title="Últimas lecturas finalizadas" description="Máximo cinco registros, del más reciente al más antiguo.">
-        @if ($status->recentReadings->isEmpty())
+        @if ($estado->lecturasRecientes->isEmpty())
             <p class="px-6 py-5 text-sm text-muted">Sin lecturas finalizadas registradas.</p>
         @else
             <div class="overflow-x-auto">
@@ -135,12 +135,12 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
-                        @foreach ($status->recentReadings as $reading)
+                        @foreach ($estado->lecturasRecientes as $lectura)
                             <tr class="transition hover:bg-paper">
-                                <td class="px-6 py-3">{{ $reading->ejemplar?->libro?->titulo ?? 'Obra no disponible' }}</td>
-                                <td class="px-6 py-3 text-muted">#{{ $reading->ejemplar?->id ?? '—' }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $reading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $reading->finalizada_en?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td class="px-6 py-3">{{ $lectura->ejemplar?->libro?->titulo ?? 'Obra no disponible' }}</td>
+                                <td class="px-6 py-3 text-muted">#{{ $lectura->ejemplar?->id ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $lectura->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $lectura->finalizada_en?->format('d/m/Y H:i') ?? '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -149,7 +149,7 @@
         @endif
     </x-panel>
 
-    @if ($status->sanctionHistory->isNotEmpty())
+    @if ($estado->historialSanciones->isNotEmpty())
         <x-panel :padded="false" title="Antecedentes de sanciones" description="Sanciones levantadas o cumplidas que se conservan como historial.">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-line text-left text-sm text-ink">
@@ -164,17 +164,17 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
-                        @foreach ($status->sanctionHistory as $sanction)
+                        @foreach ($estado->historialSanciones as $sancion)
                             <tr class="transition hover:bg-paper">
-                                <td class="px-6 py-3">{{ $sanction->conducta_instantanea }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $sanction->etiquetaMedida() }}</td>
+                                <td class="px-6 py-3">{{ $sancion->conducta_instantanea }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $sancion->etiquetaMedida() }}</td>
                                 <td class="px-6 py-3">
-                                    <x-etiqueta-estado :variant="$sanction->estado === \App\Models\Sancion::ESTADO_LEVANTADA ? 'warning' : 'success'">
-                                        {{ $sanction->etiquetaEstado() }}
+                                    <x-etiqueta-estado :variant="$sancion->estado === \App\Models\Sancion::ESTADO_LEVANTADA ? 'warning' : 'success'">
+                                        {{ $sancion->etiquetaEstado() }}
                                     </x-etiqueta-estado>
                                 </td>
-                                <td class="px-6 py-3 text-muted">{{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $sanction->cerrada_en?->format('d/m/Y') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $sancion->aplicada_en?->format('d/m/Y') ?? '—' }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $sancion->cerrada_en?->format('d/m/Y') ?? '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -17,7 +17,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  *
  * Genera una hoja con la identidad institucional en la cabecera, la tabla de
  * datos, filtros aplicados y formato legible. El archivo se escribe en
- * `storage/app/reports/`; la capa web lo descarga y lo elimina.
+ * `storage/app/reportes/`; la capa web lo descarga y lo elimina.
  */
 final class FormateadorExcel implements FormateadorReporte
 {
@@ -34,44 +34,44 @@ final class FormateadorExcel implements FormateadorReporte
      */
     public function formatear(array $datos): string
     {
-        $spreadsheet = new Spreadsheet;
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle($this->sheetTitle($datos['titulo']));
+        $hojaCalculo = new Spreadsheet;
+        $hoja = $hojaCalculo->getActiveSheet();
+        $hoja->setTitle($this->tituloHoja($datos['titulo']));
 
-        $columnCount = max(1, count($datos['columnas']));
-        $lastColumn = Coordinate::stringFromColumnIndex($columnCount);
+        $numeroColumnas = max(1, count($datos['columnas']));
+        $ultimaColumna = Coordinate::stringFromColumnIndex($numeroColumnas);
 
-        $sheet->mergeCells("A1:{$lastColumn}1");
-        $sheet->setCellValue('A1', 'Biblioteca de la Casa Ramos Sucre');
-        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->getColor()->setARGB('FF295458');
-        $sheet->getRowDimension(1)->setRowHeight(22);
+        $hoja->mergeCells("A1:{$ultimaColumna}1");
+        $hoja->setCellValue('A1', 'Biblioteca de la Casa Ramos Sucre');
+        $hoja->getStyle('A1')->getFont()->setBold(true)->setSize(14)->getColor()->setARGB('FF295458');
+        $hoja->getRowDimension(1)->setRowHeight(22);
 
-        $sheet->mergeCells("A2:{$lastColumn}2");
-        $sheet->setCellValue('A2', $datos['titulo']);
-        $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(16);
+        $hoja->mergeCells("A2:{$ultimaColumna}2");
+        $hoja->setCellValue('A2', $datos['titulo']);
+        $hoja->getStyle('A2')->getFont()->setBold(true)->setSize(16);
 
-        $sheet->mergeCells("A3:{$lastColumn}3");
-        $sheet->setCellValue('A3', $datos['descripcion']);
-        $sheet->getStyle('A3')->getFont()->setItalic(true)->setSize(10)->getColor()->setARGB('FF295458');
+        $hoja->mergeCells("A3:{$ultimaColumna}3");
+        $hoja->setCellValue('A3', $datos['descripcion']);
+        $hoja->getStyle('A3')->getFont()->setItalic(true)->setSize(10)->getColor()->setARGB('FF295458');
 
-        $metadata = 'Generado: '.$datos['generado_en'];
+        $metadatos = 'Generado: '.$datos['generado_en'];
 
         foreach ($datos['filtros'] as $filtro) {
-            $metadata .= ' · '.$filtro['etiqueta'].': '.$filtro['valor'];
+            $metadatos .= ' · '.$filtro['etiqueta'].': '.$filtro['valor'];
         }
 
-        $sheet->mergeCells("A4:{$lastColumn}4");
-        $sheet->setCellValue('A4', $metadata);
-        $sheet->getStyle('A4')->getFont()->setSize(9)->getColor()->setARGB('FF295458');
+        $hoja->mergeCells("A4:{$ultimaColumna}4");
+        $hoja->setCellValue('A4', $metadatos);
+        $hoja->getStyle('A4')->getFont()->setSize(9)->getColor()->setARGB('FF295458');
 
-        $headerRow = 6;
-        foreach ($datos['columnas'] as $index => $column) {
-            $letter = Coordinate::stringFromColumnIndex($index + 1);
-            $sheet->setCellValue($letter.$headerRow, $column['label']);
-            $sheet->getColumnDimension($letter)->setWidth((float) ($column['width'] ?? 18));
+        $filaEncabezado = 6;
+        foreach ($datos['columnas'] as $index => $columna) {
+            $letra = Coordinate::stringFromColumnIndex($index + 1);
+            $hoja->setCellValue($letra.$filaEncabezado, $columna['label']);
+            $hoja->getColumnDimension($letra)->setWidth((float) ($columna['width'] ?? 18));
         }
 
-        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$headerRow}")->applyFromArray([
+        $hoja->getStyle("A{$filaEncabezado}:{$ultimaColumna}{$filaEncabezado}")->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['argb' => 'FFFAF7EF'],
@@ -89,27 +89,27 @@ final class FormateadorExcel implements FormateadorReporte
                 'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FF295458']],
             ],
         ]);
-        $sheet->getRowDimension($headerRow)->setRowHeight(28);
+        $hoja->getRowDimension($filaEncabezado)->setRowHeight(28);
 
-        $row = $headerRow + 1;
+        $filaActual = $filaEncabezado + 1;
 
         foreach ($datos['filas'] as $fila) {
-            foreach ($datos['columnas'] as $index => $column) {
-                $letter = Coordinate::stringFromColumnIndex($index + 1);
-                $value = $fila[$column['key']] ?? '—';
-                $sheet->setCellValueExplicit(
-                    $letter.$row,
-                    mb_substr((string) $value, 0, 32000),
+            foreach ($datos['columnas'] as $index => $columna) {
+                $letra = Coordinate::stringFromColumnIndex($index + 1);
+                $valor = $fila[$columna['key']] ?? '—';
+                $hoja->setCellValueExplicit(
+                    $letra.$filaActual,
+                    mb_substr((string) $valor, 0, 32000),
                     DataType::TYPE_STRING
                 );
             }
 
-            $row++;
+            $filaActual++;
         }
 
-        $lastRow = max($headerRow + 1, $row - 1);
+        $ultimaFila = max($filaEncabezado + 1, $filaActual - 1);
 
-        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$lastRow}")->applyFromArray([
+        $hoja->getStyle("A{$filaEncabezado}:{$ultimaColumna}{$ultimaFila}")->applyFromArray([
             'alignment' => [
                 'vertical' => Alignment::VERTICAL_TOP,
                 'wrapText' => true,
@@ -119,27 +119,27 @@ final class FormateadorExcel implements FormateadorReporte
             ],
         ]);
 
-        if ($row > $headerRow + 1) {
-            $sheet->setAutoFilter("A{$headerRow}:{$lastColumn}{$lastRow}");
+        if ($filaActual > $filaEncabezado + 1) {
+            $hoja->setAutoFilter("A{$filaEncabezado}:{$ultimaColumna}{$ultimaFila}");
         }
 
-        $sheet->freezePane('A'.($headerRow + 1));
-        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$headerRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $hoja->freezePane('A'.($filaEncabezado + 1));
+        $hoja->getStyle("A{$filaEncabezado}:{$ultimaColumna}{$filaEncabezado}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
 
-        $path = ArchivoReporte::path($datos['tipo'], 'xlsx');
+        $ruta = ArchivoReporte::ruta($datos['tipo'], 'xlsx');
 
-        $writer = new Xlsx($spreadsheet);
-        $writer->save($path);
+        $escritor = new Xlsx($hojaCalculo);
+        $escritor->save($ruta);
 
-        $spreadsheet->disconnectWorksheets();
+        $hojaCalculo->disconnectWorksheets();
 
-        return $path;
+        return $ruta;
     }
 
-    private function sheetTitle(string $title): string
+    private function tituloHoja(string $titulo): string
     {
-        $clean = str_replace(['*', ':', '/', '\\', '?', '[', ']'], ' ', $title);
+        $limpio = str_replace(['*', ':', '/', '\\', '?', '[', ']'], ' ', $titulo);
 
-        return mb_substr(trim($clean), 0, 31) ?: 'Reporte';
+        return mb_substr(trim($limpio), 0, 31) ?: 'Reporte';
     }
 }

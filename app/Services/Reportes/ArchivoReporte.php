@@ -10,19 +10,19 @@ use Illuminate\Support\Str;
 /**
  * Nombres y ubicación de los archivos de reporte.
  *
- * Los reportes se escriben en `storage/app/reports/` (nunca en `public/`) con
+ * Los reportes se escriben en `storage/app/reportes/` (nunca en `public/`) con
  * un nombre único para que dos exportaciones simultáneas no se pisen. La capa
  * web descarga el archivo y lo elimina después de enviarlo.
  */
 final class ArchivoReporte
 {
-    public static function path(string $tipo, string $extension): string
+    public static function ruta(string $tipo, string $extension): string
     {
-        $directory = storage_path('app/reports');
+        $directorio = storage_path('app/reportes');
 
-        File::ensureDirectoryExists($directory, 0755, true);
+        File::ensureDirectoryExists($directorio, 0755, true);
 
-        $name = sprintf(
+        $nombre = sprintf(
             '%s-%s-%s.%s',
             Str::slug($tipo),
             now()->format('Ymd-His'),
@@ -30,6 +30,6 @@ final class ArchivoReporte
             ltrim($extension, '.')
         );
 
-        return $directory.DIRECTORY_SEPARATOR.$name;
+        return $directorio.DIRECTORY_SEPARATOR.$nombre;
     }
 }
