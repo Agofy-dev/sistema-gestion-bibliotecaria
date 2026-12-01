@@ -51,6 +51,7 @@
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
+            "@php scripts/verificar-idioma.php",
             "@php artisan test"
         ],
         "idioma": [

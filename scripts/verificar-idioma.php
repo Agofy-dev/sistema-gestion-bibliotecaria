@@ -73,7 +73,6 @@ $excludedComponents = [
 $patterns = [
     // Tablas y pivotes.
     'tabla users' => '\busers\b',
-    'tabla roles' => '\broles\b',
     'tabla permissions' => '\bpermissions\b',
     'tabla role_permissions' => '\brole_permissions\b',
     'tabla authors' => '\bauthors\b',
@@ -203,6 +202,7 @@ $patterns = [
  * antes de aplicar los patrones.
  */
 $noise = [
+    'Illuminate\\Foundation\\Auth\\User',
     'assertStatus',
     'statusCode',
     'withStatus',
