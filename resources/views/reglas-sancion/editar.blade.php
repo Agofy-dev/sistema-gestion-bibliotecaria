@@ -7,11 +7,11 @@
                 title="Editar regla de sanción"
                 description="Los cambios no alteran las sanciones ya aplicadas: cada una conserva su instantánea.">
                 <x-slot name="breadcrumb">
-                    <a href="{{ route('sanction-rules.index') }}" class="hover:text-coffee">← Volver a reglas</a>
+                    <a href="{{ route('reglas-sancion.listar') }}" class="hover:text-coffee">← Volver a reglas</a>
                 </x-slot>
                 <x-slot name="actions">
-                    <x-etiqueta-estado :variant="$sanctionRule->isActive() ? 'success' : 'neutral'" dot>
-                        {{ $sanctionRule->isActive() ? 'Activa' : 'Inactiva' }}
+                    <x-etiqueta-estado :variant="$regla->estaActiva() ? 'success' : 'neutral'" dot>
+                        {{ $regla->estaActiva() ? 'Activa' : 'Inactiva' }}
                     </x-etiqueta-estado>
                 </x-slot>
             </x-encabezado-pagina>
@@ -20,9 +20,9 @@
                 <x-alerta type="error" message="Revise los datos del formulario antes de continuar." />
             @endif
 
-            @include('sanction-rules._form', [
-                'rule' => $sanctionRule,
-                'action' => route('sanction-rules.update', $sanctionRule),
+            @include('reglas-sancion._formulario', [
+                'regla' => $regla,
+                'action' => route('reglas-sancion.actualizar', $regla),
                 'method' => 'PUT',
                 'submitLabel' => 'Guardar cambios',
                 'showActive' => true,

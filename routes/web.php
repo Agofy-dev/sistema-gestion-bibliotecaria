@@ -17,9 +17,9 @@ use App\Http\Controllers\Readers\ReaderStatusController;
 use App\Http\Controllers\Reports\HistoryController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RolController;
-use App\Http\Controllers\Sanctions\IncidentController;
-use App\Http\Controllers\Sanctions\SanctionController;
-use App\Http\Controllers\Sanctions\SanctionRuleController;
+use App\Http\Controllers\Sanciones\IncidenciaController;
+use App\Http\Controllers\Sanciones\ReglaSancionController;
+use App\Http\Controllers\Sanciones\SancionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -158,52 +158,52 @@ Route::middleware(['auth'])->group(function () {
         ->name('donaciones.decidir');
 
     // Incidencias y sanciones (RN-10, RN-11) - solo Director
-    Route::get('incidents', [IncidentController::class, 'index'])
+    Route::get('incidencias', [IncidenciaController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('incidents.index');
-    Route::get('incidents/create', [IncidentController::class, 'create'])
+        ->name('incidencias.listar');
+    Route::get('incidencias/crear', [IncidenciaController::class, 'crear'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('incidents.create');
-    Route::post('incidents', [IncidentController::class, 'store'])
+        ->name('incidencias.crear');
+    Route::post('incidencias', [IncidenciaController::class, 'guardar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('incidents.store');
-    Route::get('incidents/{incident}', [IncidentController::class, 'show'])
+        ->name('incidencias.guardar');
+    Route::get('incidencias/{incidencia}', [IncidenciaController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('incidents.show');
-    Route::patch('incidents/{incident}/dismiss', [IncidentController::class, 'dismiss'])
+        ->name('incidencias.mostrar');
+    Route::patch('incidencias/{incidencia}/descartar', [IncidenciaController::class, 'descartar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('incidents.dismiss');
+        ->name('incidencias.descartar');
 
     // Reglas de sanción (RF-21) - solo Director, sin borrado
-    Route::get('sanction-rules', [SanctionRuleController::class, 'index'])
+    Route::get('reglas-sancion', [ReglaSancionController::class, 'listar'])
         ->middleware('verificar_permiso:administrar_reglas_sancion')
-        ->name('sanction-rules.index');
-    Route::get('sanction-rules/create', [SanctionRuleController::class, 'create'])
+        ->name('reglas-sancion.listar');
+    Route::get('reglas-sancion/crear', [ReglaSancionController::class, 'crear'])
         ->middleware('verificar_permiso:administrar_reglas_sancion')
-        ->name('sanction-rules.create');
-    Route::post('sanction-rules', [SanctionRuleController::class, 'store'])
+        ->name('reglas-sancion.crear');
+    Route::post('reglas-sancion', [ReglaSancionController::class, 'guardar'])
         ->middleware('verificar_permiso:administrar_reglas_sancion')
-        ->name('sanction-rules.store');
-    Route::get('sanction-rules/{sanctionRule}/edit', [SanctionRuleController::class, 'edit'])
+        ->name('reglas-sancion.guardar');
+    Route::get('reglas-sancion/{regla}/editar', [ReglaSancionController::class, 'editar'])
         ->middleware('verificar_permiso:administrar_reglas_sancion')
-        ->name('sanction-rules.edit');
-    Route::put('sanction-rules/{sanctionRule}', [SanctionRuleController::class, 'update'])
+        ->name('reglas-sancion.editar');
+    Route::put('reglas-sancion/{regla}', [ReglaSancionController::class, 'actualizar'])
         ->middleware('verificar_permiso:administrar_reglas_sancion')
-        ->name('sanction-rules.update');
+        ->name('reglas-sancion.actualizar');
 
     // Sanciones aplicadas (RF-20) - solo Director
-    Route::get('sanctions', [SanctionController::class, 'index'])
+    Route::get('sanciones', [SancionController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('sanctions.index');
-    Route::get('sanctions/{sanction}', [SanctionController::class, 'show'])
+        ->name('sanciones.listar');
+    Route::get('sanciones/{sancion}', [SancionController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('sanctions.show');
-    Route::post('sanctions', [SanctionController::class, 'store'])
+        ->name('sanciones.mostrar');
+    Route::post('sanciones', [SancionController::class, 'aplicar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('sanctions.store');
-    Route::patch('sanctions/{sanction}/close', [SanctionController::class, 'close'])
+        ->name('sanciones.aplicar');
+    Route::patch('sanciones/{sancion}/cerrar', [SancionController::class, 'cerrar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
-        ->name('sanctions.close');
+        ->name('sanciones.cerrar');
 
     // Reportes (CU-18) - solo Director
     Route::get('reports', [ReportController::class, 'index'])

@@ -1,9 +1,9 @@
 <x-app-layout>
     @php
-        $sanction = $incident->sanction;
-        $statusVariant = match ($incident->estado) {
-            \App\Models\Incident::STATUS_SANCIONADA => 'danger',
-            \App\Models\Incident::STATUS_SIN_SANCION => 'success',
+        $sancion = $incidencia->sancion;
+        $estadoVariante = match ($incidencia->estado) {
+            \App\Models\Incidencia::ESTADO_SANCIONADA => 'danger',
+            \App\Models\Incidencia::ESTADO_SIN_SANCION => 'success',
             default => 'warning',
         };
     @endphp
@@ -22,14 +22,14 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Detalle de la incidencia"
-                description="{{ $incident->reader?->nombre_completo ?? 'Lector' }} · {{ $incident->ocurrida_en?->format('d/m/Y H:i') }}">
+                description="{{ $incidencia->lector?->nombre_completo ?? 'Lector' }} · {{ $incidencia->ocurrida_en?->format('d/m/Y H:i') }}">
                 <x-slot name="breadcrumb">
-                    <a href="{{ route('incidents.index') }}" class="hover:text-coffee">← Volver a incidencias</a>
+                    <a href="{{ route('incidencias.listar') }}" class="hover:text-coffee">← Volver a incidencias</a>
                 </x-slot>
                 <x-slot name="actions">
-                    <x-etiqueta-estado :variant="$statusVariant" dot>{{ $incident->statusLabel() }}</x-etiqueta-estado>
-                    @if ($incident->isPending() && $sanction === null)
-                        <x-enlace-accion :href="route('incidents.dismiss', $incident)" variant="edit"
+                    <x-etiqueta-estado :variant="$estadoVariante" dot>{{ $incidencia->etiquetaEstado() }}</x-etiqueta-estado>
+                    @if ($incidencia->estaPendiente() && $sancion === null)
+                        <x-enlace-accion :href="route('incidencias.descartar', $incidencia)" variant="edit"
                             method="PATCH" confirm="¿Cerrar esta incidencia sin sanción? La decisión queda registrada.">
                             Cerrar sin sanción
                         </x-enlace-accion>
@@ -43,38 +43,38 @@
                         <dl class="space-y-4 text-sm">
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
-                                <dd class="mt-1 whitespace-pre-line text-ink">{{ $incident->descripcion }}</dd>
+                                <dd class="mt-1 whitespace-pre-line text-ink">{{ $incidencia->descripcion }}</dd>
                             </div>
-                            @if (filled($incident->observaciones))
+                            @if (filled($incidencia->observaciones))
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Observaciones</dt>
-                                    <dd class="mt-1 whitespace-pre-line text-ink">{{ $incident->observaciones }}</dd>
+                                    <dd class="mt-1 whitespace-pre-line text-ink">{{ $incidencia->observaciones }}</dd>
                                 </div>
                             @endif
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Fecha del hecho</dt>
-                                    <dd class="mt-1 text-ink">{{ $incident->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}</dd>
+                                    <dd class="mt-1 text-ink">{{ $incidencia->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
-                                    <dd class="mt-1 text-ink">{{ $incident->registeredBy?->nombre_completo ?? '—' }}</dd>
+                                    <dd class="mt-1 text-ink">{{ $incidencia->registradoPor?->nombre_completo ?? '—' }}</dd>
                                 </div>
                             </div>
                         </dl>
                     </x-panel>
 
                     <x-panel title="Vínculo con la circulación">
-                        @if ($incident->lectura === null && $incident->ejemplar === null)
+                        @if ($incidencia->lectura === null && $incidencia->ejemplar === null)
                             <p class="text-sm text-muted">La incidencia no está vinculada a una lectura ni a un ejemplar.</p>
                         @else
                             <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Lectura</dt>
                                     <dd class="mt-1 text-ink">
-                                        @if ($incident->lectura)
-                                            #{{ $incident->lectura->id }} ·
-                                            {{ $incident->lectura->iniciada_en?->format('d/m/Y H:i') }}
+                                        @if ($incidencia->lectura)
+                                            #{{ $incidencia->lectura->id }} ·
+                                            {{ $incidencia->lectura->iniciada_en?->format('d/m/Y H:i') }}
                                         @else
                                             —
                                         @endif
@@ -83,9 +83,9 @@
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Ejemplar</dt>
                                     <dd class="mt-1 text-ink">
-                                        @if ($incident->ejemplar)
-                                            {{ $incident->ejemplar->libro?->titulo ?? 'Ejemplar' }}
-                                            · {{ $incident->ejemplar->codigo_barras }}
+                                        @if ($incidencia->ejemplar)
+                                            {{ $incidencia->ejemplar->libro?->titulo ?? 'Ejemplar' }}
+                                            · {{ $incidencia->ejemplar->codigo_barras }}
                                         @else
                                             —
                                         @endif
@@ -98,46 +98,46 @@
 
                 <div class="space-y-6">
                     <x-panel title="Lector involucrado">
-                        <p class="text-sm font-semibold text-ink">{{ $incident->reader?->nombre_completo ?? '—' }}</p>
-                        <p class="mt-1 text-sm text-muted">{{ $incident->reader?->cedula ?? '—' }}</p>
-                        @if ($incident->reader)
+                        <p class="text-sm font-semibold text-ink">{{ $incidencia->lector?->nombre_completo ?? '—' }}</p>
+                        <p class="mt-1 text-sm text-muted">{{ $incidencia->lector?->cedula ?? '—' }}</p>
+                        @if ($incidencia->lector)
                             <div class="mt-4">
                                 <x-enlace-accion :href="route('usuarios.listar')">Ver usuarios</x-enlace-accion>
                             </div>
                         @endif
                     </x-panel>
 
-                    @if ($sanction !== null)
+                    @if ($sancion !== null)
                         <x-panel title="Sanción aplicada">
                             <dl class="space-y-3 text-sm">
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Medida</dt>
-                                    <dd class="mt-1 text-ink">{{ $sanction->measureLabel() }}</dd>
+                                    <dd class="mt-1 text-ink">{{ $sancion->etiquetaMedida() }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Estado</dt>
-                                    <dd class="mt-1"><x-etiqueta-estado :variant="$sanction->isActive() ? 'danger' : 'neutral'" dot>{{ $sanction->statusLabel() }}</x-etiqueta-estado></dd>
+                                    <dd class="mt-1"><x-etiqueta-estado :variant="$sancion->estaActiva() ? 'danger' : 'neutral'" dot>{{ $sancion->etiquetaEstado() }}</x-etiqueta-estado></dd>
                                 </div>
                             </dl>
                             <div class="mt-4">
-                                <x-enlace-accion :href="route('sanctions.show', $sanction)">Ver sanción</x-enlace-accion>
+                                <x-enlace-accion :href="route('sanciones.mostrar', $sancion)">Ver sanción</x-enlace-accion>
                             </div>
                         </x-panel>
-                    @elseif ($incident->isPending())
+                    @elseif ($incidencia->estaPendiente())
                         <x-panel title="Registrar sanción" description="La medida aplicada es la que define la regla seleccionada.">
-                            @if (\Illuminate\Support\Facades\Route::has('sanctions.store') && $sanctionRules->isNotEmpty())
-                                <form action="{{ route('sanctions.store') }}" method="POST" class="space-y-4">
+                            @if (\Illuminate\Support\Facades\Route::has('sanciones.aplicar') && $reglasSancion->isNotEmpty())
+                                <form action="{{ route('sanciones.aplicar') }}" method="POST" class="space-y-4">
                                     @csrf
-                                    <input type="hidden" name="incidencia_id" value="{{ $incident->id }}">
+                                    <input type="hidden" name="incidencia_id" value="{{ $incidencia->id }}">
 
                                     <div>
                                         <x-input-label for="regla_sancion_id" value="Regla aplicable" />
                                         <select id="regla_sancion_id" name="regla_sancion_id" required
                                             class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                             <option value="">Seleccione una regla…</option>
-                                            @foreach ($sanctionRules as $rule)
-                                                <option value="{{ $rule->id }}" @selected(old('regla_sancion_id') == $rule->id)>
-                                                    {{ $rule->conducta }} · {{ $rule->severityLabel() }} · {{ $rule->measureLabel() }}
+                                            @foreach ($reglasSancion as $regla)
+                                                <option value="{{ $regla->id }}" @selected(old('regla_sancion_id') == $regla->id)>
+                                                    {{ $regla->conducta }} · {{ $regla->etiquetaGravedad() }} · {{ $regla->etiquetaMedida() }}
                                                 </option>
                                             @endforeach
                                         </select>

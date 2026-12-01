@@ -18,7 +18,7 @@
 <aside
     id="app-sidebar"
     x-data="{
-        abrirCirculacion: {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
+        abrirCirculacion: {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'true' : 'false' }},
         abrirCatalogo: {{ request()->routeIs('catalogo.*', 'libros.*', 'ejemplares.*', 'autores.*', 'categorias-libro.*', 'colecciones-libro.*') ? 'true' : 'false' }},
         abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
     }"
@@ -68,7 +68,7 @@
                     @click="abrirCirculacion = ! abrirCirculacion"
                     :aria-expanded="abrirCirculacion ? 'true' : 'false'"
                     aria-controls="nav-circulacion"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
@@ -101,30 +101,30 @@
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_incidencias_sanciones'))
-                        <a href="{{ route('incidents.index') }}"
-                           @if (request()->routeIs('incidents.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('incidents.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('incidents.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('incidencias.listar') }}"
+                           @if (request()->routeIs('incidencias.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('incidencias.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('incidencias.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
                             <span>Incidencias</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('administrar_reglas_sancion'))
-                        <a href="{{ route('sanction-rules.index') }}"
-                           @if (request()->routeIs('sanction-rules.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('sanction-rules.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('sanction-rules.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('reglas-sancion.listar') }}"
+                           @if (request()->routeIs('reglas-sancion.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('reglas-sancion.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('reglas-sancion.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                             </svg>
                             <span>Reglas de sanción</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_incidencias_sanciones'))
-                        <a href="{{ route('sanctions.index') }}"
-                           @if (request()->routeIs('sanctions.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('sanctions.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('sanctions.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('sanciones.listar') }}"
+                           @if (request()->routeIs('sanciones.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('sanciones.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('sanciones.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                             </svg>
                             <span>Sanciones</span>

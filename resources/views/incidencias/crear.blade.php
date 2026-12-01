@@ -7,7 +7,7 @@
                 title="Registrar incidencia"
                 description="Documente el hecho y el lector involucrado. La sanción, si corresponde, se decide después.">
                 <x-slot name="breadcrumb">
-                    <a href="{{ route('incidents.index') }}" class="hover:text-coffee">← Volver a incidencias</a>
+                    <a href="{{ route('incidencias.listar') }}" class="hover:text-coffee">← Volver a incidencias</a>
                 </x-slot>
             </x-encabezado-pagina>
 
@@ -15,7 +15,7 @@
                 <x-alerta type="error" message="Revise los datos del formulario antes de continuar." />
             @endif
 
-            <form action="{{ route('incidents.store') }}" method="POST" class="space-y-6">
+            <form action="{{ route('incidencias.guardar') }}" method="POST" class="space-y-6">
                 @csrf
 
                 <x-panel title="Datos del hecho" description="El lector y la fecha son obligatorios.">
@@ -25,9 +25,9 @@
                             <select id="lector_id" name="lector_id" required
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Seleccione un lector…</option>
-                                @foreach ($readers as $reader)
-                                    <option value="{{ $reader->id }}" @selected(old('lector_id') == $reader->id)>
-                                        {{ $reader->nombre_completo }} — {{ $reader->cedula }}
+                                @foreach ($lectores as $lector)
+                                    <option value="{{ $lector->id }}" @selected(old('lector_id') == $lector->id)>
+                                        {{ $lector->nombre_completo }} — {{ $lector->cedula }}
                                     </option>
                                 @endforeach
                             </select>
@@ -94,7 +94,7 @@
                 </x-panel>
 
                 <div class="flex flex-wrap items-center justify-end gap-3">
-                    <a href="{{ route('incidents.index') }}"
+                    <a href="{{ route('incidencias.listar') }}"
                        class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
                         Cancelar
                     </a>

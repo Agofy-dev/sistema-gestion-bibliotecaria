@@ -49,12 +49,12 @@
                     @foreach ($status->activeSanctions as $sanction)
                         <li class="rounded-md border border-danger-line bg-danger-soft/40 p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <x-etiqueta-estado variant="danger" dot>{{ $sanction->statusLabel() }}</x-etiqueta-estado>
+                                <x-etiqueta-estado variant="danger" dot>{{ $sanction->etiquetaEstado() }}</x-etiqueta-estado>
                                 <span class="text-xs text-muted">
                                     Aplicada: {{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}
                                 </span>
                             </div>
-                            <p class="mt-2 text-sm font-bold text-ink">{{ $sanction->measureLabel() }}</p>
+                            <p class="mt-2 text-sm font-bold text-ink">{{ $sanction->etiquetaMedida() }}</p>
                             <p class="mt-1 text-sm text-ink">Motivo: {{ $sanction->conducta_instantanea }}</p>
                             <p class="mt-1 text-xs text-muted">
                                 Vigencia:
@@ -167,10 +167,10 @@
                         @foreach ($status->sanctionHistory as $sanction)
                             <tr class="transition hover:bg-paper">
                                 <td class="px-6 py-3">{{ $sanction->conducta_instantanea }}</td>
-                                <td class="px-6 py-3 text-muted">{{ $sanction->measureLabel() }}</td>
+                                <td class="px-6 py-3 text-muted">{{ $sanction->etiquetaMedida() }}</td>
                                 <td class="px-6 py-3">
-                                    <x-etiqueta-estado :variant="$sanction->estado === \App\Models\Sanction::STATUS_LEVANTADA ? 'warning' : 'success'">
-                                        {{ $sanction->statusLabel() }}
+                                    <x-etiqueta-estado :variant="$sanction->estado === \App\Models\Sancion::ESTADO_LEVANTADA ? 'warning' : 'success'">
+                                        {{ $sanction->etiquetaEstado() }}
                                     </x-etiqueta-estado>
                                 </td>
                                 <td class="px-6 py-3 text-muted">{{ $sanction->aplicada_en?->format('d/m/Y') ?? '—' }}</td>

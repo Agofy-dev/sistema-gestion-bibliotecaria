@@ -1,8 +1,8 @@
 <x-app-layout>
     @php
-        $statusValue = $filters['estado'] ?? '';
-        $readerValue = $filters['reader'] ?? '';
-        $hasFilters = $statusValue !== '' || $readerValue !== '';
+        $estadoValor = $filtros['estado'] ?? '';
+        $lectorValor = $filtros['lector'] ?? '';
+        $hayFiltros = $estadoValor !== '' || $lectorValor !== '';
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -21,7 +21,7 @@
                 title="Incidencias"
                 description="Registro de hechos ocurridos en la biblioteca. Una incidencia no genera sanción automáticamente: el Director decide.">
                 <x-slot name="actions">
-                    <a href="{{ route('incidents.create') }}"
+                    <a href="{{ route('incidencias.crear') }}"
                        class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -32,21 +32,21 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form action="{{ route('incidents.index') }}" method="GET" class="space-y-3">
+                <form action="{{ route('incidencias.listar') }}" method="GET" class="space-y-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                            <label for="incidents-reader" class="sr-only">Buscar por lector</label>
-                            <input id="incidents-reader" type="text" name="reader" value="{{ $readerValue }}"
+                            <label for="incidencias-lector" class="sr-only">Buscar por lector</label>
+                            <input id="incidencias-lector" type="text" name="lector" value="{{ $lectorValor }}"
                                    placeholder="Lector (nombre o cédula)"
                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                         </div>
                         <div>
-                            <label for="incidents-status" class="sr-only">Filtrar por estado</label>
-                            <select id="incidents-status" name="estado"
+                            <label for="incidencias-estado" class="sr-only">Filtrar por estado</label>
+                            <select id="incidencias-estado" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las incidencias</option>
-                                @foreach (\App\Models\Incident::statuses() as $value => $label)
-                                    <option value="{{ $value }}" @selected($statusValue === $value)>{{ $label }}</option>
+                                @foreach (\App\Models\Incidencia::estados() as $value => $label)
+                                    <option value="{{ $value }}" @selected($estadoValor === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -57,8 +57,8 @@
                                 class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             Filtrar
                         </button>
-                        @if ($hasFilters)
-                            <a href="{{ route('incidents.index') }}"
+                        @if ($hayFiltros)
+                            <a href="{{ route('incidencias.listar') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
@@ -68,12 +68,12 @@
             </x-panel>
 
             <x-panel :padded="false">
-                @if ($incidents->isEmpty())
+                @if ($incidencias->isEmpty())
                     <x-estado-vacio
                         title="No hay incidencias registradas"
                         description="Registre la primera incidencia cuando el Director detecte un hecho relevante.">
                         <x-slot name="action">
-                            <a href="{{ route('incidents.create') }}"
+                            <a href="{{ route('incidencias.crear') }}"
                                class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                                 Registrar incidencia
                             </a>
@@ -92,30 +92,30 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line bg-parchment">
-                                @foreach ($incidents as $incident)
+                                @foreach ($incidencias as $incidencia)
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $incident->lector?->nombre_completo ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $incident->lector?->cedula ?? '—' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $incidencia->lector?->nombre_completo ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $incidencia->lector?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
-                                            {{ $incident->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}
+                                            {{ $incidencia->ocurrida_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="max-w-md px-6 py-4 text-sm text-ink">
-                                            {{ \Illuminate\Support\Str::limit($incident->descripcion, 90) }}
+                                            {{ \Illuminate\Support\Str::limit($incidencia->descripcion, 90) }}
                                         </td>
                                         <td class="px-6 py-4">
                                             @php
-                                                $variant = match ($incident->estado) {
-                                                    \App\Models\Incident::STATUS_SANCIONADA => 'danger',
-                                                    \App\Models\Incident::STATUS_SIN_SANCION => 'success',
+                                                $variant = match ($incidencia->estado) {
+                                                    \App\Models\Incidencia::ESTADO_SANCIONADA => 'danger',
+                                                    \App\Models\Incidencia::ESTADO_SIN_SANCION => 'success',
                                                     default => 'warning',
                                                 };
                                             @endphp
-                                            <x-etiqueta-estado :variant="$variant" dot>{{ $incident->statusLabel() }}</x-etiqueta-estado>
+                                            <x-etiqueta-estado :variant="$variant" dot>{{ $incidencia->etiquetaEstado() }}</x-etiqueta-estado>
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <x-enlace-accion :href="route('incidents.show', $incident)">Ver</x-enlace-accion>
+                                            <x-enlace-accion :href="route('incidencias.mostrar', $incidencia)">Ver</x-enlace-accion>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -124,7 +124,7 @@
                     </div>
 
                     <div class="border-t border-line bg-parchment px-6 py-4">
-                        {{ $incidents->links() }}
+                        {{ $incidencias->links() }}
                     </div>
                 @endif
             </x-panel>

@@ -7,7 +7,7 @@
                 title="Registrar regla de sanción"
                 description="Cada regla define una conducta, una gravedad y una única medida con sus restricciones.">
                 <x-slot name="breadcrumb">
-                    <a href="{{ route('sanction-rules.index') }}" class="hover:text-coffee">← Volver a reglas</a>
+                    <a href="{{ route('reglas-sancion.listar') }}" class="hover:text-coffee">← Volver a reglas</a>
                 </x-slot>
             </x-encabezado-pagina>
 
@@ -15,8 +15,8 @@
                 <x-alerta type="error" message="Revise los datos del formulario antes de continuar." />
             @endif
 
-            @include('sanction-rules._form', [
-                'action' => route('sanction-rules.store'),
+            @include('reglas-sancion._formulario', [
+                'action' => route('reglas-sancion.guardar'),
                 'method' => 'POST',
                 'submitLabel' => 'Registrar regla',
             ])

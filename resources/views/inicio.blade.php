@@ -79,7 +79,7 @@
 
                 if ($usuario->tienePermiso('gestionar_incidencias_sanciones')) {
                     $modulos[] = [
-                        'url' => route('sanctions.index'),
+                        'url' => route('sanciones.listar'),
                         'titulo' => 'Sanciones',
                         'descripcion' => 'Consulte las incidencias y las sanciones disciplinarias aplicadas por la Dirección.',
                         'accion' => 'Ver sanciones',
