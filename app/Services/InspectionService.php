@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  * `inspect()` crea la inspección original y sella la finalización de la
  * lectura en la misma transacción. `correct()` agrega una inspección que
  * corrige a una original de la misma lectura, una sola vez. El resultado no
- * escribe condición ni disponibilidad en `book_copies`: se derivan.
+ * escribe condición ni disponibilidad en `ejemplares`: se derivan.
  */
 class InspectionService
 {
@@ -176,9 +176,9 @@ class InspectionService
 
     private function assertDirectorForRestricted(Reading $reading, Usuario $inspector): void
     {
-        $copy = $reading->bookCopy;
+        $ejemplar = $reading->ejemplar;
 
-        if ($copy !== null && $copy->es_restringido && ! $inspector->tieneRol('director')) {
+        if ($ejemplar !== null && $ejemplar->es_restringido && ! $inspector->tieneRol('director')) {
             abort(403, 'Solo el Director puede inspeccionar ejemplares restringidos (RN-06).');
         }
     }

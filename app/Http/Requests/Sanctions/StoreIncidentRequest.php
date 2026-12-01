@@ -80,9 +80,9 @@ class StoreIncidentRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             $readingId = $this->input('lectura_id');
-            $bookCopyId = $this->input('ejemplar_id');
+            $ejemplarId = $this->input('ejemplar_id');
 
-            if ($readingId === null || $bookCopyId === null) {
+            if ($readingId === null || $ejemplarId === null) {
                 return;
             }
 
@@ -93,7 +93,7 @@ class StoreIncidentRequest extends FormRequest
                 return;
             }
 
-            if ((int) $reading->ejemplar_id !== (int) $bookCopyId) {
+            if ((int) $reading->ejemplar_id !== (int) $ejemplarId) {
                 $validator->errors()->add(
                     'ejemplar_id',
                     'El ejemplar indicado no forma parte de la lectura seleccionada.'

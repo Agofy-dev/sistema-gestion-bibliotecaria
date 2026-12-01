@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Catalog;
+namespace App\Http\Requests\Catalogo;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreBookCollectionRequest extends FormRequest
+class GuardarColeccionLibroRequest extends FormRequest
 {
     public function authorize(): bool
     {

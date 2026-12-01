@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Reading;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
@@ -24,19 +24,19 @@ class ReadingService
      *
      * @throws ExcepcionReglaNegocio si el lector o el ejemplar no pueden usarse
      */
-    public function register(Usuario $reader, BookCopy $copy, Usuario $registeredBy): Reading
+    public function register(Usuario $reader, Ejemplar $ejemplar, Usuario $registeredBy): Reading
     {
         try {
-            return DB::transaction(function () use ($reader, $copy, $registeredBy): Reading {
+            return DB::transaction(function () use ($reader, $ejemplar, $registeredBy): Reading {
                 /** @var Usuario|null $lockedReader */
                 $lockedReader = Usuario::query()
                     ->whereKey($reader->getKey())
                     ->lockForUpdate()
                     ->first();
 
-                /** @var BookCopy|null $lockedCopy */
-                $lockedCopy = BookCopy::query()
-                    ->whereKey($copy->getKey())
+                /** @var Ejemplar|null $lockedCopy */
+                $lockedCopy = Ejemplar::query()
+                    ->whereKey($ejemplar->getKey())
                     ->lockForUpdate()
                     ->first();
 
@@ -65,21 +65,21 @@ class ReadingService
                     throw new ExcepcionReglaNegocio('ejemplar_id', 'El ejemplar no existe.');
                 }
 
-                if ($lockedCopy->estado_operativo !== BookCopy::STATUS_ACTIVO) {
+                if ($lockedCopy->estado_operativo !== Ejemplar::ESTADO_ACTIVO) {
                     throw new ExcepcionReglaNegocio(
                         'ejemplar_id',
                         'El ejemplar no está operativo para lectura en sala.'
                     );
                 }
 
-                if ($this->hasActiveReadingForReader($lockedReader)) {
+                if ($this->tieneLecturaActivaForReader($lockedReader)) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector ya tiene una lectura en sala activa. Debe finalizarla antes de registrar otra (RN-02).'
                     );
                 }
 
-                if ($this->hasActiveReadingForCopy($lockedCopy)) {
+                if ($this->tieneLecturaActivaForCopy($lockedCopy)) {
                     throw new ExcepcionReglaNegocio(
                         'ejemplar_id',
                         'El ejemplar está siendo usado en otra lectura activa.'
@@ -147,7 +147,7 @@ class ReadingService
         return $reading->refresh();
     }
 
-    private function hasActiveReadingForReader(Usuario $reader): bool
+    private function tieneLecturaActivaForReader(Usuario $reader): bool
     {
         return Reading::query()
             ->where('lector_id', $reader->id)
@@ -155,10 +155,10 @@ class ReadingService
             ->exists();
     }
 
-    private function hasActiveReadingForCopy(BookCopy $copy): bool
+    private function tieneLecturaActivaForCopy(Ejemplar $ejemplar): bool
     {
         return Reading::query()
-            ->where('ejemplar_id', $copy->id)
+            ->where('ejemplar_id', $ejemplar->id)
             ->whereNull('finalizada_en')
             ->exists();
     }

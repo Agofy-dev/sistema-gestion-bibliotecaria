@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Donation;
 use App\Models\Inspection;
 use App\Models\Reading;
@@ -63,9 +63,9 @@ final class GeneradorReportes
      * @var array<string, string>
      */
     private const INVENTORY_STATUSES = [
-        BookCopy::STATUS_ACTIVO => 'Activo',
-        BookCopy::STATUS_PERDIDO => 'Perdido',
-        BookCopy::STATUS_DE_BAJA => 'De baja',
+        Ejemplar::ESTADO_ACTIVO => 'Activo',
+        Ejemplar::ESTADO_PERDIDO => 'Perdido',
+        Ejemplar::ESTADO_DE_BAJA => 'De baja',
     ];
 
     public function __construct(private ?HistoryService $history = null) {}
@@ -147,7 +147,7 @@ final class GeneradorReportes
     private function readings(array $filtros): array
     {
         $query = Reading::query()
-            ->with(['reader', 'bookCopy.book', 'registeredBy'])
+            ->with(['reader', 'ejemplar.libro', 'registeredBy'])
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id');
 
@@ -169,8 +169,8 @@ final class GeneradorReportes
             return [
                 'id' => $reading->id,
                 'lector' => $reading->reader?->nombre_completo ?? '—',
-                'obra' => $reading->bookCopy?->book?->titulo ?? '—',
-                'ejemplar' => $reading->bookCopy !== null ? '#'.$reading->bookCopy->id : '—',
+                'obra' => $reading->ejemplar?->libro?->titulo ?? '—',
+                'ejemplar' => $reading->ejemplar !== null ? '#'.$reading->ejemplar->id : '—',
                 'inicio' => $this->date($reading->iniciada_en),
                 'fin' => $this->date($reading->finalizada_en),
                 'estado' => $reading->isActive() ? 'En sala' : 'Finalizada',
@@ -222,8 +222,8 @@ final class GeneradorReportes
             ->orderByDesc('i.id')
             ->limit(1);
 
-        $query = BookCopy::query()
-            ->with(['book', 'donation'])
+        $query = Ejemplar::query()
+            ->with(['libro', 'donacion'])
             ->addSelect([
                 'lectura_activa_id' => $activeReading,
                 'ultimo_resultado_inspeccion' => $lastInspection,
@@ -242,20 +242,20 @@ final class GeneradorReportes
             $query->where('ejemplares.libro_id', $entidad);
         }
 
-        $filas = $query->get()->map(function (BookCopy $copy): array {
-            $available = $copy->estado_operativo === BookCopy::STATUS_ACTIVO
-                && $copy->lectura_activa_id === null
-                && ($copy->ultimo_resultado_inspeccion === null
-                    || $copy->ultimo_resultado_inspeccion === Inspection::RESULT_BUENAS_CONDICIONES);
+        $filas = $query->get()->map(function (Ejemplar $ejemplar): array {
+            $available = $ejemplar->estado_operativo === Ejemplar::ESTADO_ACTIVO
+                && $ejemplar->lectura_activa_id === null
+                && ($ejemplar->ultimo_resultado_inspeccion === null
+                    || $ejemplar->ultimo_resultado_inspeccion === Inspection::RESULT_BUENAS_CONDICIONES);
 
             return [
-                'id' => $copy->id,
-                'obra' => $copy->book?->titulo ?? '—',
-                'estado' => self::INVENTORY_STATUSES[$copy->estado_operativo] ?? $copy->estado_operativo,
-                'restringido' => $copy->es_restringido ? 'Sí' : 'No',
-                'en_sala' => $copy->lectura_activa_id !== null ? 'Sí' : 'No',
+                'id' => $ejemplar->id,
+                'obra' => $ejemplar->libro?->titulo ?? '—',
+                'estado' => self::INVENTORY_STATUSES[$ejemplar->estado_operativo] ?? $ejemplar->estado_operativo,
+                'restringido' => $ejemplar->es_restringido ? 'Sí' : 'No',
+                'en_sala' => $ejemplar->lectura_activa_id !== null ? 'Sí' : 'No',
                 'disponible' => $available ? 'Sí' : 'No',
-                'donacion' => $copy->donation !== null ? '#'.$copy->donation->id : '—',
+                'donacion' => $ejemplar->donacion !== null ? '#'.$ejemplar->donacion->id : '—',
             ];
         })->all();
 

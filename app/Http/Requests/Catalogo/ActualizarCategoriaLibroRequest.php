@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Catalog;
+namespace App\Http\Requests\Catalogo;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateBookCategoryRequest extends FormRequest
+class ActualizarCategoriaLibroRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -25,7 +25,7 @@ class UpdateBookCategoryRequest extends FormRequest
                 'required',
                 'string',
                 'max:80',
-                Rule::unique('categorias_libro', 'nombre')->ignore($this->route('book_category'))->withoutTrashed(),
+                Rule::unique('categorias_libro', 'nombre')->ignore($this->route('categoria'))->withoutTrashed(),
             ],
             'descripcion' => ['nullable', 'string', 'max:255'],
         ];

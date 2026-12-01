@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\PhysicalInventory;
+namespace App\Http\Requests\Catalogo;
 
-use App\Models\BookCopy;
 use App\Models\Donation;
+use App\Models\Ejemplar;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateBookCopyRequest extends FormRequest
+class ActualizarEjemplarRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -35,13 +35,13 @@ class UpdateBookCopyRequest extends FormRequest
             'estado_operativo' => [
                 'required',
                 'string',
-                Rule::in([BookCopy::STATUS_ACTIVO, BookCopy::STATUS_PERDIDO, BookCopy::STATUS_DE_BAJA]),
+                Rule::in([Ejemplar::ESTADO_ACTIVO, Ejemplar::ESTADO_PERDIDO, Ejemplar::ESTADO_DE_BAJA]),
             ],
             'codigo_barras' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('ejemplares', 'codigo_barras')->ignore($this->route('book_copy'))->withoutTrashed(),
+                Rule::unique('ejemplares', 'codigo_barras')->ignore($this->route('ejemplar'))->withoutTrashed(),
             ],
         ];
     }

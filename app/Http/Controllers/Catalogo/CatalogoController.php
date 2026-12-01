@@ -2,82 +2,82 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Catalog;
+namespace App\Http\Controllers\Catalogo;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Catalog\IndexBookRequest;
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
-use App\Models\BookCopy;
-use App\Services\BookService;
+use App\Http\Requests\Catalogo\ListarLibrosRequest;
+use App\Models\Autor;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
+use App\Models\Libro;
+use App\Services\ServicioLibros;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 /**
  * CU-04/CU-05 · Catálogo y disponibilidad para el Lector (RN-08).
  *
- * Solo lectura: reutiliza `BookService` para la búsqueda y la disponibilidad
+ * Solo lectura: reutiliza `ServicioLibros` para la búsqueda y la disponibilidad
  * derivada. No expone acciones de administración ni datos internos del
  * ejemplar (código de barras, notas privadas).
  */
-final class CatalogController extends Controller
+final class CatalogoController extends Controller
 {
-    public function index(IndexBookRequest $request, BookService $bookService): View
+    public function listar(ListarLibrosRequest $request, ServicioLibros $servicioLibros): View
     {
         $data = $request->validated();
         $search = is_string($data['search'] ?? null) ? trim($data['search']) : '';
-        $canSeeAvailability = $request->user()->tienePermiso('consultar_disponibilidad');
+        $puedeVerDisponibilidad = $request->user()->tienePermiso('consultar_disponibilidad');
 
-        $query = $bookService
-            ->filteredQuery(
+        $query = $servicioLibros
+            ->consultaFiltrada(
                 $search,
-                $this->intOrNull($data['autor_id'] ?? null),
-                $this->intOrNull($data['categoria_libro_id'] ?? null),
-                $this->intOrNull($data['coleccion_libro_id'] ?? null),
+                $this->enteroONulo($data['autor_id'] ?? null),
+                $this->enteroONulo($data['categoria_libro_id'] ?? null),
+                $this->enteroONulo($data['coleccion_libro_id'] ?? null),
             )
-            ->with(['authors', 'categories', 'collections'])
-            ->withCount('copies');
+            ->with(['autores', 'categorias', 'colecciones'])
+            ->withCount('ejemplares');
 
-        if ($canSeeAvailability) {
+        if ($puedeVerDisponibilidad) {
             $query->withCount([
-                'copies as available_copies_count' => fn (Builder $copies): Builder => $copies->available(),
+                'ejemplares as ejemplares_disponibles_count' => fn (Builder $ejemplares): Builder => $ejemplares->disponibles(),
             ]);
         }
 
-        return view('catalog.index', [
-            'books' => $query->orderBy('titulo')->paginate(12)->withQueryString(),
-            'authors' => Author::query()->orderBy('nombre')->get(),
-            'categories' => BookCategory::query()->orderBy('nombre')->get(),
-            'collections' => BookCollection::query()->orderBy('nombre')->get(),
+        return view('catalogo.listar', [
+            'libros' => $query->orderBy('titulo')->paginate(12)->withQueryString(),
+            'autores' => Autor::query()->orderBy('nombre')->get(),
+            'categorias' => CategoriaLibro::query()->orderBy('nombre')->get(),
+            'colecciones' => ColeccionLibro::query()->orderBy('nombre')->get(),
             'search' => $search,
-            'authorId' => $this->intOrNull($data['autor_id'] ?? null),
-            'categoryId' => $this->intOrNull($data['categoria_libro_id'] ?? null),
-            'collectionId' => $this->intOrNull($data['coleccion_libro_id'] ?? null),
-            'canSeeAvailability' => $canSeeAvailability,
+            'autorId' => $this->enteroONulo($data['autor_id'] ?? null),
+            'categoriaId' => $this->enteroONulo($data['categoria_libro_id'] ?? null),
+            'coleccionId' => $this->enteroONulo($data['coleccion_libro_id'] ?? null),
+            'puedeVerDisponibilidad' => $puedeVerDisponibilidad,
         ]);
     }
 
-    public function show(Book $book, BookService $bookService): View
+    public function mostrar(Libro $libro, ServicioLibros $servicioLibros): View
     {
-        $book->load(['authors', 'categories', 'collections'])->loadCount('copies');
+        $libro->load(['autores', 'categorias', 'colecciones'])->loadCount('ejemplares');
 
-        $canSeeAvailability = auth()->user()->tienePermiso('consultar_disponibilidad');
-        $copies = $canSeeAvailability ? $bookService->copiesWithAvailability($book) : collect();
-        $availableCount = $canSeeAvailability
-            ? $copies->filter(fn (BookCopy $copy): bool => $copy->isAvailableFromSnapshot())->count()
+        $puedeVerDisponibilidad = auth()->user()->tienePermiso('consultar_disponibilidad');
+        $ejemplares = $puedeVerDisponibilidad ? $servicioLibros->ejemplaresConDisponibilidad($libro) : collect();
+        $ejemplaresDisponibles = $puedeVerDisponibilidad
+            ? $ejemplares->filter(fn (Ejemplar $ejemplar): bool => $ejemplar->estaDisponibleDesdeInstantanea())->count()
             : null;
 
-        return view('catalog.show', [
-            'book' => $book,
-            'copies' => $copies,
-            'availableCount' => $availableCount,
-            'canSeeAvailability' => $canSeeAvailability,
+        return view('catalogo.mostrar', [
+            'libro' => $libro,
+            'ejemplares' => $ejemplares,
+            'ejemplaresDisponibles' => $ejemplaresDisponibles,
+            'puedeVerDisponibilidad' => $puedeVerDisponibilidad,
         ]);
     }
 
-    private function intOrNull(mixed $value): ?int
+    private function enteroONulo(mixed $value): ?int
     {
         return is_numeric($value) && (int) $value > 0 ? (int) $value : null;
     }

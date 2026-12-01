@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Circulation\FinalizeReadingRequest;
 use App\Http\Requests\Circulation\IndexReadingRequest;
 use App\Http\Requests\Circulation\StoreReadingRequest;
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Reading;
 use App\Models\Usuario;
 use App\Services\ReadingService;
@@ -30,7 +30,7 @@ class ReadingController extends Controller
         $filters = $request->validated();
 
         $readings = Reading::query()
-            ->with(['reader', 'bookCopy.book', 'registeredBy'])
+            ->with(['reader', 'ejemplar.libro', 'registeredBy'])
             ->when(($filters['estado'] ?? null) === 'activa', fn (Builder $query) => $query->active())
             ->when(($filters['estado'] ?? null) === 'finalizada', fn (Builder $query) => $query->finalized())
             ->when(
@@ -41,10 +41,10 @@ class ReadingController extends Controller
                     $query->where(function (Builder $inner) use ($pattern): void {
                         $this->applyReaderSearch($inner, $pattern);
 
-                        $inner->orWhereHas('bookCopy.book', function (Builder $book) use ($pattern): void {
-                            $book->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
-                        })->orWhereHas('bookCopy', function (Builder $copy) use ($pattern): void {
-                            $copy->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern]);
+                        $inner->orWhereHas('ejemplar.libro', function (Builder $libro) use ($pattern): void {
+                            $libro->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
+                        })->orWhereHas('ejemplar', function (Builder $ejemplar) use ($pattern): void {
+                            $ejemplar->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern]);
                         });
                     });
                 }
@@ -59,8 +59,8 @@ class ReadingController extends Controller
             ->when(
                 filled($filters['book'] ?? null),
                 fn (Builder $query) => $query->whereHas(
-                    'bookCopy.book',
-                    fn (Builder $book) => $book->whereRaw(
+                    'ejemplar.libro',
+                    fn (Builder $libro) => $libro->whereRaw(
                         "LOWER(titulo) LIKE ? ESCAPE '\\'",
                         [$this->pattern((string) $filters['book'])]
                     )
@@ -77,7 +77,7 @@ class ReadingController extends Controller
     public function create(Request $request): View
     {
         $readerSearch = trim((string) $request->query('reader_search', ''));
-        $copySearch = trim((string) $request->query('copy_search', ''));
+        $busquedaEjemplar = trim((string) $request->query('copy_search', ''));
 
         $readers = Usuario::query()
             ->where('estado', Usuario::ESTADO_ACTIVA)
@@ -89,15 +89,15 @@ class ReadingController extends Controller
             ->limit(50)
             ->get();
 
-        $copies = BookCopy::query()
-            ->available()
-            ->with('book')
-            ->when($copySearch !== '', function (Builder $query) use ($copySearch): void {
-                $pattern = $this->pattern($copySearch);
+        $ejemplares = Ejemplar::query()
+            ->disponibles()
+            ->with('libro')
+            ->when($busquedaEjemplar !== '', function (Builder $query) use ($busquedaEjemplar): void {
+                $pattern = $this->pattern($busquedaEjemplar);
 
                 $query->where(function (Builder $inner) use ($pattern): void {
-                    $inner->whereHas('book', function (Builder $book) use ($pattern): void {
-                        $book->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
+                    $inner->whereHas('libro', function (Builder $libro) use ($pattern): void {
+                        $libro->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern])
                             ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$pattern]);
                     })->orWhereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern]);
                 });
@@ -117,7 +117,7 @@ class ReadingController extends Controller
             ->pluck('incidencias.lector_id')
             ->all();
 
-        return view('readings.create', compact('readers', 'copies', 'readerSearch', 'copySearch', 'restrictedReaderIds'));
+        return view('readings.create', compact('readers', 'ejemplares', 'readerSearch', 'busquedaEjemplar', 'restrictedReaderIds'));
     }
 
     public function store(StoreReadingRequest $request): RedirectResponse
@@ -126,13 +126,13 @@ class ReadingController extends Controller
 
         /** @var Usuario $reader */
         $reader = Usuario::findOrFail($data['lector_id']);
-        /** @var BookCopy $copy */
-        $copy = BookCopy::findOrFail($data['ejemplar_id']);
+        /** @var Ejemplar $ejemplar */
+        $ejemplar = Ejemplar::findOrFail($data['ejemplar_id']);
         /** @var Usuario $actor */
         $actor = $request->user();
 
         try {
-            $reading = $this->readings->register($reader, $copy, $actor);
+            $reading = $this->readings->register($reader, $ejemplar, $actor);
         } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
                 $exception->campo => $exception->getMessage(),
@@ -149,7 +149,7 @@ class ReadingController extends Controller
         $reading->load([
             'reader',
             'registeredBy',
-            'bookCopy.book',
+            'ejemplar.libro',
             'inspections' => fn ($query) => $query->with('inspectedBy')->orderByDesc('inspeccionada_en')->orderByDesc('id'),
         ]);
 

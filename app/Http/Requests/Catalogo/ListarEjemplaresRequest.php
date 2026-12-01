@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\PhysicalInventory;
+namespace App\Http\Requests\Catalogo;
 
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexBookCopyRequest extends FormRequest
+class ListarEjemplaresRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -26,7 +26,7 @@ class IndexBookCopyRequest extends FormRequest
             'estado_operativo' => [
                 'nullable',
                 'string',
-                Rule::in([BookCopy::STATUS_ACTIVO, BookCopy::STATUS_PERDIDO, BookCopy::STATUS_DE_BAJA]),
+                Rule::in([Ejemplar::ESTADO_ACTIVO, Ejemplar::ESTADO_PERDIDO, Ejemplar::ESTADO_DE_BAJA]),
             ],
             'es_restringido' => ['nullable', 'boolean'],
         ];

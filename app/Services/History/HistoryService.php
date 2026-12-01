@@ -148,11 +148,11 @@ final class HistoryService
      */
     private const SUBJECT_LABELS = [
         'Usuario' => 'Usuario',
-        'Book' => 'Obra',
-        'BookCopy' => 'Ejemplar',
-        'Author' => 'Autor',
-        'BookCategory' => 'Categoría',
-        'BookCollection' => 'Colección',
+        'Libro' => 'Obra',
+        'Ejemplar' => 'Ejemplar',
+        'Autor' => 'Autor',
+        'CategoriaLibro' => 'Categoría',
+        'ColeccionLibro' => 'Colección',
         'Donor' => 'Donante',
         'Donation' => 'Donación',
         'Reading' => 'Lectura',
@@ -285,7 +285,7 @@ final class HistoryService
     {
         $query = Reading::query()
             ->finalized()
-            ->with(['reader', 'bookCopy.book', 'registeredBy'])
+            ->with(['reader', 'ejemplar.libro', 'registeredBy'])
             ->orderByDesc('finalizada_en')
             ->orderByDesc('id');
 
@@ -309,7 +309,7 @@ final class HistoryService
     private function inspectionsQuery(array $filtros): Builder
     {
         $query = Inspection::query()
-            ->with(['reading.reader', 'reading.bookCopy.book', 'inspectedBy', 'corrects'])
+            ->with(['reading.reader', 'reading.ejemplar.libro', 'inspectedBy', 'corrects'])
             ->orderByDesc('inspeccionada_en')
             ->orderByDesc('id');
 
@@ -442,13 +442,13 @@ final class HistoryService
 
     private function mapReading(Reading $reading): HistoryEntry
     {
-        $book = $reading->bookCopy?->book?->titulo ?? 'Obra no disponible';
+        $libro = $reading->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
         return new HistoryEntry(
             fecha: $this->date($reading->finalizada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_READINGS],
             titulo: 'Lectura #'.$reading->id.' finalizada',
-            detalle: ($reading->reader?->nombre_completo ?? 'Lector no disponible').' · '.$book.' · Ejemplar #'.($reading->bookCopy?->id ?? '—'),
+            detalle: ($reading->reader?->nombre_completo ?? 'Lector no disponible').' · '.$libro.' · Ejemplar #'.($reading->ejemplar?->id ?? '—'),
             actor: $reading->registeredBy?->nombre_completo ?? '—',
             url: route('readings.show', $reading),
             badgeVariant: 'success',
@@ -459,13 +459,13 @@ final class HistoryService
     private function mapInspection(Inspection $inspection): HistoryEntry
     {
         $reading = $inspection->reading;
-        $book = $reading?->bookCopy?->book?->titulo ?? 'Obra no disponible';
+        $libro = $reading?->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
         return new HistoryEntry(
             fecha: $this->date($inspection->inspeccionada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INSPECTIONS],
             titulo: ($inspection->isCorrection() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
-            detalle: $inspection->resultLabel().' · '.($reading?->reader?->nombre_completo ?? 'Lector no disponible').' · '.$book,
+            detalle: $inspection->resultLabel().' · '.($reading?->reader?->nombre_completo ?? 'Lector no disponible').' · '.$libro,
             actor: $inspection->inspectedBy?->nombre_completo ?? '—',
             url: $reading !== null ? route('readings.show', $reading) : null,
             badgeVariant: $inspection->resultado === Inspection::RESULT_CON_DANOS ? 'warning' : 'success',
@@ -538,7 +538,7 @@ final class HistoryService
 
         $description = match ($type) {
             'Usuario' => $subject?->nombre_completo,
-            'Book' => $subject?->titulo,
+            'Libro' => $subject?->titulo,
             'Donation' => $subject?->descripcion,
             'Incident' => $subject?->descripcion,
             'Sanction' => $subject?->conducta_instantanea,

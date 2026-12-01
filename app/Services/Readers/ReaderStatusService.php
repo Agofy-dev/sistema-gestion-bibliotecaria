@@ -44,14 +44,14 @@ final class ReaderStatusService
 
         $activeReading = Reading::query()
             ->active()
-            ->with(['bookCopy.book', 'registeredBy'])
+            ->with(['ejemplar.libro', 'registeredBy'])
             ->where('lector_id', $user->getKey())
             ->orderByDesc('iniciada_en')
             ->first();
 
         $recentReadings = Reading::query()
             ->finalized()
-            ->with(['bookCopy.book'])
+            ->with(['ejemplar.libro'])
             ->where('lector_id', $user->getKey())
             ->orderByDesc('finalizada_en')
             ->orderByDesc('id')

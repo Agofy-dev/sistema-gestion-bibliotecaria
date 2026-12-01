@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Sanctions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sanctions\IndexIncidentRequest;
 use App\Http\Requests\Sanctions\StoreIncidentRequest;
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -31,7 +31,7 @@ class IncidentController extends Controller
         $filters = $request->filters();
 
         $incidents = Incident::query()
-            ->with(['reader', 'registeredBy', 'bookCopy.book', 'sanction'])
+            ->with(['reader', 'registeredBy', 'ejemplar.libro', 'sanction'])
             ->when($filters['estado'] !== '', fn (Builder $query) => $query->where('estado', $filters['estado']))
             ->when(
                 $filters['reader'] !== '',
@@ -68,19 +68,19 @@ class IncidentController extends Controller
             ->get();
 
         $readings = Reading::query()
-            ->with(['reader', 'bookCopy.book'])
+            ->with(['reader', 'ejemplar.libro'])
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id')
             ->limit(200)
             ->get();
 
-        $copies = BookCopy::query()
-            ->with('book')
+        $ejemplares = Ejemplar::query()
+            ->with('libro')
             ->orderBy('id')
             ->limit(200)
             ->get();
 
-        return view('incidents.create', compact('readers', 'readings', 'copies'));
+        return view('incidents.create', compact('readers', 'readings', 'ejemplares'));
     }
 
     public function store(StoreIncidentRequest $request): RedirectResponse
@@ -126,8 +126,8 @@ class IncidentController extends Controller
         $incident->load([
             'reader',
             'registeredBy',
-            'reading.bookCopy.book',
-            'bookCopy.book',
+            'reading.ejemplar.libro',
+            'ejemplar.libro',
             'sanction.rule',
             'sanction.decidedBy',
             'sanction.permissions',

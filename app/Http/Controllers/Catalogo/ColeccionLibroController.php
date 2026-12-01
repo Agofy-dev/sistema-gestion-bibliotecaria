@@ -2,84 +2,84 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Catalog;
+namespace App\Http\Controllers\Catalogo;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Catalog\StoreBookCollectionRequest;
-use App\Http\Requests\Catalog\UpdateBookCollectionRequest;
-use App\Models\BookCollection;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\Catalog\IndexBookCollectionRequest;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Cache;
+use App\Http\Requests\Catalogo\ActualizarColeccionLibroRequest;
+use App\Http\Requests\Catalogo\GuardarColeccionLibroRequest;
+use App\Http\Requests\Catalogo\ListarColeccionesLibroRequest;
+use App\Models\ColeccionLibro;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
-class BookCollectionController extends Controller
+class ColeccionLibroController extends Controller
 {
-    // Read: getAll() -> Lista paginada de colecciones con búsqueda opcional (?search=...)
-    public function index(IndexBookCollectionRequest $request): View
+    // Lectura: listar() -> Lista paginada de colecciones con búsqueda opcional (?search=...)
+    public function listar(ListarColeccionesLibroRequest $request): View
     {
         $search = trim((string) $request->validated('search') ?? '');
 
-        $collections = $this->filteredQuery($search)
-            ->withCount('books')
+        $colecciones = $this->consultaFiltrada($search)
+            ->withCount('libros')
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('book-collections.index', compact('collections', 'search'));
+        return view('colecciones-libro.listar', compact('colecciones', 'search'));
     }
 
     // Formulario de creación
-    public function create(): View
+    public function crear(): View
     {
-        return view('book-collections.create');
+        return view('colecciones-libro.crear');
     }
 
-    // Create: create($datos) -> Guardar nueva colección
-    public function store(StoreBookCollectionRequest $request): RedirectResponse
+    // Creación: guardar($datos) -> Guardar nueva colección
+    public function guardar(GuardarColeccionLibroRequest $request): RedirectResponse
     {
-        BookCollection::create($request->validated());
+        ColeccionLibro::create($request->validated());
 
         Cache::forget('catalogo.colecciones');
 
-        return redirect()->route('book-collections.index')->with('success', 'Colección creada exitosamente.');
+        return redirect()->route('colecciones-libro.listar')->with('success', 'Colección creada exitosamente.');
     }
 
-    // Read: getById($id) -> Detalle de la colección con sus libros asociados
-    public function show(BookCollection $book_collection): View
+    // Lectura: obtenerPorId($id) -> Detalle de la colección con sus libros asociados
+    public function mostrar(ColeccionLibro $coleccion): View
     {
-        $book_collection->loadCount('books');
+        $coleccion->loadCount('libros');
 
-        $books = $book_collection->books()->orderBy('id', 'desc')->paginate(10);
+        $libros = $coleccion->libros()->orderBy('id', 'desc')->paginate(10);
 
-        return view('book-collections.show', ['collection' => $book_collection, 'books' => $books]);
+        return view('colecciones-libro.mostrar', compact('coleccion', 'libros'));
     }
 
     // Formulario de edición: getById($id)
-    public function edit(BookCollection $book_collection): View
+    public function editar(ColeccionLibro $coleccion): View
     {
-        return view('book-collections.edit', ['collection' => $book_collection]);
+        return view('colecciones-libro.editar', compact('coleccion'));
     }
 
-    // Update: update($id, $datos) -> Actualizar colección
-    public function update(UpdateBookCollectionRequest $request, BookCollection $book_collection): RedirectResponse
+    // Actualización: actualizar($id, $datos) -> Actualizar colección
+    public function actualizar(ActualizarColeccionLibroRequest $request, ColeccionLibro $coleccion): RedirectResponse
     {
-        $book_collection->update($request->validated());
+        $coleccion->update($request->validated());
 
         Cache::forget('catalogo.colecciones');
 
-        return redirect()->route('book-collections.index')->with('success', 'Colección actualizada correctamente.');
+        return redirect()->route('colecciones-libro.listar')->with('success', 'Colección actualizada correctamente.');
     }
 
-    // Delete: delete($id) -> Eliminar colección (soft delete)
-    public function destroy(BookCollection $book_collection): RedirectResponse
+    // Eliminación: eliminar($id) -> Eliminar colección (soft delete)
+    public function eliminar(ColeccionLibro $coleccion): RedirectResponse
     {
-        $book_collection->delete();
+        $coleccion->delete();
 
         Cache::forget('catalogo.colecciones');
 
-        return redirect()->route('book-collections.index')->with('success', 'Colección eliminada correctamente.');
+        return redirect()->route('colecciones-libro.listar')->with('success', 'Colección eliminada correctamente.');
     }
 
     /**
@@ -89,11 +89,11 @@ class BookCollectionController extends Controller
      * insensible a mayúsculas idéntico en PostgreSQL y SQLite
      * (LIKE es sensible a mayúsculas en PostgreSQL).
      *
-     * @return \Illuminate\Database\Eloquent\Builder<BookCollection>
+     * @return Builder<ColeccionLibro>
      */
-    protected function filteredQuery(string $search): \Illuminate\Database\Eloquent\Builder
+    protected function consultaFiltrada(string $search): Builder
     {
-        $query = BookCollection::query();
+        $query = ColeccionLibro::query();
 
         if ($search === '') {
             return $query;

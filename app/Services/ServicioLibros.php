@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Models\Ejemplar;
 use App\Models\Inspection;
+use App\Models\Libro;
 use App\Models\Reading;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,15 +14,15 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-class BookService
+class ServicioLibros
 {
-    public function filteredQuery(
+    public function consultaFiltrada(
         string $search,
-        ?int $authorId = null,
-        ?int $categoryId = null,
-        ?int $collectionId = null
+        ?int $autorId = null,
+        ?int $categoriaId = null,
+        ?int $coleccionId = null
     ): Builder {
-        $query = Book::query();
+        $query = Libro::query();
 
         if ($search !== '') {
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
@@ -33,74 +33,74 @@ class BookService
             });
         }
 
-        if ($authorId !== null) {
-            $query->whereHas('authors', fn (Builder $authors) => $authors->whereKey($authorId));
+        if ($autorId !== null) {
+            $query->whereHas('autores', fn (Builder $autores) => $autores->whereKey($autorId));
         }
 
-        if ($categoryId !== null) {
-            $query->whereHas('categories', fn (Builder $categories) => $categories->whereKey($categoryId));
+        if ($categoriaId !== null) {
+            $query->whereHas('categorias', fn (Builder $categorias) => $categorias->whereKey($categoriaId));
         }
 
-        if ($collectionId !== null) {
-            $query->whereHas('collections', fn (Builder $collections) => $collections->whereKey($collectionId));
+        if ($coleccionId !== null) {
+            $query->whereHas('colecciones', fn (Builder $colecciones) => $colecciones->whereKey($coleccionId));
         }
 
         return $query;
     }
 
-    public function filteredCopies(string $search, ?string $operationalStatus = null, ?bool $restricted = null): Builder
+    public function consultaEjemplares(string $search, ?string $estadoOperativo = null, ?bool $restringido = null): Builder
     {
-        $query = BookCopy::query();
+        $query = Ejemplar::query();
 
         if ($search !== '') {
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
             $query->where(function (Builder $inner) use ($pattern): void {
                 $inner->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern])
-                    ->orWhereHas('book', function (Builder $bookQuery) use ($pattern): void {
-                        $bookQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
+                    ->orWhereHas('libro', function (Builder $libroQuery) use ($pattern): void {
+                        $libroQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
                     });
             });
         }
 
-        if ($operationalStatus !== null && $operationalStatus !== '') {
-            $query->where('estado_operativo', $operationalStatus);
+        if ($estadoOperativo !== null && $estadoOperativo !== '') {
+            $query->where('estado_operativo', $estadoOperativo);
         }
 
-        if ($restricted !== null) {
-            $query->where('es_restringido', $restricted);
+        if ($restringido !== null) {
+            $query->where('es_restringido', $restringido);
         }
 
         return $query;
     }
 
     /**
-     * @param array<string, mixed> $validated
+     * @param  array<string, mixed>  $validated
      */
-    public function createBook(array $validated): Book
+    public function crearLibro(array $validated): Libro
     {
         return DB::transaction(function () use ($validated): mixed {
-            $book = Book::create(Arr::except($validated, ['authors', 'categories', 'collections']));
-            $book->authors()->sync($validated['authors'] ?? []);
-            $book->categories()->sync($validated['categories'] ?? []);
-            $book->collections()->sync($validated['collections'] ?? []);
+            $libro = Libro::create(Arr::except($validated, ['autores', 'categorias', 'colecciones']));
+            $libro->autores()->sync($validated['autores'] ?? []);
+            $libro->categorias()->sync($validated['categorias'] ?? []);
+            $libro->colecciones()->sync($validated['colecciones'] ?? []);
 
-            return $book;
+            return $libro;
         });
     }
 
     /**
-     * @param array<string, mixed> $validated
+     * @param  array<string, mixed>  $validated
      */
-    public function updateBook(Book $book, array $validated): Book
+    public function actualizarLibro(Libro $libro, array $validated): Libro
     {
-        return DB::transaction(function () use ($book, $validated): mixed {
-            $book->update(Arr::except($validated, ['authors', 'categories', 'collections']));
-            $book->authors()->sync($validated['authors'] ?? []);
-            $book->categories()->sync($validated['categories'] ?? []);
-            $book->collections()->sync($validated['collections'] ?? []);
+        return DB::transaction(function () use ($libro, $validated): mixed {
+            $libro->update(Arr::except($validated, ['autores', 'categorias', 'colecciones']));
+            $libro->autores()->sync($validated['autores'] ?? []);
+            $libro->categorias()->sync($validated['categorias'] ?? []);
+            $libro->colecciones()->sync($validated['colecciones'] ?? []);
 
-            return $book->refresh();
+            return $libro->refresh();
         });
     }
 
@@ -110,9 +110,9 @@ class BookService
      * Evita el N+1 del catálogo del Lector: la lectura activa y el resultado de
      * la última inspección válida viajan como subconsultas correlacionadas.
      *
-     * @return Collection<int, BookCopy>
+     * @return Collection<int, Ejemplar>
      */
-    public function copiesWithAvailability(Book $book): Collection
+    public function ejemplaresConDisponibilidad(Libro $libro): Collection
     {
         $activeReading = Reading::query()
             ->select('id')
@@ -134,8 +134,8 @@ class BookService
             ->orderByDesc('i.id')
             ->limit(1);
 
-        return BookCopy::query()
-            ->where('libro_id', $book->getKey())
+        return Ejemplar::query()
+            ->where('libro_id', $libro->getKey())
             ->addSelect([
                 'lectura_activa_id' => $activeReading,
                 'ultimo_resultado_inspeccion' => $lastInspection,
@@ -144,9 +144,9 @@ class BookService
             ->get();
     }
 
-    public function assertCopyAvailable(BookCopy $copy): void
+    public function asegurarEjemplarDisponible(Ejemplar $ejemplar): void
     {
-        if ($copy->hasActiveReading()) {
+        if ($ejemplar->tieneLecturaActiva()) {
             abort(422, 'No se puede modificar un ejemplar con una lectura en sala activa.');
         }
     }

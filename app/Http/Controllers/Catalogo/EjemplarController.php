@@ -2,105 +2,99 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\PhysicalInventory;
+namespace App\Http\Controllers\Catalogo;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PhysicalInventory\IndexBookCopyRequest;
-use App\Http\Requests\PhysicalInventory\StoreBookCopyRequest;
-use App\Http\Requests\PhysicalInventory\UpdateBookCopyRequest;
-use App\Models\Book;
-use App\Models\BookCopy;
+use App\Http\Requests\Catalogo\ActualizarEjemplarRequest;
+use App\Http\Requests\Catalogo\GuardarEjemplarRequest;
+use App\Http\Requests\Catalogo\ListarEjemplaresRequest;
 use App\Models\Donation;
-use App\Services\BookService;
+use App\Models\Ejemplar;
+use App\Models\Libro;
+use App\Services\ServicioLibros;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-class BookCopyController extends Controller
+class EjemplarController extends Controller
 {
-    public function __construct(private BookService $books)
-    {
-    }
+    public function __construct(private ServicioLibros $libros) {}
 
-    public function index(IndexBookCopyRequest $request): View
+    public function listar(ListarEjemplaresRequest $request): View
     {
         $filters = $request->validated();
 
         $search = trim((string) ($filters['search'] ?? ''));
-        $operationalStatus = $filters['estado_operativo'] ?? null;
-        $restricted = isset($filters['es_restringido']) ? $request->boolean('es_restringido') : null;
+        $estadoOperativo = $filters['estado_operativo'] ?? null;
+        $restringido = isset($filters['es_restringido']) ? $request->boolean('es_restringido') : null;
 
-        $copies = $this->books->filteredCopies($search, $operationalStatus, $restricted)
-            ->with(['book'])
+        $ejemplares = $this->libros->consultaEjemplares($search, $estadoOperativo, $restringido)
+            ->with(['libro'])
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('book-copies.index', compact('copies', 'search', 'operationalStatus', 'restricted'));
+        return view('ejemplares.listar', compact('ejemplares', 'search', 'estadoOperativo', 'restringido'));
     }
 
-    public function create(): View
+    public function crear(): View
     {
-        $books = Book::orderBy('titulo')->get();
-        $donations = Donation::query()
+        $libros = Libro::orderBy('titulo')->get();
+        $donaciones = Donation::query()
             ->acceptedBibliographic()
             ->with('donor')
             ->orderByDesc('recibida_en')
             ->get();
 
-        return view('book-copies.create', compact('books', 'donations'));
+        return view('ejemplares.crear', compact('libros', 'donaciones'));
     }
 
-    public function store(StoreBookCopyRequest $request): RedirectResponse
+    public function guardar(GuardarEjemplarRequest $request): RedirectResponse
     {
         $data = $request->validated();
         $data['es_restringido'] = $request->boolean('es_restringido');
 
-        BookCopy::create($data);
+        Ejemplar::create($data);
 
-        return redirect()->route('book-copies.index')->with('success', 'Ejemplar creado exitosamente.');
+        return redirect()->route('ejemplares.listar')->with('success', 'Ejemplar creado exitosamente.');
     }
 
-    public function show(BookCopy $book_copy): View
+    public function mostrar(Ejemplar $ejemplar): View
     {
-        $book_copy->load(['book', 'donation.donor']);
+        $ejemplar->load(['libro', 'donacion.donor']);
 
-        return view('book-copies.show', ['copy' => $book_copy]);
+        return view('ejemplares.mostrar', compact('ejemplar'));
     }
 
-    public function edit(BookCopy $book_copy): View
+    public function editar(Ejemplar $ejemplar): View
     {
-        $books = Book::orderBy('titulo')->get();
-        $donations = Donation::query()
+        $libros = Libro::orderBy('titulo')->get();
+        $donaciones = Donation::query()
             ->acceptedBibliographic()
             ->with('donor')
             ->orderByDesc('recibida_en')
             ->get();
 
-        return view('book-copies.edit', [
-            'copy' => $book_copy,
-            'books' => $books,
-            'donations' => $donations,
-        ]);
+        return view('ejemplares.editar', compact('ejemplar', 'libros', 'donaciones'));
     }
 
-    public function update(UpdateBookCopyRequest $request, BookCopy $book_copy): RedirectResponse
+    public function actualizar(ActualizarEjemplarRequest $request, Ejemplar $ejemplar): RedirectResponse
     {
-        $this->books->assertCopyAvailable($book_copy);
+        $this->libros->asegurarEjemplarDisponible($ejemplar);
 
         $data = $request->validated();
         $data['es_restringido'] = $request->boolean('es_restringido');
 
-        $book_copy->update($data);
+        $ejemplar->update($data);
 
-        return redirect()->route('book-copies.index')->with('success', 'Ejemplar actualizado correctamente.');
+        return redirect()->route('ejemplares.listar')->with('success', 'Ejemplar actualizado correctamente.');
     }
 
-    public function destroy(BookCopy $book_copy): RedirectResponse
+    public function eliminar(Ejemplar $ejemplar): RedirectResponse
     {
-        $this->books->assertCopyAvailable($book_copy);
+        $this->libros->asegurarEjemplarDisponible($ejemplar);
 
-        $book_copy->delete();
+        $ejemplar->delete();
 
-        return redirect()->route('book-copies.index')->with('success', 'Ejemplar eliminado correctamente.');
+        return redirect()->route('ejemplares.listar')->with('success', 'Ejemplar eliminado correctamente.');
     }
 }

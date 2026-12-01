@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Catalog;
+namespace App\Http\Requests\Catalogo;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class IndexAuthorRequest extends FormRequest
+class ListarAutoresRequest extends FormRequest
 {
     public function authorize(): bool
     {

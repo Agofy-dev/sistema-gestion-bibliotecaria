@@ -2,79 +2,79 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Catalog;
+namespace App\Http\Controllers\Catalogo;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Catalog\StoreBookCategoryRequest;
-use App\Http\Requests\Catalog\UpdateBookCategoryRequest;
-use App\Models\BookCategory;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\Catalog\IndexBookCategoryRequest;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Cache;
+use App\Http\Requests\Catalogo\ActualizarCategoriaLibroRequest;
+use App\Http\Requests\Catalogo\GuardarCategoriaLibroRequest;
+use App\Http\Requests\Catalogo\ListarCategoriasLibroRequest;
+use App\Models\CategoriaLibro;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
-class BookCategoryController extends Controller
+class CategoriaLibroController extends Controller
 {
-    // Read: getAll() -> Lista paginada de categorías con búsqueda opcional (?search=...)
-    public function index(IndexBookCategoryRequest $request): View
+    // Lectura: listar() -> Lista paginada de categorías con búsqueda opcional (?search=...)
+    public function listar(ListarCategoriasLibroRequest $request): View
     {
         $search = trim((string) $request->validated('search') ?? '');
 
-        $categories = $this->filteredQuery($search)
+        $categorias = $this->consultaFiltrada($search)
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('book-categories.index', compact('categories', 'search'));
+        return view('categorias-libro.listar', compact('categorias', 'search'));
     }
 
     // Formulario de creación
-    public function create(): View
+    public function crear(): View
     {
-        return view('book-categories.create');
+        return view('categorias-libro.crear');
     }
 
-    // Create: create($datos) -> Guardar nueva categoría
-    public function store(StoreBookCategoryRequest $request): RedirectResponse
+    // Creación: guardar($datos) -> Guardar nueva categoría
+    public function guardar(GuardarCategoriaLibroRequest $request): RedirectResponse
     {
-        BookCategory::create($request->validated());
+        CategoriaLibro::create($request->validated());
 
         Cache::forget('catalogo.categorias');
 
-        return redirect()->route('book-categories.index')->with('success', 'Categoría creada exitosamente.');
+        return redirect()->route('categorias-libro.listar')->with('success', 'Categoría creada exitosamente.');
     }
 
-    // Read: getById($id) -> Detalle de la categoría
-    public function show(BookCategory $book_category): View
+    // Lectura: obtenerPorId($id) -> Detalle de la categoría
+    public function mostrar(CategoriaLibro $categoria): View
     {
-        return view('book-categories.show', ['category' => $book_category]);
+        return view('categorias-libro.mostrar', compact('categoria'));
     }
 
     // Formulario de edición: getById($id)
-    public function edit(BookCategory $book_category): View
+    public function editar(CategoriaLibro $categoria): View
     {
-        return view('book-categories.edit', ['category' => $book_category]);
+        return view('categorias-libro.editar', compact('categoria'));
     }
 
-    // Update: update($id, $datos) -> Actualizar categoría
-    public function update(UpdateBookCategoryRequest $request, BookCategory $book_category): RedirectResponse
+    // Actualización: actualizar($id, $datos) -> Actualizar categoría
+    public function actualizar(ActualizarCategoriaLibroRequest $request, CategoriaLibro $categoria): RedirectResponse
     {
-        $book_category->update($request->validated());
+        $categoria->update($request->validated());
 
         Cache::forget('catalogo.categorias');
 
-        return redirect()->route('book-categories.index')->with('success', 'Categoría actualizada correctamente.');
+        return redirect()->route('categorias-libro.listar')->with('success', 'Categoría actualizada correctamente.');
     }
 
-    // Delete: delete($id) -> Eliminar categoría (soft delete)
-    public function destroy(BookCategory $book_category): RedirectResponse
+    // Eliminación: eliminar($id) -> Eliminar categoría (soft delete)
+    public function eliminar(CategoriaLibro $categoria): RedirectResponse
     {
-        $book_category->delete();
+        $categoria->delete();
 
         Cache::forget('catalogo.categorias');
 
-        return redirect()->route('book-categories.index')->with('success', 'Categoría eliminada correctamente.');
+        return redirect()->route('categorias-libro.listar')->with('success', 'Categoría eliminada correctamente.');
     }
 
     /**
@@ -84,11 +84,11 @@ class BookCategoryController extends Controller
      * insensible a mayúsculas idéntico en PostgreSQL y SQLite
      * (LIKE es sensible a mayúsculas en PostgreSQL).
      *
-     * @return \Illuminate\Database\Eloquent\Builder<BookCategory>
+     * @return Builder<CategoriaLibro>
      */
-    protected function filteredQuery(string $search): \Illuminate\Database\Eloquent\Builder
+    protected function consultaFiltrada(string $search): Builder
     {
-        $query = BookCategory::query();
+        $query = CategoriaLibro::query();
 
         if ($search === '') {
             return $query;

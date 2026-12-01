@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Catalog;
+namespace App\Http\Requests\Catalogo;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateAuthorRequest extends FormRequest
+class ActualizarAutorRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -25,7 +25,7 @@ class UpdateAuthorRequest extends FormRequest
                 'required',
                 'string',
                 'max:150',
-                Rule::unique('autores', 'nombre')->ignore($this->route('author'))->withoutTrashed(),
+                Rule::unique('autores', 'nombre')->ignore($this->route('autor'))->withoutTrashed(),
             ],
         ];
     }

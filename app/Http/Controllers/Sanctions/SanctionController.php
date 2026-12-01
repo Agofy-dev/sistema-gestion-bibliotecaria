@@ -66,7 +66,7 @@ class SanctionController extends Controller
         $sanction->load([
             'incident.reader',
             'incident.registeredBy',
-            'incident.bookCopy.book',
+            'incident.ejemplar.libro',
             'rule',
             'decidedBy',
             'closedBy',

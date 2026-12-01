@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Catalog;
+namespace App\Http\Requests\Catalogo;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreBookRequest extends FormRequest
+class GuardarLibroRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -32,12 +32,12 @@ class StoreBookRequest extends FormRequest
             'observaciones' => ['nullable', 'string'],
             'codigo_dewey_cutter' => ['nullable', 'string', 'max:40'],
             'imagen_portada' => ['nullable', 'string', 'max:255'],
-            'authors' => ['nullable', 'array'],
-            'authors.*' => ['integer', Rule::exists('autores', 'id')->whereNull('deleted_at')],
-            'categories' => ['nullable', 'array'],
-            'categories.*' => ['integer', Rule::exists('categorias_libro', 'id')->whereNull('deleted_at')],
-            'collections' => ['nullable', 'array'],
-            'collections.*' => ['integer', Rule::exists('colecciones_libro', 'id')->whereNull('deleted_at')],
+            'autores' => ['nullable', 'array'],
+            'autores.*' => ['integer', Rule::exists('autores', 'id')->whereNull('deleted_at')],
+            'categorias' => ['nullable', 'array'],
+            'categorias.*' => ['integer', Rule::exists('categorias_libro', 'id')->whereNull('deleted_at')],
+            'colecciones' => ['nullable', 'array'],
+            'colecciones.*' => ['integer', Rule::exists('colecciones_libro', 'id')->whereNull('deleted_at')],
         ];
     }
 
@@ -61,12 +61,12 @@ class StoreBookRequest extends FormRequest
             'isbn.unique' => 'Ya existe un libro registrado con este ISBN.',
             'codigo_dewey_cutter.max' => 'La signatura Dewey/Cutter no puede exceder los :max caracteres.',
             'imagen_portada.max' => 'La ruta de la portada no puede exceder los :max caracteres.',
-            'authors.array' => 'Los autores deben enviarse como una lista.',
-            'authors.*.exists' => 'Uno de los autores seleccionados no existe o está inactivo.',
-            'categories.array' => 'Las categorías deben enviarse como una lista.',
-            'categories.*.exists' => 'Una de las categorías seleccionadas no existe o está inactiva.',
-            'collections.array' => 'Las colecciones deben enviarse como una lista.',
-            'collections.*.exists' => 'Una de las colecciones seleccionadas no existe o está inactiva.',
+            'autores.array' => 'Los autores deben enviarse como una lista.',
+            'autores.*.exists' => 'Uno de los autores seleccionados no existe o está inactivo.',
+            'categorias.array' => 'Las categorías deben enviarse como una lista.',
+            'categorias.*.exists' => 'Una de las categorías seleccionadas no existe o está inactiva.',
+            'colecciones.array' => 'Las colecciones deben enviarse como una lista.',
+            'colecciones.*.exists' => 'Una de las colecciones seleccionadas no existe o está inactiva.',
         ];
     }
 }

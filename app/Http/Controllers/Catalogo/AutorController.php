@@ -2,79 +2,79 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Catalog;
+namespace App\Http\Controllers\Catalogo;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Catalog\StoreAuthorRequest;
-use App\Http\Requests\Catalog\UpdateAuthorRequest;
-use App\Models\Author;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\Catalog\IndexAuthorRequest;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Cache;
+use App\Http\Requests\Catalogo\ActualizarAutorRequest;
+use App\Http\Requests\Catalogo\GuardarAutorRequest;
+use App\Http\Requests\Catalogo\ListarAutoresRequest;
+use App\Models\Autor;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
-class AuthorController extends Controller
+class AutorController extends Controller
 {
-    // Read: getAll() -> Lista paginada de autores con búsqueda opcional (?search=...)
-    public function index(IndexAuthorRequest $request): View
+    // Lectura: listar() -> Lista paginada de autores con búsqueda opcional (?search=...)
+    public function listar(ListarAutoresRequest $request): View
     {
         $search = trim((string) $request->validated('search') ?? '');
 
-        $authors = $this->filteredQuery($search)
+        $autores = $this->consultaFiltrada($search)
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        return view('authors.index', compact('authors', 'search'));
+        return view('autores.listar', compact('autores', 'search'));
     }
 
     // Formulario de creación
-    public function create(): View
+    public function crear(): View
     {
-        return view('authors.create');
+        return view('autores.crear');
     }
 
-    // Create: create($datos) -> Guardar nuevo autor
-    public function store(StoreAuthorRequest $request): RedirectResponse
+    // Creación: guardar($datos) -> Guardar nuevo autor
+    public function guardar(GuardarAutorRequest $request): RedirectResponse
     {
-        Author::create($request->validated());
+        Autor::create($request->validated());
 
         Cache::forget('catalogo.autores');
 
-        return redirect()->route('authors.index')->with('success', 'Autor creado exitosamente.');
+        return redirect()->route('autores.listar')->with('success', 'Autor creado exitosamente.');
     }
 
-    // Read: getById($id) -> Detalle del autor
-    public function show(Author $author): View
+    // Lectura: obtenerPorId($id) -> Detalle del autor
+    public function mostrar(Autor $autor): View
     {
-        return view('authors.show', compact('author'));
+        return view('autores.mostrar', compact('autor'));
     }
 
     // Formulario de edición: getById($id)
-    public function edit(Author $author): View
+    public function editar(Autor $autor): View
     {
-        return view('authors.edit', compact('author'));
+        return view('autores.editar', compact('autor'));
     }
 
-    // Update: update($id, $datos) -> Actualizar autor
-    public function update(UpdateAuthorRequest $request, Author $author): RedirectResponse
+    // Actualización: actualizar($id, $datos) -> Actualizar autor
+    public function actualizar(ActualizarAutorRequest $request, Autor $autor): RedirectResponse
     {
-        $author->update($request->validated());
+        $autor->update($request->validated());
 
         Cache::forget('catalogo.autores');
 
-        return redirect()->route('authors.index')->with('success', 'Autor actualizado correctamente.');
+        return redirect()->route('autores.listar')->with('success', 'Autor actualizado correctamente.');
     }
 
-    // Delete: delete($id) -> Eliminar autor (soft delete)
-    public function destroy(Author $author): RedirectResponse
+    // Eliminación: eliminar($id) -> Eliminar autor (soft delete)
+    public function eliminar(Autor $autor): RedirectResponse
     {
-        $author->delete();
+        $autor->delete();
 
         Cache::forget('catalogo.autores');
 
-        return redirect()->route('authors.index')->with('success', 'Autor eliminado correctamente.');
+        return redirect()->route('autores.listar')->with('success', 'Autor eliminado correctamente.');
     }
 
     /**
@@ -84,11 +84,11 @@ class AuthorController extends Controller
      * insensible a mayúsculas idéntico en PostgreSQL y SQLite
      * (LIKE es sensible a mayúsculas en PostgreSQL).
      *
-     * @return \Illuminate\Database\Eloquent\Builder<Author>
+     * @return Builder<Autor>
      */
-    protected function filteredQuery(string $search): \Illuminate\Database\Eloquent\Builder
+    protected function consultaFiltrada(string $search): Builder
     {
-        $query = Author::query();
+        $query = Autor::query();
 
         if ($search === '') {
             return $query;
