@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Reports;
+namespace App\Services\Reportes;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  * un nombre único para que dos exportaciones simultáneas no se pisen. La capa
  * web descarga el archivo y lo elimina después de enviarlo.
  */
-final class ReportFile
+final class ArchivoReporte
 {
     public static function path(string $tipo, string $extension): string
     {

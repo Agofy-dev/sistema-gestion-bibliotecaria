@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Readers;
+namespace App\Services\Lectores;
 
 use App\Models\Permiso;
 use App\Models\Lectura;
@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
  *
  * La vista no consulta la base: recibe este objeto y solo presenta datos.
  */
-final class ReaderStatus
+final class EstadoLector
 {
     /**
      * @param  Collection<int, Sancion>  $activeSanctions

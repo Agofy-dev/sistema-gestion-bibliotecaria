@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Reports;
+namespace App\Http\Requests\Reportes;
 
-use App\Services\Reports\GeneradorReportes;
+use App\Services\Reportes\GeneradorReportes;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -12,7 +12,7 @@ use Illuminate\Validation\Validator;
 /**
  * F6-T2 · Parámetros de exportación de reportes (CU-18).
  */
-class ExportReportRequest extends FormRequest
+class ExportarReporteRequest extends FormRequest
 {
     public function authorize(): bool
     {

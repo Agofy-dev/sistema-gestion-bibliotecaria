@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Reports;
+namespace App\Services\Reportes;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -39,7 +39,7 @@ final class FormateadorPdf implements FormateadorReporte
         $dompdf->setPaper('A4', count($datos['columnas']) > 6 ? 'landscape' : 'portrait');
         $dompdf->render();
 
-        $path = ReportFile::path($datos['tipo'], 'pdf');
+        $path = ArchivoReporte::path($datos['tipo'], 'pdf');
 
         file_put_contents($path, $dompdf->output());
 

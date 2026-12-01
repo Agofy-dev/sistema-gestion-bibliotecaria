@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Reports;
+namespace App\Http\Controllers\Reportes;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Reports\ExportHistoryRequest;
-use App\Http\Requests\Reports\IndexHistoryRequest;
+use App\Http\Requests\Reportes\ExportarHistorialRequest;
+use App\Http\Requests\Reportes\ListarHistorialRequest;
 use App\Models\Usuario;
-use App\Services\History\HistoryService;
-use App\Services\Reports\FormateadorExcel;
-use App\Services\Reports\FormateadorPdf;
-use App\Services\Reports\GeneradorReportes;
+use App\Services\Historial\ServicioHistorial;
+use App\Services\Reportes\FormateadorExcel;
+use App\Services\Reportes\FormateadorPdf;
+use App\Services\Reportes\GeneradorReportes;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Spatie\Activitylog\Models\Activity;
@@ -24,14 +24,14 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * categorías de dominio consultan lecturas, inspecciones, incidencias,
  * sanciones y donaciones. La exportación reutiliza `GeneradorReportes`.
  */
-final class HistoryController extends Controller
+final class HistorialController extends Controller
 {
     public function __construct(
-        private readonly HistoryService $historial,
+        private readonly ServicioHistorial $historial,
         private readonly GeneradorReportes $generador,
     ) {}
 
-    public function index(IndexHistoryRequest $request): View
+    public function listar(ListarHistorialRequest $request): View
     {
         $filtros = $request->validated();
         $categoria = $this->historial->categoria($filtros);
@@ -40,7 +40,7 @@ final class HistoryController extends Controller
             'entries' => $this->historial->paginate($filtros),
             'filtros' => $filtros + ['categoria' => $categoria],
             'categoria' => $categoria,
-            'categorias' => HistoryService::CATEGORIAS,
+            'categorias' => ServicioHistorial::CATEGORIAS,
             'usuarios' => Usuario::query()
                 ->orderBy('primer_apellido')
                 ->orderBy('primer_nombre')
@@ -53,7 +53,7 @@ final class HistoryController extends Controller
         ]);
     }
 
-    public function export(ExportHistoryRequest $request): BinaryFileResponse
+    public function exportar(ExportarHistorialRequest $request): BinaryFileResponse
     {
         $data = $request->validated();
 
@@ -62,7 +62,7 @@ final class HistoryController extends Controller
             : new FormateadorExcel;
 
         $filtros = [
-            'categoria' => $data['categoria'] ?? HistoryService::CATEGORIA_ACTIVITY,
+            'categoria' => $data['categoria'] ?? ServicioHistorial::CATEGORIA_ACTIVITY,
             'desde' => $data['desde'] ?? null,
             'hasta' => $data['hasta'] ?? null,
             'usuario' => $data['usuario'] ?? null,

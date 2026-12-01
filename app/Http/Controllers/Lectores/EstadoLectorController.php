@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Readers;
+namespace App\Http\Controllers\Lectores;
 
 use App\Http\Controllers\Controller;
 use App\Models\Usuario;
-use App\Services\Readers\ReaderStatusService;
+use App\Services\Lectores\ServicioEstadoLector;
 use Illuminate\View\View;
 
 /**
@@ -15,9 +15,9 @@ use Illuminate\View\View;
  * No sustituye a `/my-status`: el Lector nunca llega aquí porque la ruta exige
  * `gestionar_lecturas`.
  */
-final class ReaderStatusController extends Controller
+final class EstadoLectorController extends Controller
 {
-    public function show(Usuario $user, ReaderStatusService $statusService): View
+    public function mostrar(Usuario $user, ServicioEstadoLector $statusService): View
     {
         return view('readers.status', [
             'status' => $statusService->for($user),

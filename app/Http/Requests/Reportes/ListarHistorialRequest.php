@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Reports;
+namespace App\Http\Requests\Reportes;
 
-use App\Services\History\HistoryService;
+use App\Services\Historial\ServicioHistorial;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * F6-T3 · Filtros de consulta histórica (CU-19).
  */
-class IndexHistoryRequest extends FormRequest
+class ListarHistorialRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -24,7 +24,7 @@ class IndexHistoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'categoria' => ['nullable', 'string', Rule::in(array_keys(HistoryService::CATEGORIAS))],
+            'categoria' => ['nullable', 'string', Rule::in(array_keys(ServicioHistorial::CATEGORIAS))],
             'desde' => ['nullable', 'date'],
             'hasta' => ['nullable', 'date', 'after_or_equal:desde'],
             'usuario' => ['nullable', 'integer', Rule::exists('usuarios', 'id')],

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Readers;
+namespace App\Services\Lectores;
 
 use App\Models\Permiso;
 use App\Models\Lectura;
@@ -15,9 +15,9 @@ use App\Models\Usuario;
  * Consulta únicamente datos del usuario recibido: el controlador decide si es
  * `auth()->user()` (Mi estado) o un lector seleccionado por el personal.
  */
-final class ReaderStatusService
+final class ServicioEstadoLector
 {
-    public function for(Usuario $user): ReaderStatus
+    public function for(Usuario $user): EstadoLector
     {
         $user->loadMissing('rol');
 
@@ -63,7 +63,7 @@ final class ReaderStatusService
             ->orderBy('codigo')
             ->get();
 
-        return new ReaderStatus(
+        return new EstadoLector(
             user: $user,
             activeSanctions: $activeSanctions,
             sanctionHistory: $sanctionHistory,

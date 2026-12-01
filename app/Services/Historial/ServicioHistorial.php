@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\History;
+namespace App\Services\Historial;
 
 use App\Models\Donacion;
 use App\Models\Incidencia;
@@ -24,7 +24,7 @@ use Spatie\Activitylog\Models\Activity;
  * consultan las tablas de lecturas finalizadas, inspecciones, incidencias,
  * sanciones y donaciones decididas. Nunca escribe ni borra registros.
  */
-final class HistoryService
+final class ServicioHistorial
 {
     public const CATEGORIA_ACTIVITY = 'activity';
 
@@ -178,7 +178,7 @@ final class HistoryService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return LengthAwarePaginator<int, HistoryEntry>
+     * @return LengthAwarePaginator<int, EntradaHistorial>
      */
     public function paginate(array $filtros): LengthAwarePaginator
     {
@@ -187,7 +187,7 @@ final class HistoryService
         return $this->query($categoria, $filtros)
             ->paginate(self::PER_PAGE)
             ->withQueryString()
-            ->through(fn (Model $model): HistoryEntry => $this->map($categoria, $model));
+            ->through(fn (Model $model): EntradaHistorial => $this->map($categoria, $model));
     }
 
     /**
@@ -202,8 +202,8 @@ final class HistoryService
 
         $filas = $this->query($categoria, $filtros)
             ->get()
-            ->map(fn (Model $model): HistoryEntry => $this->map($categoria, $model))
-            ->map(fn (HistoryEntry $entry): array => [
+            ->map(fn (Model $model): EntradaHistorial => $this->map($categoria, $model))
+            ->map(fn (EntradaHistorial $entry): array => [
                 'fecha' => $entry->fecha,
                 'categoria' => $entry->categoria,
                 'evento' => $entry->badgeLabel,
@@ -401,7 +401,7 @@ final class HistoryService
         return $query;
     }
 
-    private function map(string $categoria, Model $model): HistoryEntry
+    private function map(string $categoria, Model $model): EntradaHistorial
     {
         return match ($categoria) {
             self::CATEGORIA_READINGS => $this->mapReading($model),
@@ -413,14 +413,14 @@ final class HistoryService
         };
     }
 
-    private function mapActivity(Activity $activity): HistoryEntry
+    private function mapActivity(Activity $activity): EntradaHistorial
     {
         $event = (string) ($activity->event ?? 'updated');
         $label = self::EVENT_LABELS[$event] ?? ucfirst($event);
         $subject = $this->subjectLabel($activity);
         $description = (string) $activity->description;
 
-        return new HistoryEntry(
+        return new EntradaHistorial(
             fecha: $this->date($activity->created_at),
             categoria: self::CATEGORIAS[self::CATEGORIA_ACTIVITY],
             titulo: $subject !== '' ? $label.' · '.$subject : $label,
@@ -440,11 +440,11 @@ final class HistoryService
         );
     }
 
-    private function mapReading(Lectura $reading): HistoryEntry
+    private function mapReading(Lectura $reading): EntradaHistorial
     {
         $libro = $reading->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
-        return new HistoryEntry(
+        return new EntradaHistorial(
             fecha: $this->date($reading->finalizada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_READINGS],
             titulo: 'Lectura #'.$reading->id.' finalizada',
@@ -456,12 +456,12 @@ final class HistoryService
         );
     }
 
-    private function mapInspection(Inspeccion $inspection): HistoryEntry
+    private function mapInspection(Inspeccion $inspection): EntradaHistorial
     {
         $reading = $inspection->lectura;
         $libro = $reading?->ejemplar?->libro?->titulo ?? 'Obra no disponible';
 
-        return new HistoryEntry(
+        return new EntradaHistorial(
             fecha: $this->date($inspection->inspeccionada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INSPECTIONS],
             titulo: ($inspection->esCorreccion() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
@@ -473,11 +473,11 @@ final class HistoryService
         );
     }
 
-    private function mapIncident(Incidencia $incidencia): HistoryEntry
+    private function mapIncident(Incidencia $incidencia): EntradaHistorial
     {
         $descripcion = mb_strimwidth($incidencia->descripcion, 0, 120, '…');
 
-        return new HistoryEntry(
+        return new EntradaHistorial(
             fecha: $this->date($incidencia->ocurrida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INCIDENTS],
             titulo: 'Incidencia #'.$incidencia->id.' · '.$incidencia->etiquetaEstado(),
@@ -493,9 +493,9 @@ final class HistoryService
         );
     }
 
-    private function mapSanction(Sancion $sancion): HistoryEntry
+    private function mapSanction(Sancion $sancion): EntradaHistorial
     {
-        return new HistoryEntry(
+        return new EntradaHistorial(
             fecha: $this->date($sancion->aplicada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_SANCTIONS],
             titulo: 'Sanción #'.$sancion->id.' · '.$sancion->etiquetaEstado(),
@@ -509,13 +509,13 @@ final class HistoryService
         );
     }
 
-    private function mapDonacion(Donacion $donacion): HistoryEntry
+    private function mapDonacion(Donacion $donacion): EntradaHistorial
     {
         $monto = $donacion->monto !== null
             ? number_format((float) $donacion->monto, 2, ',', '.').' '.($donacion->etiquetaMoneda() ?? '')
             : $donacion->etiquetaTipo();
 
-        return new HistoryEntry(
+        return new EntradaHistorial(
             fecha: $this->date($donacion->decidida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_DONATIONS],
             titulo: 'Donación #'.$donacion->id.' · '.$donacion->etiquetaEstado(),

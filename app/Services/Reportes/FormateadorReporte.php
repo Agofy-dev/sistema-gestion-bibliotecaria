@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Reports;
+namespace App\Services\Reportes;
 
 /**
  * Contrato de salida de un reporte (diagrama de clases).

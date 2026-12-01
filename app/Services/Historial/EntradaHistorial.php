@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\History;
+namespace App\Services\Historial;
 
 /**
  * Fila normalizada del historial (CU-19).
@@ -10,7 +10,7 @@ namespace App\Services\History;
  * Sirve tanto a la tabla paginada como a la exportación: la vista no necesita
  * conocer el modelo de origen y el exportador reutiliza los mismos datos.
  */
-final class HistoryEntry
+final class EntradaHistorial
 {
     /**
      * @param  array<int, array{campo: string, etiqueta: string, antiguo: string, nuevo: string}>  $cambios

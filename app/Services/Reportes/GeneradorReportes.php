@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Reports;
+namespace App\Services\Reportes;
 
 use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Inspeccion;
 use App\Models\Lectura;
 use App\Models\Sancion;
-use App\Services\History\HistoryService;
+use App\Services\Historial\ServicioHistorial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
@@ -68,7 +68,7 @@ final class GeneradorReportes
         Ejemplar::ESTADO_DE_BAJA => 'De baja',
     ];
 
-    public function __construct(private ?HistoryService $history = null) {}
+    public function __construct(private ?ServicioHistorial $history = null) {}
 
     /**
      * @param  array{desde?: string|null, hasta?: string|null, estado?: string|null, entidad?: int|string|null}  $filtros
@@ -135,9 +135,9 @@ final class GeneradorReportes
         };
     }
 
-    private function historyService(): HistoryService
+    private function historyService(): ServicioHistorial
     {
-        return $this->history ??= app(HistoryService::class);
+        return $this->history ??= app(ServicioHistorial::class);
     }
 
     /**

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Reports;
+namespace App\Http\Requests\Reportes;
 
 use Illuminate\Validation\Rule;
 
 /**
  * F6-T3 · Exportación del historial filtrado (PDF/Excel).
  */
-class ExportHistoryRequest extends IndexHistoryRequest
+class ExportarHistorialRequest extends ListarHistorialRequest
 {
     /**
      * @return array<string, mixed>

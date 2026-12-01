@@ -12,10 +12,10 @@ use App\Http\Controllers\Donaciones\DonacionController;
 use App\Http\Controllers\Donaciones\DonanteController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PermisoController;
-use App\Http\Controllers\Readers\MyStatusController;
-use App\Http\Controllers\Readers\ReaderStatusController;
-use App\Http\Controllers\Reports\HistoryController;
-use App\Http\Controllers\Reports\ReportController;
+use App\Http\Controllers\Lectores\MiEstadoController;
+use App\Http\Controllers\Lectores\EstadoLectorController;
+use App\Http\Controllers\Reportes\HistorialController;
+use App\Http\Controllers\Reportes\ReporteController;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\Sanciones\IncidenciaController;
 use App\Http\Controllers\Sanciones\ReglaSancionController;
@@ -133,10 +133,10 @@ Route::middleware(['auth'])->group(function () {
         ->name('inspecciones.corregir');
 
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
-    Route::get('my-status', [MyStatusController::class, 'show'])
+    Route::get('my-status', [MiEstadoController::class, 'mostrar'])
         ->middleware('verificar_permiso:consultar_estado_propio')
         ->name('my-status');
-    Route::get('readers/{user}/status', [ReaderStatusController::class, 'show'])
+    Route::get('readers/{user}/status', [EstadoLectorController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_lecturas')
         ->name('readers.status');
 
@@ -206,18 +206,18 @@ Route::middleware(['auth'])->group(function () {
         ->name('sanciones.cerrar');
 
     // Reportes (CU-18) - solo Director
-    Route::get('reports', [ReportController::class, 'index'])
+    Route::get('reports', [ReporteController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_reportes')
         ->name('reports.index');
-    Route::post('reports/export', [ReportController::class, 'export'])
+    Route::post('reports/export', [ReporteController::class, 'exportar'])
         ->middleware('verificar_permiso:gestionar_reportes')
         ->name('reports.export');
 
     // Historial (CU-19) - solo Director
-    Route::get('history', [HistoryController::class, 'index'])
+    Route::get('history', [HistorialController::class, 'listar'])
         ->middleware('verificar_permiso:consultar_historial')
         ->name('history.index');
-    Route::post('history/export', [HistoryController::class, 'export'])
+    Route::post('history/export', [HistorialController::class, 'exportar'])
         ->middleware('verificar_permiso:consultar_historial')
         ->name('history.export');
 

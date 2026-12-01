@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Readers;
+namespace App\Http\Controllers\Lectores;
 
 use App\Http\Controllers\Controller;
 use App\Models\Usuario;
-use App\Services\Readers\ReaderStatusService;
+use App\Services\Lectores\ServicioEstadoLector;
 use Illuminate\View\View;
 
 /**
  * CU-07 · Mi estado (cada Lector ve únicamente su propia cuenta).
  */
-final class MyStatusController extends Controller
+final class MiEstadoController extends Controller
 {
-    public function show(ReaderStatusService $statusService): View
+    public function mostrar(ServicioEstadoLector $statusService): View
     {
         /** @var Usuario $user */
         $user = auth()->user();

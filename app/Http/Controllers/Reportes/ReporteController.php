@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Reports;
+namespace App\Http\Controllers\Reportes;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Reports\ExportReportRequest;
-use App\Services\Reports\FormateadorExcel;
-use App\Services\Reports\FormateadorPdf;
-use App\Services\Reports\GeneradorReportes;
+use App\Http\Requests\Reportes\ExportarReporteRequest;
+use App\Services\Reportes\FormateadorExcel;
+use App\Services\Reportes\FormateadorPdf;
+use App\Services\Reportes\GeneradorReportes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -21,11 +21,11 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * `GeneradorReportes` y devuelve el archivo generado. El archivo se elimina
  * después de enviarlo y nunca se sirve desde `public/`.
  */
-final class ReportController extends Controller
+final class ReporteController extends Controller
 {
     public function __construct(private readonly GeneradorReportes $generador) {}
 
-    public function index(Request $request): View
+    public function listar(Request $request): View
     {
         $tipos = $this->generador->tipos();
         $tipo = $this->queryString($request, 'tipo') ?? GeneradorReportes::TIPO_READINGS;
@@ -67,7 +67,7 @@ final class ReportController extends Controller
         return trim($value);
     }
 
-    public function export(ExportReportRequest $request): BinaryFileResponse
+    public function exportar(ExportarReporteRequest $request): BinaryFileResponse
     {
         $data = $request->validated();
 

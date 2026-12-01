@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Services\Reports;
+namespace App\Services\Reportes;
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -126,7 +126,7 @@ final class FormateadorExcel implements FormateadorReporte
         $sheet->freezePane('A'.($headerRow + 1));
         $sheet->getStyle("A{$headerRow}:{$lastColumn}{$headerRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
 
-        $path = ReportFile::path($datos['tipo'], 'xlsx');
+        $path = ArchivoReporte::path($datos['tipo'], 'xlsx');
 
         $writer = new Xlsx($spreadsheet);
         $writer->save($path);
