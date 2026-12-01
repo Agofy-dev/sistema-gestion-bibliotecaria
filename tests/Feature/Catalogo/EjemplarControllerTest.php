@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Catalogo;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Ejemplar;
 use App\Models\Libro;
 use App\Models\Reading;
@@ -327,13 +327,13 @@ class EjemplarControllerTest extends TestCase
     public function test_ejemplar_puede_vincularse_a_donacion_bibliografica_aceptada(): void
     {
         $libro = Libro::factory()->create();
-        $donation = Donation::factory()->accepted()->create();
+        $donacion = Donacion::factory()->aceptada()->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'donacion_id' => $donation->id,
+                'donacion_id' => $donacion->id,
                 'codigo_barras' => 'DON-COPY-001',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
@@ -342,22 +342,22 @@ class EjemplarControllerTest extends TestCase
 
         $this->assertDatabaseHas('ejemplares', [
             'codigo_barras' => 'DON-COPY-001',
-            'donacion_id' => $donation->id,
+            'donacion_id' => $donacion->id,
         ]);
     }
 
     public function test_ejemplar_no_puede_vincular_donacion_no_bibliografica(): void
     {
         $libro = Libro::factory()->create();
-        $donation = Donation::factory()->accepted()->create([
-            'tipo_donacion' => Donation::TYPE_ARTICULOS,
+        $donacion = Donacion::factory()->aceptada()->create([
+            'tipo_donacion' => Donacion::TIPO_ARTICULOS,
         ]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'donacion_id' => $donation->id,
+                'donacion_id' => $donacion->id,
                 'codigo_barras' => 'DON-COPY-002',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
@@ -369,16 +369,16 @@ class EjemplarControllerTest extends TestCase
     public function test_ejemplar_no_puede_vincular_donacion_no_aceptada(): void
     {
         $libro = Libro::factory()->create();
-        $received = Donation::factory()->create();
-        $rejected = Donation::factory()->rejected()->create();
+        $received = Donacion::factory()->create();
+        $rejected = Donacion::factory()->rechazada()->create();
         $admin = $this->createUserWithRole('admin');
 
-        foreach ([$received, $rejected] as $donation) {
+        foreach ([$received, $rejected] as $donacion) {
             $this->actingAs($admin)
                 ->post('/ejemplares', [
                     'libro_id' => $libro->id,
-                    'donacion_id' => $donation->id,
-                    'codigo_barras' => 'DON-COPY-'.$donation->id,
+                    'donacion_id' => $donacion->id,
+                    'codigo_barras' => 'DON-COPY-'.$donacion->id,
                     'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
                 ])
                 ->assertSessionHasErrors('donacion_id');
@@ -405,20 +405,20 @@ class EjemplarControllerTest extends TestCase
     public function test_ejemplar_puede_actualizar_y_quitar_su_donacion(): void
     {
         $libro = Libro::factory()->create();
-        $donation = Donation::factory()->accepted()->create();
+        $donacion = Donacion::factory()->aceptada()->create();
         $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->put("/ejemplares/{$ejemplar->id}", [
                 'libro_id' => $libro->id,
-                'donacion_id' => $donation->id,
+                'donacion_id' => $donacion->id,
                 'codigo_barras' => $ejemplar->codigo_barras,
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame($donation->id, $ejemplar->refresh()->donacion_id);
+        $this->assertSame($donacion->id, $ejemplar->refresh()->donacion_id);
 
         $this->actingAs($admin)
             ->put("/ejemplares/{$ejemplar->id}", [
@@ -434,16 +434,16 @@ class EjemplarControllerTest extends TestCase
 
     public function test_detalle_muestra_la_procedencia_de_la_donacion(): void
     {
-        $donation = Donation::factory()->accepted()->create([
+        $donacion = Donacion::factory()->aceptada()->create([
             'descripcion' => 'Donación visible en ficha',
         ]);
-        $ejemplar = Ejemplar::factory()->desdeDonacion($donation)->create();
+        $ejemplar = Ejemplar::factory()->desdeDonacion($donacion)->create();
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->get("/ejemplares/{$ejemplar->id}")
             ->assertOk()
-            ->assertSee('Donación #'.$donation->id)
-            ->assertSee($donation->donor->nombre);
+            ->assertSee('Donación #'.$donacion->id)
+            ->assertSee($donacion->donante->nombre);
     }
 }

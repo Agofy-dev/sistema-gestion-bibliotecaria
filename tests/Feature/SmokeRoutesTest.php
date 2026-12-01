@@ -9,8 +9,8 @@ use App\Models\Libro;
 use App\Models\CategoriaLibro;
 use App\Models\ColeccionLibro;
 use App\Models\Ejemplar;
-use App\Models\Donation;
-use App\Models\Donor;
+use App\Models\Donacion;
+use App\Models\Donante;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -64,8 +64,8 @@ class SmokeRoutesTest extends TestCase
             'ejemplar_id' => $ejemplar->id,
         ]);
 
-        $donor = Donor::factory()->create();
-        $donacion = Donation::factory()->create(['donante_id' => $donor->id]);
+        $donante = Donante::factory()->create();
+        $donacion = Donacion::factory()->create(['donante_id' => $donante->id]);
         $incident = Incident::factory()->create(['lector_id' => $reader->id]);
         $rule = SanctionRule::factory()->create();
         $sanction = Sanction::factory()->create([
@@ -81,7 +81,7 @@ class SmokeRoutesTest extends TestCase
             'ejemplar',
             'reader',
             'reading',
-            'donor',
+            'donante',
             'donacion',
             'incident',
             'rule',
@@ -119,13 +119,13 @@ class SmokeRoutesTest extends TestCase
             ['ejemplares.crear', []],
             ['ejemplares.mostrar', [$data['ejemplar']]],
             ['ejemplares.editar', [$data['ejemplar']]],
-            ['donations.index', []],
-            ['donations.create', []],
-            ['donations.show', [$data['donacion']]],
-            ['donors.index', []],
-            ['donors.create', []],
-            ['donors.show', [$data['donor']]],
-            ['donors.edit', [$data['donor']]],
+            ['donaciones.listar', []],
+            ['donaciones.crear', []],
+            ['donaciones.mostrar', [$data['donacion']]],
+            ['donantes.listar', []],
+            ['donantes.crear', []],
+            ['donantes.mostrar', [$data['donante']]],
+            ['donantes.editar', [$data['donante']]],
             ['readings.index', []],
             ['readings.create', []],
             ['readings.show', [$data['reading']]],

@@ -6,8 +6,8 @@ namespace Tests\Feature\Schema;
 
 use App\Models\Libro;
 use App\Models\Ejemplar;
-use App\Models\Donation;
-use App\Models\Donor;
+use App\Models\Donacion;
+use App\Models\Donante;
 use App\Models\Incident;
 use App\Models\Inspection;
 use App\Models\Reading;
@@ -79,51 +79,51 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_donations_type_rejects_unknown_values(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donaciones')->where('id', $donation->id)->update(['tipo_donacion' => 'ESPECIE']);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['tipo_donacion' => 'ESPECIE']);
         });
     }
 
     public function test_donations_status_rejects_unknown_values(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donaciones')->where('id', $donation->id)->update(['estado' => 'REVISION']);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['estado' => 'REVISION']);
         });
     }
 
     public function test_donations_currency_rejects_unknown_values(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donaciones')->where('id', $donation->id)->update(['moneda' => 'PESOS']);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['moneda' => 'PESOS']);
         });
     }
 
     public function test_monetary_donations_require_amount(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donaciones')->where('id', $donation->id)->update([
-                'tipo_donacion' => Donation::TYPE_MONETARIA,
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update([
+                'tipo_donacion' => Donacion::TIPO_MONETARIA,
                 'monto' => null,
-                'moneda' => Donation::CURRENCY_BOLIVARES,
+                'moneda' => Donacion::MONEDA_BOLIVARES,
             ]);
         });
     }
 
     public function test_monetary_donations_require_currency(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donaciones')->where('id', $donation->id)->update([
-                'tipo_donacion' => Donation::TYPE_MONETARIA,
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update([
+                'tipo_donacion' => Donacion::TIPO_MONETARIA,
                 'monto' => 100,
                 'moneda' => null,
             ]);
@@ -132,10 +132,10 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_non_monetary_donations_reject_amount_and_currency(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donaciones')->where('id', $donation->id)->update(['monto' => 100]);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['monto' => 100]);
         });
     }
 
@@ -254,11 +254,11 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_a_donor_with_donations_cannot_be_deleted(): void
     {
-        $donation = Donation::factory()->create();
-        $donor = Donor::query()->findOrFail($donation->donante_id);
+        $donacion = Donacion::factory()->create();
+        $donante = Donante::query()->findOrFail($donacion->donante_id);
 
-        $this->assertSqlState('23503', function () use ($donor): void {
-            DB::table('donantes')->where('id', $donor->id)->delete();
+        $this->assertSqlState('23503', function () use ($donante): void {
+            DB::table('donantes')->where('id', $donante->id)->delete();
         });
     }
 }

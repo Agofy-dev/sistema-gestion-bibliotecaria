@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Schema;
 
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Ejemplar;
 use App\Models\Incident;
 use App\Models\Inspection;
@@ -41,15 +41,15 @@ class DominioCatalogoTest extends TestCase
         );
         $this->assertSame(
             ['BIBLIOGRAFICA', 'ARTICULOS', 'MONETARIA'],
-            array_keys(Donation::types())
+            array_keys(Donacion::tipos())
         );
         $this->assertSame(
             ['RECIBIDA', 'ACEPTADA', 'RECHAZADA'],
-            array_keys(Donation::statuses())
+            array_keys(Donacion::estados())
         );
         $this->assertSame(
             ['BOLIVARES', 'DOLARES', 'EUROS'],
-            array_keys(Donation::currencies())
+            array_keys(Donacion::monedas())
         );
         $this->assertSame(
             ['BUENAS_CONDICIONES', 'CON_DAÑOS'],

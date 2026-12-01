@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Reports;
 
 use App\Models\Ejemplar;
-use App\Models\Donation;
+use App\Models\Donacion;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Rol;
@@ -131,7 +131,7 @@ class ReportControllerTest extends TestCase
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ]);
-        Donation::factory()->accepted()->create();
+        Donacion::factory()->aceptada()->create();
         Sanction::factory()->create([
             'incidencia_id' => Incident::factory()->sanctioned()->create(['lector_id' => $reader->id])->id,
         ]);

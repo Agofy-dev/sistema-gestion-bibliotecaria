@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Reports;
 
 use App\Models\Ejemplar;
-use App\Models\Donation;
-use App\Models\Donor;
+use App\Models\Donacion;
+use App\Models\Donante;
 use App\Models\Incident;
 use App\Models\Reading;
 use App\Models\Sanction;
@@ -33,7 +33,7 @@ class GeneradorReportesTest extends TestCase
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ]);
-        $donation = Donation::factory()->accepted()->create();
+        $donacion = Donacion::factory()->aceptada()->create();
         $incident = Incident::factory()->sanctioned()->create(['lector_id' => $reader->id]);
         $sanction = Sanction::factory()->forIncident($incident)->create();
 
@@ -57,7 +57,7 @@ class GeneradorReportesTest extends TestCase
         }
 
         $this->assertSame($reading->id, $generador->datos(GeneradorReportes::TIPO_READINGS, [])['filas'][0]['id']);
-        $this->assertSame($donation->id, $generador->datos(GeneradorReportes::TIPO_DONATIONS, [])['filas'][0]['id']);
+        $this->assertSame($donacion->id, $generador->datos(GeneradorReportes::TIPO_DONATIONS, [])['filas'][0]['id']);
         $this->assertSame($sanction->id, $generador->datos(GeneradorReportes::TIPO_SANCTIONS, [])['filas'][0]['id']);
     }
 
@@ -122,17 +122,17 @@ class GeneradorReportesTest extends TestCase
 
     public function test_filtra_donaciones_por_estado_y_entidad(): void
     {
-        $donor = Donor::factory()->create();
-        $accepted = Donation::factory()->accepted()->create(['donante_id' => $donor->id]);
-        Donation::factory()->received()->create();
+        $donante = Donante::factory()->create();
+        $accepted = Donacion::factory()->aceptada()->create(['donante_id' => $donante->id]);
+        Donacion::factory()->recibida()->create();
 
         $generador = new GeneradorReportes;
 
-        $aceptadas = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['estado' => Donation::STATUS_ACEPTADA]);
+        $aceptadas = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['estado' => Donacion::ESTADO_ACEPTADA]);
         $this->assertCount(1, $aceptadas['filas']);
         $this->assertSame($accepted->id, $aceptadas['filas'][0]['id']);
 
-        $porDonante = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['entidad' => $donor->id]);
+        $porDonante = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['entidad' => $donante->id]);
         $this->assertCount(1, $porDonante['filas']);
     }
 
