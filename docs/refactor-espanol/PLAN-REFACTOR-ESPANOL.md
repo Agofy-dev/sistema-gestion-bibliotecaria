@@ -685,24 +685,26 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
   - `IncidenciaTest`, `ReglaSancionTest`, `SancionTest`, `ServicioSancionesTest`.
   - E2E de sanción y restricción de lectura.
 
-### F8 — Reportes, historial y lector (5 tareas)
+### F8 — Reportes, historial y lector (5 tareas) — ✅ cerrada 2026-11-30, G8 con reserva PostgreSQL
 
-- [ ] **F8-T1 — Controladores.**
+> Commits: `e21337d` (servicios/controladores), `fae66a1` (rutas/vistas/navegación), `00fb13b` (historial/lector/exportaciones), `d4c1a90` (tests). `ServicioHistorial`, `EntradaHistorial`, `ServicioEstadoLector`, `EstadoLector`, `ArchivoReporte`, `ReporteController`, `HistorialController`, `MiEstadoController`, `EstadoLectorController`; rutas `/reportes`, `/historial`, `/mi-estado`, `/lectores/{usuario}/estado`; 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); guard 86 (solo falsos positivos `roles` y `Illuminate\Foundation\Auth\User`). **Reserva:** PostgreSQL 17.12 sigue pendiente.
+
+- [x] **F8-T1 — Controladores.**
   - `ReporteController`, `HistorialController`, `MiEstadoController`, `EstadoLectorController`.
 
-- [ ] **F8-T2 — Servicios.**
+- [x] **F8-T2 — Servicios.**
   - `ServicioHistorial`, `EntradaHistorial`, `ServicioEstadoLector`, `EstadoLector`.
   - `GeneradorReportes`, `FormateadorReporte`, `FormateadorPdf`, `FormateadorExcel`, `ArchivoReporte`.
 
-- [ ] **F8-T3 — Rutas y vistas.**
+- [x] **F8-T3 — Rutas y vistas.**
   - `/reportes`, `/historial`, `/mi-estado`, `/lectores/estado`.
   - Vistas `reportes/`, `historial/`, `mi-estado/`, `lectores/`.
 
-- [ ] **F8-T4 — Exportaciones.**
+- [x] **F8-T4 — Exportaciones.**
   - PDF/Excel con nombres de archivo en español.
   - Tests de exportación.
 
-- [ ] **F8-T5 — Tests y E2E.**
+- [x] **F8-T5 — Tests y E2E.**
   - `ReporteTest`, `HistorialTest`, `MiEstadoTest`.
 
 ### F9 — Cierre (6 tareas)
