@@ -11,7 +11,7 @@ use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class ReadingTest extends TestCase
+class LecturaTest extends TestCase
 {
     use RefreshDatabase;
 

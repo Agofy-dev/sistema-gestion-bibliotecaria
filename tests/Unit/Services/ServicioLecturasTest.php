@@ -10,7 +10,7 @@ use App\Models\Permiso;
 use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
-use App\Services\ReadingService;
+use App\Services\ServicioLecturas;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
 use Database\Seeders\RolSeeder;
@@ -18,11 +18,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
-class ReadingServiceTest extends TestCase
+class ServicioLecturasTest extends TestCase
 {
     use RefreshDatabase;
 
-    private ReadingService $service;
+    private ServicioLecturas $service;
 
     protected function setUp(): void
     {
@@ -32,7 +32,7 @@ class ReadingServiceTest extends TestCase
         $this->seed(PermisoSeeder::class);
         $this->seed(RolPermisoSeeder::class);
 
-        $this->service = app(ReadingService::class);
+        $this->service = app(ServicioLecturas::class);
     }
 
     private function userWithRole(string $roleKey): Usuario
@@ -48,7 +48,7 @@ class ReadingServiceTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $ejemplar = Ejemplar::factory()->create();
 
-        $reading = $this->service->register($reader, $ejemplar, $librarian);
+        $reading = $this->service->registrar($reader, $ejemplar, $librarian);
 
         $this->assertDatabaseHas('lecturas', [
             'id' => $reading->id,
@@ -66,10 +66,10 @@ class ReadingServiceTest extends TestCase
         $reader = $this->userWithRole('lector');
         $librarian = $this->userWithRole('bibliotecario');
 
-        $this->service->register($reader, Ejemplar::factory()->create(), $librarian);
+        $this->service->registrar($reader, Ejemplar::factory()->create(), $librarian);
 
         try {
-            $this->service->register($reader, Ejemplar::factory()->create(), $librarian);
+            $this->service->registrar($reader, Ejemplar::factory()->create(), $librarian);
             $this->fail('Se esperaba una violación de RN-02.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('lector_id', $exception->campo);
@@ -83,10 +83,10 @@ class ReadingServiceTest extends TestCase
         $ejemplar = Ejemplar::factory()->create();
         $librarian = $this->userWithRole('bibliotecario');
 
-        $this->service->register($this->userWithRole('lector'), $ejemplar, $librarian);
+        $this->service->registrar($this->userWithRole('lector'), $ejemplar, $librarian);
 
         try {
-            $this->service->register($this->userWithRole('lector'), $ejemplar, $librarian);
+            $this->service->registrar($this->userWithRole('lector'), $ejemplar, $librarian);
             $this->fail('Se esperaba una violación de RN-02 por ejemplar.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('ejemplar_id', $exception->campo);
@@ -103,7 +103,7 @@ class ReadingServiceTest extends TestCase
         $this->expectException(ExcepcionReglaNegocio::class);
 
         try {
-            $this->service->register($reader, Ejemplar::factory()->create(), $this->userWithRole('bibliotecario'));
+            $this->service->registrar($reader, Ejemplar::factory()->create(), $this->userWithRole('bibliotecario'));
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('lector_id', $exception->campo);
             $this->assertStringContainsString('deshabilitada', $exception->getMessage());
@@ -120,7 +120,7 @@ class ReadingServiceTest extends TestCase
         $reader = Usuario::factory()->create(['rol_id' => $role->id]);
 
         try {
-            $this->service->register($reader, Ejemplar::factory()->create(), $this->userWithRole('bibliotecario'));
+            $this->service->registrar($reader, Ejemplar::factory()->create(), $this->userWithRole('bibliotecario'));
             $this->fail('Se esperaba el rechazo por falta de leer_en_sala.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('lector_id', $exception->campo);
@@ -132,7 +132,7 @@ class ReadingServiceTest extends TestCase
         $ejemplar = Ejemplar::factory()->perdido()->create();
 
         try {
-            $this->service->register($this->userWithRole('lector'), $ejemplar, $this->userWithRole('bibliotecario'));
+            $this->service->registrar($this->userWithRole('lector'), $ejemplar, $this->userWithRole('bibliotecario'));
             $this->fail('Se esperaba el rechazo del ejemplar perdido.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('ejemplar_id', $exception->campo);
@@ -145,7 +145,7 @@ class ReadingServiceTest extends TestCase
 
         $this->expectException(HttpException::class);
 
-        $this->service->register($this->userWithRole('lector'), $ejemplar, $this->userWithRole('bibliotecario'));
+        $this->service->registrar($this->userWithRole('lector'), $ejemplar, $this->userWithRole('bibliotecario'));
     }
 
     public function test_only_the_director_registers_a_restricted_copy_and_it_is_audited(): void
@@ -154,7 +154,7 @@ class ReadingServiceTest extends TestCase
         $reader = $this->userWithRole('lector');
         $ejemplar = Ejemplar::factory()->restringido()->create();
 
-        $reading = $this->service->register($reader, $ejemplar, $director);
+        $reading = $this->service->registrar($reader, $ejemplar, $director);
 
         $this->assertSame($director->id, $reading->registrado_por_id);
         $this->assertDatabaseHas('activity_log', [
@@ -166,7 +166,7 @@ class ReadingServiceTest extends TestCase
 
     public function test_an_ordinary_reading_is_not_audited_as_restricted(): void
     {
-        $reading = $this->service->register(
+        $reading = $this->service->registrar(
             $this->userWithRole('lector'),
             Ejemplar::factory()->create(),
             $this->userWithRole('bibliotecario')

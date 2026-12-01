@@ -10,7 +10,7 @@ use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class InspectionTest extends TestCase
+class InspeccionTest extends TestCase
 {
     use RefreshDatabase;
 

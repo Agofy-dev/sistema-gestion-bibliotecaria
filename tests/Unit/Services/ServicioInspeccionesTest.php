@@ -10,8 +10,8 @@ use App\Models\Inspeccion;
 use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Usuario;
-use App\Services\InspectionService;
-use App\Services\ReadingService;
+use App\Services\ServicioInspecciones;
+use App\Services\ServicioLecturas;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolPermisoSeeder;
 use Database\Seeders\RolSeeder;
@@ -20,11 +20,11 @@ use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
-class InspectionServiceTest extends TestCase
+class ServicioInspeccionesTest extends TestCase
 {
     use RefreshDatabase;
 
-    private InspectionService $service;
+    private ServicioInspecciones $service;
 
     protected function setUp(): void
     {
@@ -34,7 +34,7 @@ class InspectionServiceTest extends TestCase
         $this->seed(PermisoSeeder::class);
         $this->seed(RolPermisoSeeder::class);
 
-        $this->service = app(InspectionService::class);
+        $this->service = app(ServicioInspecciones::class);
     }
 
     private function userWithRole(string $roleKey): Usuario
@@ -54,7 +54,7 @@ class InspectionServiceTest extends TestCase
         $reading = $this->activeReading();
         $inspector = $this->userWithRole('bibliotecario');
 
-        $inspection = $this->service->inspect(
+        $inspection = $this->service->inspeccionar(
             $reading,
             $inspector,
             Inspeccion::RESULTADO_BUENAS_CONDICIONES,
@@ -78,11 +78,11 @@ class InspectionServiceTest extends TestCase
         $reading = $this->activeReading();
         $inspector = $this->userWithRole('bibliotecario');
 
-        $this->service->inspect($reading, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
+        $this->service->inspeccionar($reading, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
 
         $this->expectException(ExcepcionReglaNegocio::class);
 
-        $this->service->inspect($reading->refresh(), $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
+        $this->service->inspeccionar($reading->refresh(), $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
     }
 
     public function test_reading_service_finalize_delegates_to_the_inspection(): void
@@ -90,7 +90,7 @@ class InspectionServiceTest extends TestCase
         $reading = $this->activeReading();
         $actor = $this->userWithRole('bibliotecario');
 
-        $finalized = app(ReadingService::class)->finalize($reading, $actor, [
+        $finalized = app(ServicioLecturas::class)->finalizar($reading, $actor, [
             'resultado' => Inspeccion::RESULTADO_CON_DANOS,
             'observaciones' => 'Marca de humedad.',
         ]);
@@ -107,7 +107,7 @@ class InspectionServiceTest extends TestCase
         $actor = $this->userWithRole('bibliotecario');
 
         try {
-            app(ReadingService::class)->finalize($reading, $actor, ['resultado' => 'REGULAR']);
+            app(ServicioLecturas::class)->finalizar($reading, $actor, ['resultado' => 'REGULAR']);
             $this->fail('Se esperaba el rechazo del resultado inválido.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('resultado', $exception->campo);
@@ -125,11 +125,11 @@ class InspectionServiceTest extends TestCase
         $reading = $this->activeReading();
         $inspector = $this->userWithRole('bibliotecario');
 
-        $original = $this->service->inspect($reading, $inspector, Inspeccion::RESULTADO_CON_DANOS, 'Daño detectado.');
+        $original = $this->service->inspeccionar($reading, $inspector, Inspeccion::RESULTADO_CON_DANOS, 'Daño detectado.');
         $reading->refresh();
         $finalizedAt = $reading->finalizada_en;
 
-        $correction = $this->service->correct($original, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, 'Se verificó mejor.');
+        $correction = $this->service->corregir($original, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, 'Se verificó mejor.');
 
         $reading->refresh();
 
@@ -143,32 +143,32 @@ class InspectionServiceTest extends TestCase
     {
         $reading = $this->activeReading();
         $inspector = $this->userWithRole('bibliotecario');
-        $original = $this->service->inspect($reading, $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
+        $original = $this->service->inspeccionar($reading, $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
 
-        $this->service->correct($original, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
+        $this->service->corregir($original, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
 
         $this->expectException(ExcepcionReglaNegocio::class);
 
-        $this->service->correct($original->refresh(), $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
+        $this->service->corregir($original->refresh(), $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
     }
 
     public function test_a_correction_cannot_be_corrected(): void
     {
         $reading = $this->activeReading();
         $inspector = $this->userWithRole('bibliotecario');
-        $original = $this->service->inspect($reading, $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
-        $correction = $this->service->correct($original, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
+        $original = $this->service->inspeccionar($reading, $inspector, Inspeccion::RESULTADO_CON_DANOS, null);
+        $correction = $this->service->corregir($original, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
 
         $this->expectException(ExcepcionReglaNegocio::class);
 
-        $this->service->correct($correction->refresh(), $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
+        $this->service->corregir($correction->refresh(), $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
     }
 
     public function test_an_invalid_result_is_rejected(): void
     {
         $this->expectException(ExcepcionReglaNegocio::class);
 
-        $this->service->inspect($this->activeReading(), $this->userWithRole('bibliotecario'), 'REGULAR', null);
+        $this->service->inspeccionar($this->activeReading(), $this->userWithRole('bibliotecario'), 'REGULAR', null);
     }
 
     public function test_a_librarian_cannot_inspect_a_restricted_copy(): void
@@ -179,7 +179,7 @@ class InspectionServiceTest extends TestCase
 
         $this->expectException(HttpException::class);
 
-        $this->service->inspect($reading, $this->userWithRole('bibliotecario'), Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
+        $this->service->inspeccionar($reading, $this->userWithRole('bibliotecario'), Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
     }
 
     public function test_the_director_can_inspect_a_restricted_copy(): void
@@ -188,7 +188,7 @@ class InspectionServiceTest extends TestCase
             ->paraEjemplar(Ejemplar::factory()->restringido()->create())
             ->create();
 
-        $inspection = $this->service->inspect(
+        $inspection = $this->service->inspeccionar(
             $reading,
             $this->userWithRole('director'),
             Inspeccion::RESULTADO_CON_DANOS,
@@ -204,7 +204,7 @@ class InspectionServiceTest extends TestCase
         $reading = $this->activeReading();
         $inspector = $this->userWithRole('bibliotecario');
 
-        $inspection = $this->service->inspect($reading, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
+        $inspection = $this->service->inspeccionar($reading, $inspector, Inspeccion::RESULTADO_BUENAS_CONDICIONES, null);
 
         $activity = Activity::query()
             ->where('subject_type', Lectura::class)
@@ -214,6 +214,6 @@ class InspectionServiceTest extends TestCase
 
         $this->assertNotNull($activity);
         $this->assertSame($inspector->id, $activity->causer_id);
-        $this->assertSame($inspection->id, $activity->properties['inspection_id']);
+        $this->assertSame($inspection->id, $activity->properties['inspeccion_id']);
     }
 }

@@ -18,7 +18,7 @@ use Tests\TestCase;
  * La corrección única y la pertenencia a la misma lectura se prueban con
  * inserciones directas: son garantías del motor, no del servicio.
  */
-class InspectionSchemaTest extends TestCase
+class InspeccionSchemaTest extends TestCase
 {
     use RefreshDatabase;
 

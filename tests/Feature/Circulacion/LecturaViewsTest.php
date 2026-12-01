@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Circulation;
+namespace Tests\Feature\Circulacion;
 
 use App\Models\Libro;
 use App\Models\Ejemplar;
@@ -16,7 +16,7 @@ use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class ReadingViewsTest extends TestCase
+class LecturaViewsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -41,7 +41,7 @@ class ReadingViewsTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Lectura::factory()->create();
 
-        $response = $this->actingAs($librarian)->get('/readings');
+        $response = $this->actingAs($librarian)->get('/lecturas');
 
         $response
             ->assertOk()
@@ -60,13 +60,13 @@ class ReadingViewsTest extends TestCase
         $finalized = Lectura::factory()->finalizada()->create();
 
         $this->actingAs($librarian)
-            ->get('/readings?estado=activa')
+            ->get('/lecturas?estado=activa')
             ->assertOk()
             ->assertSee($active->lector->cedula)
             ->assertDontSee($finalized->lector->cedula);
 
         $this->actingAs($librarian)
-            ->get('/readings?reader='.urlencode($finalized->lector->cedula))
+            ->get('/lecturas?lector='.urlencode($finalized->lector->cedula))
             ->assertOk()
             ->assertSee($finalized->lector->cedula);
     }
@@ -80,9 +80,9 @@ class ReadingViewsTest extends TestCase
         ]);
 
         $response = $this->actingAs($librarian)
-            ->get('/readings/create?'.http_build_query([
-                'reader_search' => $reader->cedula,
-                'copy_search' => 'Obra buscable',
+            ->get('/lecturas/crear?'.http_build_query([
+                'busqueda_lector' => $reader->cedula,
+                'busqueda_ejemplar' => 'Obra buscable',
             ]));
 
         $response
@@ -101,7 +101,7 @@ class ReadingViewsTest extends TestCase
         Ejemplar::factory()->create(['codigo_barras' => 'BC-LIBRE']);
 
         $this->actingAs($librarian)
-            ->get('/readings/create')
+            ->get('/lecturas/crear')
             ->assertOk()
             ->assertSee('BC-LIBRE')
             ->assertDontSee('BC-OCUPADO');
@@ -113,7 +113,7 @@ class ReadingViewsTest extends TestCase
         $reading = Lectura::factory()->create();
 
         $this->actingAs($librarian)
-            ->get("/readings/{$reading->id}")
+            ->get("/lecturas/{$reading->id}")
             ->assertOk()
             ->assertSee('Detalle de la lectura')
             ->assertSee($reading->lector->nombre_completo)
@@ -131,7 +131,7 @@ class ReadingViewsTest extends TestCase
         ]);
 
         $this->actingAs($librarian)
-            ->get("/readings/{$reading->id}")
+            ->get("/lecturas/{$reading->id}")
             ->assertOk()
             ->assertSee('Desgaste en el lomo.')
             ->assertSee('Con daños')
@@ -152,7 +152,7 @@ class ReadingViewsTest extends TestCase
         ]);
 
         $this->actingAs($librarian)
-            ->get("/readings/{$reading->id}")
+            ->get("/lecturas/{$reading->id}")
             ->assertOk()
             ->assertSee('Corrección de #'.$original->id)
             ->assertSee('El daño era superficial.')
@@ -167,7 +167,7 @@ class ReadingViewsTest extends TestCase
             ->create();
 
         $this->actingAs($librarian)
-            ->get("/readings/{$reading->id}")
+            ->get("/lecturas/{$reading->id}")
             ->assertOk()
             ->assertSee('solo el Director')
             ->assertDontSee('Finalizar con inspección');
@@ -178,6 +178,6 @@ class ReadingViewsTest extends TestCase
         $lector = $this->userWithRole('lector');
         $reading = Lectura::factory()->create();
 
-        $this->actingAs($lector)->get("/readings/{$reading->id}")->assertForbidden();
+        $this->actingAs($lector)->get("/lecturas/{$reading->id}")->assertForbidden();
     }
 }

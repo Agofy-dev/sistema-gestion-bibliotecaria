@@ -179,7 +179,7 @@ class SanctionsBusinessRulesTest extends TestCase
         $sanction = Sanction::firstOrFail();
 
         // Restringido: no puede iniciar lectura.
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('lector_id');
@@ -195,7 +195,7 @@ class SanctionsBusinessRulesTest extends TestCase
         $this->assertSame($director->id, $sanction->cerrado_por_id);
 
         // Liberado: la lectura vuelve a ser posible.
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();

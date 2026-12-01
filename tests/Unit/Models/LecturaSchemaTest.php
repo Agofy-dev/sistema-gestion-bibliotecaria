@@ -18,7 +18,7 @@ use Tests\TestCase;
  * Los índices únicos parciales se prueban insertando directamente en la base
  * de datos: la regla RN-02 debe fallar en el motor, no solo en el servicio.
  */
-class ReadingSchemaTest extends TestCase
+class LecturaSchemaTest extends TestCase
 {
     use RefreshDatabase;
 

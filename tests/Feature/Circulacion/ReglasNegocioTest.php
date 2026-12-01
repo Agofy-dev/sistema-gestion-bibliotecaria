@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Circulation;
+namespace Tests\Feature\Circulacion;
 
 use App\Models\Ejemplar;
 use App\Models\Inspeccion;
@@ -23,7 +23,7 @@ use Tests\TestCase;
  * Cada test nombra la regla que protege para que el gate G4 pueda verificarse
  * por inspección directa.
  */
-class BusinessRulesTest extends TestCase
+class ReglasNegocioTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -48,12 +48,12 @@ class BusinessRulesTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertRedirect();
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertSessionHasErrors('lector_id');
@@ -66,12 +66,12 @@ class BusinessRulesTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $ejemplar = Ejemplar::factory()->create();
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $this->userWithRole('lector')->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertRedirect();
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $this->userWithRole('lector')->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('ejemplar_id');
@@ -107,12 +107,12 @@ class BusinessRulesTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertRedirect();
 
-        $this->actingAs($librarian)->get('/readings')->assertOk();
+        $this->actingAs($librarian)->get('/lecturas')->assertOk();
         $this->assertSame(1, Lectura::activas()->count());
     }
 
@@ -131,7 +131,7 @@ class BusinessRulesTest extends TestCase
         $this->assertNull($reading->fresh()->finalizada_en);
 
         $this->actingAs($librarian)
-            ->get("/readings/{$reading->id}")
+            ->get("/lecturas/{$reading->id}")
             ->assertOk()
             ->assertSee('Activa');
     }
@@ -141,7 +141,7 @@ class BusinessRulesTest extends TestCase
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Lectura::factory()->create();
 
-        $this->actingAs($librarian)->patch("/readings/{$reading->id}/finalize", [
+        $this->actingAs($librarian)->patch("/lecturas/{$reading->id}/finalizar", [
             'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
             'observaciones' => 'Sin novedades.',
         ])->assertSessionHasNoErrors()->assertRedirect();
@@ -156,13 +156,13 @@ class BusinessRulesTest extends TestCase
     public function test_rn04_there_is_no_return_endpoint_without_inspection(): void
     {
         $this->assertFalse(Route::has('transactions.return'));
-        $this->assertFalse(Route::has('readings.return'));
+        $this->assertFalse(Route::has('lecturas.devolucion'));
 
         $librarian = $this->userWithRole('bibliotecario');
         $reading = Lectura::factory()->create();
 
         $this->actingAs($librarian)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => ''])
+            ->patch("/lecturas/{$reading->id}/finalizar", ['resultado' => ''])
             ->assertSessionHasErrors('resultado');
 
         $this->assertTrue($reading->refresh()->estaActiva());
@@ -193,12 +193,12 @@ class BusinessRulesTest extends TestCase
         $reader = $this->userWithRole('lector');
         $restricted = Ejemplar::factory()->restringido()->create();
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $restricted->id,
         ])->assertForbidden();
 
-        $this->actingAs($director)->post('/readings', [
+        $this->actingAs($director)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $restricted->id,
         ])->assertSessionHasNoErrors()->assertRedirect();
@@ -206,11 +206,11 @@ class BusinessRulesTest extends TestCase
         $reading = Lectura::firstOrFail();
 
         $this->actingAs($librarian)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
+            ->patch("/lecturas/{$reading->id}/finalizar", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
             ->assertForbidden();
 
         $this->actingAs($director)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
+            ->patch("/lecturas/{$reading->id}/finalizar", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
     }
@@ -221,7 +221,7 @@ class BusinessRulesTest extends TestCase
         $reader = $this->userWithRole('lector');
         $restricted = Ejemplar::factory()->restringido()->create();
 
-        $this->actingAs($director)->post('/readings', [
+        $this->actingAs($director)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $restricted->id,
         ])->assertRedirect();
@@ -239,7 +239,7 @@ class BusinessRulesTest extends TestCase
         $original = Inspeccion::factory()->conDanios()->create(['lectura_id' => $reading->id]);
 
         $this->actingAs($librarian)
-            ->patch("/inspections/{$original->id}/correct", [
+            ->patch("/inspecciones/{$original->id}/corregir", [
                 'resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES,
                 'observaciones' => 'Daño superficial.',
             ])
@@ -250,7 +250,7 @@ class BusinessRulesTest extends TestCase
         $this->assertSame($reading->id, $correction->lectura_id);
 
         $this->actingAs($librarian)
-            ->patch("/inspections/{$original->id}/correct", [
+            ->patch("/inspecciones/{$original->id}/corregir", [
                 'resultado' => Inspeccion::RESULTADO_CON_DANOS,
             ])
             ->assertSessionHasErrors('resultado');
@@ -264,14 +264,14 @@ class BusinessRulesTest extends TestCase
         $reading = Lectura::factory()->finalizada()->create();
         $inspection = Inspeccion::factory()->create(['lectura_id' => $reading->id]);
 
-        $this->actingAs($lector)->get('/readings')->assertForbidden();
-        $this->actingAs($lector)->get('/readings/create')->assertForbidden();
-        $this->actingAs($lector)->get("/readings/{$reading->id}")->assertForbidden();
+        $this->actingAs($lector)->get('/lecturas')->assertForbidden();
+        $this->actingAs($lector)->get('/lecturas/crear')->assertForbidden();
+        $this->actingAs($lector)->get("/lecturas/{$reading->id}")->assertForbidden();
         $this->actingAs($lector)
-            ->patch("/readings/{$reading->id}/finalize", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
+            ->patch("/lecturas/{$reading->id}/finalizar", ['resultado' => Inspeccion::RESULTADO_BUENAS_CONDICIONES])
             ->assertForbidden();
         $this->actingAs($lector)
-            ->patch("/inspections/{$inspection->id}/correct", ['resultado' => Inspeccion::RESULTADO_CON_DANOS])
+            ->patch("/inspecciones/{$inspection->id}/corregir", ['resultado' => Inspeccion::RESULTADO_CON_DANOS])
             ->assertForbidden();
     }
 }

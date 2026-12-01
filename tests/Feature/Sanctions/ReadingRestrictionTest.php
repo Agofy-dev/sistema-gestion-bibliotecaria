@@ -62,7 +62,7 @@ class ReadingRestrictionTest extends TestCase
 
         $this->applySanction($reader, $director, 'leer_en_sala');
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasErrors('lector_id');
@@ -81,7 +81,7 @@ class ReadingRestrictionTest extends TestCase
 
         app(SanctionService::class)->close($sanction, $director, Sanction::STATUS_LEVANTADA);
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
@@ -105,7 +105,7 @@ class ReadingRestrictionTest extends TestCase
 
         app(SanctionService::class)->expireOverdue();
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
@@ -122,7 +122,7 @@ class ReadingRestrictionTest extends TestCase
 
         $this->applySanction($reader, $director, 'consultar_disponibilidad');
 
-        $this->actingAs($librarian)->post('/readings', [
+        $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => $ejemplar->id,
         ])->assertSessionHasNoErrors();
@@ -139,7 +139,7 @@ class ReadingRestrictionTest extends TestCase
 
         $this->applySanction($reader, $director, 'leer_en_sala');
 
-        $this->actingAs($librarian)->get('/readings/create')
+        $this->actingAs($librarian)->get('/lecturas/crear')
             ->assertOk()
             ->assertSee('RESTRINGIDO por sanción')
             ->assertSee('disabled', false);
