@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Schema;
 
-use App\Models\Book;
-use App\Models\BookCopy;
-use App\Models\Donation;
-use App\Models\Donor;
-use App\Models\Incident;
-use App\Models\Inspection;
-use App\Models\Reading;
-use App\Models\Role;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
-use App\Models\User;
+use App\Models\Libro;
+use App\Models\Ejemplar;
+use App\Models\Donacion;
+use App\Models\Donante;
+use App\Models\Incidencia;
+use App\Models\Inspeccion;
+use App\Models\Lectura;
+use App\Models\Rol;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
+use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -55,197 +55,197 @@ class PostgresIntegrityTest extends TestCase
     public function test_roles_name_rejects_unknown_values(): void
     {
         $this->assertSqlState('23514', function (): void {
-            DB::table('roles')->insert(['name' => 'invitado']);
+            DB::table('roles')->insert(['nombre' => 'invitado']);
         });
     }
 
     public function test_users_status_rejects_unknown_values(): void
     {
-        $user = User::factory()->create();
+        $user = Usuario::factory()->create();
 
         $this->assertSqlState('23514', function () use ($user): void {
-            DB::table('users')->where('id', $user->id)->update(['status' => 'PENDIENTE']);
+            DB::table('usuarios')->where('id', $user->id)->update(['estado' => 'PENDIENTE']);
         });
     }
 
-    public function test_book_copies_operational_status_rejects_unknown_values(): void
+    public function test_ejemplares_estado_operativo_rechaza_valores_desconocidos(): void
     {
-        $copy = BookCopy::factory()->create();
+        $ejemplar = Ejemplar::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($copy): void {
-            DB::table('book_copies')->where('id', $copy->id)->update(['operational_status' => 'EXTRAVIADO']);
+        $this->assertSqlState('23514', function () use ($ejemplar): void {
+            DB::table('ejemplares')->where('id', $ejemplar->id)->update(['estado_operativo' => 'EXTRAVIADO']);
         });
     }
 
     public function test_donations_type_rejects_unknown_values(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['donation_type' => 'ESPECIE']);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['tipo_donacion' => 'ESPECIE']);
         });
     }
 
     public function test_donations_status_rejects_unknown_values(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['status' => 'REVISION']);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['estado' => 'REVISION']);
         });
     }
 
     public function test_donations_currency_rejects_unknown_values(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['currency' => 'PESOS']);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['moneda' => 'PESOS']);
         });
     }
 
     public function test_monetary_donations_require_amount(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'amount' => null,
-                'currency' => Donation::CURRENCY_BOLIVARES,
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update([
+                'tipo_donacion' => Donacion::TIPO_MONETARIA,
+                'monto' => null,
+                'moneda' => Donacion::MONEDA_BOLIVARES,
             ]);
         });
     }
 
     public function test_monetary_donations_require_currency(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update([
-                'donation_type' => Donation::TYPE_MONETARIA,
-                'amount' => 100,
-                'currency' => null,
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update([
+                'tipo_donacion' => Donacion::TIPO_MONETARIA,
+                'monto' => 100,
+                'moneda' => null,
             ]);
         });
     }
 
     public function test_non_monetary_donations_reject_amount_and_currency(): void
     {
-        $donation = Donation::factory()->create();
+        $donacion = Donacion::factory()->create();
 
-        $this->assertSqlState('23514', function () use ($donation): void {
-            DB::table('donations')->where('id', $donation->id)->update(['amount' => 100]);
+        $this->assertSqlState('23514', function () use ($donacion): void {
+            DB::table('donaciones')->where('id', $donacion->id)->update(['monto' => 100]);
         });
     }
 
     public function test_inspections_result_rejects_unknown_values(): void
     {
-        $inspection = Inspection::factory()->create();
+        $inspection = Inspeccion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($inspection): void {
-            DB::table('inspections')->where('id', $inspection->id)->update(['result' => 'REGULAR']);
+            DB::table('inspecciones')->where('id', $inspection->id)->update(['resultado' => 'REGULAR']);
         });
     }
 
-    public function test_incidents_status_rejects_unknown_values(): void
+    public function test_estado_de_incidencias_rechaza_valores_desconocidos(): void
     {
-        $incident = Incident::factory()->create();
+        $incident = Incidencia::factory()->create();
 
         $this->assertSqlState('23514', function () use ($incident): void {
-            DB::table('incidents')->where('id', $incident->id)->update(['status' => 'ARCHIVADA']);
+            DB::table('incidencias')->where('id', $incident->id)->update(['estado' => 'ARCHIVADA']);
         });
     }
 
     public function test_sanction_rules_severity_rejects_unknown_values(): void
     {
-        $rule = SanctionRule::factory()->create();
+        $rule = ReglaSancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
-            DB::table('sanction_rules')->where('id', $rule->id)->update(['severity' => 'BAJX']);
+            DB::table('reglas_sancion')->where('id', $rule->id)->update(['gravedad' => 'BAJX']);
         });
     }
 
     public function test_sanction_rules_measure_type_rejects_unknown_values(): void
     {
-        $rule = SanctionRule::factory()->create();
+        $rule = ReglaSancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
-            DB::table('sanction_rules')->where('id', $rule->id)->update(['measure_type' => 'EXPULSION']);
+            DB::table('reglas_sancion')->where('id', $rule->id)->update(['tipo_medida' => 'EXPULSION']);
         });
     }
 
     public function test_sanction_rules_duration_only_exists_for_temporary_suspension(): void
     {
-        $rule = SanctionRule::factory()->create();
+        $rule = ReglaSancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($rule): void {
-            DB::table('sanction_rules')->where('id', $rule->id)->update(['duration_days' => 10]);
+            DB::table('reglas_sancion')->where('id', $rule->id)->update(['dias_duracion' => 10]);
         });
     }
 
-    public function test_sanctions_status_rejects_unknown_values(): void
+    public function test_estado_de_sanciones_rechaza_valores_desconocidos(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanctions')->where('id', $sanction->id)->update(['status' => 'ARCHIVADA']);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => 'ARCHIVADA']);
         });
     }
 
-    public function test_sanctions_expiration_only_exists_for_temporary_suspension(): void
+    public function test_vence_en_solo_existe_para_suspension_temporal(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanctions')->where('id', $sanction->id)->update(['expires_at' => now()->addDays(10)]);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['vence_en' => now()->addDays(10)]);
         });
     }
 
-    public function test_closed_sanctions_require_closure_metadata(): void
+    public function test_sanciones_cerradas_exigen_metadatos_de_cierre(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23514', function () use ($sanction): void {
-            DB::table('sanctions')->where('id', $sanction->id)->update(['status' => Sanction::STATUS_CUMPLIDA]);
+            DB::table('sanciones')->where('id', $sanction->id)->update(['estado' => Sancion::ESTADO_CUMPLIDA]);
         });
     }
 
     public function test_a_sanction_needs_a_unique_incident(): void
     {
-        $sanction = Sanction::factory()->create();
+        $sanction = Sancion::factory()->create();
 
         $this->assertSqlState('23505', function () use ($sanction): void {
-            Sanction::factory()
-                ->forIncident(Incident::query()->findOrFail($sanction->incident_id))
+            Sancion::factory()
+                ->paraIncidencia(Incidencia::query()->findOrFail($sanction->incidencia_id))
                 ->create();
         });
     }
 
     public function test_reading_history_prevents_deletion(): void
     {
-        $reading = Reading::factory()->create();
-        Inspection::factory()->create(['reading_id' => $reading->id]);
+        $reading = Lectura::factory()->create();
+        Inspeccion::factory()->create(['lectura_id' => $reading->id]);
 
         $this->assertSqlState('23503', function () use ($reading): void {
-            DB::table('readings')->where('id', $reading->id)->delete();
+            DB::table('lecturas')->where('id', $reading->id)->delete();
         });
     }
 
     public function test_a_book_with_copies_cannot_be_deleted(): void
     {
-        $copy = BookCopy::factory()->create();
-        $book = Book::query()->findOrFail($copy->book_id);
+        $ejemplar = Ejemplar::factory()->create();
+        $libro = Libro::query()->findOrFail($ejemplar->libro_id);
 
-        $this->assertSqlState('23503', function () use ($book): void {
-            DB::table('books')->where('id', $book->id)->delete();
+        $this->assertSqlState('23503', function () use ($libro): void {
+            DB::table('libros')->where('id', $libro->id)->delete();
         });
     }
 
     public function test_a_role_with_users_cannot_be_deleted(): void
     {
-        $user = User::factory()->create();
-        $role = Role::query()->findOrFail($user->role_id);
+        $user = Usuario::factory()->create();
+        $role = Rol::query()->findOrFail($user->rol_id);
 
         $this->assertSqlState('23503', function () use ($role): void {
             DB::table('roles')->where('id', $role->id)->delete();
@@ -254,11 +254,11 @@ class PostgresIntegrityTest extends TestCase
 
     public function test_a_donor_with_donations_cannot_be_deleted(): void
     {
-        $donation = Donation::factory()->create();
-        $donor = Donor::query()->findOrFail($donation->donor_id);
+        $donacion = Donacion::factory()->create();
+        $donante = Donante::query()->findOrFail($donacion->donante_id);
 
-        $this->assertSqlState('23503', function () use ($donor): void {
-            DB::table('donors')->where('id', $donor->id)->delete();
+        $this->assertSqlState('23503', function () use ($donante): void {
+            DB::table('donantes')->where('id', $donante->id)->delete();
         });
     }
 }

@@ -20,74 +20,74 @@ class AppLayout extends Component
      * @var array<string, string>
      */
     private const PAGE_TITLES = [
-        'dashboard' => 'Panel de control',
-        'profile.edit' => 'Perfil',
-        'my-status' => 'Mi estado',
-        'readers.status' => 'Estado del lector',
+        'inicio' => 'Panel de control',
+        'perfil.editar' => 'Perfil',
+        'mi-estado' => 'Mi estado',
+        'lectores.estado' => 'Estado del lector',
 
-        'catalog.index' => 'Catálogo',
-        'catalog.show' => 'Ficha de la obra',
+        'catalogo.listar' => 'Catálogo',
+        'catalogo.mostrar' => 'Ficha de la obra',
 
-        'books.index' => 'Gestión de libros',
-        'books.create' => 'Registrar un libro',
-        'books.show' => 'Detalle del libro',
-        'books.edit' => 'Editar libro',
+        'libros.listar' => 'Gestión de libros',
+        'libros.crear' => 'Registrar un libro',
+        'libros.mostrar' => 'Detalle del libro',
+        'libros.editar' => 'Editar libro',
 
-        'authors.index' => 'Gestión de autores',
-        'authors.create' => 'Registrar un autor',
-        'authors.show' => 'Detalle del autor',
-        'authors.edit' => 'Editar autor',
+        'autores.listar' => 'Gestión de autores',
+        'autores.crear' => 'Registrar un autor',
+        'autores.mostrar' => 'Detalle del autor',
+        'autores.editar' => 'Editar autor',
 
-        'book-copies.index' => 'Gestión de Ejemplares',
-        'book-copies.create' => 'Registrar ejemplar',
-        'book-copies.show' => 'Detalle del Ejemplar',
-        'book-copies.edit' => 'Editar ejemplar',
+        'ejemplares.listar' => 'Gestión de Ejemplares',
+        'ejemplares.crear' => 'Registrar ejemplar',
+        'ejemplares.mostrar' => 'Detalle del Ejemplar',
+        'ejemplares.editar' => 'Editar ejemplar',
 
-        'book-categories.index' => 'Gestión de Categorías',
-        'book-categories.create' => 'Crear Nueva Categoría',
-        'book-categories.show' => 'Detalle de la Categoría',
-        'book-categories.edit' => 'Editar Categoría',
+        'categorias-libro.listar' => 'Gestión de Categorías',
+        'categorias-libro.crear' => 'Crear Nueva Categoría',
+        'categorias-libro.mostrar' => 'Detalle de la Categoría',
+        'categorias-libro.editar' => 'Editar Categoría',
 
-        'book-collections.index' => 'Gestión de Colecciones',
-        'book-collections.create' => 'Crear Nueva Colección',
-        'book-collections.show' => 'Detalle de la Colección',
-        'book-collections.edit' => 'Editar Colección',
+        'colecciones-libro.listar' => 'Gestión de Colecciones',
+        'colecciones-libro.crear' => 'Crear Nueva Colección',
+        'colecciones-libro.mostrar' => 'Detalle de la Colección',
+        'colecciones-libro.editar' => 'Editar Colección',
 
-        'readings.index' => 'Lecturas en sala',
-        'readings.create' => 'Registrar lectura',
-        'readings.show' => 'Detalle de la lectura',
+        'lecturas.listar' => 'Lecturas en sala',
+        'lecturas.crear' => 'Registrar lectura',
+        'lecturas.mostrar' => 'Detalle de la lectura',
 
-        'donations.index' => 'Gestión de donaciones',
-        'donations.create' => 'Registrar donación',
-        'donations.show' => 'Detalle de la donación',
+        'donaciones.listar' => 'Gestión de donaciones',
+        'donaciones.crear' => 'Registrar donación',
+        'donaciones.mostrar' => 'Detalle de la donación',
 
-        'incidents.index' => 'Incidencias',
-        'incidents.create' => 'Registrar incidencia',
-        'incidents.show' => 'Detalle de la incidencia',
+        'incidencias.listar' => 'Incidencias',
+        'incidencias.crear' => 'Registrar incidencia',
+        'incidencias.mostrar' => 'Detalle de la incidencia',
 
-        'sanction-rules.index' => 'Reglas de sanción',
-        'sanction-rules.create' => 'Registrar regla de sanción',
-        'sanction-rules.edit' => 'Editar regla de sanción',
+        'reglas-sancion.listar' => 'Reglas de sanción',
+        'reglas-sancion.crear' => 'Registrar regla de sanción',
+        'reglas-sancion.editar' => 'Editar regla de sanción',
 
-        'sanctions.index' => 'Sanciones',
-        'sanctions.show' => 'Detalle de la sanción',
+        'sanciones.listar' => 'Sanciones',
+        'sanciones.mostrar' => 'Detalle de la sanción',
 
-        'reports.index' => 'Reportes',
-        'history.index' => 'Historial',
+        'reportes.listar' => 'Reportes',
+        'historial.listar' => 'Historial',
 
-        'users.index' => 'Gestión de Usuarios',
-        'users.create' => 'Crear Nuevo Usuario',
-        'users.edit' => 'Editar Usuario',
+        'usuarios.listar' => 'Gestión de Usuarios',
+        'usuarios.crear' => 'Crear Nuevo Usuario',
+        'usuarios.editar' => 'Editar Usuario',
 
-        'roles.index' => 'Roles del sistema',
-        'roles.edit' => 'Editar Rol',
+        'roles.listar' => 'Roles del sistema',
+        'roles.editar' => 'Editar Rol',
 
-        'permissions.index' => 'Catálogo de permisos',
+        'permisos.listar' => 'Catálogo de permisos',
 
-        'donors.index' => 'Gestión de Donantes',
-        'donors.create' => 'Crear Nuevo Donante',
-        'donors.show' => 'Detalle del Donante',
-        'donors.edit' => 'Editar Donante',
+        'donantes.listar' => 'Gestión de Donantes',
+        'donantes.crear' => 'Crear Nuevo Donante',
+        'donantes.mostrar' => 'Detalle del Donante',
+        'donantes.editar' => 'Editar Donante',
     ];
 
     /**
@@ -96,23 +96,23 @@ class AppLayout extends Component
      * @var array<string, array{section: string, index: string, label: string}>
      */
     private const BREADCRUMB_MODULES = [
-        'catalog.' => ['section' => 'Acervo y catálogo', 'index' => 'catalog.index', 'label' => 'Catálogo'],
-        'books.' => ['section' => 'Acervo y catálogo', 'index' => 'books.index', 'label' => 'Libros'],
-        'authors.' => ['section' => 'Acervo y catálogo', 'index' => 'authors.index', 'label' => 'Autores'],
-        'book-copies.' => ['section' => 'Acervo y catálogo', 'index' => 'book-copies.index', 'label' => 'Ejemplares'],
-        'book-categories.' => ['section' => 'Acervo y catálogo', 'index' => 'book-categories.index', 'label' => 'Categorías'],
-        'book-collections.' => ['section' => 'Acervo y catálogo', 'index' => 'book-collections.index', 'label' => 'Colecciones'],
-        'readings.' => ['section' => 'Circulación', 'index' => 'readings.index', 'label' => 'Lecturas'],
-        'donations.' => ['section' => 'Circulación', 'index' => 'donations.index', 'label' => 'Donaciones'],
-        'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
-        'sanction-rules.' => ['section' => 'Circulación', 'index' => 'sanction-rules.index', 'label' => 'Reglas de sanción'],
-        'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
-        'reports.' => ['section' => 'Administración', 'index' => 'reports.index', 'label' => 'Reportes'],
-        'history.' => ['section' => 'Administración', 'index' => 'history.index', 'label' => 'Historial'],
-        'users.' => ['section' => 'Administración', 'index' => 'users.index', 'label' => 'Usuarios'],
-        'roles.' => ['section' => 'Administración', 'index' => 'roles.index', 'label' => 'Roles'],
-        'permissions.' => ['section' => 'Administración', 'index' => 'permissions.index', 'label' => 'Permisos'],
-        'donors.' => ['section' => 'Administración', 'index' => 'donors.index', 'label' => 'Donantes'],
+        'catalogo.' => ['section' => 'Acervo y catálogo', 'index' => 'catalogo.listar', 'label' => 'Catálogo'],
+        'libros.' => ['section' => 'Acervo y catálogo', 'index' => 'libros.listar', 'label' => 'Libros'],
+        'autores.' => ['section' => 'Acervo y catálogo', 'index' => 'autores.listar', 'label' => 'Autores'],
+        'ejemplares.' => ['section' => 'Acervo y catálogo', 'index' => 'ejemplares.listar', 'label' => 'Ejemplares'],
+        'categorias-libro.' => ['section' => 'Acervo y catálogo', 'index' => 'categorias-libro.listar', 'label' => 'Categorías'],
+        'colecciones-libro.' => ['section' => 'Acervo y catálogo', 'index' => 'colecciones-libro.listar', 'label' => 'Colecciones'],
+        'lecturas.' => ['section' => 'Circulación', 'index' => 'lecturas.listar', 'label' => 'Lecturas'],
+        'donaciones.' => ['section' => 'Circulación', 'index' => 'donaciones.listar', 'label' => 'Donaciones'],
+        'incidencias.' => ['section' => 'Circulación', 'index' => 'incidencias.listar', 'label' => 'Incidencias'],
+        'reglas-sancion.' => ['section' => 'Circulación', 'index' => 'reglas-sancion.listar', 'label' => 'Reglas de sanción'],
+        'sanciones.' => ['section' => 'Circulación', 'index' => 'sanciones.listar', 'label' => 'Sanciones'],
+        'reportes.' => ['section' => 'Administración', 'index' => 'reportes.listar', 'label' => 'Reportes'],
+        'historial.' => ['section' => 'Administración', 'index' => 'historial.listar', 'label' => 'Historial'],
+        'usuarios.' => ['section' => 'Administración', 'index' => 'usuarios.listar', 'label' => 'Usuarios'],
+        'roles.' => ['section' => 'Administración', 'index' => 'roles.listar', 'label' => 'Roles'],
+        'permisos.' => ['section' => 'Administración', 'index' => 'permisos.listar', 'label' => 'Permisos'],
+        'donantes.' => ['section' => 'Administración', 'index' => 'donantes.listar', 'label' => 'Donantes'],
     ];
 
     /**
@@ -147,26 +147,26 @@ class AppLayout extends Component
     {
         $routeName = request()->route()?->getName();
         $trail = [
-            ['label' => 'Inicio', 'url' => $routeName === 'dashboard' ? null : route('dashboard')],
+            ['label' => 'Inicio', 'url' => $routeName === 'inicio' ? null : route('inicio')],
         ];
 
-        if ($routeName === 'dashboard') {
+        if ($routeName === 'inicio') {
             return $trail;
         }
 
-        if ($routeName === 'profile.edit') {
+        if ($routeName === 'perfil.editar') {
             $trail[] = ['label' => 'Perfil', 'url' => null];
 
             return $trail;
         }
 
-        if ($routeName === 'my-status') {
+        if ($routeName === 'mi-estado') {
             $trail[] = ['label' => 'Mi estado', 'url' => null];
 
             return $trail;
         }
 
-        if ($routeName === 'readers.status') {
+        if ($routeName === 'lectores.estado') {
             $trail[] = ['label' => 'Circulación', 'url' => null];
             $trail[] = ['label' => 'Estado del lector', 'url' => null];
 

@@ -15,15 +15,15 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            PermissionSeeder::class,
-            RoleSeeder::class,
-            RolePermissionSeeder::class,
-            UserSeeder::class,
-            SanctionRuleSeeder::class,
+            PermisoSeeder::class,
+            RolSeeder::class,
+            RolPermisoSeeder::class,
+            UsuarioSeeder::class,
+            ReglaSancionSeeder::class,
         ]);
 
         if (app()->environment(['local', 'testing'])) {
-            $this->call(CatalogSeeder::class);
+            $this->call(CatalogoSeeder::class);
         }
     }
 }

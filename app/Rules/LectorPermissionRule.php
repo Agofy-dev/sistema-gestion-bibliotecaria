@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Rules;
 
-use App\Models\Permission;
+use App\Models\Permiso;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -25,9 +25,9 @@ class LectorPermissionRule implements ValidationRule
             return;
         }
 
-        $isLector = Permission::query()
+        $isLector = Permiso::query()
             ->whereKey((int) $value)
-            ->whereIn('name', Permission::LECTOR_PERMISSIONS)
+            ->whereIn('codigo', Permiso::PERMISOS_LECTOR)
             ->exists();
 
         if (! $isLector) {

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legacy;
 
-use App\Models\Book;
-use App\Models\Role;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Libro;
+use App\Models\Rol;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -26,15 +26,15 @@ class LegacyCirculationRemovalTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function director(): User
+    private function director(): Usuario
     {
-        return User::factory()->create([
-            'role_id' => Role::byKey('director')->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave('director')->id,
         ]);
     }
 
@@ -77,11 +77,11 @@ class LegacyCirculationRemovalTest extends TestCase
     public function test_legacy_relations_were_removed_from_models(): void
     {
         foreach (['loans', 'reservations', 'transactions'] as $relation) {
-            $this->assertFalse(method_exists(User::class, $relation));
+            $this->assertFalse(method_exists(Usuario::class, $relation));
         }
 
         foreach (['loans', 'reservations'] as $relation) {
-            $this->assertFalse(method_exists(Book::class, $relation));
+            $this->assertFalse(method_exists(Libro::class, $relation));
         }
     }
 

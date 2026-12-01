@@ -1,58 +1,91 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistema de Gestión Bibliotecaria — Casa Ramos Sucre
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema de gestión para la **Biblioteca Literaria Casa Ramos Sucre** (Calle Sucre
+Nº 29, Cumaná, Venezuela), institución vinculada a la Universidad de Oriente.
 
-## About Laravel
+Monolito Laravel renderizado en servidor (Blade MVC), interfaz 100 % en español
+y dominio de **lectura exclusivamente en sala**: catálogo, donaciones, lecturas,
+inspecciones, incidencias, reglas de sanción, sanciones, reportes e historial.
+No hay préstamo circulante.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Módulos
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Autenticación Breeze, perfil y estado del lector.
+- Usuarios, roles fijos (`director`, `bibliotecario`, `lector`) y 19 permisos.
+- Catálogo: autores, libros, categorías, colecciones y ejemplares.
+- Donantes y donaciones (`RECIBIDA → ACEPTADA/RECHAZADA`).
+- Lecturas en sala con inspección física obligatoria al finalizar.
+- Incidencias, reglas de sanción y sanciones con permisos efectivos restringidos.
+- Reportes PDF/Excel, historial consultable y exportaciones.
+- Auditoría con `spatie/laravel-activitylog`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+| Capa | Tecnología |
+|---|---|
+| Backend | PHP 8.3+ / Laravel 13 |
+| Vistas | Blade + Tailwind CSS v3 + Alpine.js 3 |
+| Build | Vite 8 |
+| Base de datos | PostgreSQL 17.12 (desarrollo) / SQLite `:memory:` (tests) |
+| Autenticación | Laravel Breeze |
+| Tests | PHPUnit 12 + Playwright (E2E) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requisitos
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3+ con extensiones habituales de Laravel.
+- Composer 2.
+- Node 24+ / npm 11+.
+- PostgreSQL 17.12 para desarrollo (SQLite es suficiente para tests).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalación
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+npm install --ignore-scripts
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+La data es descartable: **no hay migración de datos de producción**. El esquema
+se recrea con `migrate:fresh --seed`.
 
-## Contributing
+## Desarrollo
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer dev   # artisan serve + queue + pail + vite
+composer test  # guard de idioma + PHPUnit
+composer idioma
+npm run build
+```
 
-## Code of Conduct
+## Tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test --compact          # 520 tests; 35 omitidos en SQLite (0 en PostgreSQL)
+composer test                       # guard de idioma + suite
+cd e2e && pw test casos-de-uso.spec.ts   # 21 CU + CU-A01
+```
 
-## Security Vulnerabilities
+Los tests que dependen de PostgreSQL están marcados `@group pgsql`; requieren
+una instancia PostgreSQL 17.12 accesible.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Idioma del código
 
-## License
+Desde [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Dominio en español:** tablas, columnas, modelos, clases, métodos, variables,
+  rutas, vistas, permisos, seeders y tests.
+- **Framework y librerías en inglés:** PHP, Laravel, Breeze, Composer, npm,
+  Tailwind, `id`, `created_at`, `email`, `password`, `vendor/`, `config/`,
+  `lang/en/` y tablas de infraestructura.
+- Guard: `php scripts/verificar-idioma.php` (0 hallazgos).
+
+## Documentación
+
+- [Plan del refactor a español](docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md)
+- [Glosario EN→ES](docs/refactor-espanol/GLOSARIO.md)
+- [Diagrama de BD en español](docs/refactor-espanol/DIAGRAMA-BD-ES.md)
+- [Archivo del rewrite F0–F7](docs/rewrite/README.md)
+- [Contexto y convenciones](docs/rewrite/03-arquitectura-y-convenciones.md)

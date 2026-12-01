@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Catalogo;
+
+use App\Models\Ejemplar;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class ListarEjemplaresRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'search' => ['nullable', 'string', 'max:255'],
+            'estado_operativo' => [
+                'nullable',
+                'string',
+                Rule::in([Ejemplar::ESTADO_ACTIVO, Ejemplar::ESTADO_PERDIDO, Ejemplar::ESTADO_DE_BAJA]),
+            ],
+            'es_restringido' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'search.max' => 'La búsqueda no puede exceder los :max caracteres.',
+            'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
+            'es_restringido.boolean' => 'El filtro de restricción no es válido.',
+        ];
+    }
+}

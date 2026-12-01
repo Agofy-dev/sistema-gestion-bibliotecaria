@@ -12,80 +12,80 @@
             <div>
                 <x-input-label for="name" :value="__('Primer Nombre')" />
                 <x-text-input
-                    id="name"
+                    id="primer_nombre"
                     class="block mt-1 w-full"
                     type="text"
-                    name="name"
-                    :value="old('name')"
+                    name="primer_nombre"
+                    :value="old('primer_nombre')"
                     placeholder="Primer nombre"
                     required
                     autofocus
                     autocomplete="given-name"
-                    aria-describedby="name-error"
-                    aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
+                    aria-describedby="primer_nombre-error"
+                    aria-invalid="{{ $errors->has('primer_nombre') ? 'true' : 'false' }}"
                 />
-                <div id="name-error">
-                    <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                <div id="primer_nombre-error">
+                    <x-input-error :messages="$errors->get('primer_nombre')" class="mt-2" />
                 </div>
             </div>
 
             <!-- Segundo Nombre -->
             <div>
-                <x-input-label for="second_name" :value="__('Segundo Nombre')" />
+                <x-input-label for="segundo_nombre" :value="__('Segundo Nombre')" />
                 <x-text-input
-                    id="second_name"
+                    id="segundo_nombre"
                     class="block mt-1 w-full"
                     type="text"
-                    name="second_name"
-                    :value="old('second_name')"
+                    name="segundo_nombre"
+                    :value="old('segundo_nombre')"
                     placeholder="Segundo nombre"
                     required
                     autocomplete="additional-name"
-                    aria-describedby="second_name-error"
-                    aria-invalid="{{ $errors->has('second_name') ? 'true' : 'false' }}"
+                    aria-describedby="segundo_nombre-error"
+                    aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}"
                 />
-                <div id="second_name-error">
-                    <x-input-error :messages="$errors->get('second_name')" class="mt-2" />
+                <div id="segundo_nombre-error">
+                    <x-input-error :messages="$errors->get('segundo_nombre')" class="mt-2" />
                 </div>
             </div>
 
             <!-- Primer Apellido -->
             <div>
-                <x-input-label for="last_name" :value="__('Primer Apellido')" />
+                <x-input-label for="primer_apellido" :value="__('Primer Apellido')" />
                 <x-text-input
-                    id="last_name"
+                    id="primer_apellido"
                     class="block mt-1 w-full"
                     type="text"
-                    name="last_name"
-                    :value="old('last_name')"
+                    name="primer_apellido"
+                    :value="old('primer_apellido')"
                     placeholder="Primer apellido"
                     required
                     autocomplete="family-name"
-                    aria-describedby="last_name-error"
-                    aria-invalid="{{ $errors->has('last_name') ? 'true' : 'false' }}"
+                    aria-describedby="primer_apellido-error"
+                    aria-invalid="{{ $errors->has('primer_apellido') ? 'true' : 'false' }}"
                 />
-                <div id="last_name-error">
-                    <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
+                <div id="primer_apellido-error">
+                    <x-input-error :messages="$errors->get('primer_apellido')" class="mt-2" />
                 </div>
             </div>
 
             <!-- Segundo Apellido -->
             <div>
-                <x-input-label for="second_last_name" :value="__('Segundo Apellido')" />
+                <x-input-label for="segundo_apellido" :value="__('Segundo Apellido')" />
                 <x-text-input
-                    id="second_last_name"
+                    id="segundo_apellido"
                     class="block mt-1 w-full"
                     type="text"
-                    name="second_last_name"
-                    :value="old('second_last_name')"
+                    name="segundo_apellido"
+                    :value="old('segundo_apellido')"
                     placeholder="Segundo apellido"
                     required
                     autocomplete="family-name"
-                    aria-describedby="second_last_name-error"
-                    aria-invalid="{{ $errors->has('second_last_name') ? 'true' : 'false' }}"
+                    aria-describedby="segundo_apellido-error"
+                    aria-invalid="{{ $errors->has('segundo_apellido') ? 'true' : 'false' }}"
                 />
-                <div id="second_last_name-error">
-                    <x-input-error :messages="$errors->get('second_last_name')" class="mt-2" />
+                <div id="segundo_apellido-error">
+                    <x-input-error :messages="$errors->get('segundo_apellido')" class="mt-2" />
                 </div>
             </div>
 

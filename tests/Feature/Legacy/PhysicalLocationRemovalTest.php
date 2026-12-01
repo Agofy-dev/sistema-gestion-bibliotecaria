@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legacy;
 
-use App\Models\Role;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Rol;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -25,15 +25,15 @@ class PhysicalLocationRemovalTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
-    private function director(): User
+    private function director(): Usuario
     {
-        return User::factory()->create([
-            'role_id' => Role::byKey('director')->id,
+        return Usuario::factory()->create([
+            'rol_id' => Rol::porClave('director')->id,
         ]);
     }
 
@@ -64,7 +64,7 @@ class PhysicalLocationRemovalTest extends TestCase
 
     public function test_sidebar_has_no_infrastructure_accordion(): void
     {
-        $response = $this->actingAs($this->director())->get('/dashboard');
+        $response = $this->actingAs($this->director())->get('/inicio');
 
         $response->assertOk();
         $response->assertDontSee('Infraestructura');

@@ -19,9 +19,9 @@
                 </button>
 
                 <!-- Marca institucional visible solo en móvil (en desktop vive en el sidebar) -->
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ route('inicio') }}"
                    class="lg:hidden flex min-w-0 items-center gap-2 rounded-lg font-serif font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                    <x-institutional-brand compact :show-affiliation="false" class="min-w-0" />
+                    <x-marca-institucional compact :show-affiliation="false" class="min-w-0" />
                 </a>
 
                 {{-- Miga de pan integrada en la topbar; en móvil se oculta para no saturar la barra. --}}
@@ -61,10 +61,10 @@
                             aria-haspopup="true"
                             aria-expanded="false"
                             :aria-expanded="open ? 'true' : 'false'"
-                            aria-label="Menú de la cuenta de {{ Auth::user()->name }}"
+                            aria-label="Menú de la cuenta de {{ Auth::user()->primer_nombre }}"
                             class="inline-flex max-w-[9rem] sm:max-w-[16rem] items-center gap-1 rounded-md border border-transparent bg-parchment px-3 py-2 text-sm font-medium leading-4 text-ink transition duration-150 ease-in-out hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
                         >
-                            <span class="truncate" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</span>
+                            <span class="truncate" title="{{ Auth::user()->primer_nombre }}">{{ Auth::user()->primer_nombre }}</span>
 
                             <svg class="h-4 w-4 shrink-0 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -73,13 +73,13 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        @if (Auth::user()->hasPermission('consult_own_status'))
-                            <x-dropdown-link :href="route('my-status')">
+                        @if (Auth::user()->tienePermiso('consultar_estado_propio'))
+                            <x-dropdown-link :href="route('mi-estado')">
                                 {{ __('Mi estado') }}
                             </x-dropdown-link>
                         @endif
 
-                        <x-dropdown-link :href="route('profile.edit')">
+                        <x-dropdown-link :href="route('perfil.editar')">
                             {{ __('Perfil') }}
                         </x-dropdown-link>
 

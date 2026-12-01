@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Database\Seeder;
 
 /**
@@ -26,18 +26,18 @@ class E2eSeeder extends Seeder
 
     public function run(): void
     {
-        $director = Role::byKey('director');
+        $director = Rol::porClave('director');
 
-        User::updateOrCreate(
+        Usuario::updateOrCreate(
             ['email' => self::DIRECTOR_EMAIL],
             [
-                'first_name' => 'E2E',
-                'middle_name' => null,
-                'first_surname' => 'Director',
-                'second_surname' => null,
-                'identification_number' => 'V-90000001',
+                'primer_nombre' => 'E2E',
+                'segundo_nombre' => null,
+                'primer_apellido' => 'Director',
+                'segundo_apellido' => null,
+                'cedula' => 'V-90000001',
                 'password' => self::DIRECTOR_PASSWORD,
-                'role_id' => $director?->id,
+                'rol_id' => $director?->id,
             ]
         );
     }

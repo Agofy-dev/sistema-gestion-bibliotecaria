@@ -3,6 +3,14 @@
 > Stack: PHP ^8.3 · Laravel Framework ^13.7 (monolito MVC server-rendered con Blade, sin API REST ni SPA) · PostgreSQL (desarrollo) / SQLite en memoria (tests) · Blade + Tailwind CSS v3 + Vite + Alpine.js 3 · Laravel Breeze (stack Blade) · `spatie/laravel-activitylog`.
 > UI 100% en español. Contexto venezolano: cédula `V-xxxxxxxx`, teléfonos `04xx`.
 > Todas las referencias `ruta:línea` son relativas a la raíz del proyecto y corresponden al código verificado por lectura directa.
+>
+> ⚠️ **Documento histórico (2026-11-30).** Este análisis describe la línea base
+> anterior al rewrite F0–F7 y conserva nombres en inglés (`/users`, `books`,
+> `transactions`, etc.). El código vigente está en español por
+> [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md), con lectura en sala y rutas
+> `/usuarios`, `/libros`, `/lecturas`, `/sanciones`, etc. Para el estado actual
+> usar [`docs/refactor-espanol/`](docs/refactor-espanol/) y
+> [`docs/rewrite/`](docs/rewrite/).
 
 ---
 

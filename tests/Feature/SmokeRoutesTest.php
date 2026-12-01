@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\Author;
-use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookCollection;
-use App\Models\BookCopy;
-use App\Models\Donation;
-use App\Models\Donor;
-use App\Models\Incident;
-use App\Models\Reading;
-use App\Models\Role;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
-use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RolePermissionSeeder;
-use Database\Seeders\RoleSeeder;
+use App\Models\Autor;
+use App\Models\Libro;
+use App\Models\CategoriaLibro;
+use App\Models\ColeccionLibro;
+use App\Models\Ejemplar;
+use App\Models\Donacion;
+use App\Models\Donante;
+use App\Models\Incidencia;
+use App\Models\Lectura;
+use App\Models\Rol;
+use App\Models\Sancion;
+use App\Models\ReglaSancion;
+use App\Models\Usuario;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolPermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,9 +38,9 @@ class SmokeRoutesTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
-        $this->seed(PermissionSeeder::class);
-        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RolSeeder::class);
+        $this->seed(PermisoSeeder::class);
+        $this->seed(RolPermisoSeeder::class);
     }
 
     /**
@@ -48,41 +48,41 @@ class SmokeRoutesTest extends TestCase
      */
     private function fixture(): array
     {
-        $author = Author::factory()->create();
-        $category = BookCategory::factory()->create();
-        $collection = BookCollection::factory()->create();
+        $autor = Autor::factory()->create();
+        $categoria = CategoriaLibro::factory()->create();
+        $coleccion = ColeccionLibro::factory()->create();
 
-        $book = Book::factory()->create();
-        $book->authors()->attach($author);
-        $book->categories()->attach($category);
-        $book->collections()->attach($collection);
+        $libro = Libro::factory()->create();
+        $libro->autores()->attach($autor);
+        $libro->categorias()->attach($categoria);
+        $libro->colecciones()->attach($coleccion);
 
-        $copy = BookCopy::factory()->create(['book_id' => $book->id]);
-        $reader = User::factory()->create(['role_id' => Role::byKey('lector')->id]);
-        $reading = Reading::factory()->create([
-            'reader_user_id' => $reader->id,
-            'book_copy_id' => $copy->id,
+        $ejemplar = Ejemplar::factory()->create(['libro_id' => $libro->id]);
+        $reader = Usuario::factory()->create(['rol_id' => Rol::porClave('lector')->id]);
+        $reading = Lectura::factory()->create([
+            'lector_id' => $reader->id,
+            'ejemplar_id' => $ejemplar->id,
         ]);
 
-        $donor = Donor::factory()->create();
-        $donation = Donation::factory()->create(['donor_id' => $donor->id]);
-        $incident = Incident::factory()->create(['reader_user_id' => $reader->id]);
-        $rule = SanctionRule::factory()->create();
-        $sanction = Sanction::factory()->create([
-            'incident_id' => $incident->id,
-            'sanction_rule_id' => $rule->id,
+        $donante = Donante::factory()->create();
+        $donacion = Donacion::factory()->create(['donante_id' => $donante->id]);
+        $incident = Incidencia::factory()->create(['lector_id' => $reader->id]);
+        $rule = ReglaSancion::factory()->create();
+        $sanction = Sancion::factory()->create([
+            'incidencia_id' => $incident->id,
+            'regla_sancion_id' => $rule->id,
         ]);
 
         return compact(
-            'author',
-            'category',
-            'collection',
-            'book',
-            'copy',
+            'autor',
+            'categoria',
+            'coleccion',
+            'libro',
+            'ejemplar',
             'reader',
             'reading',
-            'donor',
-            'donation',
+            'donante',
+            'donacion',
             'incident',
             'rule',
             'sanction'
@@ -96,58 +96,58 @@ class SmokeRoutesTest extends TestCase
     private function routes(array $data): array
     {
         return [
-            ['dashboard', []],
-            ['catalog.index', []],
-            ['catalog.show', [$data['book']]],
-            ['books.index', []],
-            ['books.create', []],
-            ['books.show', [$data['book']]],
-            ['books.edit', [$data['book']]],
-            ['authors.index', []],
-            ['authors.create', []],
-            ['authors.show', [$data['author']]],
-            ['authors.edit', [$data['author']]],
-            ['book-categories.index', []],
-            ['book-categories.create', []],
-            ['book-categories.show', [$data['category']]],
-            ['book-categories.edit', [$data['category']]],
-            ['book-collections.index', []],
-            ['book-collections.create', []],
-            ['book-collections.show', [$data['collection']]],
-            ['book-collections.edit', [$data['collection']]],
-            ['book-copies.index', []],
-            ['book-copies.create', []],
-            ['book-copies.show', [$data['copy']]],
-            ['book-copies.edit', [$data['copy']]],
-            ['donations.index', []],
-            ['donations.create', []],
-            ['donations.show', [$data['donation']]],
-            ['donors.index', []],
-            ['donors.create', []],
-            ['donors.show', [$data['donor']]],
-            ['donors.edit', [$data['donor']]],
-            ['readings.index', []],
-            ['readings.create', []],
-            ['readings.show', [$data['reading']]],
-            ['incidents.index', []],
-            ['incidents.create', []],
-            ['incidents.show', [$data['incident']]],
-            ['sanction-rules.index', []],
-            ['sanction-rules.create', []],
-            ['sanction-rules.edit', [$data['rule']]],
-            ['sanctions.index', []],
-            ['sanctions.show', [$data['sanction']]],
-            ['reports.index', []],
-            ['history.index', []],
-            ['users.index', []],
-            ['users.create', []],
-            ['users.edit', [$data['reader']]],
-            ['roles.index', []],
-            ['roles.edit', [Role::byKey('lector')]],
-            ['permissions.index', []],
-            ['readers.status', [$data['reader']]],
-            ['my-status', []],
-            ['profile.edit', []],
+            ['inicio', []],
+            ['catalogo.listar', []],
+            ['catalogo.mostrar', [$data['libro']]],
+            ['libros.listar', []],
+            ['libros.crear', []],
+            ['libros.mostrar', [$data['libro']]],
+            ['libros.editar', [$data['libro']]],
+            ['autores.listar', []],
+            ['autores.crear', []],
+            ['autores.mostrar', [$data['autor']]],
+            ['autores.editar', [$data['autor']]],
+            ['categorias-libro.listar', []],
+            ['categorias-libro.crear', []],
+            ['categorias-libro.mostrar', [$data['categoria']]],
+            ['categorias-libro.editar', [$data['categoria']]],
+            ['colecciones-libro.listar', []],
+            ['colecciones-libro.crear', []],
+            ['colecciones-libro.mostrar', [$data['coleccion']]],
+            ['colecciones-libro.editar', [$data['coleccion']]],
+            ['ejemplares.listar', []],
+            ['ejemplares.crear', []],
+            ['ejemplares.mostrar', [$data['ejemplar']]],
+            ['ejemplares.editar', [$data['ejemplar']]],
+            ['donaciones.listar', []],
+            ['donaciones.crear', []],
+            ['donaciones.mostrar', [$data['donacion']]],
+            ['donantes.listar', []],
+            ['donantes.crear', []],
+            ['donantes.mostrar', [$data['donante']]],
+            ['donantes.editar', [$data['donante']]],
+            ['lecturas.listar', []],
+            ['lecturas.crear', []],
+            ['lecturas.mostrar', [$data['reading']]],
+            ['incidencias.listar', []],
+            ['incidencias.crear', []],
+            ['incidencias.mostrar', [$data['incident']]],
+            ['reglas-sancion.listar', []],
+            ['reglas-sancion.crear', []],
+            ['reglas-sancion.editar', [$data['rule']]],
+            ['sanciones.listar', []],
+            ['sanciones.mostrar', [$data['sanction']]],
+            ['reportes.listar', []],
+            ['historial.listar', []],
+            ['usuarios.listar', []],
+            ['usuarios.crear', []],
+            ['usuarios.editar', [$data['reader']]],
+            ['roles.listar', []],
+            ['roles.editar', [Rol::porClave('lector')]],
+            ['permisos.listar', []],
+            ['lectores.estado', [$data['reader']]],
+            ['mi-estado', []],
+            ['perfil.editar', []],
         ];
     }
 
@@ -156,7 +156,7 @@ class SmokeRoutesTest extends TestCase
         $data = $this->fixture();
 
         foreach (['director', 'bibliotecario', 'lector'] as $roleKey) {
-            $user = User::factory()->create(['role_id' => Role::byKey($roleKey)->id]);
+            $user = Usuario::factory()->create(['rol_id' => Rol::porClave($roleKey)->id]);
 
             foreach ($this->routes($data) as [$name, $parameters]) {
                 $status = $this->actingAs($user)

@@ -39,14 +39,14 @@ tiempo de ejecución.
 El contenedor acepta la conexión local como `ramo_sucre`:
 
 ```bash
-ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre -c "\d readings"'
+ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre -c "\d lecturas"'
 ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre_test -c "select version();"'
 ```
 
 Modo silencioso para scripts (sin tags de `INSERT`/`DELETE`):
 
 ```bash
-ssh clementine 'docker exec ramo-sucre-postgres psql -q -t -A -U ramo_sucre -d ramo_sucre -c "select count(*) from readings;"'
+ssh clementine 'docker exec ramo-sucre-postgres psql -q -t -A -U ramo_sucre -d ramo_sucre -c "select count(*) from lecturas;"'
 ```
 
 ### 2.2 Laravel desde el Mac (tailnet)
@@ -100,7 +100,7 @@ ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre
 2. **Esquema:** `\d <tabla>` coincide con
    [`normativa/diccionario-de-datos.md`](normativa/diccionario-de-datos.md):
    columnas, tipos con zona horaria, `UNIQUE`, `CHECK` y FKs.
-3. **Vistas:** `\d+ v_book_copy_status` (y las que agregue la fase) existen y
+3. **Vistas:** `\d+ v_estado_ejemplar` (y las que agregue la fase) existen y
    devuelven las columnas esperadas.
 4. **Constraints de negocio:** probar con SQL directo que las violaciones
    fallan con el SQLSTATE esperado (`23505` único, `23503` FK, `23514` CHECK).
@@ -126,6 +126,7 @@ ssh clementine 'docker exec ramo-sucre-postgres psql -U ramo_sucre -d ramo_sucre
 | 2026-11-30 | F6 completa (G6) | `migrate:fresh --seed` en `ramo_sucre_test` (52 migraciones, sin cambios de esquema en F6); suite **528/528**, 1846 aserciones, 1 risky, 0 fallos (772 s); los 9 tests `@group pgsql` se ejecutaron |
 | 2026-11-30 | F7 completa (G7) | `migrate:fresh --seed` en `ramo_sucre` y `ramo_sucre_test`; 21 tablas + 3 vistas + 15 `CHECK`; suite **520/520**, 2077 aserciones, 0 omitidos, 0 risky (796 s); `SchemaAlignmentTest` 9/9 |
 | 2026-11-30 | E2E de casos de uso (post-cierre) | Servidor `:8001` sobre `ramo_sucre`; **26/26** escenarios E2E (21 CU + CU-A01) en PostgreSQL 17.12; disponibilidad y restricciones desde las vistas reales (ver [`informes/e2e-casos-de-uso.md`](informes/e2e-casos-de-uso.md)) |
+| 2026-12-01 | F9 cierre (refactor español) | `migrate:fresh --seed` en `ramo_sucre` y `ramo_sucre_test`; **30 tablas** (21 + 9 framework) + **3 vistas españolas**; 19 permisos; **16 CHECK, 33 FK, 30 PK, 13 UNIQUE**; suite **520/520**, 2.078 aserciones, 0 omitidos; E2E **26/26** (1,6 min); `pg_dump` 17.12 regenerado |
 
 ---
 

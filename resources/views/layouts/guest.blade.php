@@ -41,7 +41,7 @@
                         class="block rounded-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-guest-parchment"
                         title="Volver al inicio"
                         aria-label="Inicio de la Biblioteca Literaria Casa Ramos Sucre">
-                        <x-institutional-brand />
+                        <x-marca-institucional />
                     </a>
 
                     <!-- CONTENIDO DINÁMICO (LOGIN / REGISTRO / RECUPERACIÓN) -->

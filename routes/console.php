@@ -9,4 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // RF-20: la suspensión temporal pasa a CUMPLIDA al vencer su duración.
-Schedule::command('sanctions:expire')->daily();
+Schedule::command('sanciones:expirar')->daily();

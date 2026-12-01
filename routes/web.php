@@ -1,333 +1,333 @@
 <?php
 
-use App\Http\Controllers\Catalog\AuthorController;
-use App\Http\Controllers\Catalog\BookCategoryController;
-use App\Http\Controllers\Catalog\BookCollectionController;
-use App\Http\Controllers\Catalog\BookController;
-use App\Http\Controllers\Catalog\CatalogController;
-use App\Http\Controllers\Circulation\InspectionController;
-use App\Http\Controllers\Circulation\ReadingController;
-use App\Http\Controllers\Donations\DonationController;
-use App\Http\Controllers\PhysicalInventory\BookCopyController;
-use App\Http\Controllers\PhysicalInventory\DonorController;
-use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Readers\MyStatusController;
-use App\Http\Controllers\Readers\ReaderStatusController;
-use App\Http\Controllers\Reports\HistoryController;
-use App\Http\Controllers\Reports\ReportController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\Sanctions\IncidentController;
-use App\Http\Controllers\Sanctions\SanctionController;
-use App\Http\Controllers\Sanctions\SanctionRuleController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\Catalogo\AutorController;
+use App\Http\Controllers\Catalogo\CatalogoController;
+use App\Http\Controllers\Catalogo\CategoriaLibroController;
+use App\Http\Controllers\Catalogo\ColeccionLibroController;
+use App\Http\Controllers\Catalogo\EjemplarController;
+use App\Http\Controllers\Catalogo\LibroController;
+use App\Http\Controllers\Circulacion\InspeccionController;
+use App\Http\Controllers\Circulacion\LecturaController;
+use App\Http\Controllers\Donaciones\DonacionController;
+use App\Http\Controllers\Donaciones\DonanteController;
+use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\PermisoController;
+use App\Http\Controllers\Lectores\MiEstadoController;
+use App\Http\Controllers\Lectores\EstadoLectorController;
+use App\Http\Controllers\Reportes\HistorialController;
+use App\Http\Controllers\Reportes\ReporteController;
+use App\Http\Controllers\RolController;
+use App\Http\Controllers\Sanciones\IncidenciaController;
+use App\Http\Controllers\Sanciones\ReglaSancionController;
+use App\Http\Controllers\Sanciones\SancionController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/inicio', function () {
+    return view('inicio');
+})->middleware(['auth', 'verified'])->name('inicio');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil.editar');
+    Route::patch('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::delete('/perfil', [PerfilController::class, 'eliminar'])->name('perfil.eliminar');
 });
 
 Route::middleware(['auth'])->group(function () {
-    // Users
-    Route::get('users', [UserController::class, 'index'])
-        ->middleware('check_permission:manage_users')
-        ->name('users.index');
-    Route::get('users/create', [UserController::class, 'create'])
-        ->middleware('check_permission:manage_users')
-        ->name('users.create');
-    Route::post('users', [UserController::class, 'store'])
-        ->middleware('check_permission:manage_users')
-        ->name('users.store');
-    Route::get('users/{user}/edit', [UserController::class, 'edit'])
-        ->middleware('check_permission:manage_users')
-        ->name('users.edit');
-    Route::put('users/{user}', [UserController::class, 'update'])
-        ->middleware('check_permission:manage_users')
-        ->name('users.update');
-    Route::delete('users/{user}', [UserController::class, 'destroy'])
-        ->middleware('check_permission:manage_users')
-        ->name('users.destroy');
+    // Usuarios
+    Route::get('usuarios', [UsuarioController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_usuarios')
+        ->name('usuarios.listar');
+    Route::get('usuarios/crear', [UsuarioController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_usuarios')
+        ->name('usuarios.crear');
+    Route::post('usuarios', [UsuarioController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_usuarios')
+        ->name('usuarios.guardar');
+    Route::get('usuarios/{usuario}/editar', [UsuarioController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_usuarios')
+        ->name('usuarios.editar');
+    Route::put('usuarios/{usuario}', [UsuarioController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_usuarios')
+        ->name('usuarios.actualizar');
+    Route::delete('usuarios/{usuario}', [UsuarioController::class, 'eliminar'])
+        ->middleware('verificar_permiso:gestionar_usuarios')
+        ->name('usuarios.eliminar');
 
-    // Authors
-    Route::get('authors', [AuthorController::class, 'index'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.index');
-    Route::get('authors/create', [AuthorController::class, 'create'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.create');
-    Route::post('authors', [AuthorController::class, 'store'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.store');
-    Route::get('authors/{author}', [AuthorController::class, 'show'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.show');
-    Route::get('authors/{author}/edit', [AuthorController::class, 'edit'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.edit');
-    Route::put('authors/{author}', [AuthorController::class, 'update'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.update');
-    Route::delete('authors/{author}', [AuthorController::class, 'destroy'])
-        ->middleware('check_permission:manage_books')
-        ->name('authors.destroy');
+    // Autores
+    Route::get('autores', [AutorController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.listar');
+    Route::get('autores/crear', [AutorController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.crear');
+    Route::post('autores', [AutorController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.guardar');
+    Route::get('autores/{autor}', [AutorController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.mostrar');
+    Route::get('autores/{autor}/editar', [AutorController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.editar');
+    Route::put('autores/{autor}', [AutorController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.actualizar');
+    Route::delete('autores/{autor}', [AutorController::class, 'eliminar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('autores.eliminar');
 
-    // Books
-    Route::get('books', [BookController::class, 'index'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.index');
-    Route::get('books/create', [BookController::class, 'create'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.create');
-    Route::post('books', [BookController::class, 'store'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.store');
-    Route::get('books/{book}', [BookController::class, 'show'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.show');
-    Route::get('books/{book}/edit', [BookController::class, 'edit'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.edit');
-    Route::put('books/{book}', [BookController::class, 'update'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.update');
-    Route::delete('books/{book}', [BookController::class, 'destroy'])
-        ->middleware('check_permission:manage_books')
-        ->name('books.destroy');
+    // Libros
+    Route::get('libros', [LibroController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.listar');
+    Route::get('libros/crear', [LibroController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.crear');
+    Route::post('libros', [LibroController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.guardar');
+    Route::get('libros/{libro}', [LibroController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.mostrar');
+    Route::get('libros/{libro}/editar', [LibroController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.editar');
+    Route::put('libros/{libro}', [LibroController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.actualizar');
+    Route::delete('libros/{libro}', [LibroController::class, 'eliminar'])
+        ->middleware('verificar_permiso:gestionar_libros')
+        ->name('libros.eliminar');
 
     // Catálogo y disponibilidad para el Lector (CU-04/CU-05, RN-08)
-    Route::get('catalog', [CatalogController::class, 'index'])
-        ->middleware('check_permission:consult_catalog')
-        ->name('catalog.index');
-    Route::get('catalog/{book}', [CatalogController::class, 'show'])
-        ->middleware('check_permission:consult_catalog')
-        ->name('catalog.show');
+    Route::get('catalogo', [CatalogoController::class, 'listar'])
+        ->middleware('verificar_permiso:consultar_catalogo')
+        ->name('catalogo.listar');
+    Route::get('catalogo/{libro}', [CatalogoController::class, 'mostrar'])
+        ->middleware('verificar_permiso:consultar_catalogo')
+        ->name('catalogo.mostrar');
 
-    // Readings (lectura en sala) - permisos de un solo argumento
-    Route::get('readings', [ReadingController::class, 'index'])
-        ->middleware('check_permission:manage_readings')
-        ->name('readings.index');
-    Route::get('readings/create', [ReadingController::class, 'create'])
-        ->middleware('check_permission:manage_readings')
-        ->name('readings.create');
-    Route::post('readings', [ReadingController::class, 'store'])
-        ->middleware('check_permission:manage_readings')
-        ->name('readings.store');
-    Route::get('readings/{reading}', [ReadingController::class, 'show'])
-        ->middleware('check_permission:manage_readings')
-        ->name('readings.show');
-    Route::patch('readings/{reading}/finalize', [ReadingController::class, 'finalize'])
-        ->middleware('check_permission:manage_returns')
-        ->name('readings.finalize');
-    Route::patch('inspections/{inspection}/correct', [InspectionController::class, 'correct'])
-        ->middleware('check_permission:manage_returns')
-        ->name('inspections.correct');
+    // Lecturas (lectura en sala) - permisos de un solo argumento
+    Route::get('lecturas', [LecturaController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('lecturas.listar');
+    Route::get('lecturas/crear', [LecturaController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('lecturas.crear');
+    Route::post('lecturas', [LecturaController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('lecturas.guardar');
+    Route::get('lecturas/{lectura}', [LecturaController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('lecturas.mostrar');
+    Route::patch('lecturas/{lectura}/finalizar', [LecturaController::class, 'finalizar'])
+        ->middleware('verificar_permiso:gestionar_devoluciones')
+        ->name('lecturas.finalizar');
+    Route::patch('inspecciones/{inspeccion}/corregir', [InspeccionController::class, 'corregir'])
+        ->middleware('verificar_permiso:gestionar_devoluciones')
+        ->name('inspecciones.corregir');
 
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
-    Route::get('my-status', [MyStatusController::class, 'show'])
-        ->middleware('check_permission:consult_own_status')
-        ->name('my-status');
-    Route::get('readers/{user}/status', [ReaderStatusController::class, 'show'])
-        ->middleware('check_permission:manage_readings')
-        ->name('readers.status');
+    Route::get('mi-estado', [MiEstadoController::class, 'mostrar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mi-estado');
+    Route::get('lectores/{usuario}/estado', [EstadoLectorController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('lectores.estado');
 
-    // Donations (CU-14) - registrar y decidir con permisos separados
-    Route::get('donations', [DonationController::class, 'index'])
-        ->middleware('check_permission:register_donations')
-        ->name('donations.index');
-    Route::get('donations/create', [DonationController::class, 'create'])
-        ->middleware('check_permission:register_donations')
-        ->name('donations.create');
-    Route::post('donations', [DonationController::class, 'store'])
-        ->middleware('check_permission:register_donations')
-        ->name('donations.store');
-    Route::get('donations/{donation}', [DonationController::class, 'show'])
-        ->middleware('check_permission:register_donations')
-        ->name('donations.show');
-    Route::patch('donations/{donation}/decide', [DonationController::class, 'decide'])
-        ->middleware('check_permission:decide_donations')
-        ->name('donations.decide');
+    // Donaciones (CU-14) - registrar y decidir con permisos separados
+    Route::get('donaciones', [DonacionController::class, 'listar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donaciones.listar');
+    Route::get('donaciones/crear', [DonacionController::class, 'crear'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donaciones.crear');
+    Route::post('donaciones', [DonacionController::class, 'guardar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donaciones.guardar');
+    Route::get('donaciones/{donacion}', [DonacionController::class, 'mostrar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donaciones.mostrar');
+    Route::patch('donaciones/{donacion}/decidir', [DonacionController::class, 'decidir'])
+        ->middleware('verificar_permiso:decidir_donaciones')
+        ->name('donaciones.decidir');
 
     // Incidencias y sanciones (RN-10, RN-11) - solo Director
-    Route::get('incidents', [IncidentController::class, 'index'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('incidents.index');
-    Route::get('incidents/create', [IncidentController::class, 'create'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('incidents.create');
-    Route::post('incidents', [IncidentController::class, 'store'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('incidents.store');
-    Route::get('incidents/{incident}', [IncidentController::class, 'show'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('incidents.show');
-    Route::patch('incidents/{incident}/dismiss', [IncidentController::class, 'dismiss'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('incidents.dismiss');
+    Route::get('incidencias', [IncidenciaController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.listar');
+    Route::get('incidencias/crear', [IncidenciaController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.crear');
+    Route::post('incidencias', [IncidenciaController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.guardar');
+    Route::get('incidencias/{incidencia}', [IncidenciaController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.mostrar');
+    Route::patch('incidencias/{incidencia}/descartar', [IncidenciaController::class, 'descartar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.descartar');
 
     // Reglas de sanción (RF-21) - solo Director, sin borrado
-    Route::get('sanction-rules', [SanctionRuleController::class, 'index'])
-        ->middleware('check_permission:manage_sanction_rules')
-        ->name('sanction-rules.index');
-    Route::get('sanction-rules/create', [SanctionRuleController::class, 'create'])
-        ->middleware('check_permission:manage_sanction_rules')
-        ->name('sanction-rules.create');
-    Route::post('sanction-rules', [SanctionRuleController::class, 'store'])
-        ->middleware('check_permission:manage_sanction_rules')
-        ->name('sanction-rules.store');
-    Route::get('sanction-rules/{sanctionRule}/edit', [SanctionRuleController::class, 'edit'])
-        ->middleware('check_permission:manage_sanction_rules')
-        ->name('sanction-rules.edit');
-    Route::put('sanction-rules/{sanctionRule}', [SanctionRuleController::class, 'update'])
-        ->middleware('check_permission:manage_sanction_rules')
-        ->name('sanction-rules.update');
+    Route::get('reglas-sancion', [ReglaSancionController::class, 'listar'])
+        ->middleware('verificar_permiso:administrar_reglas_sancion')
+        ->name('reglas-sancion.listar');
+    Route::get('reglas-sancion/crear', [ReglaSancionController::class, 'crear'])
+        ->middleware('verificar_permiso:administrar_reglas_sancion')
+        ->name('reglas-sancion.crear');
+    Route::post('reglas-sancion', [ReglaSancionController::class, 'guardar'])
+        ->middleware('verificar_permiso:administrar_reglas_sancion')
+        ->name('reglas-sancion.guardar');
+    Route::get('reglas-sancion/{regla}/editar', [ReglaSancionController::class, 'editar'])
+        ->middleware('verificar_permiso:administrar_reglas_sancion')
+        ->name('reglas-sancion.editar');
+    Route::put('reglas-sancion/{regla}', [ReglaSancionController::class, 'actualizar'])
+        ->middleware('verificar_permiso:administrar_reglas_sancion')
+        ->name('reglas-sancion.actualizar');
 
     // Sanciones aplicadas (RF-20) - solo Director
-    Route::get('sanctions', [SanctionController::class, 'index'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('sanctions.index');
-    Route::get('sanctions/{sanction}', [SanctionController::class, 'show'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('sanctions.show');
-    Route::post('sanctions', [SanctionController::class, 'store'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('sanctions.store');
-    Route::patch('sanctions/{sanction}/close', [SanctionController::class, 'close'])
-        ->middleware('check_permission:manage_incidents_sanctions')
-        ->name('sanctions.close');
+    Route::get('sanciones', [SancionController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('sanciones.listar');
+    Route::get('sanciones/{sancion}', [SancionController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('sanciones.mostrar');
+    Route::post('sanciones', [SancionController::class, 'aplicar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('sanciones.aplicar');
+    Route::patch('sanciones/{sancion}/cerrar', [SancionController::class, 'cerrar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('sanciones.cerrar');
 
     // Reportes (CU-18) - solo Director
-    Route::get('reports', [ReportController::class, 'index'])
-        ->middleware('check_permission:manage_reports')
-        ->name('reports.index');
-    Route::post('reports/export', [ReportController::class, 'export'])
-        ->middleware('check_permission:manage_reports')
-        ->name('reports.export');
+    Route::get('reportes', [ReporteController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_reportes')
+        ->name('reportes.listar');
+    Route::post('reportes/exportar', [ReporteController::class, 'exportar'])
+        ->middleware('verificar_permiso:gestionar_reportes')
+        ->name('reportes.exportar');
 
     // Historial (CU-19) - solo Director
-    Route::get('history', [HistoryController::class, 'index'])
-        ->middleware('check_permission:consult_history')
-        ->name('history.index');
-    Route::post('history/export', [HistoryController::class, 'export'])
-        ->middleware('check_permission:consult_history')
-        ->name('history.export');
+    Route::get('historial', [HistorialController::class, 'listar'])
+        ->middleware('verificar_permiso:consultar_historial')
+        ->name('historial.listar');
+    Route::post('historial/exportar', [HistorialController::class, 'exportar'])
+        ->middleware('verificar_permiso:consultar_historial')
+        ->name('historial.exportar');
 
     // Roles (fijos: solo edición de descripción y permisos)
-    Route::get('roles', [RoleController::class, 'index'])
-        ->middleware('check_permission:manage_user_roles')
-        ->name('roles.index');
-    Route::get('roles/{role}/edit', [RoleController::class, 'edit'])
-        ->middleware('check_permission:manage_role_permissions')
-        ->name('roles.edit');
-    Route::put('roles/{role}', [RoleController::class, 'update'])
-        ->middleware('check_permission:manage_role_permissions')
-        ->name('roles.update');
+    Route::get('roles', [RolController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_roles_usuarios')
+        ->name('roles.listar');
+    Route::get('roles/{rol}/editar', [RolController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_permisos_roles')
+        ->name('roles.editar');
+    Route::put('roles/{rol}', [RolController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_permisos_roles')
+        ->name('roles.actualizar');
 
-    // Permissions (catálogo fijo, solo lectura)
-    Route::get('permissions', [PermissionController::class, 'index'])
-        ->middleware('check_permission:manage_role_permissions')
-        ->name('permissions.index');
+    // Permisos (catálogo fijo, solo lectura)
+    Route::get('permisos', [PermisoController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_permisos_roles')
+        ->name('permisos.listar');
 
-    // Book Collections - permisos granulares
-    Route::get('book-collections', [BookCollectionController::class, 'index'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.index');
-    Route::get('book-collections/create', [BookCollectionController::class, 'create'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.create');
-    Route::post('book-collections', [BookCollectionController::class, 'store'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.store');
-    Route::get('book-collections/{book_collection}', [BookCollectionController::class, 'show'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.show');
-    Route::get('book-collections/{book_collection}/edit', [BookCollectionController::class, 'edit'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.edit');
-    Route::put('book-collections/{book_collection}', [BookCollectionController::class, 'update'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.update');
-    Route::delete('book-collections/{book_collection}', [BookCollectionController::class, 'destroy'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-collections.destroy');
+    // Colecciones de libros - permisos granulares
+    Route::get('colecciones-libro', [ColeccionLibroController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.listar');
+    Route::get('colecciones-libro/crear', [ColeccionLibroController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.crear');
+    Route::post('colecciones-libro', [ColeccionLibroController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.guardar');
+    Route::get('colecciones-libro/{coleccion}', [ColeccionLibroController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.mostrar');
+    Route::get('colecciones-libro/{coleccion}/editar', [ColeccionLibroController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.editar');
+    Route::put('colecciones-libro/{coleccion}', [ColeccionLibroController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.actualizar');
+    Route::delete('colecciones-libro/{coleccion}', [ColeccionLibroController::class, 'eliminar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('colecciones-libro.eliminar');
 
-    // Donors (inventario físico) - permisos granulares
-    Route::get('donors', [DonorController::class, 'index'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.index');
-    Route::get('donors/create', [DonorController::class, 'create'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.create');
-    Route::post('donors', [DonorController::class, 'store'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.store');
-    Route::get('donors/{donor}', [DonorController::class, 'show'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.show');
-    Route::get('donors/{donor}/edit', [DonorController::class, 'edit'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.edit');
-    Route::put('donors/{donor}', [DonorController::class, 'update'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.update');
-    Route::delete('donors/{donor}', [DonorController::class, 'destroy'])
-        ->middleware('check_permission:register_donations')
-        ->name('donors.destroy');
+    // Donantes (inventario físico) - permisos granulares
+    Route::get('donantes', [DonanteController::class, 'listar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.listar');
+    Route::get('donantes/crear', [DonanteController::class, 'crear'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.crear');
+    Route::post('donantes', [DonanteController::class, 'guardar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.guardar');
+    Route::get('donantes/{donante}', [DonanteController::class, 'mostrar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.mostrar');
+    Route::get('donantes/{donante}/editar', [DonanteController::class, 'editar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.editar');
+    Route::put('donantes/{donante}', [DonanteController::class, 'actualizar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.actualizar');
+    Route::delete('donantes/{donante}', [DonanteController::class, 'eliminar'])
+        ->middleware('verificar_permiso:registrar_donaciones')
+        ->name('donantes.eliminar');
 
-    // Book Categories - permisos granulares
-    Route::get('book-categories', [BookCategoryController::class, 'index'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.index');
-    Route::get('book-categories/create', [BookCategoryController::class, 'create'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.create');
-    Route::post('book-categories', [BookCategoryController::class, 'store'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.store');
-    Route::get('book-categories/{book_category}', [BookCategoryController::class, 'show'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.show');
-    Route::get('book-categories/{book_category}/edit', [BookCategoryController::class, 'edit'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.edit');
-    Route::put('book-categories/{book_category}', [BookCategoryController::class, 'update'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.update');
-    Route::delete('book-categories/{book_category}', [BookCategoryController::class, 'destroy'])
-        ->middleware('check_permission:manage_categories')
-        ->name('book-categories.destroy');
+    // Categorías de libros - permisos granulares
+    Route::get('categorias-libro', [CategoriaLibroController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.listar');
+    Route::get('categorias-libro/crear', [CategoriaLibroController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.crear');
+    Route::post('categorias-libro', [CategoriaLibroController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.guardar');
+    Route::get('categorias-libro/{categoria}', [CategoriaLibroController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.mostrar');
+    Route::get('categorias-libro/{categoria}/editar', [CategoriaLibroController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.editar');
+    Route::put('categorias-libro/{categoria}', [CategoriaLibroController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.actualizar');
+    Route::delete('categorias-libro/{categoria}', [CategoriaLibroController::class, 'eliminar'])
+        ->middleware('verificar_permiso:gestionar_categorias')
+        ->name('categorias-libro.eliminar');
 
-    // Book Copies - permisos granulares
-    Route::get('book-copies', [BookCopyController::class, 'index'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.index');
-    Route::get('book-copies/create', [BookCopyController::class, 'create'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.create');
-    Route::post('book-copies', [BookCopyController::class, 'store'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.store');
-    Route::get('book-copies/{book_copy}', [BookCopyController::class, 'show'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.show');
-    Route::get('book-copies/{book_copy}/edit', [BookCopyController::class, 'edit'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.edit');
-    Route::put('book-copies/{book_copy}', [BookCopyController::class, 'update'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.update');
-    Route::delete('book-copies/{book_copy}', [BookCopyController::class, 'destroy'])
-        ->middleware('check_permission:manage_book_copies')
-        ->name('book-copies.destroy');
+    // Ejemplares - permisos granulares
+    Route::get('ejemplares', [EjemplarController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.listar');
+    Route::get('ejemplares/crear', [EjemplarController::class, 'crear'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.crear');
+    Route::post('ejemplares', [EjemplarController::class, 'guardar'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.guardar');
+    Route::get('ejemplares/{ejemplar}', [EjemplarController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.mostrar');
+    Route::get('ejemplares/{ejemplar}/editar', [EjemplarController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.editar');
+    Route::put('ejemplares/{ejemplar}', [EjemplarController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.actualizar');
+    Route::delete('ejemplares/{ejemplar}', [EjemplarController::class, 'eliminar'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.eliminar');
 });
 
 require __DIR__.'/auth.php';

@@ -6,506 +6,512 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
  * La suite es serial: reproduce el recorrido institucional real
  * (registro → gobierno de cuentas → catálogo → donación → lectura →
  * inspección → incidencia → sanción → reportes → historial).
+ *
+ * Desde F9 usa las rutas, campos y textos en español de la aplicación.
  */
 
-const DIRECTOR_EMAIL = 'e2e.director@example.com';
-const DIRECTOR_PASSWORD = 'E2e-Password-2026!';
-const LIBRARIAN_EMAIL = 'e2e.bibliotecario@example.com';
-const LIBRARIAN_PASSWORD = 'E2e-Password-2026!';
-const READER_EMAIL = 'e2e.lector@example.com';
-const READER_PASSWORD = 'E2e-Password-2026!';
-const TEMP_EMAIL = 'e2e.temporal@example.com';
-const STAMP = Date.now();
-const BOOK_TITLE = `E2E Obra ${STAMP}`;
-const BOOK_ISBN = `978${String(STAMP).slice(-10)}`;
-const COPY_BARCODE = `E2E-COPY-${STAMP}`;
-const DONATED_COPY_BARCODE = `E2E-DON-${STAMP}`;
-const RESTRICTED_COPY_BARCODE = `E2E-RES-${STAMP}`;
-const RULE_CONDUCT = `E2E Conducta ${STAMP}`;
-const DONOR_NAME = `E2E Donante ${STAMP}`;
-const INCIDENT_DESCRIPTION = `E2E Incidencia ${STAMP}`;
-const DISMISS_DESCRIPTION = `E2E Incidencia sin sanción ${STAMP}`;
+const CORREO_DIRECTOR = 'e2e.director@example.com';
+const CLAVE_DIRECTOR = 'E2e-Password-2026!';
+const CORREO_BIBLIOTECARIO = 'e2e.bibliotecario@example.com';
+const CLAVE_BIBLIOTECARIO = 'E2e-Password-2026!';
+const CORREO_LECTOR = 'e2e.lector@example.com';
+const CLAVE_LECTOR = 'E2e-Password-2026!';
+const CORREO_TEMPORAL = 'e2e.temporal@example.com';
+const MARCA = Date.now();
+const TITULO_LIBRO = `E2E Obra ${MARCA}`;
+const ISBN_LIBRO = `978${String(MARCA).slice(-10)}`;
+const CODIGO_EJEMPLAR = `E2E-COPY-${MARCA}`;
+const CODIGO_EJEMPLAR_DONADO = `E2E-DON-${MARCA}`;
+const CODIGO_EJEMPLAR_RESTRINGIDO = `E2E-RES-${MARCA}`;
+const CONDUCTA_REGLA = `E2E Conducta ${MARCA}`;
+const NOMBRE_DONANTE = `E2E Donante ${MARCA}`;
+const DESCRIPCION_INCIDENCIA = `E2E Incidencia ${MARCA}`;
+const DESCRIPCION_DESCARTE = `E2E Incidencia sin sanción ${MARCA}`;
 
-let directorContext: BrowserContext;
-let librarianContext: BrowserContext;
-let readerContext: BrowserContext;
-let directorPage: Page;
-let librarianPage: Page;
-let readerPage: Page;
-let donorId = '';
-let donationId = '';
-let readingId = '';
-let copyId = '';
-let readerUserId = '';
-let incidentId = '';
-let sanctionId = '';
+let contextoDirector: BrowserContext;
+let contextoBibliotecario: BrowserContext;
+let contextoLector: BrowserContext;
+let paginaDirector: Page;
+let paginaBibliotecario: Page;
+let paginaLector: Page;
+let donanteId = '';
+let donacionId = '';
+let lecturaId = '';
+let ejemplarId = '';
+let lectorId = '';
+let incidenciaId = '';
+let sancionId = '';
 
 test.describe.configure({ mode: 'serial' });
 
-async function login(page: Page, email: string, password: string): Promise<void> {
-  await page.goto('/login');
-  await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="password"]').fill(password);
+async function iniciarSesion(pagina: Page, correo: string, clave: string): Promise<void> {
+  await pagina.goto('/login');
+  await pagina.locator('input[name="email"]').fill(correo);
+  await pagina.locator('input[name="password"]').fill(clave);
   await Promise.all([
-    page.waitForURL(/\/dashboard$/),
-    page.locator('button[type="submit"]').click(),
+    pagina.waitForURL(/\/inicio$/),
+    pagina.locator('button[type="submit"]').click(),
   ]);
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(pagina).toHaveURL(/\/inicio$/);
 }
 
-async function logout(page: Page): Promise<void> {
-  if (!page.url().endsWith('/dashboard')) {
-    await page.goto('/dashboard');
+async function cerrarSesion(pagina: Page): Promise<void> {
+  if (!pagina.url().endsWith('/inicio')) {
+    await pagina.goto('/inicio');
   }
 
   await Promise.all([
-    page.waitForURL((url) => url.pathname === '/' || url.pathname === '/login'),
-    page.getByRole('button', { name: /cerrar sesión/i }).click(),
+    pagina.waitForURL((url) => url.pathname === '/' || url.pathname === '/login'),
+    pagina.getByRole('button', { name: /cerrar sesión/i }).click(),
   ]);
 }
 
-async function selectByText(page: Page, selector: string, text: string): Promise<void> {
-  const option = page.locator(`${selector} option`).filter({ hasText: text }).first();
-  await expect(option).toHaveCount(1);
-  const value = await option.getAttribute('value');
-  expect(value).toBeTruthy();
-  await page.locator(selector).selectOption(value as string);
+async function seleccionarPorTexto(pagina: Page, selector: string, texto: string): Promise<void> {
+  const opcion = pagina.locator(`${selector} option`).filter({ hasText: texto }).first();
+  await expect(opcion).toHaveCount(1);
+  const valor = await opcion.getAttribute('value');
+  expect(valor).toBeTruthy();
+  await pagina.locator(selector).selectOption(valor as string);
 }
 
-async function submitAndWait(page: Page, buttonText: string | RegExp, urlPattern: RegExp): Promise<void> {
+async function enviarYEsperar(pagina: Page, textoBoton: string | RegExp, patronUrl: RegExp): Promise<void> {
   await Promise.all([
-    page.waitForURL(urlPattern),
-    page.getByRole('button', { name: buttonText }).click(),
+    pagina.waitForURL(patronUrl),
+    pagina.getByRole('button', { name: textoBoton }).click(),
   ]);
 }
 
-async function openRow(page: Page, rowText: string, linkName = 'Ver'): Promise<void> {
-  const row = page.locator('tr', { hasText: rowText }).first();
-  await expect(row).toBeVisible();
-  await row.getByRole('link', { name: linkName, exact: false }).first().click();
-  await page.waitForLoadState('networkidle');
+async function abrirFila(pagina: Page, textoFila: string, nombreEnlace = 'Ver'): Promise<void> {
+  const fila = pagina.locator('tr', { hasText: textoFila }).first();
+  await expect(fila).toBeVisible();
+  await fila.getByRole('link', { name: nombreEnlace, exact: false }).first().click();
+  await pagina.waitForLoadState('networkidle');
 }
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
-  directorContext = await browser.newContext({ acceptDownloads: true });
-  readerContext = await browser.newContext({ acceptDownloads: true });
-  directorPage = await directorContext.newPage();
-  readerPage = await readerContext.newPage();
+  contextoDirector = await browser.newContext({ acceptDownloads: true });
+  contextoLector = await browser.newContext({ acceptDownloads: true });
+  paginaDirector = await contextoDirector.newPage();
+  paginaLector = await contextoLector.newPage();
 });
 
 test.afterAll(async () => {
-  await directorContext?.close();
-  await librarianContext?.close();
-  await readerContext?.close();
+  await contextoDirector?.close();
+  await contextoBibliotecario?.close();
+  await contextoLector?.close();
 });
 
 test('CU-01 · Un visitante se registra y recibe el rol Lector', async () => {
-  await readerPage.goto('/register');
-  await readerPage.locator('input[name="name"]').fill('E2E');
-  await readerPage.locator('input[name="second_name"]').fill('Lector');
-  await readerPage.locator('input[name="last_name"]').fill('Prueba');
-  await readerPage.locator('input[name="second_last_name"]').fill('Integral');
-  await readerPage.locator('input[name="cedula"]').fill(`V-9${String(STAMP).slice(-7)}`);
-  await readerPage.locator('input[name="email"]').fill(READER_EMAIL);
-  await readerPage.locator('input[name="password"]').fill(READER_PASSWORD);
-  await readerPage.locator('input[name="password_confirmation"]').fill(READER_PASSWORD);
+  await paginaLector.goto('/register');
+  await paginaLector.locator('input[name="primer_nombre"]').fill('E2E');
+  await paginaLector.locator('input[name="segundo_nombre"]').fill('Lector');
+  await paginaLector.locator('input[name="primer_apellido"]').fill('Prueba');
+  await paginaLector.locator('input[name="segundo_apellido"]').fill('Integral');
+  await paginaLector.locator('input[name="cedula"]').fill(`V-9${String(MARCA).slice(-7)}`);
+  await paginaLector.locator('input[name="email"]').fill(CORREO_LECTOR);
+  await paginaLector.locator('input[name="password"]').fill(CLAVE_LECTOR);
+  await paginaLector.locator('input[name="password_confirmation"]').fill(CLAVE_LECTOR);
 
-  await submitAndWait(readerPage, /registrarme|registrar/i, /\/dashboard$/);
+  await enviarYEsperar(paginaLector, /^registrar$/i, /\/inicio$/);
 
-  await expect(readerPage.locator('#app-sidebar')).toContainText(/lector/i);
-  await expect(readerPage.locator('#app-sidebar')).not.toContainText('Usuarios');
+  await expect(paginaLector.locator('#app-sidebar')).toContainText(/lector/i);
+  await expect(paginaLector.locator('#app-sidebar')).not.toContainText('Usuarios');
 });
 
 test('CU-06 · La información institucional es pública', async () => {
-  await readerPage.goto('/');
-  await expect(readerPage.getByText('Casa Ramos Sucre', { exact: false }).first()).toBeVisible();
-  await expect(readerPage.getByText('Calle Sucre', { exact: false }).first()).toBeVisible();
+  await paginaLector.goto('/');
+  await expect(paginaLector.getByText('Casa Ramos Sucre', { exact: false }).first()).toBeVisible();
+  await expect(paginaLector.getByText('Calle Sucre', { exact: false }).first()).toBeVisible();
 });
 
 test('CU-03 · El Lector cierra sesión', async () => {
-  await logout(readerPage);
-  await expect(readerPage).toHaveURL(/\/$|\/login$/);
+  await cerrarSesion(paginaLector);
+  await expect(paginaLector).toHaveURL(/\/$|\/iniciarSesion$/);
 });
 
 test('CU-02 · El Director inicia sesión y ve su panel', async () => {
-  await login(directorPage, DIRECTOR_EMAIL, DIRECTOR_PASSWORD);
-  await expect(directorPage.locator('#app-sidebar')).toContainText('Usuarios');
-  await expect(directorPage.locator('#app-sidebar')).not.toContainText('Infraestructura');
+  await iniciarSesion(paginaDirector, CORREO_DIRECTOR, CLAVE_DIRECTOR);
+  await expect(paginaDirector.locator('#app-sidebar')).toContainText('Usuarios');
+  await expect(paginaDirector.locator('#app-sidebar')).not.toContainText('Infraestructura');
 });
 
 test('CU-15 · El Director crea el Bibliotecario', async () => {
-  await directorPage.goto('/users/create');
-  await directorPage.locator('input[name="name"]').fill('E2E');
-  await directorPage.locator('input[name="second_name"]').fill('Bibliotecario');
-  await directorPage.locator('input[name="last_name"]').fill('Prueba');
-  await directorPage.locator('input[name="second_last_name"]').fill('Integral');
-  await directorPage.locator('input[name="cedula"]').fill(`V-8${String(STAMP).slice(-7)}`);
-  await directorPage.locator('input[name="email"]').fill(LIBRARIAN_EMAIL);
-  await directorPage.locator('input[name="password"]').fill(LIBRARIAN_PASSWORD);
-  await directorPage.locator('input[name="password_confirmation"]').fill(LIBRARIAN_PASSWORD);
-  await selectByText(directorPage, 'select[name="role_id"]', 'bibliotecario');
+  await paginaDirector.goto('/usuarios/crear');
+  await paginaDirector.locator('input[name="primer_nombre"]').fill('E2E');
+  await paginaDirector.locator('input[name="segundo_nombre"]').fill('Bibliotecario');
+  await paginaDirector.locator('input[name="primer_apellido"]').fill('Prueba');
+  await paginaDirector.locator('input[name="segundo_apellido"]').fill('Integral');
+  await paginaDirector.locator('input[name="cedula"]').fill(`V-8${String(MARCA).slice(-7)}`);
+  await paginaDirector.locator('input[name="email"]').fill(CORREO_BIBLIOTECARIO);
+  await paginaDirector.locator('input[name="password"]').fill(CLAVE_BIBLIOTECARIO);
+  await paginaDirector.locator('input[name="password_confirmation"]').fill(CLAVE_BIBLIOTECARIO);
+  await seleccionarPorTexto(paginaDirector, 'select[name="rol_id"]', 'bibliotecario');
 
-  await submitAndWait(directorPage, 'Guardar Usuario', /\/users$/);
-  await expect(directorPage.locator('table')).toContainText(LIBRARIAN_EMAIL);
-  await expect(directorPage.locator('table')).toContainText('bibliotecario');
+  await enviarYEsperar(paginaDirector, 'Guardar Usuario', /\/usuarios$/);
+  await expect(paginaDirector.locator('table')).toContainText(CORREO_BIBLIOTECARIO);
+  await expect(paginaDirector.locator('table')).toContainText('bibliotecario');
 
   // CU-15 también cubre edición y baja lógica de una cuenta.
-  await directorPage.goto('/users/create');
-  await directorPage.locator('input[name="name"]').fill('E2E');
-  await directorPage.locator('input[name="second_name"]').fill('Temporal');
-  await directorPage.locator('input[name="last_name"]').fill('Prueba');
-  await directorPage.locator('input[name="second_last_name"]').fill('Baja');
-  await directorPage.locator('input[name="cedula"]').fill(`V-7${String(STAMP).slice(-7)}`);
-  await directorPage.locator('input[name="email"]').fill(TEMP_EMAIL);
-  await directorPage.locator('input[name="password"]').fill(LIBRARIAN_PASSWORD);
-  await directorPage.locator('input[name="password_confirmation"]').fill(LIBRARIAN_PASSWORD);
-  await selectByText(directorPage, 'select[name="role_id"]', 'lector');
-  await submitAndWait(directorPage, 'Guardar Usuario', /\/users$/);
-  await expect(directorPage.locator('table')).toContainText(TEMP_EMAIL);
+  await paginaDirector.goto('/usuarios/crear');
+  await paginaDirector.locator('input[name="primer_nombre"]').fill('E2E');
+  await paginaDirector.locator('input[name="segundo_nombre"]').fill('Temporal');
+  await paginaDirector.locator('input[name="primer_apellido"]').fill('Prueba');
+  await paginaDirector.locator('input[name="segundo_apellido"]').fill('Baja');
+  await paginaDirector.locator('input[name="cedula"]').fill(`V-7${String(MARCA).slice(-7)}`);
+  await paginaDirector.locator('input[name="email"]').fill(CORREO_TEMPORAL);
+  await paginaDirector.locator('input[name="password"]').fill(CLAVE_BIBLIOTECARIO);
+  await paginaDirector.locator('input[name="password_confirmation"]').fill(CLAVE_BIBLIOTECARIO);
+  await seleccionarPorTexto(paginaDirector, 'select[name="rol_id"]', 'lector');
+  await enviarYEsperar(paginaDirector, 'Guardar Usuario', /\/usuarios$/);
+  await expect(paginaDirector.locator('table')).toContainText(CORREO_TEMPORAL);
 
-  await openRow(directorPage, TEMP_EMAIL, 'Editar');
-  await directorPage.locator('input[name="second_name"]').fill('Temporal Editado');
-  await submitAndWait(directorPage, 'Actualizar Usuario', /\/users$/);
-  await expect(directorPage.locator('table')).toContainText(TEMP_EMAIL);
+  await abrirFila(paginaDirector, CORREO_TEMPORAL, 'Editar');
+  await paginaDirector.locator('input[name="segundo_nombre"]').fill('Temporal Editado');
+  await enviarYEsperar(paginaDirector, 'Actualizar Usuario', /\/usuarios$/);
+  await expect(paginaDirector.locator('table')).toContainText(CORREO_TEMPORAL);
 
-  directorPage.once('dialog', (dialog) => dialog.accept());
-  const tempRow = directorPage.locator('tr', { hasText: TEMP_EMAIL }).first();
-  await tempRow.getByRole('button', { name: 'Eliminar' }).click();
-  await directorPage.waitForLoadState('networkidle');
-  await expect(directorPage.locator('table')).not.toContainText(TEMP_EMAIL);
+  paginaDirector.once('dialog', (dialog) => dialog.accept());
+  const filaTemporal = paginaDirector.locator('tr', { hasText: CORREO_TEMPORAL }).first();
+  await filaTemporal.getByRole('button', { name: 'Eliminar' }).click();
+  await paginaDirector.waitForLoadState('networkidle');
+  await expect(paginaDirector.locator('table')).not.toContainText(CORREO_TEMPORAL);
 });
 
 test('CU-16 · El Director actualiza la descripción de un rol', async () => {
-  await directorPage.goto('/roles');
-  await expect(directorPage.locator('table')).toContainText('lector');
-  await openRow(directorPage, 'lector', 'Editar');
+  await paginaDirector.goto('/roles');
+  await expect(paginaDirector.locator('table')).toContainText('lector');
+  await abrirFila(paginaDirector, 'lector', 'Editar permisos');
 
-  const description = directorPage.locator('input[name="description"]');
-  const original = await description.inputValue();
-  await description.fill(`${original} · Verificado E2E`);
-  await submitAndWait(directorPage, /actualizar rol/i, /\/roles$/);
-  await expect(directorPage.locator('table')).toContainText('Verificado E2E');
+  const campoDescripcion = paginaDirector.locator('input[name="descripcion"]');
+  const original = await campoDescripcion.inputValue();
+  await campoDescripcion.fill(`${original} · Verificado E2E`);
+  await enviarYEsperar(paginaDirector, /actualizar rol/i, /\/roles$/);
+  await expect(paginaDirector.locator('table')).toContainText('Verificado E2E');
 });
 
 test('CU-17 · El catálogo de permisos es fijo y tiene 19 códigos', async () => {
-  await directorPage.goto('/permissions');
-  await expect(directorPage.locator('table tbody tr')).toHaveCount(15);
-  await expect(directorPage.locator('table')).toContainText('Consultar catálogo');
-  await expect(directorPage.locator('table')).toContainText('Gestionar incidencias y sanciones');
+  await paginaDirector.goto('/permisos');
+  await expect(paginaDirector.locator('table tbody tr')).toHaveCount(15);
+  await expect(paginaDirector.locator('table')).toContainText('Consultar catálogo');
+  await expect(paginaDirector.locator('table')).toContainText('Gestionar incidencias y sanciones');
 
-  await directorPage.goto('/permissions?page=2');
-  await expect(directorPage.locator('table tbody tr')).toHaveCount(4);
+  await paginaDirector.goto('/permisos?page=2');
+  await expect(paginaDirector.locator('table tbody tr')).toHaveCount(4);
 });
 
 test('CU-13 · El Bibliotecario crea autor, categoría y colección', async () => {
-  librarianContext = await (directorPage.context().browser() as Browser).newContext({ acceptDownloads: true });
-  librarianPage = await librarianContext.newPage();
-  await login(librarianPage, LIBRARIAN_EMAIL, LIBRARIAN_PASSWORD);
+  contextoBibliotecario = await (paginaDirector.context().browser() as Browser).newContext({ acceptDownloads: true });
+  paginaBibliotecario = await contextoBibliotecario.newPage();
+  await iniciarSesion(paginaBibliotecario, CORREO_BIBLIOTECARIO, CLAVE_BIBLIOTECARIO);
 
-  await librarianPage.goto('/authors/create');
-  await librarianPage.locator('input[name="name"]').fill(`E2E Autora ${STAMP}`);
-  await submitAndWait(librarianPage, 'Guardar autor', /\/authors$/);
-  await expect(librarianPage.locator('table')).toContainText(`E2E Autora ${STAMP}`);
+  await paginaBibliotecario.goto('/autores/crear');
+  await paginaBibliotecario.locator('input[name="nombre"]').fill(`E2E Autora ${MARCA}`);
+  await enviarYEsperar(paginaBibliotecario, 'Guardar autor', /\/autores$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(`E2E Autora ${MARCA}`);
 
-  await librarianPage.goto('/book-categories/create');
-  await librarianPage.locator('input[name="name"]').fill(`E2E Categoría ${STAMP}`);
-  await librarianPage.locator('textarea[name="description"]').fill('Categoría creada por la suite E2E.');
-  await submitAndWait(librarianPage, 'Guardar Categoría', /\/book-categories$/);
-  await expect(librarianPage.locator('table')).toContainText(`E2E Categoría ${STAMP}`);
+  await paginaBibliotecario.goto('/categorias-libro/crear');
+  await paginaBibliotecario.locator('input[name="nombre"]').fill(`E2E Categoría ${MARCA}`);
+  await paginaBibliotecario.locator('textarea[name="descripcion"]').fill('Categoría creada por la suite E2E.');
+  await enviarYEsperar(paginaBibliotecario, 'Guardar Categoría', /\/categorias-libro$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(`E2E Categoría ${MARCA}`);
 
-  await librarianPage.goto('/book-collections/create');
-  await librarianPage.locator('input[name="name"]').fill(`E2E Colección ${STAMP}`);
-  await librarianPage.locator('textarea[name="description"]').fill('Colección creada por la suite E2E.');
-  await submitAndWait(librarianPage, 'Guardar Colección', /\/book-collections$/);
-  await expect(librarianPage.locator('table')).toContainText(`E2E Colección ${STAMP}`);
+  await paginaBibliotecario.goto('/colecciones-libro/crear');
+  await paginaBibliotecario.locator('input[name="nombre"]').fill(`E2E Colección ${MARCA}`);
+  await paginaBibliotecario.locator('textarea[name="descripcion"]').fill('Colección creada por la suite E2E.');
+  await enviarYEsperar(paginaBibliotecario, 'Guardar Colección', /\/colecciones-libro$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(`E2E Colección ${MARCA}`);
 });
 
 test('CU-11 · El Bibliotecario registra y edita una obra', async () => {
-  await librarianPage.goto('/books/create');
-  await librarianPage.locator('input[name="title"]').fill(BOOK_TITLE);
-  await librarianPage.locator('input[name="isbn"]').fill(BOOK_ISBN);
-  await librarianPage.locator('input[name="edition"]').fill('1a edición E2E');
-  await librarianPage.locator('input[name="publication_city"]').fill('Cumaná');
-  await librarianPage.locator('input[name="publisher"]').fill('Editorial E2E');
-  await librarianPage.locator('input[name="publication_year"]').fill('2026');
-  await librarianPage.locator('input[name="page_count"]').fill('120');
-  await librarianPage.locator('input[name="dewey_cutter"]').fill('863.6 E22');
-  await librarianPage.locator('select[name="authors[]"]').selectOption({ label: `E2E Autora ${STAMP}` });
-  await librarianPage.locator('select[name="categories[]"]').selectOption({ label: `E2E Categoría ${STAMP}` });
-  await librarianPage.locator('select[name="collections[]"]').selectOption({ label: `E2E Colección ${STAMP}` });
+  await paginaBibliotecario.goto('/libros/crear');
+  await paginaBibliotecario.locator('input[name="titulo"]').fill(TITULO_LIBRO);
+  await paginaBibliotecario.locator('input[name="isbn"]').fill(ISBN_LIBRO);
+  await paginaBibliotecario.locator('input[name="edicion"]').fill('1a edición E2E');
+  await paginaBibliotecario.locator('input[name="ciudad_publicacion"]').fill('Cumaná');
+  await paginaBibliotecario.locator('input[name="editorial"]').fill('Editorial E2E');
+  await paginaBibliotecario.locator('input[name="anio_publicacion"]').fill('2026');
+  await paginaBibliotecario.locator('input[name="numero_paginas"]').fill('120');
+  await paginaBibliotecario.locator('input[name="codigo_dewey_cutter"]').fill('863.6 E22');
+  await paginaBibliotecario.locator('select[name="autores[]"]').selectOption({ label: `E2E Autora ${MARCA}` });
+  await paginaBibliotecario.locator('select[name="categorias[]"]').selectOption({ label: `E2E Categoría ${MARCA}` });
+  await paginaBibliotecario.locator('select[name="colecciones[]"]').selectOption({ label: `E2E Colección ${MARCA}` });
 
-  await submitAndWait(librarianPage, 'Guardar libro', /\/books$/);
-  await expect(librarianPage.locator('table')).toContainText(BOOK_TITLE);
+  await enviarYEsperar(paginaBibliotecario, 'Guardar libro', /\/libros$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(TITULO_LIBRO);
 
-  await librarianPage.goto('/books');
-  await openRow(librarianPage, BOOK_TITLE, 'Editar');
-  await librarianPage.locator('textarea[name="observations"]').fill('Obra verificada en E2E.');
-  await submitAndWait(librarianPage, 'Actualizar libro', /\/books$/);
-  await expect(librarianPage.locator('table')).toContainText(BOOK_TITLE);
+  await paginaBibliotecario.goto('/libros');
+  await abrirFila(paginaBibliotecario, TITULO_LIBRO, 'Editar');
+  await paginaBibliotecario.locator('textarea[name="observaciones"]').fill('Obra verificada en E2E.');
+  await enviarYEsperar(paginaBibliotecario, 'Actualizar libro', /\/libros$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(TITULO_LIBRO);
 });
 
 test('CU-12 · El Bibliotecario registra un ejemplar operativo', async () => {
-  await librarianPage.goto('/book-copies/create');
-  await selectByText(librarianPage, 'select[name="book_id"]', BOOK_TITLE);
-  await librarianPage.locator('input[name="barcode"]').fill(COPY_BARCODE);
-  await librarianPage.locator('select[name="operational_status"]').selectOption('ACTIVO');
-  await submitAndWait(librarianPage, 'Guardar ejemplar', /\/book-copies$/);
+  await paginaBibliotecario.goto('/ejemplares/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
+  await paginaBibliotecario.locator('input[name="codigo_barras"]').fill(CODIGO_EJEMPLAR);
+  await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
+  await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
 
-  await expect(librarianPage.locator('table')).toContainText(COPY_BARCODE);
-  await openRow(librarianPage, COPY_BARCODE);
-  copyId = librarianPage.url().split('/').pop() as string;
-  await expect(librarianPage.locator('body')).toContainText(BOOK_TITLE);
-  await expect(librarianPage.locator('body')).toContainText(COPY_BARCODE);
-  await expect(librarianPage.locator('body')).toContainText('ACTIVO');
+  await expect(paginaBibliotecario.locator('table')).toContainText(CODIGO_EJEMPLAR);
+  await abrirFila(paginaBibliotecario, CODIGO_EJEMPLAR);
+  ejemplarId = paginaBibliotecario.url().split('/').pop() as string;
+  await expect(paginaBibliotecario.locator('body')).toContainText(TITULO_LIBRO);
+  await expect(paginaBibliotecario.locator('body')).toContainText(CODIGO_EJEMPLAR);
+  await expect(paginaBibliotecario.locator('body')).toContainText('ACTIVO');
 });
 
 test('CU-14 · Donación: Bibliotecario registra, Director decide y se vincula el ejemplar', async () => {
-  await librarianPage.goto('/donors/create');
-  await librarianPage.locator('select[name="donor_type"]').selectOption('PERSONA_NATURAL');
-  await librarianPage.locator('input[name="name"]').fill(DONOR_NAME);
-  await librarianPage.locator('input[name="email"]').fill(`e2e.donante.${STAMP}@example.com`);
-  await submitAndWait(librarianPage, 'Guardar Donante', /\/donors$/);
-  await expect(librarianPage.locator('table')).toContainText(DONOR_NAME);
+  await paginaBibliotecario.goto('/donantes/crear');
+  await paginaBibliotecario.locator('select[name="tipo_donante"]').selectOption('PERSONA_NATURAL');
+  await paginaBibliotecario.locator('input[name="nombre"]').fill(NOMBRE_DONANTE);
+  await paginaBibliotecario.locator('input[name="correo"]').fill(`e2e.donante.${MARCA}@example.com`);
+  await enviarYEsperar(paginaBibliotecario, 'Guardar Donante', /\/donantes$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(NOMBRE_DONANTE);
 
-  await librarianPage.goto('/donations/create');
-  await selectByText(librarianPage, 'select[name="donor_id"]', DONOR_NAME);
-  await librarianPage.locator('select[name="donation_type"]').selectOption('BIBLIOGRAFICA');
-  await librarianPage.locator('input[name="received_at"]').fill(new Date().toISOString().slice(0, 10));
-  await librarianPage.locator('textarea[name="description"]').fill(`Lote E2E ${STAMP}`);
-  await submitAndWait(librarianPage, 'Registrar donación', /\/donations\/\d+$/);
+  await paginaBibliotecario.goto('/donaciones/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="donante_id"]', NOMBRE_DONANTE);
+  await paginaBibliotecario.locator('select[name="tipo_donacion"]').selectOption('BIBLIOGRAFICA');
+  await paginaBibliotecario.locator('input[name="recibida_en"]').fill(new Date().toISOString().slice(0, 10));
+  await paginaBibliotecario.locator('textarea[name="descripcion"]').fill(`Lote E2E ${MARCA}`);
+  await enviarYEsperar(paginaBibliotecario, 'Registrar donación', /\/donaciones\/\d+$/);
 
-  donationId = librarianPage.url().split('/').pop() as string;
-  await expect(librarianPage.locator('body')).toContainText(/recibida/i);
+  donacionId = paginaBibliotecario.url().split('/').pop() as string;
+  await expect(paginaBibliotecario.locator('body')).toContainText(/recibida/i);
 
-  await directorPage.goto(`/donations/${donationId}`);
-  await expect(directorPage.locator('body')).toContainText('Registrar decisión');
-  await directorPage.locator('select[name="decision"]').selectOption('ACEPTADA');
+  await paginaDirector.goto(`/donaciones/${donacionId}`);
+  await expect(paginaDirector.locator('body')).toContainText('Registrar decisión');
+  await paginaDirector.locator('select[name="decision"]').selectOption('ACEPTADA');
   await Promise.all([
-    directorPage.waitForURL(new RegExp(`/donations/${donationId}$`)),
-    directorPage.getByRole('button', { name: 'Registrar decisión' }).click(),
+    paginaDirector.waitForURL(new RegExp(`/donaciones/${donacionId}$`)),
+    paginaDirector.getByRole('button', { name: 'Registrar decisión' }).click(),
   ]);
-  await expect(directorPage.locator('body')).toContainText(/aceptada/i);
+  await expect(paginaDirector.locator('body')).toContainText(/aceptada/i);
 
-  await librarianPage.goto('/book-copies/create');
-  await selectByText(librarianPage, 'select[name="book_id"]', BOOK_TITLE);
-  await selectByText(librarianPage, 'select[name="donation_id"]', `#${donationId}`);
-  await librarianPage.locator('input[name="barcode"]').fill(DONATED_COPY_BARCODE);
-  await librarianPage.locator('select[name="operational_status"]').selectOption('ACTIVO');
-  await submitAndWait(librarianPage, 'Guardar ejemplar', /\/book-copies$/);
-  await expect(librarianPage.locator('table')).toContainText(DONATED_COPY_BARCODE);
+  await paginaBibliotecario.goto('/ejemplares/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="donacion_id"]', `#${donacionId}`);
+  await paginaBibliotecario.locator('input[name="codigo_barras"]').fill(CODIGO_EJEMPLAR_DONADO);
+  await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
+  await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(CODIGO_EJEMPLAR_DONADO);
 
-  await librarianPage.goto('/donations');
-  await openRow(librarianPage, `#${donationId}`);
-  await expect(librarianPage.locator('body')).toContainText(BOOK_TITLE);
-  await expect(librarianPage.locator('body')).toContainText('ACTIVO');
+  await paginaBibliotecario.goto('/donaciones');
+  await abrirFila(paginaBibliotecario, `#${donacionId}`);
+  await expect(paginaBibliotecario.locator('body')).toContainText(TITULO_LIBRO);
+  await expect(paginaBibliotecario.locator('body')).toContainText('ACTIVO');
 });
 
 test('CU-04/CU-05 · El Lector consulta catálogo y disponibilidad', async () => {
-  await login(readerPage, READER_EMAIL, READER_PASSWORD);
-  await readerPage.goto('/catalog');
-  await expect(readerPage.locator('body')).toContainText(BOOK_TITLE);
-  await expect(readerPage.locator('#app-sidebar')).not.toContainText('Ejemplares');
-  await expect(readerPage.locator('body')).not.toContainText('Editar');
+  await iniciarSesion(paginaLector, CORREO_LECTOR, CLAVE_LECTOR);
+  await paginaLector.goto('/catalogo');
+  await expect(paginaLector.locator('body')).toContainText(TITULO_LIBRO);
+  await expect(paginaLector.locator('#app-sidebar')).not.toContainText('Ejemplares');
+  await expect(paginaLector.locator('body')).not.toContainText('Editar');
 
-  await openRow(readerPage, BOOK_TITLE);
-  await expect(readerPage.locator('body')).toContainText(`#${copyId}`);
-  await expect(readerPage.locator('body')).toContainText('Disponible');
-  await expect(readerPage.locator('body')).toContainText('Consulta ordinaria');
+  await abrirFila(paginaLector, TITULO_LIBRO, 'Ver ficha');
+  await expect(paginaLector.locator('body')).toContainText(`#${ejemplarId}`);
+  await expect(paginaLector.locator('body')).toContainText('Disponible');
+  await expect(paginaLector.locator('body')).toContainText('Consulta ordinaria');
 });
 
 test('CU-08/CU-A01 · El Bibliotecario registra una lectura y el ejemplar deja de estar disponible', async () => {
-  await librarianPage.goto('/readings/create');
-  await selectByText(librarianPage, 'select[name="reader_user_id"]', 'E2E Lector');
-  readerUserId = (await librarianPage
-    .locator('select[name="reader_user_id"] option')
+  await paginaBibliotecario.goto('/lecturas/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+  lectorId = (await paginaBibliotecario
+    .locator('select[name="lector_id"] option')
     .filter({ hasText: 'E2E Lector' })
     .first()
     .getAttribute('value')) ?? '';
-  await selectByText(librarianPage, 'select[name="book_copy_id"]', COPY_BARCODE);
-  await submitAndWait(librarianPage, 'Registrar lectura', /\/readings\/\d+$/);
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR);
+  await enviarYEsperar(paginaBibliotecario, 'Registrar lectura', /\/lecturas\/\d+$/);
 
-  readingId = librarianPage.url().split('/').pop() as string;
-  await expect(librarianPage.locator('body')).toContainText('Activa');
+  lecturaId = paginaBibliotecario.url().split('/').pop() as string;
+  await expect(paginaBibliotecario.locator('body')).toContainText('Activa');
 
-  await librarianPage.goto('/readings/create');
-  const option = librarianPage.locator('select[name="book_copy_id"] option').filter({ hasText: COPY_BARCODE });
-  await expect(option).toHaveCount(0);
+  await paginaBibliotecario.goto('/lecturas/crear');
+  const opcion = paginaBibliotecario.locator('select[name="ejemplar_id"] option').filter({ hasText: CODIGO_EJEMPLAR });
+  await expect(opcion).toHaveCount(0);
 });
 
 test('RN-02 · Un Lector no puede tener dos lecturas activas', async () => {
-  await librarianPage.goto('/readings/create');
-  const readerOption = librarianPage.locator('select[name="reader_user_id"] option').filter({ hasText: 'E2E Lector' });
-  await expect(readerOption).toHaveCount(1);
+  await paginaBibliotecario.goto('/lecturas/crear');
+  const opcionLector = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'E2E Lector' });
+  await expect(opcionLector).toHaveCount(1);
 
-  await selectByText(librarianPage, 'select[name="reader_user_id"]', 'E2E Lector');
-  await selectByText(librarianPage, 'select[name="book_copy_id"]', DONATED_COPY_BARCODE);
-  await librarianPage.getByRole('button', { name: 'Registrar lectura' }).click();
-  await expect(librarianPage.locator('body')).toContainText(/ya tiene una lectura|segunda lectura|activa/i);
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_DONADO);
+  await Promise.all([
+    paginaBibliotecario.waitForResponse((respuesta) => respuesta.url().endsWith('/lecturas') && respuesta.request().method() === 'POST'),
+    paginaBibliotecario.getByRole('button', { name: 'Registrar lectura' }).click(),
+  ]);
+  await expect(paginaBibliotecario.locator('body')).toContainText(/ya tiene una lectura/i);
 });
 
 test('CU-09/CU-10 · La devolución exige inspección y libera el ejemplar', async () => {
-  await librarianPage.goto(`/readings/${readingId}`);
-  await librarianPage.locator('select[name="result"]').selectOption('BUENAS_CONDICIONES');
-  await librarianPage.locator('textarea[name="observations"]').fill('Inspección E2E: sin daños.');
+  await paginaBibliotecario.goto(`/lecturas/${lecturaId}`);
+  await paginaBibliotecario.locator('select[name="resultado"]').selectOption('BUENAS_CONDICIONES');
+  await paginaBibliotecario.locator('textarea[name="observaciones"]').fill('Inspección E2E: sin daños.');
   await Promise.all([
-    librarianPage.waitForURL(new RegExp(`/readings/${readingId}$`)),
-    librarianPage.getByRole('button', { name: 'Finalizar con inspección' }).click(),
+    paginaBibliotecario.waitForURL(new RegExp(`/lecturas/${lecturaId}$`)),
+    paginaBibliotecario.getByRole('button', { name: 'Finalizar con inspección' }).click(),
   ]);
 
-  await expect(librarianPage.locator('body')).toContainText('Finalizada');
-  await expect(librarianPage.locator('body')).toContainText(/buenas condiciones/i);
+  await expect(paginaBibliotecario.locator('body')).toContainText('Finalizada');
+  await expect(paginaBibliotecario.locator('body')).toContainText(/buenas condiciones/i);
 
-  await librarianPage.goto('/readings/create');
-  const option = librarianPage.locator('select[name="book_copy_id"] option').filter({ hasText: COPY_BARCODE });
-  await expect(option).toHaveCount(1);
+  await paginaBibliotecario.goto('/lecturas/crear');
+  const opcion = paginaBibliotecario.locator('select[name="ejemplar_id"] option').filter({ hasText: CODIGO_EJEMPLAR });
+  await expect(opcion).toHaveCount(1);
 
   // CU-10 también admite una corrección única de la inspección.
-  await librarianPage.goto(`/readings/${readingId}`);
-  await librarianPage.locator('#correction_result').selectOption('CON_DAÑOS');
-  await librarianPage.locator('textarea[name="observations"]').fill('Corrección E2E: daño detectado.');
+  await paginaBibliotecario.goto(`/lecturas/${lecturaId}`);
+  await paginaBibliotecario.locator('#resultado_correccion').selectOption('CON_DAÑOS');
+  await paginaBibliotecario.locator('#observaciones_correccion').fill('Corrección E2E: daño detectado.');
   await Promise.all([
-    librarianPage.waitForURL(new RegExp(`/readings/${readingId}$`)),
-    librarianPage.getByRole('button', { name: 'Registrar corrección' }).click(),
+    paginaBibliotecario.waitForURL(new RegExp(`/lecturas/${lecturaId}$`)),
+    paginaBibliotecario.getByRole('button', { name: 'Registrar corrección' }).click(),
   ]);
-  await expect(librarianPage.locator('body')).toContainText(/con daños/i);
-  await expect(librarianPage.locator('body')).toContainText('No disponible');
+  await expect(paginaBibliotecario.locator('body')).toContainText(/con daños/i);
+  await expect(paginaBibliotecario.locator('body')).toContainText('No disponible');
 });
 
 test('CU-12/RN-06 · Solo el Director opera un ejemplar restringido', async () => {
-  await librarianPage.goto('/book-copies/create');
-  await selectByText(librarianPage, 'select[name="book_id"]', BOOK_TITLE);
-  await librarianPage.locator('input[name="barcode"]').fill(RESTRICTED_COPY_BARCODE);
-  await librarianPage.locator('select[name="operational_status"]').selectOption('ACTIVO');
-  await librarianPage.locator('input[name="is_restricted"]').check();
-  await submitAndWait(librarianPage, 'Guardar ejemplar', /\/book-copies$/);
-  await expect(librarianPage.locator('table')).toContainText(RESTRICTED_COPY_BARCODE);
+  await paginaBibliotecario.goto('/ejemplares/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
+  await paginaBibliotecario.locator('input[name="codigo_barras"]').fill(CODIGO_EJEMPLAR_RESTRINGIDO);
+  await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
+  await paginaBibliotecario.locator('input[name="es_restringido"]').check();
+  await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
+  await expect(paginaBibliotecario.locator('table')).toContainText(CODIGO_EJEMPLAR_RESTRINGIDO);
 
-  await librarianPage.goto('/readings/create');
-  await selectByText(librarianPage, 'select[name="reader_user_id"]', 'E2E Lector');
-  await selectByText(librarianPage, 'select[name="book_copy_id"]', RESTRICTED_COPY_BARCODE);
+  await paginaBibliotecario.goto('/lecturas/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_RESTRINGIDO);
   const [forbidden] = await Promise.all([
-    librarianPage.waitForResponse((response) => response.url().endsWith('/readings') && response.request().method() === 'POST'),
-    librarianPage.getByRole('button', { name: 'Registrar lectura' }).click(),
+    paginaBibliotecario.waitForResponse((respuesta) => respuesta.url().endsWith('/lecturas') && respuesta.request().method() === 'POST'),
+    paginaBibliotecario.getByRole('button', { name: 'Registrar lectura' }).click(),
   ]);
   expect(forbidden.status()).toBe(403);
-  await expect(librarianPage.locator('body')).toContainText(/solo el director/i);
+  await expect(paginaBibliotecario.locator('body')).toContainText(/solo el director/i);
 
-  await directorPage.goto('/readings/create');
-  await selectByText(directorPage, 'select[name="reader_user_id"]', 'E2E Lector');
-  await selectByText(directorPage, 'select[name="book_copy_id"]', RESTRICTED_COPY_BARCODE);
-  await submitAndWait(directorPage, 'Registrar lectura', /\/readings\/\d+$/);
-  const restrictedReadingId = directorPage.url().split('/').pop() as string;
-  await expect(directorPage.locator('body')).toContainText('Activa');
+  await paginaDirector.goto('/lecturas/crear');
+  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaDirector, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_RESTRINGIDO);
+  await enviarYEsperar(paginaDirector, 'Registrar lectura', /\/lecturas\/\d+$/);
+  const lecturaRestringidaId = paginaDirector.url().split('/').pop() as string;
+  await expect(paginaDirector.locator('body')).toContainText('Activa');
 
-  await directorPage.locator('select[name="result"]').selectOption('BUENAS_CONDICIONES');
+  await paginaDirector.locator('select[name="resultado"]').selectOption('BUENAS_CONDICIONES');
   await Promise.all([
-    directorPage.waitForURL(new RegExp(`/readings/${restrictedReadingId}$`)),
-    directorPage.getByRole('button', { name: 'Finalizar con inspección' }).click(),
+    paginaDirector.waitForURL(new RegExp(`/lecturas/${lecturaRestringidaId}$`)),
+    paginaDirector.getByRole('button', { name: 'Finalizar con inspección' }).click(),
   ]);
-  await expect(directorPage.locator('body')).toContainText('Finalizada');
+  await expect(paginaDirector.locator('body')).toContainText('Finalizada');
 });
 
 test('CU-21 · El Director crea una regla que restringe lectura en sala', async () => {
-  await directorPage.goto('/sanction-rules/create');
-  await directorPage.locator('input[name="conduct"]').fill(RULE_CONDUCT);
-  await directorPage.locator('select[name="severity"]').selectOption('ALTO');
-  await directorPage.locator('select[name="measure_type"]').selectOption('SUSPENSION_TEMPORAL');
-  await directorPage.locator('input[name="duration_days"]').fill('30');
-  await directorPage.locator('label', { hasText: 'Lectura en sala' }).locator('input[type="checkbox"]').check();
-  await submitAndWait(directorPage, 'Registrar regla', /\/sanction-rules$/);
-  await expect(directorPage.locator('table')).toContainText(RULE_CONDUCT);
+  await paginaDirector.goto('/reglas-sancion/crear');
+  await paginaDirector.locator('input[name="conducta"]').fill(CONDUCTA_REGLA);
+  await paginaDirector.locator('select[name="gravedad"]').selectOption('ALTO');
+  await paginaDirector.locator('select[name="tipo_medida"]').selectOption('SUSPENSION_TEMPORAL');
+  await expect(paginaDirector.locator('#dias_duracion')).toBeVisible();
+  await paginaDirector.locator('input[name="dias_duracion"]').fill('30');
+  await paginaDirector.locator('label', { hasText: 'Lectura en sala' }).locator('input[type="checkbox"]').check();
+  await enviarYEsperar(paginaDirector, 'Registrar regla', /\/reglas-sancion$/);
+  await expect(paginaDirector.locator('table')).toContainText(CONDUCTA_REGLA);
 });
 
 test('RN-11 · Una incidencia no genera sanción automática', async () => {
-  await directorPage.goto('/incidents/create');
-  await selectByText(directorPage, 'select[name="reader_user_id"]', 'E2E Lector');
-  await directorPage.locator('textarea[name="description"]').fill(INCIDENT_DESCRIPTION);
-  await submitAndWait(directorPage, 'Registrar incidencia', /\/incidents\/\d+$/);
+  await paginaDirector.goto('/incidencias/crear');
+  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'E2E Lector');
+  await paginaDirector.locator('textarea[name="descripcion"]').fill(DESCRIPCION_INCIDENCIA);
+  await enviarYEsperar(paginaDirector, 'Registrar incidencia', /\/incidencias\/\d+$/);
 
-  incidentId = directorPage.url().split('/').pop() as string;
-  await expect(directorPage.locator('body')).toContainText(/pendiente/i);
-  await expect(directorPage.locator('body')).toContainText('Aplicar sanción');
+  incidenciaId = paginaDirector.url().split('/').pop() as string;
+  await expect(paginaDirector.locator('body')).toContainText(/pendiente/i);
+  await expect(paginaDirector.locator('body')).toContainText('Aplicar sanción');
 });
 
 test('RN-11 · Una incidencia puede cerrarse SIN_SANCION sin crear sanción', async () => {
-  await directorPage.goto('/incidents/create');
-  await selectByText(directorPage, 'select[name="reader_user_id"]', 'E2E Lector');
-  await directorPage.locator('textarea[name="description"]').fill(DISMISS_DESCRIPTION);
-  await submitAndWait(directorPage, 'Registrar incidencia', /\/incidents\/\d+$/);
+  await paginaDirector.goto('/incidencias/crear');
+  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'E2E Lector');
+  await paginaDirector.locator('textarea[name="descripcion"]').fill(DESCRIPCION_DESCARTE);
+  await enviarYEsperar(paginaDirector, 'Registrar incidencia', /\/incidencias\/\d+$/);
 
-  const dismissId = directorPage.url().split('/').pop() as string;
-  directorPage.once('dialog', (dialog) => dialog.accept());
+  const idDescarte = paginaDirector.url().split('/').pop() as string;
+  paginaDirector.once('dialog', (dialog) => dialog.accept());
   await Promise.all([
-    directorPage.waitForURL(new RegExp(`/incidents/${dismissId}$`)),
-    directorPage.getByRole('button', { name: 'Cerrar sin sanción' }).click(),
+    paginaDirector.waitForURL(new RegExp(`/incidencias/${idDescarte}$`)),
+    paginaDirector.getByRole('button', { name: 'Cerrar sin sanción' }).click(),
   ]);
 
-  await expect(directorPage.locator('body')).toContainText(/sin sanción/i);
-  await expect(directorPage.locator('body')).not.toContainText('Aplicar sanción');
+  await expect(paginaDirector.locator('body')).toContainText(/sin sanción/i);
+  await expect(paginaDirector.locator('body')).not.toContainText('Aplicar sanción');
 });
 
 test('CU-20/RN-10 · Solo el Director sanciona y la restricción surte efecto', async () => {
-  await directorPage.goto(`/incidents/${incidentId}`);
-  await selectByText(directorPage, 'select[name="sanction_rule_id"]', RULE_CONDUCT);
-  await submitAndWait(directorPage, 'Aplicar sanción', /\/sanctions\/\d+$/);
+  await paginaDirector.goto(`/incidencias/${incidenciaId}`);
+  await seleccionarPorTexto(paginaDirector, 'select[name="regla_sancion_id"]', CONDUCTA_REGLA);
+  await enviarYEsperar(paginaDirector, 'Aplicar sanción', /\/sanciones\/\d+$/);
 
-  sanctionId = directorPage.url().split('/').pop() as string;
-  await expect(directorPage.locator('body')).toContainText(/vigente/i);
-  await expect(directorPage.locator('body')).toContainText(RULE_CONDUCT);
-  await expect(directorPage.locator('body')).toContainText('Lectura en sala');
+  sancionId = paginaDirector.url().split('/').pop() as string;
+  await expect(paginaDirector.locator('body')).toContainText(/vigente/i);
+  await expect(paginaDirector.locator('body')).toContainText(CONDUCTA_REGLA);
+  await expect(paginaDirector.locator('body')).toContainText('Lectura en sala');
 
-  await readerPage.goto('/my-status');
-  await expect(readerPage.locator('body')).toContainText('Vigente');
-  await expect(readerPage.locator('body')).toContainText(RULE_CONDUCT);
-  await expect(readerPage.locator('body')).toContainText('lectura en sala');
+  await paginaLector.goto('/mi-estado');
+  await expect(paginaLector.locator('body')).toContainText('Vigente');
+  await expect(paginaLector.locator('body')).toContainText(CONDUCTA_REGLA);
+  await expect(paginaLector.locator('body')).toContainText('lectura en sala');
 
-  await librarianPage.goto('/readings/create');
-  const blockedReader = librarianPage.locator('select[name="reader_user_id"] option').filter({ hasText: 'E2E Lector' });
-  await expect(blockedReader).toHaveAttribute('disabled', '');
-  await expect(blockedReader).toContainText('RESTRINGIDO');
+  await paginaBibliotecario.goto('/lecturas/crear');
+  const lectorBloqueado = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'E2E Lector' });
+  await expect(lectorBloqueado).toHaveAttribute('disabled', '');
+  await expect(lectorBloqueado).toContainText('RESTRINGIDO');
 });
 
 test('CU-20 · El Director levanta la sanción y el Lector recupera el permiso', async () => {
-  await directorPage.goto(`/sanctions/${sanctionId}`);
+  await paginaDirector.goto(`/sanciones/${sancionId}`);
   await Promise.all([
-    directorPage.waitForURL(new RegExp(`/sanctions/${sanctionId}$`)),
-    directorPage.getByRole('button', { name: 'Levantar sanción' }).click(),
+    paginaDirector.waitForURL(new RegExp(`/sanciones/${sancionId}$`)),
+    paginaDirector.getByRole('button', { name: 'Levantar sanción' }).click(),
   ]);
-  await expect(directorPage.locator('body')).toContainText(/levantada/i);
+  await expect(paginaDirector.locator('body')).toContainText(/levantada/i);
 
-  await readerPage.goto('/my-status');
-  await expect(readerPage.locator('body')).toContainText('Sin sanciones vigentes');
+  await paginaLector.goto('/mi-estado');
+  await expect(paginaLector.locator('body')).toContainText('Sin sanciones vigentes');
 
-  await librarianPage.goto('/readings/create');
-  const readerOption = librarianPage.locator('select[name="reader_user_id"] option').filter({ hasText: 'E2E Lector' });
-  await expect(readerOption).not.toHaveAttribute('disabled', '');
+  await paginaBibliotecario.goto('/lecturas/crear');
+  const opcionLector = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'E2E Lector' });
+  await expect(opcionLector).not.toHaveAttribute('disabled', '');
 });
 
 test('CU-07 · El Lector consulta su estado y el personal consulta la ficha', async () => {
-  await readerPage.goto('/my-status');
-  await expect(readerPage.locator('body')).toContainText('Cuenta ACTIVA');
-  await expect(readerPage.locator('body')).toContainText('Sin lectura activa en sala');
-  await expect(readerPage.locator('body')).toContainText(BOOK_TITLE);
+  await paginaLector.goto('/mi-estado');
+  await expect(paginaLector.locator('body')).toContainText('Cuenta ACTIVA');
+  await expect(paginaLector.locator('body')).toContainText('Sin lectura activa en sala');
+  await expect(paginaLector.locator('body')).toContainText(TITULO_LIBRO);
 
-  await directorPage.goto(`/readers/${readerUserId}/status`);
-  await expect(directorPage.locator('body')).toContainText('E2E Lector');
-  await expect(directorPage.locator('body')).toContainText('Cuenta ACTIVA');
-  await expect(directorPage.locator('body')).toContainText(BOOK_TITLE);
+  await paginaDirector.goto(`/lectores/${lectorId}/estado`);
+  await expect(paginaDirector.locator('body')).toContainText('E2E Lector');
+  await expect(paginaDirector.locator('body')).toContainText('Cuenta ACTIVA');
+  await expect(paginaDirector.locator('body')).toContainText(TITULO_LIBRO);
 });
 
 test('CU-18 · El Director descarga los 4 reportes en PDF y Excel', async () => {
-  for (const tipo of ['readings', 'inventory', 'donations', 'sanctions']) {
+  for (const tipo of ['lecturas', 'inventario', 'donaciones', 'sanciones']) {
     for (const formato of ['pdf', 'excel']) {
-      await directorPage.goto('/reports');
-      await directorPage.locator('select[name="tipo"]').selectOption(tipo);
-      await directorPage.locator(`input[name="formato"][value="${formato}"]`).check();
+      await paginaDirector.goto('/reportes');
+      await paginaDirector.locator('select[name="tipo"]').selectOption(tipo);
+      await paginaDirector.locator(`input[name="formato"][value="${formato}"]`).check();
 
-      const [download] = await Promise.all([
-        directorPage.waitForEvent('download'),
-        directorPage.getByRole('button', { name: /generar y descargar/i }).click(),
+      const [descarga] = await Promise.all([
+        paginaDirector.waitForEvent('download'),
+        paginaDirector.getByRole('button', { name: /generar y descargar/i }).click(),
       ]);
 
-      expect(download.suggestedFilename(), `${tipo} ${formato}`).toMatch(
+      expect(descarga.suggestedFilename(), `${tipo} ${formato}`).toMatch(
         formato === 'pdf' ? /\.pdf$/i : /\.xlsx$/i
       );
     }
@@ -513,42 +519,42 @@ test('CU-18 · El Director descarga los 4 reportes en PDF y Excel', async () => 
 });
 
 test('CU-19 · El Director consulta y exporta el historial', async () => {
-  await directorPage.goto('/history');
-  await expect(directorPage.locator('body')).toContainText('Historial');
-  await expect(directorPage.locator('body')).toContainText(/rol|usuario|lectura|donación|sanción/i);
+  await paginaDirector.goto('/historial');
+  await expect(paginaDirector.locator('body')).toContainText('Historial');
+  await expect(paginaDirector.locator('body')).toContainText(/rol|usuario|lectura|donación|sanción/i);
 
-  const [download] = await Promise.all([
-    directorPage.waitForEvent('download'),
-    directorPage.getByRole('button', { name: /excel/i }).click(),
+  const [descarga] = await Promise.all([
+    paginaDirector.waitForEvent('download'),
+    paginaDirector.getByRole('button', { name: /descargar excel/i }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/\.xlsx$/i);
+  expect(descarga.suggestedFilename()).toMatch(/\.xlsx$/i);
 });
 
 test('RN-12 · Matriz de actores: Lector y Bibliotecario no acceden a módulos del Director', async () => {
-  const lectorForbidden = ['/users', '/roles', '/permissions', '/book-copies', '/donations', '/incidents', '/sanctions', '/reports', '/history'];
-  for (const route of lectorForbidden) {
-    const response = await readerPage.goto(route);
-    expect(response?.status(), `Lector ${route}`).toBe(403);
+  const rutasProhibidasLector = ['/usuarios', '/roles', '/permisos', '/ejemplares', '/donaciones', '/incidencias', '/sanciones', '/reportes', '/historial'];
+  for (const ruta of rutasProhibidasLector) {
+    const respuesta = await paginaLector.goto(ruta);
+    expect(respuesta?.status(), `Lector ${ruta}`).toBe(403);
   }
 
-  const librarianForbidden = ['/users', '/roles', '/permissions', '/incidents', '/sanction-rules', '/sanctions', '/reports', '/history'];
-  for (const route of librarianForbidden) {
-    const response = await librarianPage.goto(route);
-    expect(response?.status(), `Bibliotecario ${route}`).toBe(403);
+  const rutasProhibidasBibliotecario = ['/usuarios', '/roles', '/permisos', '/incidencias', '/reglas-sancion', '/sanciones', '/reportes', '/historial'];
+  for (const ruta of rutasProhibidasBibliotecario) {
+    const respuesta = await paginaBibliotecario.goto(ruta);
+    expect(respuesta?.status(), `Bibliotecario ${ruta}`).toBe(403);
   }
 
-  for (const route of ['/users', '/roles', '/permissions', '/incidents', '/sanction-rules', '/sanctions', '/reports', '/history']) {
-    const response = await directorPage.goto(route);
-    expect(response?.status(), `Director ${route}`).toBe(200);
+  for (const ruta of ['/usuarios', '/roles', '/permisos', '/incidencias', '/reglas-sancion', '/sanciones', '/reportes', '/historial']) {
+    const respuesta = await paginaDirector.goto(ruta);
+    expect(respuesta?.status(), `Director ${ruta}`).toBe(200);
   }
 });
 
 test('RN-01 · No existe UI ni rutas de préstamo circulante', async () => {
-  for (const route of ['/loans', '/reservations', '/transactions', '/fines', '/locations', '/book-cases']) {
-    const response = await directorPage.goto(route);
-    expect(response?.status(), route).toBe(404);
+  for (const ruta of ['/prestamos', '/reservas', '/transacciones', '/multas', '/ubicaciones', '/estantes']) {
+    const respuesta = await paginaDirector.goto(ruta);
+    expect(respuesta?.status(), ruta).toBe(404);
   }
 
-  await directorPage.goto('/dashboard');
-  await expect(directorPage.locator('#app-sidebar')).not.toContainText(/préstamo|reserva|multa/i);
+  await paginaDirector.goto('/inicio');
+  await expect(paginaDirector.locator('#app-sidebar')).not.toContainText(/préstamo|reserva|multa/i);
 });

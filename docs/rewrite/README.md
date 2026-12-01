@@ -2,8 +2,11 @@
 
 > **Audiencia:** agentes de IA (y humanos) que van a ejecutar la convergencia del
 > código actual hacia los diagramas y la normativa vigente del sistema.
-> **Estado:** rewrite completo, F0–F7 mergeadas en `develop` (`c8ed0f1`).
-> **Fecha de este corpus:** 29 de noviembre de 2026 (actualizado 2026-11-30).
+> **Estado:** rewrite F0–F7 completo (`c8ed0f1`) y refactor a español F0–F9
+> aplicado; tag **`es-v1`**. Guard de idioma en 0, 520 tests verdes, 26/26 E2E
+> y PostgreSQL 17.12 verificado (2026-12-01)
+> ([ADR-0004](adr/0004-idioma-espanol.md)).
+> **Fecha de este corpus:** 29 de noviembre de 2026 (actualizado 2026-12-01).
 > **Dueño del proyecto:** persona que spawnea los agentes. Este README es el
 > punto de entrada obligatorio de cada sesión.
 
@@ -11,12 +14,19 @@
 
 ## 1. Qué es esto
 
-El repositorio implementa hoy una **biblioteca de préstamo circulante**
-(`loans`, `reservations`, `fines`, `locations`, `book_cases`). Los artefactos
-vigentes —diagrama de casos de uso, diagrama de clases v4.7, ER conceptual v1.2,
-ER lógico v1.0.1, diagrama de BD v1.2 y RF v1.5.4— describen una **biblioteca de
-lectura exclusivamente en sala**, con lecturas, inspecciones, incidencias,
-reglas de sanción y sanciones, y **sin préstamo circulante**.
+El repositorio implementa hoy una **biblioteca de lectura exclusivamente en
+sala**: lecturas, inspecciones, incidencias, reglas de sanción, sanciones,
+donaciones, reportes e historial; sin préstamo circulante. Los artefactos
+vigentes son el diagrama de casos de uso, el diagrama de clases v4.7, el ER
+conceptual v1.2, el ER lógico v1.0.1, el diagrama de BD v1.2 y el RF v1.5.4.
+
+El rewrite F0–F7 se completó con nombres en inglés por ADR-0001 D3. El
+[ADR-0004](adr/0004-idioma-espanol.md) deroga esa decisión: el dominio se
+traduce al español por fases, con línea base nueva de base de datos y sin
+preservar datos. El plan de ejecución vive en
+[`docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md`](../refactor-espanol/PLAN-REFACTOR-ESPANOL.md).
+El diagrama vigente en español está en
+[`docs/refactor-espanol/DIAGRAMA-BD-ES.md`](../refactor-espanol/DIAGRAMA-BD-ES.md).
 
 Esta carpeta contiene:
 

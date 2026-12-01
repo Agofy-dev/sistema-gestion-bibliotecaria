@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Sanciones;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Sanciones\GuardarIncidenciaRequest;
+use App\Http\Requests\Sanciones\ListarIncidenciasRequest;
+use App\Models\Ejemplar;
+use App\Models\Incidencia;
+use App\Models\Lectura;
+use App\Models\ReglaSancion;
+use App\Models\Rol;
+use App\Models\Usuario;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+/**
+ * Incidencias (RF-20, RN-10, RN-11).
+ *
+ * Solo el Director accede: las rutas exigen `gestionar_incidencias_sanciones`. Una
+ * incidencia no se elimina y no genera sanción por sí sola; el Director decide
+ * después entre sancionar o cerrar con `SIN_SANCION`.
+ */
+class IncidenciaController extends Controller
+{
+    public function listar(ListarIncidenciasRequest $request): View
+    {
+        $filtros = $request->filtros();
+
+        $incidencias = Incidencia::query()
+            ->with(['lector', 'registradoPor', 'ejemplar.libro', 'sancion'])
+            ->when($filtros['estado'] !== '', fn (Builder $query) => $query->where('estado', $filtros['estado']))
+            ->when(
+                $filtros['lector'] !== '',
+                function (Builder $query) use ($filtros): void {
+                    $patron = $this->patron($filtros['lector']);
+
+                    $query->whereHas('lector', function (Builder $lector) use ($patron): void {
+                        $lector->where(function (Builder $inner) use ($patron): void {
+                            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $columna) {
+                                $inner->orWhereRaw("LOWER({$columna}) LIKE ? ESCAPE '\\'", [$patron]);
+                            }
+                        });
+                    });
+                }
+            )
+            ->orderByDesc('ocurrida_en')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('incidencias.listar', compact('incidencias', 'filtros'));
+    }
+
+    public function crear(): View
+    {
+        $rolLectorId = Rol::porClave('lector')?->id;
+
+        $lectores = Usuario::query()
+            ->when($rolLectorId !== null, fn (Builder $query) => $query->where('rol_id', $rolLectorId))
+            ->where('estado', Usuario::ESTADO_ACTIVA)
+            ->orderBy('primer_apellido')
+            ->orderBy('primer_nombre')
+            ->limit(200)
+            ->get();
+
+        $lecturas = Lectura::query()
+            ->with(['lector', 'ejemplar.libro'])
+            ->orderByDesc('iniciada_en')
+            ->orderByDesc('id')
+            ->limit(200)
+            ->get();
+
+        $ejemplares = Ejemplar::query()
+            ->with('libro')
+            ->orderBy('id')
+            ->limit(200)
+            ->get();
+
+        return view('incidencias.crear', compact('lectores', 'lecturas', 'ejemplares'));
+    }
+
+    public function guardar(GuardarIncidenciaRequest $request): RedirectResponse
+    {
+        $datos = $request->validated();
+
+        /** @var Usuario $director */
+        $director = $request->user();
+
+        $incidencia = DB::transaction(function () use ($datos, $director): Incidencia {
+            $incidencia = Incidencia::create([
+                'lector_id' => $datos['lector_id'],
+                'registrado_por_id' => $director->id,
+                'ocurrida_en' => $datos['ocurrida_en'],
+                'descripcion' => $datos['descripcion'],
+                'observaciones' => $datos['observaciones'] ?? null,
+                'lectura_id' => $datos['lectura_id'] ?? null,
+                'ejemplar_id' => $datos['ejemplar_id'] ?? null,
+                'estado' => Incidencia::ESTADO_PENDIENTE,
+            ]);
+
+            activity()
+                ->performedOn($incidencia)
+                ->causedBy($director)
+                ->withProperties([
+                    'lector_id' => $incidencia->lector_id,
+                    'ocurrida_en' => $incidencia->ocurrida_en?->toIso8601String(),
+                    'lectura_id' => $incidencia->lectura_id,
+                    'ejemplar_id' => $incidencia->ejemplar_id,
+                ])
+                ->log('Incidencia registrada por el Director (RN-11).');
+
+            return $incidencia;
+        });
+
+        return redirect()
+            ->route('incidencias.mostrar', $incidencia)
+            ->with('success', 'Incidencia registrada. El Director puede sancionarla o cerrarla sin sanción.');
+    }
+
+    public function mostrar(Incidencia $incidencia): View
+    {
+        $incidencia->load([
+            'lector',
+            'registradoPor',
+            'lectura.ejemplar.libro',
+            'ejemplar.libro',
+            'sancion.reglaSancion',
+            'sancion.decididoPor',
+            'sancion.permisos',
+        ]);
+
+        $reglasSancion = $incidencia->estaPendiente()
+            ? ReglaSancion::query()->activas()->orderBy('gravedad')->orderBy('conducta')->get()
+            : collect();
+
+        return view('incidencias.mostrar', compact('incidencia', 'reglasSancion'));
+    }
+
+    /**
+     * Cierra la evaluación sin sanción (RN-11).
+     */
+    public function descartar(Incidencia $incidencia): RedirectResponse
+    {
+        if (! $incidencia->estaPendiente()) {
+            return redirect()
+                ->route('incidencias.mostrar', $incidencia)
+                ->with('error', 'Solo una incidencia pendiente puede cerrarse sin sanción.');
+        }
+
+        if ($incidencia->sancion()->exists()) {
+            return redirect()
+                ->route('incidencias.mostrar', $incidencia)
+                ->with('error', 'La incidencia ya tiene una sanción asociada.');
+        }
+
+        $incidencia->update(['estado' => Incidencia::ESTADO_SIN_SANCION]);
+
+        activity()
+            ->performedOn($incidencia)
+            ->causedBy(request()->user())
+            ->log('Incidencia cerrada sin sanción por el Director (RN-11).');
+
+        return redirect()
+            ->route('incidencias.mostrar', $incidencia)
+            ->with('success', 'Incidencia cerrada sin sanción.');
+    }
+
+    private function patron(string $termino): string
+    {
+        return '%'.mb_strtolower(addcslashes(trim($termino), '%_\\'), 'UTF-8').'%';
+    }
+}
