@@ -16,7 +16,7 @@
                 description="Administre las categorías bibliográficas registradas en la biblioteca.">
                 @if (Auth::user()->tienePermiso('gestionar_categorias'))
                     <x-slot name="actions">
-                        <a href="{{ route('book-categories.create') }}"
+                        <a href="{{ route('categorias-libro.crear') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -28,9 +28,9 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form action="{{ route('book-categories.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
-                    <label for="book-categories-search" class="sr-only">Buscar categorías</label>
-                    <input id="book-categories-search" type="text" name="search" value="{{ $search ?? request('search') }}"
+                <form action="{{ route('categorias-libro.listar') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
+                    <label for="categorias-libro-search" class="sr-only">Buscar categorías</label>
+                    <input id="categorias-libro-search" type="text" name="search" value="{{ $search ?? request('search') }}"
                            placeholder="Buscar por nombre..."
                            class="w-full flex-1 rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                     <div class="flex gap-2">
@@ -39,7 +39,7 @@
                             Buscar
                         </button>
                         @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
-                            <a href="{{ route('book-categories.index') }}"
+                            <a href="{{ route('categorias-libro.listar') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
@@ -60,27 +60,27 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($categories as $category)
+                            @forelse ($categorias as $categoria)
                                 <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
                                     <td class="px-4 py-3 font-bold text-coffee">
-                                        #{{ $category->id }}
+                                        #{{ $categoria->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $category->nombre }}
+                                        {{ $categoria->nombre }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $category->descripcion ?? '—' }}
+                                        {{ $categoria->descripcion ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             @if (Auth::user()->tienePermiso('gestionar_categorias'))
-                                                <x-enlace-accion :href="route('book-categories.show', $category)" variant="view">Ver</x-enlace-accion>
+                                                <x-enlace-accion :href="route('categorias-libro.mostrar', $categoria)" variant="view">Ver</x-enlace-accion>
                                             @endif
                                             @if (Auth::user()->tienePermiso('gestionar_categorias'))
-                                                <x-enlace-accion :href="route('book-categories.edit', $category)" variant="edit">Editar</x-enlace-accion>
+                                                <x-enlace-accion :href="route('categorias-libro.editar', $categoria)" variant="edit">Editar</x-enlace-accion>
                                             @endif
                                             @if (Auth::user()->tienePermiso('gestionar_categorias'))
-                                                <x-enlace-accion :href="route('book-categories.destroy', $category)" variant="delete"
+                                                <x-enlace-accion :href="route('categorias-libro.eliminar', $categoria)" variant="delete"
                                                                method="DELETE" confirm="¿Está seguro de eliminar esta categoría?">Eliminar</x-enlace-accion>
                                             @endif
                                         </div>
@@ -99,7 +99,7 @@
                                                 description="Cree la primera categoría bibliográfica para clasificar el acervo de la biblioteca.">
                                                 @if (Auth::user()->tienePermiso('gestionar_categorias'))
                                                     <x-slot name="action">
-                                                        <a href="{{ route('book-categories.create') }}"
+                                                        <a href="{{ route('categorias-libro.crear') }}"
                                                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                                                             Crear categoría
                                                         </a>
@@ -114,9 +114,9 @@
                     </table>
                 </div>
 
-                @if ($categories->hasPages())
+                @if ($categorias->hasPages())
                     <x-slot name="footer">
-                        {{ $categories->links() }}
+                        {{ $categorias->links() }}
                     </x-slot>
                 @endif
             </x-panel>

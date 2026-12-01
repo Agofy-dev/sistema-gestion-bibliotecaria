@@ -1,15 +1,15 @@
 <x-app-layout>
     @php
-        $copy = $reading->bookCopy;
+        $ejemplar = $reading->ejemplar;
         $canManageReturns = Auth::user()->tienePermiso('gestionar_devoluciones');
         $isDirector = Auth::user()->tieneRol('director');
-        $restrictedBlocked = (bool) $copy?->es_restringido && ! $isDirector;
-        $condition = $copy?->physical_condition;
+        $restrictedBlocked = (bool) $ejemplar?->es_restringido && ! $isDirector;
+        $condition = $ejemplar?->condicion_fisica;
         $conditionLabel = $condition !== null
             ? (\App\Models\Inspection::RESULTS[$condition] ?? $condition)
             : 'Sin inspecciones';
-        $copyAvailable = $copy?->is_available ?? false;
-        $copyBusy = $copy?->hasActiveReading() ?? false;
+        $copyAvailable = $ejemplar?->esta_disponible ?? false;
+        $copyBusy = $ejemplar?->tieneLecturaActiva() ?? false;
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -38,7 +38,7 @@
                         <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
                     @endif
 
-                    @if ($copy?->es_restringido)
+                    @if ($ejemplar?->es_restringido)
                         <x-etiqueta-estado variant="warning">Restringido</x-etiqueta-estado>
                     @endif
 
@@ -65,9 +65,9 @@
                             <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                                 <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Ejemplar</dt>
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
-                                    {{ $copy?->book?->titulo ?? 'Ejemplar eliminado' }}
+                                    {{ $ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}
                                     <span class="block text-xs font-normal text-muted">
-                                        Código {{ $copy?->codigo_barras ?? '—' }}
+                                        Código {{ $ejemplar?->codigo_barras ?? '—' }}
                                     </span>
                                 </dd>
                             </div>

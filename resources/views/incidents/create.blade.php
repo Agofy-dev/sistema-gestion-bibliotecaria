@@ -69,7 +69,7 @@
                                 @foreach ($readings as $reading)
                                     <option value="{{ $reading->id }}" @selected(old('lectura_id') == $reading->id)>
                                         #{{ $reading->id }} · {{ $reading->reader?->nombre_completo ?? 'Lector' }} ·
-                                        {{ $reading->bookCopy?->book?->titulo ?? 'Ejemplar' }}
+                                        {{ $reading->ejemplar?->libro?->titulo ?? 'Ejemplar' }}
                                         ({{ $reading->iniciada_en?->format('d/m/Y') }})
                                     </option>
                                 @endforeach
@@ -82,9 +82,9 @@
                             <select id="ejemplar_id" name="ejemplar_id"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Sin ejemplar específico</option>
-                                @foreach ($copies as $copy)
-                                    <option value="{{ $copy->id }}" @selected(old('ejemplar_id') == $copy->id)>
-                                        {{ $copy->book?->titulo ?? 'Ejemplar' }} — {{ $copy->codigo_barras }}
+                                @foreach ($ejemplares as $ejemplar)
+                                    <option value="{{ $ejemplar->id }}" @selected(old('ejemplar_id') == $ejemplar->id)>
+                                        {{ $ejemplar->libro?->titulo ?? 'Ejemplar' }} — {{ $ejemplar->codigo_barras }}
                                     </option>
                                 @endforeach
                             </select>

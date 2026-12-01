@@ -9,7 +9,7 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form method="POST" action="{{ route('authors.store') }}" class="space-y-6">
+                <form method="POST" action="{{ route('autores.guardar') }}" class="space-y-6">
                     @csrf
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -25,7 +25,7 @@
 
                     {{-- Botones --}}
                     <div class="flex items-center justify-end gap-4 border-t border-line pt-4">
-                        <a href="{{ route('authors.index') }}"
+                        <a href="{{ route('autores.listar') }}"
                             class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>

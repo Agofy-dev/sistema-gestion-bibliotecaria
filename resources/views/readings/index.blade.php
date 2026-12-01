@@ -116,10 +116,10 @@
                                             <div class="text-xs text-muted">{{ $reading->reader?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $reading->bookCopy?->book?->titulo ?? 'Ejemplar eliminado' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $reading->ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}</div>
                                             <div class="text-xs text-muted">
-                                                {{ $reading->bookCopy?->codigo_barras ?? '—' }}
-                                                @if ($reading->bookCopy?->es_restringido)
+                                                {{ $reading->ejemplar?->codigo_barras ?? '—' }}
+                                                @if ($reading->ejemplar?->es_restringido)
                                                     · <span class="font-bold text-warning">Restringido</span>
                                                 @endif
                                             </div>

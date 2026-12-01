@@ -5,18 +5,18 @@
             <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Editar autor"
-                :description="'Modifique los datos del autor «'.$author->nombre.'».'">
+                :description="'Modifique los datos del autor «'.$autor->nombre.'».'">
             </x-encabezado-pagina>
 
             <x-panel>
-                <form method="POST" action="{{ route('authors.update', $author) }}" class="space-y-6">
+                <form method="POST" action="{{ route('autores.actualizar', $autor) }}" class="space-y-6">
                     @csrf
                     @method('PUT')
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="nombre" class="block text-xs font-bold uppercase tracking-wider text-primary">Nombre *</label>
-                            <x-text-input id="nombre" name="nombre" type="text" value="{{ old('nombre', $author->nombre) }}" class="mt-1 block w-full" required autofocus
+                            <x-text-input id="nombre" name="nombre" type="text" value="{{ old('nombre', $autor->nombre) }}" class="mt-1 block w-full" required autofocus
                                 aria-describedby="nombre-error" aria-invalid="{{ $errors->has('nombre') ? 'true' : 'false' }}" />
                             <div id="nombre-error">
                                 <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
@@ -26,7 +26,7 @@
 
                     {{-- Botones --}}
                     <div class="flex items-center justify-end gap-4 border-t border-line pt-4">
-                        <a href="{{ route('authors.index') }}"
+                        <a href="{{ route('autores.listar') }}"
                             class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>

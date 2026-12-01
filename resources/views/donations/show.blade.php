@@ -2,7 +2,7 @@
     @php
         $types = $donationTypes ?? \App\Models\Donation::types();
         $statusLabels = $statuses ?? \App\Models\Donation::statuses();
-        $statusVariants = [
+        $variantesEstado = [
             \App\Models\Donation::STATUS_RECIBIDA => 'warning',
             \App\Models\Donation::STATUS_ACEPTADA => 'success',
             \App\Models\Donation::STATUS_RECHAZADA => 'danger',
@@ -25,7 +25,7 @@
                 title="Detalle de la donación"
                 :description="'Donación #'.$donation->id.' · '.$donation->typeLabel()">
                 <x-slot name="actions">
-                    <x-etiqueta-estado :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
+                    <x-etiqueta-estado :variant="$variantesEstado[$donation->estado] ?? 'neutral'" dot>
                         {{ $donation->statusLabel() }}
                     </x-etiqueta-estado>
                     <a href="{{ route('donations.index') }}"
@@ -102,12 +102,12 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-line">
-                                        @foreach ($bookCopies as $copy)
+                                        @foreach ($bookCopies as $ejemplar)
                                             <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
-                                                <td class="px-4 py-3 font-semibold text-coffee">#{{ $copy->id }}</td>
-                                                <td class="px-4 py-3">{{ $copy->book?->titulo ?? '—' }}</td>
+                                                <td class="px-4 py-3 font-semibold text-coffee">#{{ $ejemplar->id }}</td>
+                                                <td class="px-4 py-3">{{ $ejemplar->libro?->titulo ?? '—' }}</td>
                                                 <td class="px-4 py-3">
-                                                    <x-etiqueta-estado variant="neutral">{{ $copy->estado_operativo }}</x-etiqueta-estado>
+                                                    <x-etiqueta-estado variant="neutral">{{ $ejemplar->estado_operativo }}</x-etiqueta-estado>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -172,7 +172,7 @@
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Resultado</dt>
                                     <dd class="mt-1">
-                                        <x-etiqueta-estado :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
+                                        <x-etiqueta-estado :variant="$variantesEstado[$donation->estado] ?? 'neutral'" dot>
                                             {{ $donation->statusLabel() }}
                                         </x-etiqueta-estado>
                                     </dd>

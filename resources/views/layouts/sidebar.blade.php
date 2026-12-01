@@ -19,7 +19,7 @@
     id="app-sidebar"
     x-data="{
         abrirCirculacion: {{ request()->routeIs('readings.*', 'donations.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
-        abrirCatalogo: {{ request()->routeIs('catalog.*', 'books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'true' : 'false' }},
+        abrirCatalogo: {{ request()->routeIs('catalogo.*', 'libros.*', 'ejemplares.*', 'autores.*', 'categorias-libro.*', 'colecciones-libro.*') ? 'true' : 'false' }},
         abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donors.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
@@ -141,7 +141,7 @@
                     @click="abrirCatalogo = ! abrirCatalogo"
                     :aria-expanded="abrirCatalogo ? 'true' : 'false'"
                     aria-controls="nav-acervo"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('catalog.*', 'books.*', 'book-copies.*', 'authors.*', 'book-categories.*', 'book-collections.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('catalogo.*', 'libros.*', 'ejemplares.*', 'autores.*', 'categorias-libro.*', 'colecciones-libro.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
@@ -154,60 +154,60 @@
                 </button>
                 <div id="nav-acervo" x-show="abrirCatalogo" x-transition class="mt-1 ml-4 pl-4 space-y-1 border-l border-line">
                     @if(Auth::user()->tienePermiso('consultar_catalogo'))
-                        <a href="{{ route('catalog.index') }}"
-                           @if (request()->routeIs('catalog.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('catalog.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('catalog.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('catalogo.listar') }}"
+                           @if (request()->routeIs('catalogo.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('catalogo.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('catalogo.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
                             <span>Catálogo</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_libros'))
-                        <a href="{{ route('books.index') }}"
-                           @if (request()->routeIs('books.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('books.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('books.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('libros.listar') }}"
+                           @if (request()->routeIs('libros.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('libros.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('libros.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
                             <span>Libros</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_ejemplares'))
-                        <a href="{{ route('book-copies.index') }}"
-                           @if (request()->routeIs('book-copies.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('book-copies.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('book-copies.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('ejemplares.listar') }}"
+                           @if (request()->routeIs('ejemplares.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('ejemplares.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('ejemplares.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v12a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
                             </svg>
                             <span>Ejemplares</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_libros'))
-                        <a href="{{ route('authors.index') }}"
-                           @if (request()->routeIs('authors.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('authors.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('authors.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('autores.listar') }}"
+                           @if (request()->routeIs('autores.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('autores.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('autores.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                             </svg>
                             <span>Autores</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_categorias'))
-                        <a href="{{ route('book-categories.index') }}"
-                           @if (request()->routeIs('book-categories.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('book-categories.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('book-categories.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('categorias-libro.listar') }}"
+                           @if (request()->routeIs('categorias-libro.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('categorias-libro.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('categorias-libro.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
                             </svg>
                             <span>Categorías</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_categorias'))
-                        <a href="{{ route('book-collections.index') }}"
-                           @if (request()->routeIs('book-collections.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('book-collections.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('book-collections.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('colecciones-libro.listar') }}"
+                           @if (request()->routeIs('colecciones-libro.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('colecciones-libro.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('colecciones-libro.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                             </svg>
                             <span>Colecciones</span>

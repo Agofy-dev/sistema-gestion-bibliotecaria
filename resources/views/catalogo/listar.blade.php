@@ -1,9 +1,9 @@
 <x-app-layout>
     @php
         $hasFilters = ($search ?? '') !== ''
-            || ($authorId ?? null) !== null
-            || ($categoryId ?? null) !== null
-            || ($collectionId ?? null) !== null;
+            || ($autorId ?? null) !== null
+            || ($categoriaId ?? null) !== null
+            || ($coleccionId ?? null) !== null;
     @endphp
 
     <div class="min-h-screen bg-paper py-10">
@@ -15,11 +15,11 @@
                 description="Consulte las obras registradas en la biblioteca y la disponibilidad actual de sus ejemplares. La consulta no autoriza por sí sola el uso del ejemplar." />
 
             <x-panel :padded="false" class="p-4">
-                <form action="{{ route('catalog.index') }}" method="GET" class="space-y-3">
+                <form action="{{ route('catalogo.listar') }}" method="GET" class="space-y-3">
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <div class="flex-1">
-                            <label for="catalog-search" class="sr-only">Buscar obras</label>
-                            <input type="text" id="catalog-search" name="search" value="{{ $search }}"
+                            <label for="catalogo-search" class="sr-only">Buscar obras</label>
+                            <input type="text" id="catalogo-search" name="search" value="{{ $search }}"
                                 placeholder="Buscar por título o ISBN..."
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                         </div>
@@ -29,7 +29,7 @@
                                 Buscar
                             </button>
                             @if ($hasFilters)
-                                <a href="{{ route('catalog.index') }}"
+                                <a href="{{ route('catalogo.listar') }}"
                                     class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                                     Limpiar
                                 </a>
@@ -39,32 +39,32 @@
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                            <label for="catalog-author" class="sr-only">Filtrar por autor</label>
-                            <select id="catalog-author" name="autor_id"
+                            <label for="catalogo-autor" class="sr-only">Filtrar por autor</label>
+                            <select id="catalogo-autor" name="autor_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los autores</option>
-                                @foreach ($authors as $author)
-                                    <option value="{{ $author->id }}" @selected($authorId == $author->id)>{{ $author->nombre }}</option>
+                                @foreach ($autores as $autor)
+                                    <option value="{{ $autor->id }}" @selected($autorId == $autor->id)>{{ $autor->nombre }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label for="catalog-category" class="sr-only">Filtrar por categoría</label>
-                            <select id="catalog-category" name="categoria_libro_id"
+                            <label for="catalogo-categoria" class="sr-only">Filtrar por categoría</label>
+                            <select id="catalogo-categoria" name="categoria_libro_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las categorías</option>
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}" @selected($categoryId == $category->id)>{{ $category->nombre }}</option>
+                                @foreach ($categorias as $categoria)
+                                    <option value="{{ $categoria->id }}" @selected($categoriaId == $categoria->id)>{{ $categoria->nombre }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label for="catalog-collection" class="sr-only">Filtrar por colección</label>
-                            <select id="catalog-collection" name="coleccion_libro_id"
+                            <label for="catalogo-coleccion" class="sr-only">Filtrar por colección</label>
+                            <select id="catalogo-coleccion" name="coleccion_libro_id"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las colecciones</option>
-                                @foreach ($collections as $collection)
-                                    <option value="{{ $collection->id }}" @selected($collectionId == $collection->id)>{{ $collection->nombre }}</option>
+                                @foreach ($colecciones as $coleccion)
+                                    <option value="{{ $coleccion->id }}" @selected($coleccionId == $coleccion->id)>{{ $coleccion->nombre }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -82,45 +82,45 @@
                                 <th scope="col" class="px-6 py-4">Autores</th>
                                 <th scope="col" class="px-6 py-4">Categorías / Colecciones</th>
                                 <th scope="col" class="px-6 py-4">Ejemplares</th>
-                                @if ($canSeeAvailability)
+                                @if ($puedeVerDisponibilidad)
                                     <th scope="col" class="px-6 py-4">Disponibles</th>
                                 @endif
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($books as $book)
+                            @forelse ($libros as $libro)
                                 <tr class="transition duration-150 hover:bg-paper">
                                     <td class="px-6 py-4">
-                                        <div class="font-semibold text-primary-active">{{ $book->titulo }}</div>
-                                        <div class="text-xs text-muted">{{ $book->isbn ? 'ISBN '.$book->isbn : 'Sin ISBN registrado' }}</div>
+                                        <div class="font-semibold text-primary-active">{{ $libro->titulo }}</div>
+                                        <div class="text-xs text-muted">{{ $libro->isbn ? 'ISBN '.$libro->isbn : 'Sin ISBN registrado' }}</div>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-ink">
-                                        {{ $book->authors->isNotEmpty() ? $book->authors->pluck('nombre')->join(', ') : '—' }}
+                                        {{ $libro->autores->isNotEmpty() ? $libro->autores->pluck('nombre')->join(', ') : '—' }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-ink">
-                                        <div>{{ $book->categories->isNotEmpty() ? $book->categories->pluck('nombre')->join(', ') : 'Sin categorías' }}</div>
-                                        <div class="text-xs text-muted">{{ $book->collections->isNotEmpty() ? $book->collections->pluck('nombre')->join(', ') : 'Sin colecciones' }}</div>
+                                        <div>{{ $libro->categorias->isNotEmpty() ? $libro->categorias->pluck('nombre')->join(', ') : 'Sin categorías' }}</div>
+                                        <div class="text-xs text-muted">{{ $libro->colecciones->isNotEmpty() ? $libro->colecciones->pluck('nombre')->join(', ') : 'Sin colecciones' }}</div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-ink">{{ $book->copies_count }}</td>
-                                    @if ($canSeeAvailability)
+                                    <td class="px-6 py-4 text-sm text-ink">{{ $libro->ejemplares_count }}</td>
+                                    @if ($puedeVerDisponibilidad)
                                         <td class="px-6 py-4">
-                                            @if ($book->copies_count === 0)
+                                            @if ($libro->ejemplares_count === 0)
                                                 <span class="text-xs text-muted">Sin ejemplares</span>
-                                            @elseif (($book->available_copies_count ?? 0) > 0)
-                                                <x-etiqueta-estado variant="success">{{ $book->available_copies_count }} disponible(s)</x-etiqueta-estado>
+                                            @elseif (($libro->ejemplares_disponibles_count ?? 0) > 0)
+                                                <x-etiqueta-estado variant="success">{{ $libro->ejemplares_disponibles_count }} disponible(s)</x-etiqueta-estado>
                                             @else
                                                 <x-etiqueta-estado variant="warning">Sin disponibilidad</x-etiqueta-estado>
                                             @endif
                                         </td>
                                     @endif
                                     <td class="px-6 py-4 text-center">
-                                        <x-enlace-accion :href="route('catalog.show', $book)">Ver ficha</x-enlace-accion>
+                                        <x-enlace-accion :href="route('catalogo.mostrar', $libro)">Ver ficha</x-enlace-accion>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $canSeeAvailability ? 6 : 5 }}" class="px-6 py-4">
+                                    <td colspan="{{ $puedeVerDisponibilidad ? 6 : 5 }}" class="px-6 py-4">
                                         @if ($hasFilters)
                                             <x-estado-vacio
                                                 title="Sin resultados"
@@ -138,9 +138,9 @@
                 </div>
             </x-panel>
 
-            @if ($books->hasPages())
+            @if ($libros->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
-                    {{ $books->links() }}
+                    {{ $libros->links() }}
                 </x-panel>
             @endif
         </div>

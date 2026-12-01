@@ -13,8 +13,8 @@
       - form: campos ocultos adicionales dentro del formulario de confirmación.
 
     Uso:
-      <x-enlace-accion :href="route('authors.show', $author)">Ver</x-enlace-accion>
-      <x-enlace-accion :href="route('authors.destroy', $author)" variant="delete"
+      <x-enlace-accion :href="route('autores.mostrar', $autor)">Ver</x-enlace-accion>
+      <x-enlace-accion :href="route('autores.eliminar', $autor)" variant="delete"
           method="DELETE" confirm="¿Eliminar este autor?">Eliminar</x-enlace-accion>
 --}}
 @props([

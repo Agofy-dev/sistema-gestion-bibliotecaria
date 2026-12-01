@@ -9,7 +9,7 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form method="POST" action="{{ route('book-collections.store') }}" class="space-y-6">
+                <form method="POST" action="{{ route('colecciones-libro.guardar') }}" class="space-y-6">
                     @csrf
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -31,7 +31,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-3 border-t border-line pt-4">
-                        <a href="{{ route('book-collections.index') }}"
+                        <a href="{{ route('colecciones-libro.listar') }}"
                            class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                             Cancelar
                         </a>

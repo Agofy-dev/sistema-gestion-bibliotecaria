@@ -65,7 +65,7 @@
                     </x-panel>
 
                     <x-panel title="Vínculo con la circulación">
-                        @if ($incident->reading === null && $incident->bookCopy === null)
+                        @if ($incident->reading === null && $incident->ejemplar === null)
                             <p class="text-sm text-muted">La incidencia no está vinculada a una lectura ni a un ejemplar.</p>
                         @else
                             <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
@@ -83,9 +83,9 @@
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Ejemplar</dt>
                                     <dd class="mt-1 text-ink">
-                                        @if ($incident->bookCopy)
-                                            {{ $incident->bookCopy->book?->titulo ?? 'Ejemplar' }}
-                                            · {{ $incident->bookCopy->codigo_barras }}
+                                        @if ($incident->ejemplar)
+                                            {{ $incident->ejemplar->libro?->titulo ?? 'Ejemplar' }}
+                                            · {{ $incident->ejemplar->codigo_barras }}
                                         @else
                                             —
                                         @endif

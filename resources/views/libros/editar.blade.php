@@ -5,18 +5,18 @@
             <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Editar libro"
-                :description="'Modifique la ficha bibliográfica de «'.$book->titulo.'».'">
+                :description="'Modifique la ficha bibliográfica de «'.$libro->titulo.'».'">
             </x-encabezado-pagina>
 
             <x-panel>
-                <form method="POST" action="{{ route('books.update', $book) }}" class="space-y-6">
+                <form method="POST" action="{{ route('libros.actualizar', $libro) }}" class="space-y-6">
                     @csrf
                     @method('PUT')
 
-                    @include('books.partials.form-fields', ['book' => $book])
+                    @include('libros.parciales._formulario', ['libro' => $libro])
 
                     <div class="flex items-center justify-end gap-4 border-t border-line pt-4">
-                        <a href="{{ route('books.index') }}"
+                        <a href="{{ route('libros.listar') }}"
                             class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>

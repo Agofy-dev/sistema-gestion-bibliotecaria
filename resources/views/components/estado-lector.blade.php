@@ -90,16 +90,16 @@
                 </p>
             @else
                 @php
-                    $copy = $status->activeReading->bookCopy;
+                    $ejemplar = $status->activeReading->ejemplar;
                 @endphp
                 <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Obra</dt>
-                        <dd class="mt-1 text-sm font-semibold text-ink">{{ $copy?->book?->titulo ?? 'Obra no disponible' }}</dd>
+                        <dd class="mt-1 text-sm font-semibold text-ink">{{ $ejemplar?->libro?->titulo ?? 'Obra no disponible' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Ejemplar</dt>
-                        <dd class="mt-1 text-sm text-ink">#{{ $copy?->id ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-ink">#{{ $ejemplar?->id ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Inicio</dt>
@@ -109,7 +109,7 @@
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada por</dt>
                         <dd class="mt-1 text-sm text-ink">{{ $status->activeReading->registeredBy?->nombre_completo ?? '—' }}</dd>
                     </div>
-                    @if ($copy?->es_restringido)
+                    @if ($ejemplar?->es_restringido)
                         <div class="flex items-end">
                             <x-etiqueta-estado variant="warning">Ejemplar restringido</x-etiqueta-estado>
                         </div>
@@ -137,8 +137,8 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($status->recentReadings as $reading)
                             <tr class="transition hover:bg-paper">
-                                <td class="px-6 py-3">{{ $reading->bookCopy?->book?->titulo ?? 'Obra no disponible' }}</td>
-                                <td class="px-6 py-3 text-muted">#{{ $reading->bookCopy?->id ?? '—' }}</td>
+                                <td class="px-6 py-3">{{ $reading->ejemplar?->libro?->titulo ?? 'Obra no disponible' }}</td>
+                                <td class="px-6 py-3 text-muted">#{{ $reading->ejemplar?->id ?? '—' }}</td>
                                 <td class="px-6 py-3 text-muted">{{ $reading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}</td>
                                 <td class="px-6 py-3 text-muted">{{ $reading->finalizada_en?->format('d/m/Y H:i') ?? '—' }}</td>
                             </tr>

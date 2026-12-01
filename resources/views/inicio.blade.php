@@ -49,7 +49,7 @@
 
                 if ($usuario->tienePermiso('gestionar_libros')) {
                     $modulos[] = [
-                        'url' => route('books.index'),
+                        'url' => route('libros.listar'),
                         'titulo' => 'Acervo y catálogo',
                         'descripcion' => 'Consulte el catálogo de libros y los datos editoriales del fondo bibliográfico.',
                         'accion' => 'Explorar catálogo',
@@ -59,7 +59,7 @@
 
                 if ($usuario->tienePermiso('gestionar_libros')) {
                     $modulos[] = [
-                        'url' => route('authors.index'),
+                        'url' => route('autores.listar'),
                         'titulo' => 'Autores',
                         'descripcion' => 'Consulte y mantenga los registros de los autores vinculados al acervo.',
                         'accion' => 'Ver autores',
@@ -132,9 +132,9 @@
                 $modulosSecundarios = [];
 
                 foreach ([
-                    ['permiso' => 'gestionar_ejemplares', 'titulo' => 'Ejemplares', 'ruta' => 'book-copies.index'],
-                    ['permiso' => 'gestionar_categorias', 'titulo' => 'Categorías', 'ruta' => 'book-categories.index'],
-                    ['permiso' => 'gestionar_categorias', 'titulo' => 'Colecciones', 'ruta' => 'book-collections.index'],
+                    ['permiso' => 'gestionar_ejemplares', 'titulo' => 'Ejemplares', 'ruta' => 'ejemplares.listar'],
+                    ['permiso' => 'gestionar_categorias', 'titulo' => 'Categorías', 'ruta' => 'categorias-libro.listar'],
+                    ['permiso' => 'gestionar_categorias', 'titulo' => 'Colecciones', 'ruta' => 'colecciones-libro.listar'],
                     ['permiso' => 'registrar_donaciones', 'titulo' => 'Donantes', 'ruta' => 'donors.index'],
                 ] as $secundario) {
                     if ($usuario->tienePermiso($secundario['permiso'])) {
@@ -159,13 +159,13 @@
                     ];
                 } elseif ($usuario->tienePermiso('gestionar_libros')) {
                     $accionPrincipal = [
-                        'url' => route('books.index'),
+                        'url' => route('libros.listar'),
                         'etiqueta' => 'Explorar catálogo',
                         'icono' => $iconos['libro'],
                     ];
                 } elseif ($usuario->tienePermiso('gestionar_libros')) {
                     $accionPrincipal = [
-                        'url' => route('authors.index'),
+                        'url' => route('autores.listar'),
                         'etiqueta' => 'Explorar autores',
                         'icono' => $iconos['pluma'],
                     ];

@@ -16,7 +16,7 @@
                 description="Administre las colecciones bibliográficas registradas en la biblioteca.">
                 @if (Auth::user()->tienePermiso('gestionar_categorias'))
                     <x-slot name="actions">
-                        <a href="{{ route('book-collections.create') }}"
+                        <a href="{{ route('colecciones-libro.crear') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -28,9 +28,9 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form action="{{ route('book-collections.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
-                    <label for="book-collections-search" class="sr-only">Buscar colecciones</label>
-                    <input id="book-collections-search" type="text" name="search" value="{{ $search ?? request('search') }}"
+                <form action="{{ route('colecciones-libro.listar') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
+                    <label for="colecciones-libro-search" class="sr-only">Buscar colecciones</label>
+                    <input id="colecciones-libro-search" type="text" name="search" value="{{ $search ?? request('search') }}"
                            placeholder="Buscar por nombre..."
                            class="w-full flex-1 rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                     <div class="flex gap-2">
@@ -39,7 +39,7 @@
                             Buscar
                         </button>
                         @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
-                            <a href="{{ route('book-collections.index') }}"
+                            <a href="{{ route('colecciones-libro.listar') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
@@ -61,30 +61,30 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($collections as $collection)
+                            @forelse ($colecciones as $coleccion)
                                 <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
                                     <td class="px-4 py-3 font-bold text-coffee">
-                                        #{{ $collection->id }}
+                                        #{{ $coleccion->id }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $collection->nombre }}
+                                        {{ $coleccion->nombre }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $collection->descripcion ?? '—' }}
+                                        {{ $coleccion->descripcion ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-ink">
-                                        {{ $collection->books_count }}
+                                        {{ $coleccion->libros_count }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             @if (Auth::user()->tienePermiso('gestionar_categorias'))
-                                                <x-enlace-accion :href="route('book-collections.show', $collection)" variant="view">Ver</x-enlace-accion>
+                                                <x-enlace-accion :href="route('colecciones-libro.mostrar', $coleccion)" variant="view">Ver</x-enlace-accion>
                                             @endif
                                             @if (Auth::user()->tienePermiso('gestionar_categorias'))
-                                                <x-enlace-accion :href="route('book-collections.edit', $collection)" variant="edit">Editar</x-enlace-accion>
+                                                <x-enlace-accion :href="route('colecciones-libro.editar', $coleccion)" variant="edit">Editar</x-enlace-accion>
                                             @endif
                                             @if (Auth::user()->tienePermiso('gestionar_categorias'))
-                                                <x-enlace-accion :href="route('book-collections.destroy', $collection)" variant="delete"
+                                                <x-enlace-accion :href="route('colecciones-libro.eliminar', $coleccion)" variant="delete"
                                                                method="DELETE" confirm="¿Está seguro de eliminar esta colección?">Eliminar</x-enlace-accion>
                                             @endif
                                         </div>
@@ -103,7 +103,7 @@
                                                 description="Cree la primera colección bibliográfica para agrupar el acervo de la biblioteca.">
                                                 @if (Auth::user()->tienePermiso('gestionar_categorias'))
                                                     <x-slot name="action">
-                                                        <a href="{{ route('book-collections.create') }}"
+                                                        <a href="{{ route('colecciones-libro.crear') }}"
                                                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                                                             Crear colección
                                                         </a>
@@ -118,9 +118,9 @@
                     </table>
                 </div>
 
-                @if ($collections->hasPages())
+                @if ($colecciones->hasPages())
                     <x-slot name="footer">
-                        {{ $collections->links() }}
+                        {{ $colecciones->links() }}
                     </x-slot>
                 @endif
             </x-panel>
