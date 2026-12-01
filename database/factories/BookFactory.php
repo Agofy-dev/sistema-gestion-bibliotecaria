@@ -18,12 +18,17 @@ class BookFactory extends Factory
     public function definition(): array
     {
         return [
-            'titulo' => fake()->unique()->sentence(3),
-            'isbn' => fake()->unique()->bothify('978-##########'),
-            'descripcion' => fake()->paragraph(),
+            'title' => fake()->unique()->sentence(3),
+            'edition' => fake()->optional()->numerify('#a edición'),
+            'publication_city' => fake()->optional()->city(),
+            'publisher' => fake()->optional()->company(),
+            'publication_year' => fake()->optional()->numberBetween(1900, 2026),
+            'page_count' => fake()->optional()->numberBetween(40, 1200),
+            'volume' => null,
+            'isbn' => fake()->unique()->numerify('978##########'),
+            'observations' => fake()->optional()->paragraph(),
+            'dewey_cutter' => fake()->optional()->bothify('###.## ???'),
             'imagen_portada' => null,
-            'stock' => fake()->numberBetween(0, 10),
-            'estado' => Book::STATUS_DISPONIBLE,
         ];
     }
 }

@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\PhysicalInventory;
 
+use App\Models\Donor;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateDonorRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * La autorización real la aplican el middleware 'admin' de la ruta y
-     * el middleware del controlador; aquí se permite el paso para validar.
+     * La autorización la aplican el middleware de ruta y el controlador.
      */
     public function authorize(): bool
     {
@@ -21,29 +20,31 @@ class UpdateDonorRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'status' => ['sometimes', 'boolean'],
+            'donor_type' => ['required', 'string', Rule::in(array_keys(Donor::types()))],
+            'name' => ['required', 'string', 'max:200'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
         ];
     }
 
     /**
-     * Get the custom validation messages.
-     *
      * @return array<string, string>
      */
     public function messages(): array
     {
         return [
+            'donor_type.required' => 'El tipo de donante es obligatorio.',
+            'donor_type.in' => 'El tipo de donante seleccionado no es válido.',
             'name.required' => 'El nombre del donante es obligatorio.',
             'name.max' => 'El nombre no puede exceder los :max caracteres.',
-            'status.boolean' => 'El estado seleccionado no es válido.',
+            'phone.max' => 'El teléfono no puede exceder los :max caracteres.',
+            'email.email' => 'El correo electrónico no tiene un formato válido.',
+            'email.max' => 'El correo electrónico no puede exceder los :max caracteres.',
         ];
     }
 }

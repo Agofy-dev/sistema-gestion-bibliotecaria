@@ -19,19 +19,7 @@ class BookCollectionFactory extends Factory
     {
         return [
             'name' => fake()->unique()->company(),
-            'code' => fake()->unique()->bothify('COL-####'),
-            'status' => true,
-            'disable' => false,
+            'description' => fake()->optional()->sentence(),
         ];
-    }
-
-    /**
-     * Indicate that the collection is inactive.
-     */
-    public function inactive(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => false,
-        ]);
     }
 }

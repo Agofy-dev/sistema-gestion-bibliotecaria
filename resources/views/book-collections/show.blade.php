@@ -1,125 +1,87 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <!-- Encabezado de la página -->
-            <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div>
-                    <h2 class="text-2xl font-bold text-[#373222] tracking-wide font-serif">
-                        Detalle de la Colección
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Información registrada de la colección bibliográfica.
-                    </p>
-                </div>
-
-                <div class="mt-4 sm:mt-0 flex gap-2">
+            <x-page-header
+                eyebrow="Acervo y catálogo"
+                title="Detalle de la Colección"
+                description="Información registrada de la colección bibliográfica.">
+                <x-slot name="actions">
                     <a href="{{ route('book-collections.index') }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
+                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                         Volver
                     </a>
                     <a href="{{ route('book-collections.edit', $collection) }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
+                       class="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                         Editar
                     </a>
-                </div>
-            </div>
+                </x-slot>
+            </x-page-header>
 
-            <!-- Ficha de la Colección -->
-            <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#e2dcce] bg-[#faf6ee]">
-                    <h3 class="text-lg font-bold text-[#373222] font-serif">
-                        {{ $collection->name }}
-                    </h3>
-                    <p class="text-sm text-[#7c735a]">
-                        Colección #{{ $collection->id }} · {{ $collection->books_count }} {{ $collection->books_count === 1 ? 'libro asociado' : 'libros asociados' }}
-                    </p>
-                </div>
-                <dl class="divide-y divide-[#eee9de]">
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Nombre</dt>
-                        <dd class="sm:col-span-2 text-sm font-semibold text-[#2c281d]">{{ $collection->name }}</dd>
+            <x-panel :padded="false" :title="$collection->name"
+                     :description="'Colección #'.$collection->id.' · '.$collection->books_count.' '.($collection->books_count === 1 ? 'libro asociado' : 'libros asociados')">
+                <dl class="divide-y divide-line">
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $collection->name }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Código</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#5c3e21]">{{ $collection->code }}</dd>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Descripción</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $collection->description ?? '—' }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Estado</dt>
-                        <dd class="sm:col-span-2">
-                            @if ($collection->status)
-                                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
-                                    Activo
-                                </span>
-                            @else
-                                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#7f1d1d] bg-[#fde8e8] border border-[#f5b5b5] rounded-full shadow-sm">
-                                    Inactivo
-                                </span>
-                            @endif
-                        </dd>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>
+                        <dd class="text-sm text-muted sm:col-span-2">{{ $collection->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Registrada</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#7c735a]">{{ $collection->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
-                    </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Actualizada</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#7c735a]">{{ $collection->updated_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Actualizada</dt>
+                        <dd class="text-sm text-muted sm:col-span-2">{{ $collection->updated_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
                 </dl>
-            </div>
+            </x-panel>
 
-            <!-- Libros asociados -->
-            <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#e2dcce] bg-[#faf6ee]">
-                    <h3 class="text-lg font-bold text-[#373222] font-serif">
-                        Libros asociados ({{ $collection->books_count }})
-                    </h3>
-                </div>
+            <x-panel :padded="false" title="Libros asociados" :description="$collection->books_count.' '.($collection->books_count === 1 ? 'libro' : 'libros')">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left text-[#373222]">
-                        <thead class="text-xs uppercase bg-[#e3ded1] text-[#4a432e] font-bold border-b border-[#d1c9b8]">
+                    <table class="w-full text-left text-sm text-ink">
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase tracking-wider text-primary">
                             <tr>
-                                <th scope="col" class="px-6 py-4">ID</th>
-                                <th scope="col" class="px-6 py-4">Título</th>
-                                <th scope="col" class="px-6 py-4">ISBN</th>
-                                <th scope="col" class="px-6 py-4">Estado</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Título</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">ISBN</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#eee9de]">
+                        <tbody class="divide-y divide-line">
                             @forelse ($books as $book)
-                                <tr class="hover:bg-[#faf8f5] transition duration-150">
-                                    <td class="px-6 py-4 font-bold text-[#5c3e21]">
+                                <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
+                                    <td class="px-4 py-3 font-bold text-coffee">
                                         #{{ $book->id }}
                                     </td>
-                                    <td class="px-6 py-4 font-semibold text-[#2c281d]">
-                                        {{ $book->titulo }}
+                                    <td class="px-4 py-3 font-semibold text-ink">
+                                        {{ $book->title }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-[#5c3e21]">
-                                        {{ $book->isbn }}
-                                    </td>
-                                    <td class="px-6 py-4 text-sm text-[#373222]">
-                                        {{ $book->estado }}
+                                    <td class="px-4 py-3 text-coffee">
+                                        {{ $book->isbn ?? '—' }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-6 py-8 text-center text-[#7c735a]">
-                                        Esta colección aún no tiene libros asociados.
+                                    <td colspan="3" class="p-0">
+                                        <x-empty-state
+                                            title="Esta colección aún no tiene libros asociados"
+                                            description="Asigne libros a la colección desde el catálogo para verlos reflejados aquí." />
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-            </div>
 
-            <!-- Paginación de libros -->
-            @if($books->hasPages())
-                <div class="bg-white px-6 py-4 rounded-lg shadow-sm border border-[#e2dcce]">
-                    {{ $books->links() }}
-                </div>
-            @endif
+                @if($books->hasPages())
+                    <x-slot name="footer">
+                        {{ $books->links() }}
+                    </x-slot>
+                @endif
+            </x-panel>
 
         </div>
     </div>

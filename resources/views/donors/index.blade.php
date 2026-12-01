@@ -1,6 +1,13 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    @php
+        $searchValue = $search ?? request('search');
+        $selectedType = $donorType ?? request('donor_type');
+        $types = $donorTypes ?? \App\Models\Donor::types();
+        $hasFilters = ($searchValue !== '' && $searchValue !== null) || $selectedType;
+    @endphp
+
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('success'))
                 <x-alert type="success" :message="session('success')" />
@@ -10,116 +17,123 @@
                 <x-alert type="error" :message="session('error')" />
             @endif
 
-            <!-- Encabezado de la página -->
-            <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div>
-                    <h2 class="text-2xl font-bold text-[#373222] tracking-wide">
-                        Gestión de Donantes
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Administre los donantes registrados en la biblioteca.
-                    </p>
-                </div>
+            <x-page-header
+                eyebrow="Administración"
+                title="Gestión de Donantes"
+                description="Administre las personas naturales y jurídicas que realizan donaciones a la biblioteca.">
+                @if (Auth::user()->hasPermission('register_donations'))
+                    @slot('actions')
+                        <a href="{{ route('donors.create') }}"
+                            class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Nuevo Donante
+                        </a>
+                    @endslot
+                @endif
+            </x-page-header>
 
-                <div class="mt-4 sm:mt-0">
-                    <a href="{{ route('donors.create') }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
-                        <svg class="w-4 h-4 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                        Nuevo Donante
-                    </a>
-                </div>
-            </div>
-
-            <!-- Buscador de Donantes -->
-            <div class="bg-white p-4 rounded-lg shadow-sm border border-[#e2dcce]">
-                <form action="{{ route('donors.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Buscar por nombre..."
-                        class="flex-1 rounded-md border-[#d1c9b8] shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-sm text-[#373222] placeholder-[#7c735a]" />
-                    <div class="flex gap-2">
-                        <button type="submit"
-                            class="inline-flex items-center px-4 py-2 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
-                            Buscar
-                        </button>
-                        @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
-                            <a href="{{ route('donors.index') }}"
-                                class="inline-flex items-center px-4 py-2 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
-                                Limpiar
-                            </a>
-                        @endif
+            <x-panel>
+                <form action="{{ route('donors.index') }}" method="GET" class="flex flex-col gap-3">
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <label for="donors-search" class="sr-only">Buscar donantes</label>
+                        <input type="text" id="donors-search" name="search" value="{{ $searchValue }}"
+                            placeholder="Buscar por nombre, teléfono o correo..."
+                            class="flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
+                        <div class="flex gap-2">
+                            <button type="submit"
+                                class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                                Buscar
+                            </button>
+                            @if ($hasFilters)
+                                <a href="{{ route('donors.index') }}"
+                                    class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                    Limpiar
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                    <div>
+                        <label for="donors-type" class="sr-only">Filtrar por tipo de donante</label>
+                        <select id="donors-type" name="donor_type"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los tipos de donante</option>
+                            @foreach ($types as $key => $label)
+                                <option value="{{ $key }}" @selected($selectedType === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
-            <!-- Tabla de Donantes -->
-            <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
+            <x-panel :padded="false">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left text-[#373222]">
-                        <thead class="text-xs uppercase bg-[#e3ded1] text-[#4a432e] font-bold border-b border-[#d1c9b8]">
+                    <table class="w-full text-left text-sm text-ink">
+                        <caption class="sr-only">Listado de donantes registrados en la biblioteca</caption>
+                        <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase tracking-wider text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
-                                <th scope="col" class="px-6 py-4">Nombre</th>
-                                <th scope="col" class="px-6 py-4">Estado</th>
+                                <th scope="col" class="px-6 py-4">Nombre o razón social</th>
+                                <th scope="col" class="px-6 py-4">Tipo</th>
+                                <th scope="col" class="px-6 py-4">Contacto</th>
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#eee9de]">
+                        <tbody class="divide-y divide-line">
                             @forelse ($donors as $donor)
-                                <tr class="hover:bg-[#faf8f5] transition duration-150">
-                                    <td class="px-6 py-4 font-bold text-[#5c3e21]">
+                                <tr class="transition duration-150 hover:bg-surface-muted/60">
+                                    <td class="px-6 py-4 font-bold text-coffee">
                                         #{{ $donor->id }}
                                     </td>
-                                    <td class="px-6 py-4 font-semibold text-[#2c281d]">
+                                    <td class="px-6 py-4 font-semibold text-ink">
                                         {{ $donor->name }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        @if ($donor->status)
-                                            <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
-                                                Activo
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#7f1d1d] bg-[#fde8e8] border border-[#f5b5b5] rounded-full shadow-sm">
-                                                Inactivo
-                                            </span>
-                                        @endif
+                                        <x-status-badge :variant="$donor->donor_type === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
+                                            {{ $types[$donor->donor_type] ?? $donor->donor_type }}
+                                        </x-status-badge>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
-                                        <div class="flex justify-center items-center space-x-3">
-                                            <!-- Botón Ver -->
-                                            <a href="{{ route('donors.show', $donor) }}"
-                                                class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
-                                                Ver
-                                            </a>
-
-                                            <span class="text-[#d1c9b8]">|</span>
-
-                                            <!-- Botón Editar -->
-                                            <a href="{{ route('donors.edit', $donor) }}"
-                                                class="text-[#5c3e21] hover:text-[#373222] font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
-                                                Editar
-                                            </a>
-
-                                            <span class="text-[#d1c9b8]">|</span>
-
-                                            <!-- Botón Eliminar -->
-                                            <form action="{{ route('donors.destroy', $donor) }}" method="POST" onsubmit="return confirm('¿Está seguro de eliminar este donante?');" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-red-700 hover:text-red-900 font-semibold text-xs uppercase tracking-wider underline hover:no-underline transition">
-                                                    Eliminar
-                                                </button>
-                                            </form>
+                                    <td class="px-6 py-4 text-muted">
+                                        <span class="block">{{ $donor->phone ?: '—' }}</span>
+                                        <span class="block text-xs">{{ $donor->email ?: '—' }}</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-wrap items-center justify-center gap-2">
+                                            <x-action-link :href="route('donors.show', $donor)">Ver</x-action-link>
+                                            <x-action-link :href="route('donors.edit', $donor)" variant="edit">Editar</x-action-link>
+                                            <x-action-link :href="route('donors.destroy', $donor)" variant="delete"
+                                                method="DELETE" confirm="¿Está seguro de eliminar este donante?">Eliminar</x-action-link>
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-6 py-8 text-center text-[#7c735a]">
-                                        @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
-                                            No se encontraron donantes para "{{ $search ?? request('search') }}".
+                                    <td colspan="5" class="p-0">
+                                        @if ($hasFilters)
+                                            <x-empty-state
+                                                title="Sin resultados"
+                                                :description="'No se encontraron donantes para los filtros aplicados. Ajuste la búsqueda o límpiela para ver el directorio completo.'">
+                                                <x-slot:action>
+                                                    <a href="{{ route('donors.index') }}"
+                                                        class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                                        Limpiar filtros
+                                                    </a>
+                                                </x-slot:action>
+                                            </x-empty-state>
                                         @else
-                                            No se encontraron donantes registrados en la base de datos.
+                                            <x-empty-state
+                                                title="Aún no hay donantes registrados"
+                                                description="Registre el primer donante para documentar el origen de las donaciones de la biblioteca.">
+                                                @if (Auth::user()->hasPermission('register_donations'))
+                                                    <x-slot:action>
+                                                        <a href="{{ route('donors.create') }}"
+                                                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                                                            Registrar el primer donante
+                                                        </a>
+                                                    </x-slot:action>
+                                                @endif
+                                            </x-empty-state>
                                         @endif
                                     </td>
                                 </tr>
@@ -127,12 +141,13 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </x-panel>
 
-            <!-- Paginación -->
-            <div class="bg-white px-6 py-4 rounded-lg shadow-sm border border-[#e2dcce]">
-                {{ $donors->links() }}
-            </div>
+            @if ($donors->hasPages())
+                <x-panel :padded="false" class="px-6 py-4">
+                    {{ $donors->links() }}
+                </x-panel>
+            @endif
 
         </div>
     </div>

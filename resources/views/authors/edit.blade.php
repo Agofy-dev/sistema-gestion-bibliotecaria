@@ -1,59 +1,43 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-paper py-10">
+        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-            <div class="bg-[#faf6ee] p-8 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div class="mb-6 border-b border-[#e2dcce] pb-4">
-                    <h2 class="text-2xl font-bold text-[#373222] font-serif">
-                        Editar Autor: {{ $author->name }}
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Modifique los datos del autor registrado.
-                    </p>
-                </div>
+            <x-page-header
+                eyebrow="Acervo y catálogo"
+                title="Editar autor"
+                :description="'Modifique los datos del autor «'.$author->name.'».'">
+            </x-page-header>
 
+            <x-panel>
                 <form method="POST" action="{{ route('authors.update', $author) }}" class="space-y-6">
                     @csrf
                     @method('PUT')
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Nombre *</label>
-                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $author->name) }}" class="mt-1 block w-full" required autofocus />
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <label for="code" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Código *</label>
-                            <x-text-input id="code" name="code" type="text" value="{{ old('code', $author->code) }}" class="mt-1 block w-full" required />
-                            <x-input-error :messages="$errors->get('code')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <label for="status" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Estado *</label>
-                            <select id="status" name="status" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                                <option value="1" {{ old('status', $author->status) ? 'selected' : '' }}>Activo</option>
-                                <option value="0" {{ old('status', $author->status) ? '' : 'selected' }}>Inactivo</option>
-                            </select>
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
+                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-primary">Nombre *</label>
+                            <x-text-input id="name" name="name" type="text" value="{{ old('name', $author->name) }}" class="mt-1 block w-full" required autofocus
+                                aria-describedby="name-error" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                            <div id="name-error">
+                                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Botones -->
-                    <div class="flex items-center justify-end space-x-4 pt-4 border-t border-[#e2dcce]">
+                    {{-- Botones --}}
+                    <div class="flex items-center justify-end gap-4 border-t border-line pt-4">
                         <a href="{{ route('authors.index') }}"
-                            class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 
                         <button type="submit"
-                                class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">
-                            Actualizar Autor
+                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                            Actualizar autor
                         </button>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
         </div>
     </div>

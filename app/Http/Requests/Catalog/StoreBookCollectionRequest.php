@@ -10,34 +10,23 @@ use Illuminate\Validation\Rule;
 
 class StoreBookCollectionRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * La autorización real la aplican el middleware 'admin' de la ruta y
-     * el middleware del controlador; aquí se permite el paso para validar.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('book_collections', 'name')->withoutTrashed()],
-            'code' => ['required', 'string', 'max:255', Rule::unique('book_collections', 'code')->withoutTrashed()],
-            'status' => ['sometimes', 'boolean'],
+            'name' => ['required', 'string', 'max:120', Rule::unique('book_collections', 'name')->withoutTrashed()],
+            'description' => ['nullable', 'string', 'max:255'],
         ];
     }
 
     /**
-     * Get the custom validation messages.
-     *
      * @return array<string, string>
      */
     public function messages(): array
@@ -46,10 +35,7 @@ class StoreBookCollectionRequest extends FormRequest
             'name.required' => 'El nombre de la colección es obligatorio.',
             'name.max' => 'El nombre no puede exceder los :max caracteres.',
             'name.unique' => 'Ya existe una colección registrada con este nombre.',
-            'code.required' => 'El código de la colección es obligatorio.',
-            'code.max' => 'El código no puede exceder los :max caracteres.',
-            'code.unique' => 'Ya existe una colección registrada con este código.',
-            'status.boolean' => 'El estado seleccionado no es válido.',
+            'description.max' => 'La descripción no puede exceder los :max caracteres.',
         ];
     }
 }

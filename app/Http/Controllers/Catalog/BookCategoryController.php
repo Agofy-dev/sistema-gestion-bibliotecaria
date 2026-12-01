@@ -97,8 +97,7 @@ class BookCategoryController extends Controller
         $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
         return $query->where(function (Builder $inner) use ($pattern): void {
-            $inner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereRaw("LOWER(code) LIKE ? ESCAPE '\\'", [$pattern]);
+            $inner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$pattern]);
         });
     }
 }

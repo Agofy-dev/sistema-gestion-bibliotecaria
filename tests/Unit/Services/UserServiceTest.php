@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Models\Fine;
 use App\Models\Role;
-use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,7 +22,7 @@ class UserServiceTest extends TestCase
     {
         $role = $this->service()->lectorRole();
 
-        $this->assertEquals('lector', $role->key);
+        $this->assertEquals('lector', $role->name);
         $this->assertEquals($role->id, $this->service()->lectorRole()->id);
     }
 
@@ -43,32 +41,11 @@ class UserServiceTest extends TestCase
 
     public function test_sync_role_permissions(): void
     {
-        $role = Role::factory()->create();
+        $role = $this->service()->lectorRole();
         $perm = \App\Models\Permission::factory()->create();
 
         $this->service()->syncRolePermissions($role, [$perm->id]);
 
         $this->assertTrue($role->permissions()->whereKey($perm->id)->exists());
-    }
-
-    public function test_sync_suspension_temporal_sets_farthest_date(): void
-    {
-        $user = User::factory()->create();
-        $fine = Fine::factory()->suspensionTemporal(10)->forUser($user)->create(['created_by' => $user->id]);
-
-        $this->service()->syncSuspension($user->refresh(), $fine);
-
-        $this->assertNotNull($user->refresh()->suspended_until);
-    }
-
-    public function test_recalculate_excludes_soft_deleted(): void
-    {
-        $user = User::factory()->create();
-        $fine = Fine::factory()->suspensionTemporal(10)->forUser($user)->create(['created_by' => $user->id]);
-        $fine->delete();
-
-        $this->service()->recalculateSuspension($user);
-
-        $this->assertNull($user->refresh()->suspended_until);
     }
 }

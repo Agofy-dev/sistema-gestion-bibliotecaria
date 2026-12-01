@@ -22,44 +22,40 @@ class UserControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->superAdminRole = Role::create(['key' => 'super_admin', 'name' => 'SuperAdmin (Director)', 'description' => 'Acceso total', 'status' => true]);
-        $this->adminRole = Role::create(['key' => 'admin', 'name' => 'Admin (Bibliotecario)', 'description' => 'Gestión', 'status' => true]);
-        $this->lectorRole = Role::create(['key' => 'lector', 'name' => 'Lector (Usuario Normal)', 'description' => 'Consulta', 'status' => true]);
+        $this->superAdminRole = Role::create(['name' => 'director', 'description' => 'Acceso total']);
+        $this->adminRole = Role::create(['name' => 'bibliotecario', 'description' => 'Gestión']);
+        $this->lectorRole = Role::create(['name' => 'lector', 'description' => 'Consulta']);
 
         $this->seedPermissions();
     }
 
     private function seedPermissions(): void
     {
-        $modules = ['users', 'authors', 'roles', 'permissions'];
-        $actions = ['create', 'read', 'update', 'delete'];
-        $allPermissions = [];
+        $lector = [
+            'consult_catalog', 'consult_availability', 'consult_institutional_info',
+            'consult_own_status', 'read_in_room',
+        ];
 
-        foreach ($modules as $module) {
-            foreach ($actions as $action) {
-                $perm = Permission::create(['name' => "{$module}.{$action}", 'module' => $module, 'action' => $action]);
-                $allPermissions[] = $perm->id;
-            }
+        $bibliotecario = array_merge($lector, [
+            'manage_readings', 'manage_returns', 'manage_books',
+            'manage_book_copies', 'manage_categories', 'register_donations',
+        ]);
+
+        $director = array_merge($bibliotecario, [
+            'decide_donations', 'manage_users', 'manage_user_roles',
+            'manage_role_permissions', 'manage_reports', 'consult_history',
+            'manage_incidents_sanctions', 'manage_sanction_rules',
+        ]);
+
+        foreach ($director as $code) {
+            Permission::firstOrCreate(['name' => $code], ['description' => $code]);
         }
 
-        $this->superAdminRole->permissions()->sync($allPermissions);
-
-        $adminPerms = Permission::where('module', 'users')->whereIn('action', ['read', 'update'])
-            ->orWhere('module', 'authors')
-            ->orWhere(function ($q) {
-                $q->where('module', 'roles')->where('action', 'read');
-            })
-            ->orWhere(function ($q) {
-                $q->where('module', 'permissions')->where('action', 'read');
-            })->pluck('id');
-        $this->adminRole->permissions()->sync($adminPerms);
-
-        $lectorPerms = Permission::where('module', 'users')->where('action', 'read')
-            ->orWhere(function ($q) {
-                $q->where('module', 'authors')->where('action', 'read');
-            })->pluck('id');
-        $this->lectorRole->permissions()->sync($lectorPerms);
+        $this->superAdminRole->permissions()->sync(Permission::whereIn('name', $director)->pluck('id'));
+        $this->adminRole->permissions()->sync(Permission::whereIn('name', $bibliotecario)->pluck('id'));
+        $this->lectorRole->permissions()->sync(Permission::whereIn('name', $lector)->pluck('id'));
     }
+
 
     private function userWithRole(Role $role): User
     {
@@ -71,11 +67,11 @@ class UserControllerTest extends TestCase
         $this->get('/users')->assertRedirect('/login');
     }
 
-    public function test_lector_can_view_users_index_but_cannot_create(): void
+    public function test_lector_cannot_access_users_management(): void
     {
         $this->actingAs($this->userWithRole($this->lectorRole))
             ->get('/users')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($this->userWithRole($this->lectorRole))
             ->get('/users/create')
@@ -109,7 +105,7 @@ class UserControllerTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'email' => 'nuevo@example.com',
-            'cedula' => '99999999',
+            'identification_number' => '99999999',
             'role_id' => $this->lectorRole->id,
         ]);
     }
@@ -162,7 +158,7 @@ class UserControllerTest extends TestCase
             ->assertRedirect('/users')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('users', ['id' => $target->id, 'name' => 'Modificado', 'role_id' => $this->adminRole->id]);
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'first_name' => 'Modificado', 'role_id' => $this->adminRole->id]);
     }
 
     public function test_super_admin_can_soft_delete_a_user(): void
@@ -177,7 +173,7 @@ class UserControllerTest extends TestCase
         $this->assertSoftDeleted('users', ['id' => $target->id]);
     }
 
-    public function test_non_super_admin_update_preserves_role(): void
+    public function test_bibliotecario_cannot_update_users(): void
     {
         $target = $this->userWithRole($this->lectorRole);
 
@@ -189,8 +185,7 @@ class UserControllerTest extends TestCase
                 'email' => $target->email,
                 'role_id' => $this->superAdminRole->id,
             ])
-            ->assertRedirect('/users')
-            ->assertSessionHas('success');
+            ->assertForbidden();
 
         $this->assertDatabaseHas('users', ['id' => $target->id, 'role_id' => $this->lectorRole->id]);
     }

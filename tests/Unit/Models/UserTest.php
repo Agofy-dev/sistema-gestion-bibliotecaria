@@ -15,7 +15,19 @@ class UserTest extends TestCase
 
     private function role(string $key = 'lector'): Role
     {
-        return Role::firstOrCreate(['key' => $key], ['name' => ucfirst($key), 'description' => 'Test', 'status' => true]);
+        $map = [
+            'super_admin' => 'director',
+            'superadmin' => 'director',
+            'director' => 'director',
+            'admin' => 'bibliotecario',
+            'bibliotecario' => 'bibliotecario',
+            'lector' => 'lector',
+        ];
+
+        return Role::firstOrCreate(
+            ['name' => $map[$key] ?? $key],
+            ['description' => 'Test']
+        );
     }
 
     public function test_has_role_normalizes_keys(): void
@@ -74,14 +86,6 @@ class UserTest extends TestCase
 
         $this->assertInstanceOf(Role::class, $user->role);
         $this->assertEquals($role->id, $user->role->id);
-    }
-
-    public function test_has_many_transactions(): void
-    {
-        $user = User::factory()->create();
-        \App\Models\Transaction::factory()->create(['user_id' => $user->id]);
-
-        $this->assertCount(1, $user->transactions);
     }
 
     public function test_has_permission_checks_module_action(): void

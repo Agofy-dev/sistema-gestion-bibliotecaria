@@ -61,6 +61,16 @@ class LoginRequest extends FormRequest
                 'email' => trans('auth.failed'),
             ]);
         }
+
+        $user = Auth::user();
+
+        if ($user !== null && $user->status !== 'ACTIVA') {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Esta cuenta está deshabilitada.',
+            ]);
+        }
     }
 
     /**

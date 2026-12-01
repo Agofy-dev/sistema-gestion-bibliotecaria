@@ -1,0 +1,143 @@
+<x-app-layout>
+    @php
+        $variant = match ($sanction->status) {
+            \App\Models\Sanction::STATUS_VIGENTE => 'danger',
+            \App\Models\Sanction::STATUS_LEVANTADA => 'warning',
+            default => 'success',
+        };
+        $isBlocking = $sanction->measure_snapshot === \App\Models\SanctionRule::MEASURE_BLOQUEO_DEFINITIVO;
+    @endphp
+
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+
+            @if (session('success'))
+                <x-alert type="success" :message="session('success')" />
+            @endif
+
+            @if ($errors->any())
+                <x-alert type="error" message="No se pudo completar la operación." />
+            @endif
+
+            <x-page-header
+                eyebrow="Circulación"
+                title="Detalle de la sanción"
+                description="{{ $sanction->conduct_snapshot }} · {{ $sanction->incident?->reader?->full_name ?? 'Lector' }}">
+                <x-slot name="breadcrumb">
+                    <a href="{{ route('sanctions.index') }}" class="hover:text-coffee">← Volver a sanciones</a>
+                </x-slot>
+                <x-slot name="actions">
+                    <x-status-badge :variant="$variant" dot>{{ $sanction->statusLabel() }}</x-status-badge>
+                </x-slot>
+            </x-page-header>
+
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div class="space-y-6 lg:col-span-2">
+                    <x-panel title="Instantánea de la regla aplicada"
+                             description="Estos valores quedan congelados: los cambios posteriores de la regla no alteran esta sanción.">
+                        <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Conducta</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->conduct_snapshot }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Gravedad</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->severityLabel() }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Medida</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->measureLabel() }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Duración</dt>
+                                <dd class="mt-1 text-ink">
+                                    {{ $sanction->duration_days_snapshot !== null ? $sanction->duration_days_snapshot.' días' : 'No aplica' }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Regla base</dt>
+                                <dd class="mt-1 text-ink">#{{ $sanction->sanction_rule_id }} · {{ $sanction->rule?->conduct ?? 'Regla no disponible' }}</dd>
+                            </div>
+                        </dl>
+                    </x-panel>
+
+                    <x-panel title="Permisos restringidos">
+                        @forelse ($sanction->permissions as $permission)
+                            <span class="mr-2 mb-2 inline-flex rounded-full border border-line-strong bg-surface-muted px-3 py-1 text-xs font-bold text-ink">
+                                {{ $permission->label() }}
+                            </span>
+                        @empty
+                            <p class="text-sm text-muted">Esta regla no restringió permisos del Lector.</p>
+                        @endforelse
+                    </x-panel>
+
+                    <x-panel title="Vigencia y cierre">
+                        <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Aplicada</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->applied_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Vence</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->expires_at?->format('d/m/Y H:i') ?? 'No vence' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Cierre</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->closed_at?->format('d/m/Y H:i') ?? 'Sin cierre' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Cerrada por</dt>
+                                <dd class="mt-1 text-ink">{{ $sanction->closedBy?->full_name ?? '—' }}</dd>
+                            </div>
+                        </dl>
+                    </x-panel>
+                </div>
+
+                <div class="space-y-6">
+                    <x-panel title="Incidencia de origen">
+                        <p class="text-sm text-ink">Incidencia #{{ $sanction->incident_id }}</p>
+                        <p class="mt-1 text-sm text-muted">{{ $sanction->incident?->occurred_at?->format('d/m/Y H:i') ?? '—' }}</p>
+                        <div class="mt-4">
+                            <x-action-link :href="route('incidents.show', $sanction->incident_id)">Ver incidencia</x-action-link>
+                        </div>
+                    </x-panel>
+
+                    <x-panel title="Decisión">
+                        <p class="text-sm text-ink">{{ $sanction->decidedBy?->full_name ?? '—' }}</p>
+                        <p class="mt-1 text-xs text-muted">Director responsable de la sanción</p>
+                    </x-panel>
+
+                    @if ($sanction->isActive())
+                        <x-panel title="Cerrar sanción" description="El cierre queda registrado con fecha y Director.">
+                            @if ($sanction->isTemporarySuspension())
+                                <p class="mb-3 text-xs text-muted">
+                                    Esta suspensión también vence automáticamente el
+                                    {{ $sanction->expires_at?->format('d/m/Y H:i') ?? '—' }}.
+                                </p>
+                            @endif
+
+                            <form action="{{ route('sanctions.close', $sanction) }}" method="POST" class="space-y-3">
+                                @csrf
+                                @method('PATCH')
+
+                                <button type="submit" name="outcome" value="{{ \App\Models\Sanction::STATUS_LEVANTADA }}"
+                                        class="inline-flex w-full items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
+                                    Levantar sanción
+                                </button>
+
+                                @unless ($isBlocking)
+                                    <button type="submit" name="outcome" value="{{ \App\Models\Sanction::STATUS_CUMPLIDA }}"
+                                            class="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover">
+                                        Marcar como cumplida
+                                    </button>
+                                @else
+                                    <p class="text-xs text-muted">El bloqueo definitivo solo puede terminar mediante «Levantar sanción».</p>
+                                @endunless
+                            </form>
+                        </x-panel>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

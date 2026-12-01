@@ -1,131 +1,148 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            
-            <div class="bg-[#faf6ee] p-8 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div class="mb-6 border-b border-[#e2dcce] pb-4">
-                    <h2 class="text-2xl font-bold text-[#373222] font-serif">
-                        Crear Nuevo Usuario
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Complete los campos requeridos para registrar un nuevo usuario en la plataforma.
-                    </p>
-                </div>
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
+            <x-page-header
+                eyebrow="Administración"
+                title="Crear Nuevo Usuario"
+                description="Complete los campos requeridos para registrar un nuevo usuario en la plataforma.">
+            </x-page-header>
+
+            <x-panel :padded="false" class="p-6 sm:p-8">
                 <form method="POST" action="{{ route('users.store') }}" class="space-y-6">
                     @csrf
 
-                    <!-- Nombres -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {{-- Nombres --}}
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Primer Nombre *</label>
-                            <input type="text" name="name" id="name" value="{{ old('name') }}" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Nombre *</label>
+                            <x-text-input id="name" name="name" type="text" value="{{ old('name') }}" class="mt-1 block w-full" required autofocus
+                                :aria-describedby="$errors->has('name') ? 'name-error' : null"
+                                aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('name')" name="name" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="second_name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Segundo Nombre</label>
-                            <input type="text" name="second_name" id="second_name" value="{{ old('second_name') }}"
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('second_name')" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <!-- Apellidos -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label for="last_name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Primer Apellido *</label>
-                            <input type="text" name="last_name" id="last_name" value="{{ old('last_name') }}" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <label for="second_last_name" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Segundo Apellido</label>
-                            <input type="text" name="second_last_name" id="second_last_name" value="{{ old('second_last_name') }}"
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('second_last_name')" class="mt-2" />
+                            <label for="second_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Nombre</label>
+                            <x-text-input id="second_name" name="second_name" type="text" value="{{ old('second_name') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('second_name') ? 'second_name-error' : null"
+                                aria-invalid="{{ $errors->has('second_name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('second_name')" name="second_name" class="mt-2" />
                         </div>
                     </div>
 
-                    <!-- Cédula y Teléfono -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {{-- Apellidos --}}
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="cedula" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Cédula *</label>
-                            <input type="text" name="cedula" id="cedula" value="{{ old('cedula') }}" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
+                            <label for="last_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Apellido *</label>
+                            <x-text-input id="last_name" name="last_name" type="text" value="{{ old('last_name') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('last_name') ? 'last_name-error' : null"
+                                aria-invalid="{{ $errors->has('last_name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('last_name')" name="last_name" class="mt-2" />
                         </div>
 
                         <div>
-                            <label for="telefono" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Teléfono</label>
-                            <input type="text" name="telefono" id="telefono" value="{{ old('telefono') }}"
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <!-- Correo Electrónico y Contraseña -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Correo Electrónico *</label>
-                            <input type="email" name="email" id="email" value="{{ old('email') }}" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Contraseña *</label>
-                            <input type="password" name="password" id="password" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Confirmar Contraseña *</label>
-                            <input type="password" name="password_confirmation" id="password_confirmation" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                            <label for="second_last_name" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Apellido</label>
+                            <x-text-input id="second_last_name" name="second_last_name" type="text" value="{{ old('second_last_name') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('second_last_name') ? 'second_last_name-error' : null"
+                                aria-invalid="{{ $errors->has('second_last_name') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('second_last_name')" name="second_last_name" class="mt-2" />
                         </div>
                     </div>
 
-                    <!-- Rol de Usuario (Selector solo para SuperAdmin) -->
-                    @if(Auth::user()->hasRole('superadmin'))
+                    {{-- Cédula y Teléfono --}}
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label for="role_id" class="block text-xs font-bold uppercase tracking-wider text-[#4a432e]">Rol de Usuario *</label>
+                            <label for="cedula" class="block text-xs font-bold uppercase tracking-wider text-coffee">Cédula *</label>
+                            <x-text-input id="cedula" name="cedula" type="text" value="{{ old('cedula') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('cedula') ? 'cedula-error' : null"
+                                aria-invalid="{{ $errors->has('cedula') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('cedula')" name="cedula" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <label for="telefono" class="block text-xs font-bold uppercase tracking-wider text-coffee">Teléfono</label>
+                            <x-text-input id="telefono" name="telefono" type="text" value="{{ old('telefono') }}" class="mt-1 block w-full"
+                                :aria-describedby="$errors->has('telefono') ? 'telefono-error' : null"
+                                aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('telefono')" name="telefono" class="mt-2" />
+                        </div>
+                    </div>
+
+                    {{-- Correo Electrónico y Contraseña --}}
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div>
+                            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-coffee">Correo Electrónico *</label>
+                            <x-text-input id="email" name="email" type="email" value="{{ old('email') }}" class="mt-1 block w-full" required
+                                :aria-describedby="$errors->has('email') ? 'email-error' : null"
+                                aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('email')" name="email" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-coffee">Contraseña *</label>
+                            <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password"
+                                :aria-describedby="$errors->has('password') ? 'password-error' : null"
+                                aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('password')" name="password" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-coffee">Confirmar Contraseña *</label>
+                            <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password"
+                                :aria-describedby="$errors->has('password_confirmation') ? 'password_confirmation-error' : null"
+                                aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}" />
+                            <x-input-error :messages="$errors->get('password_confirmation')" name="password_confirmation" class="mt-2" />
+                        </div>
+                    </div>
+
+                    {{-- Rol de Usuario (selector solo para SuperAdmin) --}}
+                    @if (Auth::user()->hasRole('superadmin'))
+                        <div>
+                            <label for="role_id" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario *</label>
                             <select id="role_id" name="role_id" required
-                                class="mt-1 block w-full bg-[#fcfbfa] border-[#d1c9b8] rounded-md shadow-sm focus:border-[#5c3e21] focus:ring-[#5c3e21] text-[#373222] text-sm">
-                                <option value="" disabled selected>Seleccione un rol...</option>
-                                @foreach($roles as $role)
+                                @if ($errors->has('role_id')) aria-describedby="role_id-error" @endif
+                                aria-invalid="{{ $errors->has('role_id') ? 'true' : 'false' }}"
+                                class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
+                                <option value="" disabled {{ old('role_id') ? '' : 'selected' }}>Seleccione un rol...</option>
+                                @foreach ($roles as $role)
                                     <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
                                         {{ $role->name }} ({{ $role->key }})
                                     </option>
                                 @endforeach
                             </select>
-                            <x-input-error :messages="$errors->get('role_id')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('role_id')" name="role_id" class="mt-2" />
                         </div>
                     @else
                         <input type="hidden" name="role_id" value="{{ $lectorRole->id }}">
-                        <div class="p-3 bg-[#f0ebe1] rounded-md border border-[#e2dcce] text-xs text-[#6b634b]">
-                            ℹ️ El usuario será registrado automáticamente con el rol de <strong>Lector</strong>. Solamente el SuperAdmin del sistema posee privilegios para otorgar otros roles.
+                        <div class="rounded-md border border-line bg-surface-muted p-3 text-xs text-muted">
+                            <div class="flex items-start gap-2">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <p>
+                                    El usuario será registrado automáticamente con el rol de
+                                    <strong class="font-semibold text-ink">Lector</strong>.
+                                    Solamente el SuperAdmin del sistema posee privilegios para otorgar otros roles.
+                                </p>
+                            </div>
                         </div>
                     @endif
 
-                    <!-- Botones -->
-                    <div class="flex items-center justify-end space-x-4 pt-4 border-t border-[#e2dcce]">
-                        <a href="{{ route('users.index') }}" 
-                            class="px-4 py-2 bg-[#e6e0d2] hover:bg-[#ded7c5] text-[#4a432e] font-semibold text-xs uppercase tracking-wider rounded-md border border-[#d1c9b8] transition">
+                    {{-- Botones --}}
+                    <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
+                        <a href="{{ route('users.index') }}"
+                            class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>
 
-                        <button type="submit" 
-                                class="px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition">
+                        <button type="submit"
+                            class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                             Guardar Usuario
                         </button>
                     </div>
                 </form>
-            </div>
+            </x-panel>
 
         </div>
     </div>

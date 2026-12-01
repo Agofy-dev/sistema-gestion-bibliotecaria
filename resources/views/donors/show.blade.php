@@ -1,69 +1,59 @@
 <x-app-layout>
-    <div class="py-10 bg-[#f7f5f0] min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    @php
+        $types = \App\Models\Donor::types();
+    @endphp
 
-            <!-- Encabezado de la página -->
-            <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-[#e2dcce]">
-                <div>
-                    <h2 class="text-2xl font-bold text-[#373222] tracking-wide font-serif">
-                        Detalle del Donante
-                    </h2>
-                    <p class="text-sm text-[#6b634b] mt-1">
-                        Información registrada del donante en la biblioteca.
-                    </p>
-                </div>
+    <div class="min-h-screen bg-paper py-8 sm:py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-                <div class="mt-4 sm:mt-0 flex gap-2">
-                    <a href="{{ route('donors.index') }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-[#faf6ee] text-[#5c3e21] font-semibold text-xs uppercase tracking-widest rounded-md shadow-sm border border-[#d1c9b8] transition ease-in-out duration-150">
-                        Volver
-                    </a>
+            <x-page-header
+                eyebrow="Administración"
+                title="Detalle del Donante"
+                description="Información registrada del donante en la biblioteca.">
+
+                <x-slot:actions>
                     <a href="{{ route('donors.edit', $donor) }}"
-                        class="inline-flex items-center px-5 py-2.5 bg-[#4a432e] hover:bg-[#373222] text-white font-semibold text-xs uppercase tracking-widest rounded-md shadow transition ease-in-out duration-150">
-                        Editar
+                        class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                        Editar Donante
                     </a>
-                </div>
-            </div>
+                </x-slot:actions>
+            </x-page-header>
 
-            <!-- Ficha del Donante -->
-            <div class="bg-white rounded-lg shadow-sm border border-[#e2dcce] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#e2dcce] bg-[#faf6ee]">
-                    <h3 class="text-lg font-bold text-[#373222] font-serif">
-                        {{ $donor->name }}
-                    </h3>
-                    <p class="text-sm text-[#7c735a]">
-                        Donante #{{ $donor->id }}
-                    </p>
-                </div>
-                <dl class="divide-y divide-[#eee9de]">
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Nombre</dt>
-                        <dd class="sm:col-span-2 text-sm font-semibold text-[#2c281d]">{{ $donor->name }}</dd>
+            <x-panel
+                :title="$donor->name"
+                :description="'Donante #'.$donor->id"
+                :padded="false">
+                <dl class="divide-y divide-line">
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre o razón social</dt>
+                        <dd class="text-sm font-semibold text-ink sm:col-span-2">{{ $donor->name }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Estado</dt>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Tipo de donante</dt>
                         <dd class="sm:col-span-2">
-                            @if ($donor->status)
-                                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#2d5227] bg-[#e7f0e3] border border-[#b8d8b0] rounded-full shadow-sm">
-                                    Activo
-                                </span>
-                            @else
-                                <span class="inline-flex items-center px-3 py-1 text-xs font-bold text-[#7f1d1d] bg-[#fde8e8] border border-[#f5b5b5] rounded-full shadow-sm">
-                                    Inactivo
-                                </span>
-                            @endif
+                            <x-status-badge :variant="$donor->donor_type === \App\Models\Donor::TYPE_PERSONA_JURIDICA ? 'info' : 'neutral'">
+                                {{ $types[$donor->donor_type] ?? $donor->donor_type }}
+                            </x-status-badge>
                         </dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Registrado</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#7c735a]">{{ $donor->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Teléfono</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $donor->phone ?: '—' }}</dd>
                     </div>
-                    <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <dt class="text-xs uppercase font-bold text-[#5c3e21] tracking-wider">Actualizado</dt>
-                        <dd class="sm:col-span-2 text-sm text-[#7c735a]">{{ $donor->updated_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Correo electrónico</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $donor->email ?: '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>
+                        <dd class="text-sm text-muted sm:col-span-2">{{ $donor->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Actualizado</dt>
+                        <dd class="text-sm text-muted sm:col-span-2">{{ $donor->updated_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>
                 </dl>
-            </div>
+            </x-panel>
 
         </div>
     </div>

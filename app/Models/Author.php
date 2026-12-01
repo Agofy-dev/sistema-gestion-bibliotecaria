@@ -15,16 +15,7 @@ class Author extends Model
 
     protected $fillable = [
         'name',
-        'code',
-        'status',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'status' => 'boolean',
-        ];
-    }
 
     public function books(): BelongsToMany
     {

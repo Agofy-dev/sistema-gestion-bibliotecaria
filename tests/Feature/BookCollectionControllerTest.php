@@ -22,7 +22,7 @@ class BookCollectionControllerTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         return User::factory()->create([
-            'role_id' => Role::where('key', $roleKey)->first()->id,
+            'role_id' => Role::byKey($roleKey)->id,
         ]);
     }
 
@@ -42,7 +42,7 @@ class BookCollectionControllerTest extends TestCase
         $this->actingAs($lector)
             ->post('/book-collections', [
                 'name' => 'Colección Inválida',
-                'code' => 'COL-9999',
+                'description' => 'Sin permiso.',
             ])
             ->assertForbidden();
 
@@ -67,8 +67,7 @@ class BookCollectionControllerTest extends TestCase
         $response = $this->actingAs($superAdmin)
             ->post('/book-collections', [
                 'name' => 'Literatura Venezolana',
-                'code' => 'COL-0001',
-                'status' => 1,
+                'description' => 'Obras venezolanas.',
             ]);
 
         $response
@@ -78,44 +77,37 @@ class BookCollectionControllerTest extends TestCase
 
         $this->assertDatabaseHas('book_collections', [
             'name' => 'Literatura Venezolana',
-            'code' => 'COL-0001',
-            'status' => true,
+            'description' => 'Obras venezolanas.',
         ]);
     }
 
-    public function test_name_and_code_are_required_on_creation(): void
+    public function test_name_is_required_on_creation(): void
     {
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-collections', [])
-            ->assertSessionHasErrors(['name', 'code']);
+            ->assertSessionHasErrors(['name']);
 
         $this->assertDatabaseCount('book_collections', 0);
     }
 
-    public function test_code_must_be_unique_ignoring_soft_deleted_records(): void
+    public function test_name_must_be_unique_ignoring_soft_deleted_records(): void
     {
-        BookCollection::factory()->create(['code' => 'COL-0001']);
-        BookCollection::factory()->create(['code' => 'COL-0002'])->delete();
+        BookCollection::factory()->create(['name' => 'Colección Activa']);
+        BookCollection::factory()->create(['name' => 'Colección Borrada'])->delete();
 
         $admin = $this->createUserWithRole('admin');
 
-        // Un código activo duplicado falla...
         $this->actingAs($admin)
             ->post('/book-collections', [
-                'name' => 'Colección Duplicada',
-                'code' => 'COL-0001',
-                'status' => 1,
+                'name' => 'Colección Activa',
             ])
-            ->assertSessionHasErrors('code');
+            ->assertSessionHasErrors('name');
 
-        // ...pero el código de un registro eliminado (soft delete) puede reutilizarse.
         $this->actingAs($admin)
             ->post('/book-collections', [
-                'name' => 'Colección Reutilizada',
-                'code' => 'COL-0002',
-                'status' => 1,
+                'name' => 'Colección Borrada',
             ])
             ->assertSessionHasNoErrors();
     }
@@ -128,8 +120,7 @@ class BookCollectionControllerTest extends TestCase
         $response = $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
                 'name' => 'Colección Actualizada',
-                'code' => $collection->code,
-                'status' => 0,
+                'description' => $collection->description,
             ]);
 
         $response
@@ -138,32 +129,25 @@ class BookCollectionControllerTest extends TestCase
             ->assertSessionHas('success', 'Colección actualizada correctamente.');
 
         $this->assertSame('Colección Actualizada', $collection->refresh()->name);
-        $this->assertFalse($collection->refresh()->status);
     }
 
-    public function test_update_validates_code_against_other_records(): void
+    public function test_update_validates_name_against_other_records(): void
     {
-        $other = BookCollection::factory()->create(['code' => 'COL-1111']);
-        $collection = BookCollection::factory()->create(['code' => 'COL-2222']);
+        $other = BookCollection::factory()->create(['name' => 'Colección Ajena']);
+        $collection = BookCollection::factory()->create(['name' => 'Colección Propia']);
         $admin = $this->createUserWithRole('admin');
 
-        // Mantener su propio código es válido...
         $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
-                'name' => $collection->name,
-                'code' => 'COL-2222',
-                'status' => 1,
+                'name' => 'Colección Propia',
             ])
             ->assertSessionHasNoErrors();
 
-        // ...pero apropiarse del código ajeno no lo es.
         $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
                 'name' => $other->name,
-                'code' => 'COL-1111',
-                'status' => 1,
             ])
-            ->assertSessionHasErrors('code');
+            ->assertSessionHasErrors('name');
     }
 
     public function test_admin_can_delete_a_collection_with_soft_delete(): void
@@ -183,14 +167,12 @@ class BookCollectionControllerTest extends TestCase
 
     public function test_name_must_be_unique_on_creation(): void
     {
-        BookCollection::factory()->create(['name' => 'Colección Única', 'code' => 'COL-0001']);
+        BookCollection::factory()->create(['name' => 'Colección Única']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->post('/book-collections', [
                 'name' => 'Colección Única',
-                'code' => 'COL-0002',
-                'status' => 1,
             ])
             ->assertSessionHasErrors('name');
     }
@@ -203,26 +185,25 @@ class BookCollectionControllerTest extends TestCase
         $this->actingAs($admin)
             ->put("/book-collections/{$collection->id}", [
                 'name' => 'Nombre Propio',
-                'code' => $collection->code,
-                'status' => 1,
             ])
             ->assertSessionHasNoErrors();
     }
 
     public function test_admin_can_view_a_collection_with_its_books(): void
     {
-        $collection = BookCollection::factory()->create(['name' => 'Colección Visible']);
-        \App\Models\Book::factory()->create([
-            'titulo' => 'Libro Asociado',
-            'book_collection_id' => $collection->id,
+        $collection = BookCollection::factory()->create([
+            'name' => 'Colección Visible',
+            'description' => 'Descripción de la colección.',
         ]);
+        $book = \App\Models\Book::factory()->create(['title' => 'Libro Asociado']);
+        $book->collections()->attach($collection->id);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
             ->get("/book-collections/{$collection->id}")
             ->assertOk()
             ->assertSee('Colección Visible')
-            ->assertSee($collection->code)
+            ->assertSee('Descripción de la colección.')
             ->assertSee('Libro Asociado');
     }
 
@@ -239,8 +220,8 @@ class BookCollectionControllerTest extends TestCase
 
     public function test_index_supports_search_filter(): void
     {
-        BookCollection::factory()->create(['name' => 'Literatura Venezolana', 'code' => 'COL-VEN']);
-        BookCollection::factory()->create(['name' => 'Ciencia Ficción', 'code' => 'COL-CIF']);
+        BookCollection::factory()->create(['name' => 'Literatura Venezolana']);
+        BookCollection::factory()->create(['name' => 'Ciencia Ficción']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)

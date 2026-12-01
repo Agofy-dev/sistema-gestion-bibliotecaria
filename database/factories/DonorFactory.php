@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Donor;
@@ -11,26 +13,29 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class DonorFactory extends Factory
 {
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
+            'donor_type' => Donor::TYPE_PERSONA_NATURAL,
             'name' => fake()->unique()->name(),
-            'status' => true,
-            'disable' => false,
+            'phone' => fake()->optional()->numerify('04##-###-##-##'),
+            'email' => fake()->optional()->safeEmail(),
         ];
     }
 
-    /**
-     * Indicate that the donor is inactive.
-     */
-    public function inactive(): static
+    public function juridica(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'status' => false,
+        return $this->state(fn (array $attributes): array => [
+            'donor_type' => Donor::TYPE_PERSONA_JURIDICA,
+        ]);
+    }
+
+    public function natural(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'donor_type' => Donor::TYPE_PERSONA_NATURAL,
         ]);
     }
 }
