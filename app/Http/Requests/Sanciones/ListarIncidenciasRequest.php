@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Sanctions;
+namespace App\Http\Requests\Sanciones;
 
-use App\Models\Incident;
+use App\Models\Incidencia;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexIncidentRequest extends FormRequest
+class ListarIncidenciasRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -22,8 +22,8 @@ class IndexIncidentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'estado' => ['nullable', 'string', Rule::in(array_keys(Incident::STATUSES))],
-            'reader' => ['nullable', 'string', 'max:255'],
+            'estado' => ['nullable', 'string', Rule::in(array_keys(Incidencia::ESTADOS))],
+            'lector' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -34,20 +34,20 @@ class IndexIncidentRequest extends FormRequest
     {
         return [
             'estado.in' => 'El estado de la incidencia seleccionado no es válido.',
-            'reader.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
+            'lector.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
         ];
     }
 
     /**
-     * @return array{status: string, reader: string}
+     * @return array{estado: string, lector: string}
      */
-    public function filters(): array
+    public function filtros(): array
     {
-        $data = $this->validated();
+        $datos = $this->validated();
 
         return [
-            'estado' => (string) ($data['status'] ?? ''),
-            'reader' => (string) ($data['reader'] ?? ''),
+            'estado' => (string) ($datos['estado'] ?? ''),
+            'lector' => (string) ($datos['lector'] ?? ''),
         ];
     }
 }

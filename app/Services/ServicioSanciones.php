@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\ExcepcionReglaNegocio;
-use App\Models\Incident;
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\Incidencia;
+use App\Models\ReglaSancion;
+use App\Models\Sancion;
 use App\Models\Usuario;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,104 +15,104 @@ use Illuminate\Support\Facades\DB;
 /**
  * Aplicación, cierre y expiración de sanciones (RF-20, RN-10).
  *
- * `apply()` copia la fotografía de la regla y sus permisos restringidos; a
- * partir de ahí la sanción es inmutable aunque la regla cambie. `close()` solo
+ * `aplicar()` copia la fotografía de la regla y sus permisos restringidos; a
+ * partir de ahí la sanción es inmutable aunque la regla cambie. `cerrar()` solo
  * sella el cierre manual; la suspensión temporal vence sola por
  * `vence_en` y queda `CUMPLIDA` sin `cerrada_en`.
  */
-class SanctionService
+class ServicioSanciones
 {
     /**
      * Aplica una regla activa a una incidencia pendiente.
      *
      * @throws ExcepcionReglaNegocio si la incidencia no es sancionable o la regla está inactiva
      */
-    public function apply(Incident $incident, SanctionRule $rule, Usuario $director): Sanction
+    public function aplicar(Incidencia $incidencia, ReglaSancion $regla, Usuario $director): Sancion
     {
-        return DB::transaction(function () use ($incident, $rule, $director): Sanction {
-            /** @var Incident|null $locked */
-            $locked = Incident::query()
-                ->whereKey($incident->getKey())
+        return DB::transaction(function () use ($incidencia, $regla, $director): Sancion {
+            /** @var Incidencia|null $bloqueada */
+            $bloqueada = Incidencia::query()
+                ->whereKey($incidencia->getKey())
                 ->lockForUpdate()
                 ->first();
 
-            if ($locked === null) {
+            if ($bloqueada === null) {
                 throw new ExcepcionReglaNegocio('incidencia_id', 'La incidencia ya no existe.');
             }
 
-            if (! $locked->isPending()) {
+            if (! $bloqueada->estaPendiente()) {
                 throw new ExcepcionReglaNegocio(
                     'incidencia_id',
                     'Solo una incidencia pendiente puede sancionarse.'
                 );
             }
 
-            if ($locked->sanction()->exists()) {
+            if ($bloqueada->sancion()->exists()) {
                 throw new ExcepcionReglaNegocio(
                     'incidencia_id',
                     'La incidencia ya tiene una sanción registrada.'
                 );
             }
 
-            /** @var SanctionRule|null $lockedRule */
-            $lockedRule = SanctionRule::query()
-                ->whereKey($rule->getKey())
+            /** @var ReglaSancion|null $reglaBloqueada */
+            $reglaBloqueada = ReglaSancion::query()
+                ->whereKey($regla->getKey())
                 ->lockForUpdate()
                 ->first();
 
-            if ($lockedRule === null) {
+            if ($reglaBloqueada === null) {
                 throw new ExcepcionReglaNegocio('regla_sancion_id', 'La regla seleccionada ya no existe.');
             }
 
-            if (! $lockedRule->isActive()) {
+            if (! $reglaBloqueada->estaActiva()) {
                 throw new ExcepcionReglaNegocio(
                     'regla_sancion_id',
                     'La regla seleccionada está deshabilitada y no puede aplicarse.'
                 );
             }
 
-            $appliedAt = now();
-            $expiresAt = $lockedRule->tipo_medida === SanctionRule::MEASURE_SUSPENSION_TEMPORAL
-                ? $appliedAt->copy()->addDays((int) $lockedRule->dias_duracion)
+            $aplicadaEn = now();
+            $venceEn = $reglaBloqueada->tipo_medida === ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL
+                ? $aplicadaEn->copy()->addDays((int) $reglaBloqueada->dias_duracion)
                 : null;
 
-            $sanction = Sanction::create([
-                'incidencia_id' => $locked->id,
-                'regla_sancion_id' => $lockedRule->id,
+            $sancion = Sancion::create([
+                'incidencia_id' => $bloqueada->id,
+                'regla_sancion_id' => $reglaBloqueada->id,
                 'decidido_por_id' => $director->id,
-                'aplicada_en' => $appliedAt,
-                'estado' => Sanction::STATUS_VIGENTE,
-                'vence_en' => $expiresAt,
+                'aplicada_en' => $aplicadaEn,
+                'estado' => Sancion::ESTADO_VIGENTE,
+                'vence_en' => $venceEn,
                 'cerrada_en' => null,
                 'cerrado_por_id' => null,
-                'conducta_instantanea' => $lockedRule->conducta,
-                'gravedad_instantanea' => $lockedRule->gravedad,
-                'medida_instantanea' => $lockedRule->tipo_medida,
-                'dias_duracion_instantanea' => $lockedRule->dias_duracion,
+                'conducta_instantanea' => $reglaBloqueada->conducta,
+                'gravedad_instantanea' => $reglaBloqueada->gravedad,
+                'medida_instantanea' => $reglaBloqueada->tipo_medida,
+                'dias_duracion_instantanea' => $reglaBloqueada->dias_duracion,
             ]);
 
             // Copia de los permisos restringidos vigentes de la regla.
-            $permissionIds = $lockedRule->permissions()->pluck('permisos.id')->all();
-            $sanction->permissions()->sync($permissionIds);
+            $permisoIds = $reglaBloqueada->permisos()->pluck('permisos.id')->all();
+            $sancion->permisos()->sync($permisoIds);
 
-            $locked->update(['estado' => Incident::STATUS_SANCIONADA]);
+            $bloqueada->update(['estado' => Incidencia::ESTADO_SANCIONADA]);
 
             activity()
-                ->performedOn($sanction)
+                ->performedOn($sancion)
                 ->causedBy($director)
                 ->withProperties([
-                    'incidencia_id' => $locked->id,
-                    'regla_sancion_id' => $lockedRule->id,
-                    'conducta' => $sanction->conducta_instantanea,
-                    'gravedad' => $sanction->gravedad_instantanea,
-                    'medida' => $sanction->medida_instantanea,
-                    'dias_duracion' => $sanction->dias_duracion_instantanea,
-                    'vence_en' => $expiresAt?->toIso8601String(),
-                    'restricted_permissions' => $lockedRule->permissions()->pluck('codigo')->all(),
+                    'incidencia_id' => $bloqueada->id,
+                    'regla_sancion_id' => $reglaBloqueada->id,
+                    'conducta' => $sancion->conducta_instantanea,
+                    'gravedad' => $sancion->gravedad_instantanea,
+                    'medida' => $sancion->medida_instantanea,
+                    'dias_duracion' => $sancion->dias_duracion_instantanea,
+                    'vence_en' => $venceEn?->toIso8601String(),
+                    'permisos_restringidos' => $reglaBloqueada->permisos()->pluck('codigo')->all(),
                 ])
                 ->log('Sanción aplicada por el Director (RF-20).');
 
-            return $sanction->load('permissions');
+            return $sancion->load('permisos');
         });
     }
 
@@ -121,56 +121,56 @@ class SanctionService
      *
      * @throws ExcepcionReglaNegocio si la sanción no está vigente o el cierre no corresponde a la medida
      */
-    public function close(Sanction $sanction, Usuario $director, string $outcome): Sanction
+    public function cerrar(Sancion $sancion, Usuario $director, string $resultado): Sancion
     {
-        if (! in_array($outcome, [Sanction::STATUS_LEVANTADA, Sanction::STATUS_CUMPLIDA], true)) {
+        if (! in_array($resultado, [Sancion::ESTADO_LEVANTADA, Sancion::ESTADO_CUMPLIDA], true)) {
             throw new ExcepcionReglaNegocio(
-                'outcome',
+                'resultado',
                 'El cierre debe ser LEVANTADA o CUMPLIDA.'
             );
         }
 
-        return DB::transaction(function () use ($sanction, $director, $outcome): Sanction {
-            /** @var Sanction|null $locked */
-            $locked = Sanction::query()
-                ->whereKey($sanction->getKey())
+        return DB::transaction(function () use ($sancion, $director, $resultado): Sancion {
+            /** @var Sancion|null $bloqueada */
+            $bloqueada = Sancion::query()
+                ->whereKey($sancion->getKey())
                 ->lockForUpdate()
                 ->first();
 
-            if ($locked === null) {
-                throw new ExcepcionReglaNegocio('outcome', 'La sanción ya no existe.');
+            if ($bloqueada === null) {
+                throw new ExcepcionReglaNegocio('resultado', 'La sanción ya no existe.');
             }
 
-            if (! $locked->isActive()) {
-                throw new ExcepcionReglaNegocio('outcome', 'Solo una sanción vigente puede cerrarse.');
+            if (! $bloqueada->estaActiva()) {
+                throw new ExcepcionReglaNegocio('resultado', 'Solo una sanción vigente puede cerrarse.');
             }
 
-            if ($outcome === Sanction::STATUS_CUMPLIDA
-                && $locked->medida_instantanea === SanctionRule::MEASURE_BLOQUEO_DEFINITIVO) {
+            if ($resultado === Sancion::ESTADO_CUMPLIDA
+                && $bloqueada->medida_instantanea === ReglaSancion::MEDIDA_BLOQUEO_DEFINITIVO) {
                 throw new ExcepcionReglaNegocio(
-                    'outcome',
+                    'resultado',
                     'El bloqueo definitivo solo puede terminar mediante LEVANTADA.'
                 );
             }
 
-            $closedAt = now();
+            $cerradaEn = now();
 
-            $locked->update([
-                'estado' => $outcome,
-                'cerrada_en' => $closedAt,
+            $bloqueada->update([
+                'estado' => $resultado,
+                'cerrada_en' => $cerradaEn,
                 'cerrado_por_id' => $director->id,
             ]);
 
             activity()
-                ->performedOn($locked)
+                ->performedOn($bloqueada)
                 ->causedBy($director)
                 ->withProperties([
-                    'outcome' => $outcome,
-                    'cerrada_en' => $closedAt->toIso8601String(),
+                    'resultado' => $resultado,
+                    'cerrada_en' => $cerradaEn->toIso8601String(),
                 ])
                 ->log('Sanción cerrada manualmente por el Director (RF-20).');
 
-            return $locked->refresh();
+            return $bloqueada->refresh();
         });
     }
 
@@ -179,36 +179,36 @@ class SanctionService
      *
      * @return int número de sanciones actualizadas
      */
-    public function expireOverdue(?Carbon $now = null): int
+    public function expirarVencidas(?Carbon $ahora = null): int
     {
-        $now ??= now();
+        $ahora ??= now();
 
-        $overdue = Sanction::query()
-            ->where('estado', Sanction::STATUS_VIGENTE)
-            ->where('medida_instantanea', SanctionRule::MEASURE_SUSPENSION_TEMPORAL)
+        $vencidas = Sancion::query()
+            ->where('estado', Sancion::ESTADO_VIGENTE)
+            ->where('medida_instantanea', ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL)
             ->whereNotNull('vence_en')
-            ->where('vence_en', '<=', $now)
+            ->where('vence_en', '<=', $ahora)
             ->get();
 
-        $count = 0;
+        $cantidad = 0;
 
-        foreach ($overdue as $sanction) {
-            $sanction->update([
-                'estado' => Sanction::STATUS_CUMPLIDA,
+        foreach ($vencidas as $sancion) {
+            $sancion->update([
+                'estado' => Sancion::ESTADO_CUMPLIDA,
                 'cerrada_en' => null,
                 'cerrado_por_id' => null,
             ]);
 
             activity()
-                ->performedOn($sanction)
+                ->performedOn($sancion)
                 ->withProperties([
-                    'vence_en' => $sanction->vence_en?->toIso8601String(),
+                    'vence_en' => $sancion->vence_en?->toIso8601String(),
                 ])
                 ->log('Suspensión temporal vencida marcada como CUMPLIDA por el sistema (RF-20).');
 
-            $count++;
+            $cantidad++;
         }
 
-        return $count;
+        return $cantidad;
     }
 }

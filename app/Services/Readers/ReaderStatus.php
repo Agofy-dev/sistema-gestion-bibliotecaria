@@ -6,7 +6,7 @@ namespace App\Services\Readers;
 
 use App\Models\Permiso;
 use App\Models\Lectura;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use App\Models\Usuario;
 use Illuminate\Support\Collection;
 
@@ -18,8 +18,8 @@ use Illuminate\Support\Collection;
 final class ReaderStatus
 {
     /**
-     * @param  Collection<int, Sanction>  $activeSanctions
-     * @param  Collection<int, Sanction>  $sanctionHistory
+     * @param  Collection<int, Sancion>  $activeSanctions
+     * @param  Collection<int, Sancion>  $sanctionHistory
      * @param  Collection<int, Lectura>  $recentReadings
      * @param  Collection<int, Permiso>  $restrictions
      */

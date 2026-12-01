@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Sanctions;
+namespace App\Http\Controllers\Sanciones;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Sanctions\IndexIncidentRequest;
-use App\Http\Requests\Sanctions\StoreIncidentRequest;
+use App\Http\Requests\Sanciones\GuardarIncidenciaRequest;
+use App\Http\Requests\Sanciones\ListarIncidenciasRequest;
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
+use App\Models\ReglaSancion;
 use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,24 +25,24 @@ use Illuminate\View\View;
  * incidencia no se elimina y no genera sanción por sí sola; el Director decide
  * después entre sancionar o cerrar con `SIN_SANCION`.
  */
-class IncidentController extends Controller
+class IncidenciaController extends Controller
 {
-    public function index(IndexIncidentRequest $request): View
+    public function listar(ListarIncidenciasRequest $request): View
     {
-        $filters = $request->filters();
+        $filtros = $request->filtros();
 
-        $incidents = Incident::query()
-            ->with(['reader', 'registeredBy', 'ejemplar.libro', 'sanction'])
-            ->when($filters['estado'] !== '', fn (Builder $query) => $query->where('estado', $filters['estado']))
+        $incidencias = Incidencia::query()
+            ->with(['lector', 'registradoPor', 'ejemplar.libro', 'sancion'])
+            ->when($filtros['estado'] !== '', fn (Builder $query) => $query->where('estado', $filtros['estado']))
             ->when(
-                $filters['reader'] !== '',
-                function (Builder $query) use ($filters): void {
-                    $pattern = $this->pattern($filters['reader']);
+                $filtros['lector'] !== '',
+                function (Builder $query) use ($filtros): void {
+                    $patron = $this->patron($filtros['lector']);
 
-                    $query->whereHas('reader', function (Builder $reader) use ($pattern): void {
-                        $reader->where(function (Builder $inner) use ($pattern): void {
-                            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $column) {
-                                $inner->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '\\'", [$pattern]);
+                    $query->whereHas('lector', function (Builder $lector) use ($patron): void {
+                        $lector->where(function (Builder $inner) use ($patron): void {
+                            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $columna) {
+                                $inner->orWhereRaw("LOWER({$columna}) LIKE ? ESCAPE '\\'", [$patron]);
                             }
                         });
                     });
@@ -52,15 +53,15 @@ class IncidentController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('incidents.index', compact('incidents', 'filters'));
+        return view('incidencias.listar', compact('incidencias', 'filtros'));
     }
 
-    public function create(): View
+    public function crear(): View
     {
-        $lectorRoleId = Rol::porClave('lector')?->id;
+        $rolLectorId = Rol::porClave('lector')?->id;
 
-        $readers = Usuario::query()
-            ->when($lectorRoleId !== null, fn (Builder $query) => $query->where('rol_id', $lectorRoleId))
+        $lectores = Usuario::query()
+            ->when($rolLectorId !== null, fn (Builder $query) => $query->where('rol_id', $rolLectorId))
             ->where('estado', Usuario::ESTADO_ACTIVA)
             ->orderBy('primer_apellido')
             ->orderBy('primer_nombre')
@@ -80,97 +81,97 @@ class IncidentController extends Controller
             ->limit(200)
             ->get();
 
-        return view('incidents.create', compact('readers', 'lecturas', 'ejemplares'));
+        return view('incidencias.crear', compact('lectores', 'lecturas', 'ejemplares'));
     }
 
-    public function store(StoreIncidentRequest $request): RedirectResponse
+    public function guardar(GuardarIncidenciaRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $datos = $request->validated();
 
         /** @var Usuario $director */
         $director = $request->user();
 
-        $incident = DB::transaction(function () use ($data, $director): Incident {
-            $incident = Incident::create([
-                'lector_id' => $data['lector_id'],
+        $incidencia = DB::transaction(function () use ($datos, $director): Incidencia {
+            $incidencia = Incidencia::create([
+                'lector_id' => $datos['lector_id'],
                 'registrado_por_id' => $director->id,
-                'ocurrida_en' => $data['ocurrida_en'],
-                'descripcion' => $data['descripcion'],
-                'observaciones' => $data['observaciones'] ?? null,
-                'lectura_id' => $data['lectura_id'] ?? null,
-                'ejemplar_id' => $data['ejemplar_id'] ?? null,
-                'estado' => Incident::STATUS_PENDIENTE,
+                'ocurrida_en' => $datos['ocurrida_en'],
+                'descripcion' => $datos['descripcion'],
+                'observaciones' => $datos['observaciones'] ?? null,
+                'lectura_id' => $datos['lectura_id'] ?? null,
+                'ejemplar_id' => $datos['ejemplar_id'] ?? null,
+                'estado' => Incidencia::ESTADO_PENDIENTE,
             ]);
 
             activity()
-                ->performedOn($incident)
+                ->performedOn($incidencia)
                 ->causedBy($director)
                 ->withProperties([
-                    'lector_id' => $incident->lector_id,
-                    'ocurrida_en' => $incident->ocurrida_en?->toIso8601String(),
-                    'lectura_id' => $incident->lectura_id,
-                    'ejemplar_id' => $incident->ejemplar_id,
+                    'lector_id' => $incidencia->lector_id,
+                    'ocurrida_en' => $incidencia->ocurrida_en?->toIso8601String(),
+                    'lectura_id' => $incidencia->lectura_id,
+                    'ejemplar_id' => $incidencia->ejemplar_id,
                 ])
                 ->log('Incidencia registrada por el Director (RN-11).');
 
-            return $incident;
+            return $incidencia;
         });
 
         return redirect()
-            ->route('incidents.show', $incident)
+            ->route('incidencias.mostrar', $incidencia)
             ->with('success', 'Incidencia registrada. El Director puede sancionarla o cerrarla sin sanción.');
     }
 
-    public function show(Incident $incident): View
+    public function mostrar(Incidencia $incidencia): View
     {
-        $incident->load([
-            'reader',
-            'registeredBy',
+        $incidencia->load([
+            'lector',
+            'registradoPor',
             'lectura.ejemplar.libro',
             'ejemplar.libro',
-            'sanction.rule',
-            'sanction.decidedBy',
-            'sanction.permissions',
+            'sancion.reglaSancion',
+            'sancion.decididoPor',
+            'sancion.permisos',
         ]);
 
-        $sanctionRules = $incident->isPending()
-            ? \App\Models\SanctionRule::query()->active()->orderBy('gravedad')->orderBy('conducta')->get()
+        $reglasSancion = $incidencia->estaPendiente()
+            ? ReglaSancion::query()->activas()->orderBy('gravedad')->orderBy('conducta')->get()
             : collect();
 
-        return view('incidents.show', compact('incident', 'sanctionRules'));
+        return view('incidencias.mostrar', compact('incidencia', 'reglasSancion'));
     }
 
     /**
      * Cierra la evaluación sin sanción (RN-11).
      */
-    public function dismiss(Incident $incident): RedirectResponse
+    public function descartar(Incidencia $incidencia): RedirectResponse
     {
-        if (! $incident->isPending()) {
+        if (! $incidencia->estaPendiente()) {
             return redirect()
-                ->route('incidents.show', $incident)
+                ->route('incidencias.mostrar', $incidencia)
                 ->with('error', 'Solo una incidencia pendiente puede cerrarse sin sanción.');
         }
 
-        if ($incident->sanction()->exists()) {
+        if ($incidencia->sancion()->exists()) {
             return redirect()
-                ->route('incidents.show', $incident)
+                ->route('incidencias.mostrar', $incidencia)
                 ->with('error', 'La incidencia ya tiene una sanción asociada.');
         }
 
-        $incident->update(['estado' => Incident::STATUS_SIN_SANCION]);
+        $incidencia->update(['estado' => Incidencia::ESTADO_SIN_SANCION]);
 
         activity()
-            ->performedOn($incident)
+            ->performedOn($incidencia)
             ->causedBy(request()->user())
             ->log('Incidencia cerrada sin sanción por el Director (RN-11).');
 
         return redirect()
-            ->route('incidents.show', $incident)
+            ->route('incidencias.mostrar', $incidencia)
             ->with('success', 'Incidencia cerrada sin sanción.');
     }
 
-    private function pattern(string $term): string
+    private function patron(string $termino): string
     {
-        return '%'.mb_strtolower(addcslashes(trim($term), '%_\\'), 'UTF-8').'%';
+        return '%'.mb_strtolower(addcslashes(trim($termino), '%_\\'), 'UTF-8').'%';
     }
 }

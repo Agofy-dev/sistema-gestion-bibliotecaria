@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Sanctions;
+namespace App\Http\Requests\Sanciones;
 
-use App\Models\Sanction;
+use App\Models\Sancion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class CloseSanctionRequest extends FormRequest
+class CerrarSancionRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -22,10 +22,10 @@ class CloseSanctionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'outcome' => [
+            'resultado' => [
                 'required',
                 'string',
-                Rule::in([Sanction::STATUS_LEVANTADA, Sanction::STATUS_CUMPLIDA]),
+                Rule::in([Sancion::ESTADO_LEVANTADA, Sancion::ESTADO_CUMPLIDA]),
             ],
         ];
     }
@@ -36,8 +36,8 @@ class CloseSanctionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'outcome.required' => 'Debe indicar el resultado del cierre.',
-            'outcome.in' => 'El cierre debe ser LEVANTADA o CUMPLIDA.',
+            'resultado.required' => 'Debe indicar el resultado del cierre.',
+            'resultado.in' => 'El cierre debe ser LEVANTADA o CUMPLIDA.',
         ];
     }
 }

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Sanctions;
+namespace App\Http\Requests\Sanciones;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreSanctionRequest extends FormRequest
+class AplicarSancionRequest extends FormRequest
 {
     public function authorize(): bool
     {

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Sanctions;
+namespace App\Http\Requests\Sanciones;
 
-use App\Models\SanctionRule;
+use App\Models\ReglaSancion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexSanctionRuleRequest extends FormRequest
+class ListarReglasSancionRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -22,8 +22,8 @@ class IndexSanctionRuleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'gravedad' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::SEVERITIES))],
-            'tipo_medida' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
+            'gravedad' => ['nullable', 'string', Rule::in(array_keys(ReglaSancion::GRAVEDADES))],
+            'tipo_medida' => ['nullable', 'string', Rule::in(array_keys(ReglaSancion::MEDIDAS))],
             'estado' => ['nullable', 'string', Rule::in(['activa', 'inactiva'])],
         ];
     }
@@ -41,16 +41,16 @@ class IndexSanctionRuleRequest extends FormRequest
     }
 
     /**
-     * @return array{gravedad: string, measure: string, state: string}
+     * @return array{gravedad: string, tipo_medida: string, estado: string}
      */
-    public function filters(): array
+    public function filtros(): array
     {
-        $data = $this->validated();
+        $datos = $this->validated();
 
         return [
-            'gravedad' => (string) ($data['gravedad'] ?? ''),
-            'tipo_medida' => (string) ($data['measure'] ?? ''),
-            'estado' => (string) ($data['state'] ?? ''),
+            'gravedad' => (string) ($datos['gravedad'] ?? ''),
+            'tipo_medida' => (string) ($datos['tipo_medida'] ?? ''),
+            'estado' => (string) ($datos['estado'] ?? ''),
         ];
     }
 }

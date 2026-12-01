@@ -12,7 +12,7 @@ use App\Http\Requests\Circulacion\ListarLecturasRequest;
 use App\Models\Ejemplar;
 use App\Models\Lectura;
 use App\Models\Permiso;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use App\Models\Usuario;
 use App\Services\ServicioLecturas;
 use Illuminate\Database\Eloquent\Builder;
@@ -114,7 +114,7 @@ class LecturaController extends Controller
             ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
             ->whereIn('incidencias.lector_id', $lectores->pluck('id'))
             ->where('permisos.codigo', 'leer_en_sala')
-            ->where('sanciones.estado', Sanction::STATUS_VIGENTE)
+            ->where('sanciones.estado', Sancion::ESTADO_VIGENTE)
             ->distinct()
             ->pluck('incidencias.lector_id')
             ->all();

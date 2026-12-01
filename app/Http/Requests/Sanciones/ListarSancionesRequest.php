@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Sanctions;
+namespace App\Http\Requests\Sanciones;
 
-use App\Models\Sanction;
-use App\Models\SanctionRule;
+use App\Models\ReglaSancion;
+use App\Models\Sancion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexSanctionRequest extends FormRequest
+class ListarSancionesRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -23,9 +23,9 @@ class IndexSanctionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'estado' => ['nullable', 'string', Rule::in(array_keys(Sanction::STATUSES))],
-            'medida' => ['nullable', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
-            'reader' => ['nullable', 'string', 'max:255'],
+            'estado' => ['nullable', 'string', Rule::in(array_keys(Sancion::ESTADOS))],
+            'medida' => ['nullable', 'string', Rule::in(array_keys(ReglaSancion::MEDIDAS))],
+            'lector' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -37,21 +37,21 @@ class IndexSanctionRequest extends FormRequest
         return [
             'estado.in' => 'El estado de la sanción seleccionado no es válido.',
             'medida.in' => 'La medida seleccionada no es válida.',
-            'reader.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
+            'lector.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
         ];
     }
 
     /**
-     * @return array{status: string, measure: string, reader: string}
+     * @return array{estado: string, medida: string, lector: string}
      */
-    public function filters(): array
+    public function filtros(): array
     {
-        $data = $this->validated();
+        $datos = $this->validated();
 
         return [
-            'estado' => (string) ($data['status'] ?? ''),
-            'medida' => (string) ($data['measure'] ?? ''),
-            'reader' => (string) ($data['reader'] ?? ''),
+            'estado' => (string) ($datos['estado'] ?? ''),
+            'medida' => (string) ($datos['medida'] ?? ''),
+            'lector' => (string) ($datos['lector'] ?? ''),
         ];
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Services\SanctionService;
+use App\Services\ServicioSanciones;
 use Illuminate\Console\Command;
 
 /**
@@ -19,9 +19,9 @@ class ExpirarSanciones extends Command
 
     protected $description = 'Marca como CUMPLIDA las suspensiones temporales vencidas (RF-20).';
 
-    public function handle(SanctionService $sanciones): int
+    public function handle(ServicioSanciones $sanciones): int
     {
-        $cantidad = $sanciones->expireOverdue();
+        $cantidad = $sanciones->expirarVencidas();
 
         $this->info("Sanciones vencidas actualizadas: {$cantidad}.");
 

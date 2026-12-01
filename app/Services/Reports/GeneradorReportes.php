@@ -8,7 +8,7 @@ use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Inspeccion;
 use App\Models\Lectura;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use App\Services\History\HistoryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -130,7 +130,7 @@ final class GeneradorReportes
             self::TIPO_READINGS => self::READING_STATUSES,
             self::TIPO_INVENTORY => self::INVENTORY_STATUSES,
             self::TIPO_DONATIONS => Donacion::estados(),
-            self::TIPO_SANCTIONS => Sanction::statuses(),
+            self::TIPO_SANCTIONS => Sancion::estados(),
             default => [],
         };
     }
@@ -340,8 +340,8 @@ final class GeneradorReportes
      */
     private function sanctions(array $filtros): array
     {
-        $query = Sanction::query()
-            ->with(['incident.reader', 'decidedBy'])
+        $query = Sancion::query()
+            ->with(['incidencia.lector', 'decididoPor'])
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id');
 
@@ -349,34 +349,34 @@ final class GeneradorReportes
 
         $estado = $this->stringFilter($filtros, 'estado');
 
-        if ($estado !== null && array_key_exists($estado, Sanction::statuses())) {
+        if ($estado !== null && array_key_exists($estado, Sancion::estados())) {
             $query->where('estado', $estado);
         }
 
         if ($entidad = $this->intFilter($filtros, 'entidad')) {
-            $query->whereHas('incident', function (Builder $incident) use ($entidad): void {
-                $incident->where('lector_id', $entidad);
+            $query->whereHas('incidencia', function (Builder $incidencia) use ($entidad): void {
+                $incidencia->where('lector_id', $entidad);
             });
         }
 
-        $filas = $query->get()->map(function (Sanction $sanction): array {
+        $filas = $query->get()->map(function (Sancion $sancion): array {
             return [
-                'id' => $sanction->id,
-                'lector' => $sanction->incident?->reader?->nombre_completo ?? '—',
-                'conducta' => $sanction->conducta_instantanea,
-                'gravedad' => $sanction->severityLabel(),
-                'medida' => $sanction->measureLabel(),
-                'aplicada' => $this->date($sanction->aplicada_en),
-                'vence' => $this->date($sanction->vence_en),
-                'estado' => $sanction->statusLabel(),
-                'decidida_por' => $sanction->decidedBy?->nombre_completo ?? '—',
+                'id' => $sancion->id,
+                'lector' => $sancion->incidencia?->lector?->nombre_completo ?? '—',
+                'conducta' => $sancion->conducta_instantanea,
+                'gravedad' => $sancion->etiquetaGravedad(),
+                'medida' => $sancion->etiquetaMedida(),
+                'aplicada' => $this->date($sancion->aplicada_en),
+                'vence' => $this->date($sancion->vence_en),
+                'estado' => $sancion->etiquetaEstado(),
+                'decidida_por' => $sancion->decididoPor?->nombre_completo ?? '—',
             ];
         })->all();
 
         return [
             'titulo' => 'Reporte de sanciones',
             'descripcion' => 'Sanciones aplicadas por el Director, con su medida y vigencia.',
-            'filtros' => $this->filterSummary($filtros, Sanction::statuses(), 'Lector'),
+            'filtros' => $this->filterSummary($filtros, Sancion::estados(), 'Lector'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'lector', 'label' => 'Lector', 'width' => 30],

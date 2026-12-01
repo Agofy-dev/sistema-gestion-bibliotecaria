@@ -6,7 +6,7 @@ namespace App\Services\Readers;
 
 use App\Models\Permiso;
 use App\Models\Lectura;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use App\Models\Usuario;
 
 /**
@@ -21,22 +21,22 @@ final class ReaderStatusService
     {
         $user->loadMissing('rol');
 
-        $activeSanctions = Sanction::query()
-            ->with(['permissions', 'incident'])
-            ->whereHas('incident', function ($incident) use ($user): void {
-                $incident->where('lector_id', $user->getKey());
+        $activeSanctions = Sancion::query()
+            ->with(['permisos', 'incidencia'])
+            ->whereHas('incidencia', function ($incidencia) use ($user): void {
+                $incidencia->where('lector_id', $user->getKey());
             })
-            ->where('estado', Sanction::STATUS_VIGENTE)
+            ->where('estado', Sancion::ESTADO_VIGENTE)
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id')
             ->get();
 
-        $sanctionHistory = Sanction::query()
-            ->with(['permissions', 'incident'])
-            ->whereHas('incident', function ($incident) use ($user): void {
-                $incident->where('lector_id', $user->getKey());
+        $sanctionHistory = Sancion::query()
+            ->with(['permisos', 'incidencia'])
+            ->whereHas('incidencia', function ($incidencia) use ($user): void {
+                $incidencia->where('lector_id', $user->getKey());
             })
-            ->where('estado', '!=', Sanction::STATUS_VIGENTE)
+            ->where('estado', '!=', Sancion::ESTADO_VIGENTE)
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id')
             ->limit(10)

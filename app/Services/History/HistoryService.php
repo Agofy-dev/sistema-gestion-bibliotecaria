@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Services\History;
 
 use App\Models\Donacion;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Inspeccion;
 use App\Models\Permiso;
 use App\Models\Lectura;
-use App\Models\Sanction;
+use App\Models\Sancion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -123,7 +123,7 @@ final class HistoryService
         'cerrado_por_id' => 'Cerrado por',
         'aplicada_en' => 'Fecha de aplicación',
         'permisos' => 'Permisos',
-        'restricted_permissions' => 'Permisos restringidos',
+        'permisos_restringidos' => 'Permisos restringidos',
         'conducta_instantanea' => 'Conducta registrada',
         'gravedad_instantanea' => 'Gravedad registrada',
         'medida_instantanea' => 'Medida registrada',
@@ -157,9 +157,9 @@ final class HistoryService
         'Donacion' => 'Donación',
         'Lectura' => 'Lectura',
         'Inspeccion' => 'Inspección',
-        'Incident' => 'Incidencia',
-        'Sanction' => 'Sanción',
-        'SanctionRule' => 'Regla de sanción',
+        'Incidencia' => 'Incidencia',
+        'Sancion' => 'Sanción',
+        'ReglaSancion' => 'Regla de sanción',
         'Rol' => 'Rol',
         'Permiso' => 'Permiso',
     ];
@@ -328,12 +328,12 @@ final class HistoryService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return Builder<Incident>
+     * @return Builder<Incidencia>
      */
     private function incidentsQuery(array $filtros): Builder
     {
-        $query = Incident::query()
-            ->with(['reader', 'registeredBy', 'sanction'])
+        $query = Incidencia::query()
+            ->with(['lector', 'registradoPor', 'sancion'])
             ->orderByDesc('ocurrida_en')
             ->orderByDesc('id');
 
@@ -352,20 +352,20 @@ final class HistoryService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return Builder<Sanction>
+     * @return Builder<Sancion>
      */
     private function sanctionsQuery(array $filtros): Builder
     {
-        $query = Sanction::query()
-            ->with(['incident.reader', 'decidedBy'])
+        $query = Sancion::query()
+            ->with(['incidencia.lector', 'decididoPor'])
             ->orderByDesc('aplicada_en')
             ->orderByDesc('id');
 
         $this->applyDateRange($query, 'aplicada_en', $filtros);
 
         if ($usuario = $this->intFilter($filtros, 'usuario')) {
-            $query->whereHas('incident', function (Builder $incident) use ($usuario): void {
-                $incident->where('lector_id', $usuario);
+            $query->whereHas('incidencia', function (Builder $incidencia) use ($usuario): void {
+                $incidencia->where('lector_id', $usuario);
             });
         }
 
@@ -473,39 +473,39 @@ final class HistoryService
         );
     }
 
-    private function mapIncident(Incident $incident): HistoryEntry
+    private function mapIncident(Incidencia $incidencia): HistoryEntry
     {
-        $descripcion = mb_strimwidth($incident->descripcion, 0, 120, '…');
+        $descripcion = mb_strimwidth($incidencia->descripcion, 0, 120, '…');
 
         return new HistoryEntry(
-            fecha: $this->date($incident->ocurrida_en),
+            fecha: $this->date($incidencia->ocurrida_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_INCIDENTS],
-            titulo: 'Incidencia #'.$incident->id.' · '.$incident->statusLabel(),
-            detalle: $descripcion.' · '.($incident->reader?->nombre_completo ?? 'Lector no disponible'),
-            actor: $incident->registeredBy?->nombre_completo ?? '—',
-            url: route('incidents.show', $incident),
-            badgeVariant: match ($incident->estado) {
-                Incident::STATUS_SANCIONADA => 'danger',
-                Incident::STATUS_PENDIENTE => 'warning',
+            titulo: 'Incidencia #'.$incidencia->id.' · '.$incidencia->etiquetaEstado(),
+            detalle: $descripcion.' · '.($incidencia->lector?->nombre_completo ?? 'Lector no disponible'),
+            actor: $incidencia->registradoPor?->nombre_completo ?? '—',
+            url: route('incidencias.mostrar', $incidencia),
+            badgeVariant: match ($incidencia->estado) {
+                Incidencia::ESTADO_SANCIONADA => 'danger',
+                Incidencia::ESTADO_PENDIENTE => 'warning',
                 default => 'neutral',
             },
-            badgeLabel: $incident->statusLabel(),
+            badgeLabel: $incidencia->etiquetaEstado(),
         );
     }
 
-    private function mapSanction(Sanction $sanction): HistoryEntry
+    private function mapSanction(Sancion $sancion): HistoryEntry
     {
         return new HistoryEntry(
-            fecha: $this->date($sanction->aplicada_en),
+            fecha: $this->date($sancion->aplicada_en),
             categoria: self::CATEGORIAS[self::CATEGORIA_SANCTIONS],
-            titulo: 'Sanción #'.$sanction->id.' · '.$sanction->statusLabel(),
-            detalle: ($sanction->incident?->reader?->nombre_completo ?? 'Lector no disponible')
-                .' · '.$sanction->conducta_instantanea
-                .' · '.$sanction->measureLabel(),
-            actor: $sanction->decidedBy?->nombre_completo ?? '—',
-            url: route('sanctions.show', $sanction),
-            badgeVariant: $sanction->isActive() ? 'danger' : 'neutral',
-            badgeLabel: $sanction->statusLabel(),
+            titulo: 'Sanción #'.$sancion->id.' · '.$sancion->etiquetaEstado(),
+            detalle: ($sancion->incidencia?->lector?->nombre_completo ?? 'Lector no disponible')
+                .' · '.$sancion->conducta_instantanea
+                .' · '.$sancion->etiquetaMedida(),
+            actor: $sancion->decididoPor?->nombre_completo ?? '—',
+            url: route('sanciones.mostrar', $sancion),
+            badgeVariant: $sancion->estaActiva() ? 'danger' : 'neutral',
+            badgeLabel: $sancion->etiquetaEstado(),
         );
     }
 
@@ -540,9 +540,9 @@ final class HistoryService
             'Usuario' => $subject?->nombre_completo,
             'Libro' => $subject?->titulo,
             'Donacion' => $subject?->descripcion,
-            'Incident' => $subject?->descripcion,
-            'Sanction' => $subject?->conducta_instantanea,
-            'SanctionRule' => $subject?->conducta,
+            'Incidencia' => $subject?->descripcion,
+            'Sancion' => $subject?->conducta_instantanea,
+            'ReglaSancion' => $subject?->conducta,
             'Rol' => $subject?->nombre,
             'Permiso' => $subject?->codigo,
             default => null,
@@ -654,7 +654,7 @@ final class HistoryService
             return $value ? 'Sí' : 'No';
         }
 
-        if (is_array($value) && in_array($key, ['permissions', 'restricted_permissions'], true)) {
+        if (is_array($value) && in_array($key, ['permisos', 'permisos_restringidos'], true)) {
             $labels = Permiso::query()
                 ->whereIn('codigo', array_filter($value, 'is_string'))
                 ->get()

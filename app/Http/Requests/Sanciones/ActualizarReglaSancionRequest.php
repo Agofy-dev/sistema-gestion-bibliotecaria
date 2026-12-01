@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Sanctions;
+namespace App\Http\Requests\Sanciones;
 
-use App\Models\SanctionRule;
+use App\Models\ReglaSancion;
 use App\Rules\LectorPermissionRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
  * porque cada sanción conserva su snapshot. Por eso la regla solo se
  * desactiva (`activa = false`); no existe borrado.
  */
-class UpdateSanctionRuleRequest extends FormRequest
+class ActualizarReglaSancionRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -31,18 +31,18 @@ class UpdateSanctionRuleRequest extends FormRequest
     {
         return [
             'conducta' => ['required', 'string', 'max:255'],
-            'gravedad' => ['required', 'string', Rule::in(array_keys(SanctionRule::SEVERITIES))],
-            'tipo_medida' => ['required', 'string', Rule::in(array_keys(SanctionRule::MEASURES))],
+            'gravedad' => ['required', 'string', Rule::in(array_keys(ReglaSancion::GRAVEDADES))],
+            'tipo_medida' => ['required', 'string', Rule::in(array_keys(ReglaSancion::MEDIDAS))],
             'dias_duracion' => [
                 'nullable',
                 'integer',
                 'min:1',
                 'max:3650',
-                Rule::requiredIf(fn (): bool => $this->input('tipo_medida') === SanctionRule::MEASURE_SUSPENSION_TEMPORAL),
+                Rule::requiredIf(fn (): bool => $this->input('tipo_medida') === ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL),
             ],
             'activa' => ['sometimes', 'boolean'],
-            'permissions' => ['array'],
-            'permissions.*' => ['integer', 'distinct', new LectorPermissionRule],
+            'permisos' => ['array'],
+            'permisos.*' => ['integer', 'distinct', new LectorPermissionRule],
         ];
     }
 
@@ -62,28 +62,28 @@ class UpdateSanctionRuleRequest extends FormRequest
             'dias_duracion.integer' => 'La duración debe ser un número entero de días.',
             'dias_duracion.min' => 'La duración debe ser de al menos 1 día.',
             'dias_duracion.max' => 'La duración no puede exceder los :max días.',
-            'permissions.*.distinct' => 'No repita un permiso restringido.',
+            'permisos.*.distinct' => 'No repita un permiso restringido.',
         ];
     }
 
     /**
-     * @return array{conducta: string, gravedad: string, tipo_medida: string, dias_duracion: int|null, activa: bool, permissions: array<int, int>}
+     * @return array{conducta: string, gravedad: string, tipo_medida: string, dias_duracion: int|null, activa: bool, permisos: array<int, int>}
      */
-    public function payload(): array
+    public function datos(): array
     {
-        $data = $this->validated();
+        $datos = $this->validated();
 
-        $duration = $data['tipo_medida'] === SanctionRule::MEASURE_SUSPENSION_TEMPORAL
-            ? (int) $data['dias_duracion']
+        $duracion = $datos['tipo_medida'] === ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL
+            ? (int) $datos['dias_duracion']
             : null;
 
         return [
-            'conducta' => $data['conducta'],
-            'gravedad' => $data['gravedad'],
-            'tipo_medida' => $data['tipo_medida'],
-            'dias_duracion' => $duration,
+            'conducta' => $datos['conducta'],
+            'gravedad' => $datos['gravedad'],
+            'tipo_medida' => $datos['tipo_medida'],
+            'dias_duracion' => $duracion,
             'activa' => $this->boolean('activa'),
-            'permissions' => array_map('intval', $data['permissions'] ?? []),
+            'permisos' => array_map('intval', $datos['permisos'] ?? []),
         ];
     }
 }

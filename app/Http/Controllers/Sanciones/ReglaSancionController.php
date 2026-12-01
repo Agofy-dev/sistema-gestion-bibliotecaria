@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Sanctions;
+namespace App\Http\Controllers\Sanciones;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Sanctions\IndexSanctionRuleRequest;
-use App\Http\Requests\Sanctions\StoreSanctionRuleRequest;
-use App\Http\Requests\Sanctions\UpdateSanctionRuleRequest;
+use App\Http\Requests\Sanciones\ActualizarReglaSancionRequest;
+use App\Http\Requests\Sanciones\GuardarReglaSancionRequest;
+use App\Http\Requests\Sanciones\ListarReglasSancionRequest;
 use App\Models\Permiso;
-use App\Models\SanctionRule;
+use App\Models\ReglaSancion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -22,23 +22,23 @@ use Illuminate\View\View;
  * se elimina: se desactiva para que no pueda aplicarse a nuevas sanciones. Los
  * permisos restringidos se limitan a los cinco de nivel Lector.
  */
-class SanctionRuleController extends Controller
+class ReglaSancionController extends Controller
 {
-    public function index(IndexSanctionRuleRequest $request): View
+    public function listar(ListarReglasSancionRequest $request): View
     {
-        $filters = $request->filters();
+        $filtros = $request->filtros();
 
-        $rules = SanctionRule::query()
-            ->with('permissions')
-            ->withCount('sanctions')
-            ->when($filters['gravedad'] !== '', fn (Builder $query) => $query->where('gravedad', $filters['gravedad']))
-            ->when($filters['tipo_medida'] !== '', fn (Builder $query) => $query->where('tipo_medida', $filters['tipo_medida']))
+        $reglas = ReglaSancion::query()
+            ->with('permisos')
+            ->withCount('sanciones')
+            ->when($filtros['gravedad'] !== '', fn (Builder $query) => $query->where('gravedad', $filtros['gravedad']))
+            ->when($filtros['tipo_medida'] !== '', fn (Builder $query) => $query->where('tipo_medida', $filtros['tipo_medida']))
             ->when(
-                $filters['estado'] === 'activa',
+                $filtros['estado'] === 'activa',
                 fn (Builder $query) => $query->where('activa', true)
             )
             ->when(
-                $filters['estado'] === 'inactiva',
+                $filtros['estado'] === 'inactiva',
                 fn (Builder $query) => $query->where('activa', false)
             )
             ->orderByDesc('activa')
@@ -47,114 +47,114 @@ class SanctionRuleController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('sanction-rules.index', compact('rules', 'filters'));
+        return view('reglas-sancion.listar', compact('reglas', 'filtros'));
     }
 
-    public function create(): View
+    public function crear(): View
     {
-        $lectorPermissions = $this->lectorPermissions();
+        $permisosLector = $this->permisosLector();
 
-        return view('sanction-rules.create', compact('lectorPermissions'));
+        return view('reglas-sancion.crear', compact('permisosLector'));
     }
 
-    public function store(StoreSanctionRuleRequest $request): RedirectResponse
+    public function guardar(GuardarReglaSancionRequest $request): RedirectResponse
     {
-        $data = $request->payload();
+        $datos = $request->datos();
 
-        $rule = DB::transaction(function () use ($data): SanctionRule {
-            $rule = SanctionRule::create([
-                'conducta' => $data['conducta'],
-                'gravedad' => $data['gravedad'],
-                'tipo_medida' => $data['tipo_medida'],
-                'dias_duracion' => $data['dias_duracion'],
+        $regla = DB::transaction(function () use ($datos): ReglaSancion {
+            $regla = ReglaSancion::create([
+                'conducta' => $datos['conducta'],
+                'gravedad' => $datos['gravedad'],
+                'tipo_medida' => $datos['tipo_medida'],
+                'dias_duracion' => $datos['dias_duracion'],
                 'activa' => true,
             ]);
 
-            $rule->permissions()->sync($data['permissions']);
+            $regla->permisos()->sync($datos['permisos']);
 
             activity()
-                ->performedOn($rule)
+                ->performedOn($regla)
                 ->causedBy(request()->user())
                 ->withProperties([
-                    'conducta' => $rule->conducta,
-                    'gravedad' => $rule->gravedad,
-                    'tipo_medida' => $rule->tipo_medida,
-                    'dias_duracion' => $rule->dias_duracion,
-                    'permissions' => $rule->permissions()->pluck('codigo')->all(),
+                    'conducta' => $regla->conducta,
+                    'gravedad' => $regla->gravedad,
+                    'tipo_medida' => $regla->tipo_medida,
+                    'dias_duracion' => $regla->dias_duracion,
+                    'permisos' => $regla->permisos()->pluck('codigo')->all(),
                 ])
                 ->log('Regla de sanción creada por el Director (RF-21).');
 
-            return $rule;
+            return $regla;
         });
 
         return redirect()
-            ->route('sanction-rules.index')
-            ->with('success', "Regla «{$rule->conducta}» registrada.");
+            ->route('reglas-sancion.listar')
+            ->with('success', "Regla «{$regla->conducta}» registrada.");
     }
 
-    public function edit(SanctionRule $sanctionRule): View
+    public function editar(ReglaSancion $regla): View
     {
-        $sanctionRule->load('permissions');
+        $regla->load('permisos');
 
-        $lectorPermissions = $this->lectorPermissions();
+        $permisosLector = $this->permisosLector();
 
-        return view('sanction-rules.edit', compact('sanctionRule', 'lectorPermissions'));
+        return view('reglas-sancion.editar', compact('regla', 'permisosLector'));
     }
 
-    public function update(UpdateSanctionRuleRequest $request, SanctionRule $sanctionRule): RedirectResponse
+    public function actualizar(ActualizarReglaSancionRequest $request, ReglaSancion $regla): RedirectResponse
     {
-        $data = $request->payload();
+        $datos = $request->datos();
 
-        DB::transaction(function () use ($data, $sanctionRule): void {
-            $sanctionRule->loadMissing('permissions');
+        DB::transaction(function () use ($datos, $regla): void {
+            $regla->loadMissing('permisos');
 
-            $before = [
-                'conducta' => $sanctionRule->conducta,
-                'gravedad' => $sanctionRule->gravedad,
-                'tipo_medida' => $sanctionRule->tipo_medida,
-                'dias_duracion' => $sanctionRule->dias_duracion,
-                'activa' => $sanctionRule->activa,
-                'permissions' => $sanctionRule->permissions->pluck('codigo')->all(),
+            $antes = [
+                'conducta' => $regla->conducta,
+                'gravedad' => $regla->gravedad,
+                'tipo_medida' => $regla->tipo_medida,
+                'dias_duracion' => $regla->dias_duracion,
+                'activa' => $regla->activa,
+                'permisos' => $regla->permisos->pluck('codigo')->all(),
             ];
 
-            $sanctionRule->update([
-                'conducta' => $data['conducta'],
-                'gravedad' => $data['gravedad'],
-                'tipo_medida' => $data['tipo_medida'],
-                'dias_duracion' => $data['dias_duracion'],
-                'activa' => $data['activa'],
+            $regla->update([
+                'conducta' => $datos['conducta'],
+                'gravedad' => $datos['gravedad'],
+                'tipo_medida' => $datos['tipo_medida'],
+                'dias_duracion' => $datos['dias_duracion'],
+                'activa' => $datos['activa'],
             ]);
 
-            $sanctionRule->permissions()->sync($data['permissions']);
+            $regla->permisos()->sync($datos['permisos']);
 
-            $sanctionRule->refresh()->load('permissions');
+            $regla->refresh()->load('permisos');
 
             activity()
-                ->performedOn($sanctionRule)
+                ->performedOn($regla)
                 ->causedBy(request()->user())
                 ->withProperties([
-                    'old' => $before,
+                    'old' => $antes,
                     'new' => [
-                        'conducta' => $sanctionRule->conducta,
-                        'gravedad' => $sanctionRule->gravedad,
-                        'tipo_medida' => $sanctionRule->tipo_medida,
-                        'dias_duracion' => $sanctionRule->dias_duracion,
-                        'activa' => $sanctionRule->activa,
-                        'permissions' => $sanctionRule->permissions->pluck('codigo')->all(),
+                        'conducta' => $regla->conducta,
+                        'gravedad' => $regla->gravedad,
+                        'tipo_medida' => $regla->tipo_medida,
+                        'dias_duracion' => $regla->dias_duracion,
+                        'activa' => $regla->activa,
+                        'permisos' => $regla->permisos->pluck('codigo')->all(),
                     ],
                 ])
                 ->log('Regla de sanción actualizada por el Director (RF-21).');
         });
 
         return redirect()
-            ->route('sanction-rules.index')
-            ->with('success', "Regla «{$sanctionRule->conducta}» actualizada.");
+            ->route('reglas-sancion.listar')
+            ->with('success', "Regla «{$regla->conducta}» actualizada.");
     }
 
     /**
      * @return \Illuminate\Database\Eloquent\Collection<int, Permiso>
      */
-    private function lectorPermissions(): \Illuminate\Database\Eloquent\Collection
+    private function permisosLector(): \Illuminate\Database\Eloquent\Collection
     {
         return Permiso::query()
             ->whereIn('codigo', Permiso::PERMISOS_LECTOR)
