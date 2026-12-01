@@ -8,10 +8,10 @@ use App\Http\Controllers\Catalogo\EjemplarController;
 use App\Http\Controllers\Catalogo\LibroController;
 use App\Http\Controllers\Circulation\InspectionController;
 use App\Http\Controllers\Circulation\ReadingController;
-use App\Http\Controllers\Donations\DonationController;
+use App\Http\Controllers\Donaciones\DonacionController;
+use App\Http\Controllers\Donaciones\DonanteController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PermisoController;
-use App\Http\Controllers\PhysicalInventory\DonorController;
 use App\Http\Controllers\Readers\MyStatusController;
 use App\Http\Controllers\Readers\ReaderStatusController;
 use App\Http\Controllers\Reports\HistoryController;
@@ -140,22 +140,22 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:gestionar_lecturas')
         ->name('readers.status');
 
-    // Donations (CU-14) - registrar y decidir con permisos separados
-    Route::get('donations', [DonationController::class, 'index'])
+    // Donaciones (CU-14) - registrar y decidir con permisos separados
+    Route::get('donaciones', [DonacionController::class, 'listar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donations.index');
-    Route::get('donations/create', [DonationController::class, 'create'])
+        ->name('donaciones.listar');
+    Route::get('donaciones/crear', [DonacionController::class, 'crear'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donations.create');
-    Route::post('donations', [DonationController::class, 'store'])
+        ->name('donaciones.crear');
+    Route::post('donaciones', [DonacionController::class, 'guardar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donations.store');
-    Route::get('donations/{donation}', [DonationController::class, 'show'])
+        ->name('donaciones.guardar');
+    Route::get('donaciones/{donacion}', [DonacionController::class, 'mostrar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donations.show');
-    Route::patch('donations/{donation}/decide', [DonationController::class, 'decide'])
+        ->name('donaciones.mostrar');
+    Route::patch('donaciones/{donacion}/decidir', [DonacionController::class, 'decidir'])
         ->middleware('verificar_permiso:decidir_donaciones')
-        ->name('donations.decide');
+        ->name('donaciones.decidir');
 
     // Incidencias y sanciones (RN-10, RN-11) - solo Director
     Route::get('incidents', [IncidentController::class, 'index'])
@@ -260,28 +260,28 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:gestionar_categorias')
         ->name('colecciones-libro.eliminar');
 
-    // Donors (inventario físico) - permisos granulares
-    Route::get('donors', [DonorController::class, 'index'])
+    // Donantes (inventario físico) - permisos granulares
+    Route::get('donantes', [DonanteController::class, 'listar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.index');
-    Route::get('donors/create', [DonorController::class, 'create'])
+        ->name('donantes.listar');
+    Route::get('donantes/crear', [DonanteController::class, 'crear'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.create');
-    Route::post('donors', [DonorController::class, 'store'])
+        ->name('donantes.crear');
+    Route::post('donantes', [DonanteController::class, 'guardar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.store');
-    Route::get('donors/{donor}', [DonorController::class, 'show'])
+        ->name('donantes.guardar');
+    Route::get('donantes/{donante}', [DonanteController::class, 'mostrar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.show');
-    Route::get('donors/{donor}/edit', [DonorController::class, 'edit'])
+        ->name('donantes.mostrar');
+    Route::get('donantes/{donante}/editar', [DonanteController::class, 'editar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.edit');
-    Route::put('donors/{donor}', [DonorController::class, 'update'])
+        ->name('donantes.editar');
+    Route::put('donantes/{donante}', [DonanteController::class, 'actualizar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.update');
-    Route::delete('donors/{donor}', [DonorController::class, 'destroy'])
+        ->name('donantes.actualizar');
+    Route::delete('donantes/{donante}', [DonanteController::class, 'eliminar'])
         ->middleware('verificar_permiso:registrar_donaciones')
-        ->name('donors.destroy');
+        ->name('donantes.eliminar');
 
     // Categorías de libros - permisos granulares
     Route::get('categorias-libro', [CategoriaLibroController::class, 'listar'])

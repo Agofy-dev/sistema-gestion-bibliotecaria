@@ -1,18 +1,18 @@
 <x-app-layout>
     @php
         $searchValue = $search ?? request('search');
-        $selectedStatus = $status ?? request('estado');
-        $selectedType = $donationType ?? request('tipo_donacion');
-        $statusLabels = $statuses ?? \App\Models\Donation::statuses();
-        $typeLabels = $donationTypes ?? \App\Models\Donation::types();
+        $selectedStatus = $estado ?? request('estado');
+        $selectedType = $tipoDonacion ?? request('tipo_donacion');
+        $statusLabels = $estados ?? \App\Models\Donacion::estados();
+        $typeLabels = $tiposDonacion ?? \App\Models\Donacion::tipos();
         $hasFilters = ($searchValue !== '' && $searchValue !== null)
             || $selectedStatus
             || $selectedType;
 
         $statusVariants = [
-            \App\Models\Donation::STATUS_RECIBIDA => 'warning',
-            \App\Models\Donation::STATUS_ACEPTADA => 'success',
-            \App\Models\Donation::STATUS_RECHAZADA => 'danger',
+            \App\Models\Donacion::ESTADO_RECIBIDA => 'warning',
+            \App\Models\Donacion::ESTADO_ACEPTADA => 'success',
+            \App\Models\Donacion::ESTADO_RECHAZADA => 'danger',
         ];
     @endphp
 
@@ -33,7 +33,7 @@
                 description="Registre las donaciones recibidas y consulte la decisión institucional del Director.">
                 @if (Auth::user()->tienePermiso('registrar_donaciones'))
                     <x-slot name="actions">
-                        <a href="{{ route('donations.create') }}"
+                        <a href="{{ route('donaciones.crear') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -45,10 +45,10 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form action="{{ route('donations.index') }}" method="GET" class="space-y-3">
+                <form action="{{ route('donaciones.listar') }}" method="GET" class="space-y-3">
                     <div class="flex flex-col gap-3 sm:flex-row">
-                        <label for="donations-search" class="sr-only">Buscar donaciones</label>
-                        <input id="donations-search" type="text" name="search" value="{{ $searchValue }}"
+                        <label for="donaciones-search" class="sr-only">Buscar donaciones</label>
+                        <input id="donaciones-search" type="text" name="search" value="{{ $searchValue }}"
                                placeholder="Buscar por donante o descripción..."
                                class="w-full flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                         <div class="flex gap-2">
@@ -57,7 +57,7 @@
                                 Buscar
                             </button>
                             @if ($hasFilters)
-                                <a href="{{ route('donations.index') }}"
+                                <a href="{{ route('donaciones.listar') }}"
                                    class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                     Limpiar
                                 </a>
@@ -67,8 +67,8 @@
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                            <label for="donations-status" class="sr-only">Filtrar por estado</label>
-                            <select id="donations-status" name="estado"
+                            <label for="donaciones-status" class="sr-only">Filtrar por estado</label>
+                            <select id="donaciones-status" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los estados</option>
                                 @foreach ($statusLabels as $key => $label)
@@ -77,8 +77,8 @@
                             </select>
                         </div>
                         <div>
-                            <label for="donations-type" class="sr-only">Filtrar por tipo</label>
-                            <select id="donations-type" name="tipo_donacion"
+                            <label for="donaciones-type" class="sr-only">Filtrar por tipo</label>
+                            <select id="donaciones-type" name="tipo_donacion"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todos los tipos</option>
                                 @foreach ($typeLabels as $key => $label)
@@ -107,41 +107,41 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($donations as $donation)
+                            @forelse ($donaciones as $donacion)
                                 <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
                                     <td class="px-4 py-3 font-bold text-coffee">
-                                        #{{ $donation->id }}
+                                        #{{ $donacion->id }}
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
-                                        {{ $donation->recibida_en?->format('d/m/Y') ?? '—' }}
+                                        {{ $donacion->recibida_en?->format('d/m/Y') ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
-                                        {{ $donation->donor?->nombre ?? '—' }}
+                                        {{ $donacion->donante?->nombre ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-etiqueta-estado :variant="$donation->isMonetary() ? 'info' : 'neutral'">
-                                            {{ $donation->typeLabel() }}
+                                        <x-etiqueta-estado :variant="$donacion->esMonetaria() ? 'info' : 'neutral'">
+                                            {{ $donacion->etiquetaTipo() }}
                                         </x-etiqueta-estado>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
-                                        @if ($donation->isMonetary())
-                                            {{ number_format((float) $donation->monto, 2, ',', '.') }}
-                                            {{ $donation->currencyLabel() }}
+                                        @if ($donacion->esMonetaria())
+                                            {{ number_format((float) $donacion->monto, 2, ',', '.') }}
+                                            {{ $donacion->etiquetaMoneda() }}
                                         @else
                                             —
                                         @endif
                                     </td>
                                     <td class="px-4 py-3">
-                                        <x-etiqueta-estado :variant="$statusVariants[$donation->estado] ?? 'neutral'" dot>
-                                            {{ $donation->statusLabel() }}
+                                        <x-etiqueta-estado :variant="$statusVariants[$donacion->estado] ?? 'neutral'" dot>
+                                            {{ $donacion->etiquetaEstado() }}
                                         </x-etiqueta-estado>
                                     </td>
                                     <td class="px-4 py-3 text-muted">
-                                        {{ $donation->registeredBy?->nombre_completo ?? '—' }}
+                                        {{ $donacion->registradoPor?->nombre_completo ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
-                                            <x-enlace-accion :href="route('donations.show', $donation)" variant="view">Ver</x-enlace-accion>
+                                            <x-enlace-accion :href="route('donaciones.mostrar', $donacion)" variant="view">Ver</x-enlace-accion>
                                         </div>
                                     </td>
                                 </tr>
@@ -157,7 +157,7 @@
                                                 title="Aún no hay donaciones registradas"
                                                 description="Registre la primera donación recibida para iniciar su trámite institucional.">
                                                 <x-slot name="action">
-                                                    <a href="{{ route('donations.create') }}"
+                                                    <a href="{{ route('donaciones.crear') }}"
                                                        class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                                                         Registrar donación
                                                     </a>
@@ -171,9 +171,9 @@
                     </table>
                 </div>
 
-                @if ($donations->hasPages())
+                @if ($donaciones->hasPages())
                     <x-slot name="footer">
-                        {{ $donations->links() }}
+                        {{ $donaciones->links() }}
                     </x-slot>
                 @endif
             </x-panel>

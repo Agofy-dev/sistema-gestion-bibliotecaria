@@ -38,7 +38,7 @@
                                 <option value="">Sin donación asociada</option>
                                 @foreach ($donaciones as $donacion)
                                     <option value="{{ $donacion->id }}" @selected(old('donacion_id') == $donacion->id)>
-                                        #{{ $donacion->id }} · {{ $donacion->donor?->nombre ?? '—' }} · {{ $donacion->recibida_en?->format('d/m/Y') }}
+                                        #{{ $donacion->id }} · {{ $donacion->donante?->nombre ?? '—' }} · {{ $donacion->recibida_en?->format('d/m/Y') }}
                                     </option>
                                 @endforeach
                             </select>

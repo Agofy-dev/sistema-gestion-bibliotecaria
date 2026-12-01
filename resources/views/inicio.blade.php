@@ -135,7 +135,7 @@
                     ['permiso' => 'gestionar_ejemplares', 'titulo' => 'Ejemplares', 'ruta' => 'ejemplares.listar'],
                     ['permiso' => 'gestionar_categorias', 'titulo' => 'Categorías', 'ruta' => 'categorias-libro.listar'],
                     ['permiso' => 'gestionar_categorias', 'titulo' => 'Colecciones', 'ruta' => 'colecciones-libro.listar'],
-                    ['permiso' => 'registrar_donaciones', 'titulo' => 'Donantes', 'ruta' => 'donors.index'],
+                    ['permiso' => 'registrar_donaciones', 'titulo' => 'Donantes', 'ruta' => 'donantes.listar'],
                 ] as $secundario) {
                     if ($usuario->tienePermiso($secundario['permiso'])) {
                         $modulosSecundarios[] = [

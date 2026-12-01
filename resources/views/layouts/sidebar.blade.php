@@ -18,9 +18,9 @@
 <aside
     id="app-sidebar"
     x-data="{
-        abrirCirculacion: {{ request()->routeIs('readings.*', 'donations.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
+        abrirCirculacion: {{ request()->routeIs('readings.*', 'donaciones.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'true' : 'false' }},
         abrirCatalogo: {{ request()->routeIs('catalogo.*', 'libros.*', 'ejemplares.*', 'autores.*', 'categorias-libro.*', 'colecciones-libro.*') ? 'true' : 'false' }},
-        abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donors.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
+        abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
     :inert="! isDesktop && ! sidebarOpen"
@@ -68,7 +68,7 @@
                     @click="abrirCirculacion = ! abrirCirculacion"
                     :aria-expanded="abrirCirculacion ? 'true' : 'false'"
                     aria-controls="nav-circulacion"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('readings.*', 'donations.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('readings.*', 'donaciones.*', 'incidents.*', 'sanction-rules.*', 'sanctions.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
@@ -91,10 +91,10 @@
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('registrar_donaciones'))
-                        <a href="{{ route('donations.index') }}"
-                           @if (request()->routeIs('donations.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('donations.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('donations.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('donaciones.listar') }}"
+                           @if (request()->routeIs('donaciones.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('donaciones.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('donaciones.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                             </svg>
                             <span>Donaciones</span>
@@ -224,7 +224,7 @@
                     @click="abrirAdministracion = ! abrirAdministracion"
                     :aria-expanded="abrirAdministracion ? 'true' : 'false'"
                     aria-controls="nav-administracion"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donors.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -288,10 +288,10 @@
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('registrar_donaciones'))
-                        <a href="{{ route('donors.index') }}"
-                           @if (request()->routeIs('donors.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('donors.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('donors.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('donantes.listar') }}"
+                           @if (request()->routeIs('donantes.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('donantes.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('donantes.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                             </svg>
                             <span>Donantes</span>

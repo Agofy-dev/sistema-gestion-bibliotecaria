@@ -57,9 +57,9 @@ class AppLayout extends Component
         'readings.create' => 'Registrar lectura',
         'readings.show' => 'Detalle de la lectura',
 
-        'donations.index' => 'Gestión de donaciones',
-        'donations.create' => 'Registrar donación',
-        'donations.show' => 'Detalle de la donación',
+        'donaciones.listar' => 'Gestión de donaciones',
+        'donaciones.crear' => 'Registrar donación',
+        'donaciones.mostrar' => 'Detalle de la donación',
 
         'incidents.index' => 'Incidencias',
         'incidents.create' => 'Registrar incidencia',
@@ -84,10 +84,10 @@ class AppLayout extends Component
 
         'permisos.listar' => 'Catálogo de permisos',
 
-        'donors.index' => 'Gestión de Donantes',
-        'donors.create' => 'Crear Nuevo Donante',
-        'donors.show' => 'Detalle del Donante',
-        'donors.edit' => 'Editar Donante',
+        'donantes.listar' => 'Gestión de Donantes',
+        'donantes.crear' => 'Crear Nuevo Donante',
+        'donantes.mostrar' => 'Detalle del Donante',
+        'donantes.editar' => 'Editar Donante',
     ];
 
     /**
@@ -103,7 +103,7 @@ class AppLayout extends Component
         'categorias-libro.' => ['section' => 'Acervo y catálogo', 'index' => 'categorias-libro.listar', 'label' => 'Categorías'],
         'colecciones-libro.' => ['section' => 'Acervo y catálogo', 'index' => 'colecciones-libro.listar', 'label' => 'Colecciones'],
         'readings.' => ['section' => 'Circulación', 'index' => 'readings.index', 'label' => 'Lecturas'],
-        'donations.' => ['section' => 'Circulación', 'index' => 'donations.index', 'label' => 'Donaciones'],
+        'donaciones.' => ['section' => 'Circulación', 'index' => 'donaciones.listar', 'label' => 'Donaciones'],
         'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
         'sanction-rules.' => ['section' => 'Circulación', 'index' => 'sanction-rules.index', 'label' => 'Reglas de sanción'],
         'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
@@ -112,7 +112,7 @@ class AppLayout extends Component
         'usuarios.' => ['section' => 'Administración', 'index' => 'usuarios.listar', 'label' => 'Usuarios'],
         'roles.' => ['section' => 'Administración', 'index' => 'roles.listar', 'label' => 'Roles'],
         'permisos.' => ['section' => 'Administración', 'index' => 'permisos.listar', 'label' => 'Permisos'],
-        'donors.' => ['section' => 'Administración', 'index' => 'donors.index', 'label' => 'Donantes'],
+        'donantes.' => ['section' => 'Administración', 'index' => 'donantes.listar', 'label' => 'Donantes'],
     ];
 
     /**

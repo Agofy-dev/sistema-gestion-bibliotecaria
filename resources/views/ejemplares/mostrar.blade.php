@@ -38,16 +38,16 @@
                             @if ($ejemplar->donacion)
                                 <span class="block font-semibold">
                                     @if (Auth::user()->tienePermiso('registrar_donaciones'))
-                                        <a href="{{ route('donations.show', $ejemplar->donacion) }}" class="text-coffee underline-offset-2 hover:underline">
+                                        <a href="{{ route('donaciones.mostrar', $ejemplar->donacion) }}" class="text-coffee underline-offset-2 hover:underline">
                                             Donación #{{ $ejemplar->donacion->id }}
                                         </a>
                                     @else
                                         Donación #{{ $ejemplar->donacion->id }}
                                     @endif
-                                    · {{ $ejemplar->donacion->donor?->nombre ?? '—' }}
+                                    · {{ $ejemplar->donacion->donante?->nombre ?? '—' }}
                                 </span>
                                 <span class="block text-xs text-muted">
-                                    {{ $ejemplar->donacion->recibida_en?->format('d/m/Y') }} · {{ $ejemplar->donacion->typeLabel() }}
+                                    {{ $ejemplar->donacion->recibida_en?->format('d/m/Y') }} · {{ $ejemplar->donacion->etiquetaTipo() }}
                                 </span>
                             @else
                                 —
