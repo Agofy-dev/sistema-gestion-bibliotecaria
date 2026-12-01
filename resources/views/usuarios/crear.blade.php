@@ -9,7 +9,7 @@
             </x-encabezado-pagina>
 
             <x-panel :padded="false" class="p-6 sm:p-8">
-                <form method="POST" action="{{ route('users.store') }}" class="space-y-6">
+                <form method="POST" action="{{ route('usuarios.guardar') }}" class="space-y-6">
                     @csrf
 
                     {{-- Nombres --}}
@@ -97,7 +97,7 @@
                     </div>
 
                     {{-- Rol de Usuario (selector solo para SuperAdmin) --}}
-                    @if (Auth::user()->hasRole('superadmin'))
+                    @if (Auth::user()->tieneRol('superadmin'))
                         <div>
                             <label for="rol_id" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario *</label>
                             <select id="rol_id" name="rol_id" required
@@ -105,9 +105,9 @@
                                 aria-invalid="{{ $errors->has('rol_id') ? 'true' : 'false' }}"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
                                 <option value="" disabled {{ old('rol_id') ? '' : 'selected' }}>Seleccione un rol...</option>
-                                @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" {{ old('rol_id') == $role->id ? 'selected' : '' }}>
-                                        {{ $role->nombre }}
+                                @foreach ($roles as $rol)
+                                    <option value="{{ $rol->id }}" {{ old('rol_id') == $rol->id ? 'selected' : '' }}>
+                                        {{ $rol->nombre }}
                                     </option>
                                 @endforeach
                             </select>
@@ -131,7 +131,7 @@
 
                     {{-- Botones --}}
                     <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
-                        <a href="{{ route('users.index') }}"
+                        <a href="{{ route('usuarios.listar') }}"
                             class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>

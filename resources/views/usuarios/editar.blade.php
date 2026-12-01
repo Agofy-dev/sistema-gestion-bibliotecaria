@@ -4,12 +4,12 @@
 
             <x-encabezado-pagina
                 eyebrow="Administración"
-                title="Editar Usuario: {{ $user->primer_nombre }} {{ $user->primer_apellido }}"
+                title="Editar Usuario: {{ $usuario->primer_nombre }} {{ $usuario->primer_apellido }}"
                 description="Modifique los datos personales, de contacto y credenciales del usuario.">
             </x-encabezado-pagina>
 
             <x-panel :padded="false" class="p-6 sm:p-8">
-                <form method="POST" action="{{ route('users.update', $user->id) }}" class="space-y-6">
+                <form method="POST" action="{{ route('usuarios.actualizar', $usuario->id) }}" class="space-y-6">
                     @csrf
                     @method('PUT')
 
@@ -17,7 +17,7 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="primer_nombre" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Nombre *</label>
-                            <x-text-input id="primer_nombre" name="primer_nombre" type="text" value="{{ old('primer_nombre', $user->primer_nombre) }}" class="mt-1 block w-full" required autofocus
+                            <x-text-input id="primer_nombre" name="primer_nombre" type="text" value="{{ old('primer_nombre', $usuario->primer_nombre) }}" class="mt-1 block w-full" required autofocus
                                 :aria-describedby="$errors->has('primer_nombre') ? 'primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('primer_nombre') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('primer_nombre')" name="primer_nombre" class="mt-2" />
@@ -25,7 +25,7 @@
 
                         <div>
                             <label for="segundo_nombre" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Nombre</label>
-                            <x-text-input id="segundo_nombre" name="segundo_nombre" type="text" value="{{ old('segundo_nombre', $user->segundo_nombre) }}" class="mt-1 block w-full"
+                            <x-text-input id="segundo_nombre" name="segundo_nombre" type="text" value="{{ old('segundo_nombre', $usuario->segundo_nombre) }}" class="mt-1 block w-full"
                                 :aria-describedby="$errors->has('segundo_nombre') ? 'second_primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('segundo_nombre')" name="segundo_nombre" class="mt-2" />
@@ -36,7 +36,7 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="primer_apellido" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Apellido *</label>
-                            <x-text-input id="primer_apellido" name="primer_apellido" type="text" value="{{ old('primer_apellido', $user->primer_apellido) }}" class="mt-1 block w-full" required
+                            <x-text-input id="primer_apellido" name="primer_apellido" type="text" value="{{ old('primer_apellido', $usuario->primer_apellido) }}" class="mt-1 block w-full" required
                                 :aria-describedby="$errors->has('primer_apellido') ? 'last_primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('primer_apellido') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('primer_apellido')" name="primer_apellido" class="mt-2" />
@@ -44,7 +44,7 @@
 
                         <div>
                             <label for="segundo_apellido" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Apellido</label>
-                            <x-text-input id="segundo_apellido" name="segundo_apellido" type="text" value="{{ old('segundo_apellido', $user->segundo_apellido) }}" class="mt-1 block w-full"
+                            <x-text-input id="segundo_apellido" name="segundo_apellido" type="text" value="{{ old('segundo_apellido', $usuario->segundo_apellido) }}" class="mt-1 block w-full"
                                 :aria-describedby="$errors->has('segundo_apellido') ? 'second_last_primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('segundo_apellido') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('segundo_apellido')" name="segundo_apellido" class="mt-2" />
@@ -55,7 +55,7 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="cedula" class="block text-xs font-bold uppercase tracking-wider text-coffee">Cédula *</label>
-                            <x-text-input id="cedula" name="cedula" type="text" value="{{ old('cedula', $user->cedula) }}" class="mt-1 block w-full" required
+                            <x-text-input id="cedula" name="cedula" type="text" value="{{ old('cedula', $usuario->cedula) }}" class="mt-1 block w-full" required
                                 :aria-describedby="$errors->has('cedula') ? 'cedula-error' : null"
                                 aria-invalid="{{ $errors->has('cedula') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('cedula')" name="cedula" class="mt-2" />
@@ -63,7 +63,7 @@
 
                         <div>
                             <label for="telefono" class="block text-xs font-bold uppercase tracking-wider text-coffee">Teléfono</label>
-                            <x-text-input id="telefono" name="telefono" type="text" value="{{ old('telefono', $user->telefono) }}" class="mt-1 block w-full"
+                            <x-text-input id="telefono" name="telefono" type="text" value="{{ old('telefono', $usuario->telefono) }}" class="mt-1 block w-full"
                                 :aria-describedby="$errors->has('telefono') ? 'telefono-error' : null"
                                 aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('telefono')" name="telefono" class="mt-2" />
@@ -74,36 +74,36 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-coffee">Correo Electrónico *</label>
-                            <x-text-input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" class="mt-1 block w-full" required
+                            <x-text-input id="email" name="email" type="email" value="{{ old('email', $usuario->email) }}" class="mt-1 block w-full" required
                                 :aria-describedby="$errors->has('email') ? 'email-error' : null"
                                 aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('email')" name="email" class="mt-2" />
                         </div>
 
                         {{-- Selector de rol exclusivo para SuperAdmin --}}
-                        @if (Auth::user()->hasRole('superadmin'))
+                        @if (Auth::user()->tieneRol('superadmin'))
                             <div>
                                 <label for="rol_id" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario *</label>
                                 <select id="rol_id" name="rol_id" required
                                     @if ($errors->has('rol_id')) aria-describedby="rol_id-error" @endif
                                     aria-invalid="{{ $errors->has('rol_id') ? 'true' : 'false' }}"
                                     class="mt-1 block w-full rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm focus:border-coffee focus:ring-coffee">
-                                    @foreach ($roles as $role)
-                                        <option value="{{ $role->id }}" {{ old('rol_id', $user->rol_id) == $role->id ? 'selected' : '' }}>
-                                            {{ $role->nombre }}
+                                    @foreach ($roles as $rol)
+                                        <option value="{{ $rol->id }}" {{ old('rol_id', $usuario->rol_id) == $rol->id ? 'selected' : '' }}>
+                                            {{ $rol->nombre }}
                                         </option>
                                     @endforeach
                                 </select>
                                 <x-input-error :messages="$errors->get('rol_id')" name="rol_id" class="mt-2" />
                             </div>
                         @else
-                            <input type="hidden" name="rol_id" value="{{ $user->rol_id }}">
+                            <input type="hidden" name="rol_id" value="{{ $usuario->rol_id }}">
                             <div>
-                                <label for="role_display" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario</label>
-                                <input type="text" id="role_display" disabled value="{{ $user->role->nombre ?? 'Lector' }}"
-                                    aria-describedby="role-help"
+                                <label for="rol_display" class="block text-xs font-bold uppercase tracking-wider text-coffee">Rol de Usuario</label>
+                                <input type="text" id="rol_display" disabled value="{{ $usuario->rol->nombre ?? 'Lector' }}"
+                                    aria-describedby="rol-help"
                                     class="mt-1 block w-full cursor-not-allowed rounded-md border-line-strong bg-surface-muted text-sm text-muted shadow-sm" />
-                                <p id="role-help" class="mt-1 text-xs text-muted">La modificación de roles está restringida exclusivamente al SuperAdmin.</p>
+                                <p id="rol-help" class="mt-1 text-xs text-muted">La modificación de roles está restringida exclusivamente al SuperAdmin.</p>
                             </div>
                         @endif
                     </div>
@@ -126,7 +126,7 @@
 
                     {{-- Botones --}}
                     <div class="flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
-                        <a href="{{ route('users.index') }}"
+                        <a href="{{ route('usuarios.listar') }}"
                             class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                             Cancelar
                         </a>

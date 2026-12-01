@@ -14,9 +14,9 @@
                 eyebrow="Administración"
                 title="Gestión de Usuarios"
                 description="Administre las cuentas, roles y accesos del personal y lectores de la biblioteca.">
-                @if (Auth::user()->hasPermission('manage_users'))
+                @if (Auth::user()->tienePermiso('gestionar_usuarios'))
                     <x-slot:actions>
-                        <a href="{{ route('users.create') }}"
+                        <a href="{{ route('usuarios.crear') }}"
                             class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -41,69 +41,66 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($users as $user)
+                            @forelse ($usuarios as $usuario)
                                 <tr class="transition duration-150 hover:bg-paper">
                                     <td class="px-6 py-4 font-bold text-coffee">
-                                        #{{ $user->id }}
+                                        #{{ $usuario->id }}
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="font-semibold text-primary-active">
-                                            {{ $user->primer_nombre }} {{ $user->primer_apellido ?? '' }}
+                                            {{ $usuario->primer_nombre }} {{ $usuario->primer_apellido ?? '' }}
                                         </div>
                                         <div class="text-xs text-muted">
-                                            {{ $user->email }}
+                                            {{ $usuario->email }}
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 text-xs text-coffee">
-                                        <div><span class="font-semibold">V-</span>{{ $user->cedula ?? 'N/A' }}</div>
-                                        <div class="text-muted">{{ $user->telefono ?? 'Sin teléfono' }}</div>
+                                        <div><span class="font-semibold">V-</span>{{ $usuario->cedula ?? 'N/A' }}</div>
+                                        <div class="text-muted">{{ $usuario->telefono ?? 'Sin teléfono' }}</div>
                                     </td>
                                     <td class="px-6 py-4">
                                         @php
-                                            // Obtiene el texto del rol ya sea un objeto de relación o un string directo.
-                                            $roleText = is_object($user->role)
-                                                ? ($user->role->nombre ?? $user->role->key ?? 'Lector')
-                                                : ($user->role ?? 'Lector');
-
-                                            $roleSlug = strtolower($roleText);
+                                            // Texto visible del rol asignado.
+                                            $textoRol = $usuario->rol?->nombre ?? 'Lector';
+                                            $claveRol = strtolower($textoRol);
                                         @endphp
 
-                                        @if (str_contains($roleSlug, 'super') || str_contains($roleSlug, 'director'))
+                                        @if (str_contains($claveRol, 'super') || str_contains($claveRol, 'director'))
                                             {{-- SuperAdmin (Director): insignia dorada con estrella. --}}
                                             <x-etiqueta-estado variant="warning" class="tracking-wide">
                                                 <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                                 </svg>
-                                                {{ $roleText }}
+                                                {{ $textoRol }}
                                             </x-etiqueta-estado>
-                                        @elseif (str_contains($roleSlug, 'admin') || str_contains($roleSlug, 'bibliotecario'))
+                                        @elseif (str_contains($claveRol, 'admin') || str_contains($claveRol, 'bibliotecario'))
                                             {{-- Admin (Bibliotecario): insignia informativa. --}}
                                             <x-etiqueta-estado variant="info">
-                                                {{ $roleText }}
+                                                {{ $textoRol }}
                                             </x-etiqueta-estado>
                                         @else
                                             {{-- Lector: insignia neutra. --}}
                                             <x-etiqueta-estado variant="neutral">
-                                                {{ $roleText }}
+                                                {{ $textoRol }}
                                             </x-etiqueta-estado>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            @if (Auth::user()->hasPermission('manage_readings'))
-                                                <x-enlace-accion :href="route('readers.status', $user)">
+                                            @if (Auth::user()->tienePermiso('gestionar_lecturas'))
+                                                <x-enlace-accion :href="route('readers.status', $usuario)">
                                                     Estado
                                                 </x-enlace-accion>
                                             @endif
 
-                                            @if (Auth::user()->hasPermission('manage_users'))
-                                                <x-enlace-accion :href="route('users.edit', $user->id)" variant="edit">
+                                            @if (Auth::user()->tienePermiso('gestionar_usuarios'))
+                                                <x-enlace-accion :href="route('usuarios.editar', $usuario->id)" variant="edit">
                                                     Editar
                                                 </x-enlace-accion>
                                             @endif
 
-                                            @if (Auth::user()->hasPermission('manage_users'))
-                                                <x-enlace-accion :href="route('users.destroy', $user->id)" variant="delete"
+                                            @if (Auth::user()->tienePermiso('gestionar_usuarios'))
+                                                <x-enlace-accion :href="route('usuarios.eliminar', $usuario->id)" variant="delete"
                                                     method="DELETE" confirm="¿Está seguro de eliminar este usuario?">
                                                     Eliminar
                                                 </x-enlace-accion>
@@ -117,9 +114,9 @@
                                         <x-estado-vacio
                                             title="Sin usuarios registrados"
                                             description="No se encontraron usuarios registrados en la base de datos.">
-                                            @if (Auth::user()->hasPermission('manage_users'))
+                                            @if (Auth::user()->tienePermiso('gestionar_usuarios'))
                                                 <x-slot:action>
-                                                    <a href="{{ route('users.create') }}"
+                                                    <a href="{{ route('usuarios.crear') }}"
                                                         class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                                                         Registrar el primer usuario
                                                     </a>
@@ -134,9 +131,9 @@
                 </div>
             </x-panel>
 
-            @if (method_exists($users, 'links') && $users->hasPages())
+            @if (method_exists($usuarios, 'links') && $usuarios->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
-                    {{ $users->links() }}
+                    {{ $usuarios->links() }}
                 </x-panel>
             @endif
 

@@ -21,18 +21,18 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($permissions as $permission)
+                            @forelse ($permisos as $permiso)
                                 <tr class="transition duration-150 hover:bg-paper">
-                                    <td class="px-6 py-4 font-bold text-coffee">#{{ $permission->id }}</td>
-                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $permission->label() }}</td>
-                                    <td class="px-6 py-4 text-sm text-coffee">{{ $permission->descripcion }}</td>
+                                    <td class="px-6 py-4 font-bold text-coffee">#{{ $permiso->id }}</td>
+                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $permiso->etiqueta() }}</td>
+                                    <td class="px-6 py-4 text-sm text-coffee">{{ $permiso->descripcion }}</td>
                                     <td class="px-6 py-4">
-                                        @if ($permission->roles->isEmpty())
+                                        @if ($permiso->roles->isEmpty())
                                             <span class="text-xs italic text-muted">Sin roles asignados</span>
                                         @else
                                             <div class="flex flex-wrap gap-1.5">
-                                                @foreach ($permission->roles as $role)
-                                                    <x-etiqueta-estado variant="neutral">{{ $role->nombre }}</x-etiqueta-estado>
+                                                @foreach ($permiso->roles as $rol)
+                                                    <x-etiqueta-estado variant="neutral">{{ $rol->nombre }}</x-etiqueta-estado>
                                                 @endforeach
                                             </div>
                                         @endif
@@ -53,9 +53,9 @@
                 </div>
             </x-panel>
 
-            @if (method_exists($permissions, 'links') && $permissions->hasPages())
+            @if (method_exists($permisos, 'links') && $permisos->hasPages())
                 <x-panel :padded="false" class="px-6 py-4">
-                    {{ $permissions->links() }}
+                    {{ $permisos->links() }}
                 </x-panel>
             @endif
 

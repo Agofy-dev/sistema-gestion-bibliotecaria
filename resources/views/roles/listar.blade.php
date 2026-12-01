@@ -31,20 +31,20 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            @forelse ($roles as $role)
+                            @forelse ($roles as $rol)
                                 <tr class="transition duration-150 hover:bg-paper">
-                                    <td class="px-6 py-4 font-bold text-coffee">#{{ $role->id }}</td>
-                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $role->nombre }}</td>
-                                    <td class="px-6 py-4 text-sm text-coffee">{{ $role->descripcion }}</td>
+                                    <td class="px-6 py-4 font-bold text-coffee">#{{ $rol->id }}</td>
+                                    <td class="px-6 py-4 font-semibold text-primary-active">{{ $rol->nombre }}</td>
+                                    <td class="px-6 py-4 text-sm text-coffee">{{ $rol->descripcion }}</td>
                                     <td class="px-6 py-4 text-center">
-                                        <x-etiqueta-estado variant="info">{{ $role->users_count }}</x-etiqueta-estado>
+                                        <x-etiqueta-estado variant="info">{{ $rol->usuarios_count }}</x-etiqueta-estado>
                                     </td>
                                     <td class="px-6 py-4 text-center">
-                                        <x-etiqueta-estado variant="success">{{ $role->permissions_count }}</x-etiqueta-estado>
+                                        <x-etiqueta-estado variant="success">{{ $rol->permisos_count }}</x-etiqueta-estado>
                                     </td>
                                     <td class="px-6 py-4 text-center">
-                                        @if (Auth::user()->hasPermission('manage_role_permissions'))
-                                            <x-enlace-accion :href="route('roles.edit', $role)" variant="edit">
+                                        @if (Auth::user()->tienePermiso('gestionar_permisos_roles'))
+                                            <x-enlace-accion :href="route('roles.editar', $rol)" variant="edit">
                                                 Editar permisos
                                             </x-enlace-accion>
                                         @endif
