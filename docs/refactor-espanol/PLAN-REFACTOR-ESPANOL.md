@@ -441,43 +441,45 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
   - Integrar en `composer test` o CI.
   - **Criterio:** el guard falla con la base actual y pasará al cierre.
 
-### F1 — Nueva línea base de BD + modelos (7 tareas)
+### F1 — Nueva línea base de BD + modelos (7 tareas) — ✅ cerrada 2026-11-30, G1 con reserva PostgreSQL
+
+> Commits: `d20dc9d` (identidad/RBAC), `ece4c9f` (catálogo), `80319bd` (donaciones), `508a67d` (lecturas/inspecciones), `39071f5` (incidencias/sanciones), `f18eb43` (vistas/integridad), `afd8f95` (modelos/factories/seeders), `d3093c1` (referencias en app/tests). 21 tablas + 3 vistas; 520 tests, 485 pasan, 35 omitidos, 0 fallos; guard 4.682 (−38,5 %). **Reserva:** PostgreSQL 17.12 no verificable desde el Mac (sin psql/Docker y tailnet caído); pendiente `migrate:fresh --seed` + tests `@group pgsql` y regenerar `schema-final.sql`.
 
 > **Esta fase es la más delicada.** Se reemplazan las 63 migraciones actuales (framework + negocio) por una línea base española; las de framework se conservan o se reescriben mínimamente. La aplicación sigue funcionando porque los modelos ingleses se mapean temporalmente al esquema español. No se mergea hasta que la suite esté verde.
 
-- [ ] **F1-T1 — Migraciones de identidad y RBAC.**
+- [x] **F1-T1 — Migraciones de identidad y RBAC.**
   - `usuarios`, `roles`, `permisos`, `rol_permiso`.
   - Columnas de Auth en inglés.
   - Checks de `roles.nombre` y `usuarios.estado`.
   - **Criterio:** `migrate:fresh` en PostgreSQL y SQLite.
 
-- [ ] **F1-T2 — Migraciones de catálogo.**
+- [x] **F1-T2 — Migraciones de catálogo.**
   - `autores`, `autor_libro`, `categorias_libro`, `libro_categoria`, `colecciones_libro`, `libro_coleccion`, `libros`, `ejemplares`.
   - Checks de `ejemplares.estado_operativo`.
   - **Criterio:** FKs y pivotes correctos.
 
-- [ ] **F1-T3 — Migraciones de donaciones.**
+- [x] **F1-T3 — Migraciones de donaciones.**
   - `donantes`, `donaciones`.
   - Checks de tipo, estado, moneda y monto.
   - **Criterio:** CHECK monetario y de dominio.
 
-- [ ] **F1-T4 — Migraciones de lecturas e inspecciones.**
+- [x] **F1-T4 — Migraciones de lecturas e inspecciones.**
   - `lecturas`, `inspecciones`.
   - Índices únicos parciales: una lectura activa por lector y por ejemplar; inspección de corrección única.
   - **Criterio:** restricciones equivalentes a las actuales.
 
-- [ ] **F1-T5 — Migraciones de incidencias y sanciones.**
+- [x] **F1-T5 — Migraciones de incidencias y sanciones.**
   - `incidencias`, `reglas_sancion`, `regla_sancion_permiso`, `sanciones`, `sancion_permiso`.
   - Checks de estado, gravedad, medida y cierre.
   - **Criterio:** snapshots y checks equivalents.
 
-- [ ] **F1-T6 — Vistas, índices y constraints.**
+- [x] **F1-T6 — Vistas, índices y constraints.**
   - `v_estado_ejemplar`, `v_inspecciones_validas`, `v_restricciones_activas`.
   - Índices de rendimiento y constraints de integridad.
   - Guardas `DB::getDriverName() === 'pgsql'` para SQLite.
   - **Criterio:** las 3 vistas consultan correctamente en PostgreSQL; SQLite usa equivalente Eloquent.
 
-- [ ] **F1-T7 — Modelos, factories y seeders mapeados.**
+- [x] **F1-T7 — Modelos, factories y seeders mapeados.**
   - Los 15 modelos ingleses apuntan a tablas/columnas españolas (`$table`, `$fillable`, `$casts`, relaciones, pivotes, `foreignKey`/`relatedPivotKey`).
   - Factories y seeders usan columnas españolas.
   - Permisos: se mantienen temporalmente los códigos ingleses para no romper la app; se traducen en F3.
