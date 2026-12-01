@@ -30,7 +30,7 @@ $limit = isset($options['limit']) ? max(1, (int) $options['limit']) : 200;
 
 $paths = isset($options['paths'])
     ? array_filter(array_map('trim', explode(',', (string) $options['paths'])))
-    : ['app', 'routes', 'resources/views', 'database/seeders', 'database/factories', 'database/migrations', 'tests'];
+    : ['app', 'routes', 'resources/views', 'database/seeders', 'database/factories', 'database/migrations', 'tests', 'e2e'];
 
 /**
  * Directorios y archivos que son framework, Breeze o vendor publicado.
@@ -42,6 +42,9 @@ $excludedPrefixes = [
     'app/View/Components/GuestLayout.php',
     'resources/views/auth/',
     'resources/views/vendor/',
+    'e2e/node_modules/',
+    'e2e/playwright-report/',
+    'e2e/test-results/',
     'database/migrations/0001_01_01_000000_create_users_table.php',
     'database/migrations/0001_01_01_000001_create_cache_table.php',
     'database/migrations/0001_01_01_000002_create_jobs_table.php',
@@ -256,7 +259,7 @@ foreach ($paths as $relativePath) {
         );
         $files = [];
         foreach ($iterator as $file) {
-            if ($file->isFile() && $file->getExtension() === 'php') {
+            if ($file->isFile() && in_array($file->getExtension(), ['php', 'ts', 'js'], true)) {
                 $files[] = $file;
             }
         }
