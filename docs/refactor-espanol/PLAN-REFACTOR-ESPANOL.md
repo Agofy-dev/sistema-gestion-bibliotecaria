@@ -649,37 +649,39 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
 - [x] **F6-T6 — Tests y E2E.**
   - `LecturaTest`, `InspeccionTest`, `ReadingServiceTest` → `ServicioLecturasTest`.
 
-### F7 — Incidencias, reglas y sanciones (8 tareas)
+### F7 — Incidencias, reglas y sanciones (8 tareas) — ✅ cerrada 2026-11-30, G7 con reserva PostgreSQL
 
-- [ ] **F7-T1 — Modelos `Incidencia`, `ReglaSancion`, `Sancion`.**
+> Commits: `87255c1` (modelos), `6f859cc` (controladores/requests/servicio), `49bcbb7` (rutas/vistas/navegación), `8972002` (tests). `Incidencia`, `ReglaSancion`, `Sancion`, `ServicioSanciones`, `ExpirarSanciones`; `Sanctions`→`Sanciones`; rutas `/incidencias`, `/reglas-sancion`, `/sanciones`; 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); guard 265 (−878). **Reserva:** PostgreSQL 17.12 sigue pendiente.
+
+- [x] **F7-T1 — Modelos `Incidencia`, `ReglaSancion`, `Sancion`.**
   - Snapshots en español.
   - Relaciones y constantes.
 
-- [ ] **F7-T2 — `ServicioSanciones`.**
+- [x] **F7-T2 — `ServicioSanciones`.**
   - Aplicar, cerrar, expirar; permisos efectivos.
   - `permisosEfectivos()` usa la vista `v_restricciones_activas`.
 
-- [ ] **F7-T3 — Comando `sanciones:expirar`.**
+- [x] **F7-T3 — Comando `sanciones:expirar`.**
   - `ExpirarSanciones`.
   - Programación diaria.
 
-- [ ] **F7-T4 — Requests y controladores.**
+- [x] **F7-T4 — Requests y controladores.**
   - `GuardarIncidenciaRequest`, `DescartarIncidenciaRequest`, `GuardarReglaSancionRequest`, `ActualizarReglaSancionRequest`, `AplicarSancionRequest`, `CerrarSancionRequest`.
   - `IncidenciaController`, `ReglaSancionController`, `SancionController`.
 
-- [ ] **F7-T5 — Rutas y vistas.**
+- [x] **F7-T5 — Rutas y vistas.**
   - `/incidencias`, `/reglas-sancion`, `/sanciones`.
   - Vistas correspondientes.
 
-- [ ] **F7-T6 — Restricciones y permisos.**
+- [x] **F7-T6 — Restricciones y permisos.**
   - `regla_sancion_permiso`, `sancion_permiso`.
   - Actualizar `Permiso::PERMISOS_LECTOR` y middleware.
 
-- [ ] **F7-T7 — Historial y auditoría.**
+- [x] **F7-T7 — Historial y auditoría.**
   - `ServicioHistorial` con `Incidencia`, `ReglaSancion`, `Sancion`.
   - Activity log con FQCN españoles.
 
-- [ ] **F7-T8 — Tests y E2E.**
+- [x] **F7-T8 — Tests y E2E.**
   - `IncidenciaTest`, `ReglaSancionTest`, `SancionTest`, `ServicioSancionesTest`.
   - E2E de sanción y restricción de lectura.
 
