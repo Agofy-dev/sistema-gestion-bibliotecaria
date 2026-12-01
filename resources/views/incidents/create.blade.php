@@ -66,11 +66,11 @@
                             <select id="lectura_id" name="lectura_id"
                                 class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Sin lectura relacionada</option>
-                                @foreach ($readings as $reading)
-                                    <option value="{{ $reading->id }}" @selected(old('lectura_id') == $reading->id)>
-                                        #{{ $reading->id }} · {{ $reading->lector?->nombre_completo ?? 'Lector' }} ·
-                                        {{ $reading->ejemplar?->libro?->titulo ?? 'Ejemplar' }}
-                                        ({{ $reading->iniciada_en?->format('d/m/Y') }})
+                                @foreach ($lecturas as $lectura)
+                                    <option value="{{ $lectura->id }}" @selected(old('lectura_id') == $lectura->id)>
+                                        #{{ $lectura->id }} · {{ $lectura->lector?->nombre_completo ?? 'Lector' }} ·
+                                        {{ $lectura->ejemplar?->libro?->titulo ?? 'Ejemplar' }}
+                                        ({{ $lectura->iniciada_en?->format('d/m/Y') }})
                                     </option>
                                 @endforeach
                             </select>

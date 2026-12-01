@@ -69,7 +69,7 @@
 
                 if ($usuario->tienePermiso('gestionar_lecturas')) {
                     $modulos[] = [
-                        'url' => route('readings.index'),
+                        'url' => route('lecturas.listar'),
                         'titulo' => 'Lecturas en sala',
                         'descripcion' => 'Registre lecturas en sala, finalícelas con su inspección física y consulte el historial.',
                         'accion' => 'Abrir lecturas',
@@ -153,7 +153,7 @@
                     ];
                 } elseif ($usuario->tienePermiso('gestionar_lecturas')) {
                     $accionPrincipal = [
-                        'url' => route('readings.create'),
+                        'url' => route('lecturas.crear'),
                         'etiqueta' => 'Registrar lectura',
                         'icono' => $iconos['circulacion'],
                     ];

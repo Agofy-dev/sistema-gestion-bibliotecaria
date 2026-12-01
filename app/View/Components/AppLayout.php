@@ -53,9 +53,9 @@ class AppLayout extends Component
         'colecciones-libro.mostrar' => 'Detalle de la Colección',
         'colecciones-libro.editar' => 'Editar Colección',
 
-        'readings.index' => 'Lecturas en sala',
-        'readings.create' => 'Registrar lectura',
-        'readings.show' => 'Detalle de la lectura',
+        'lecturas.listar' => 'Lecturas en sala',
+        'lecturas.crear' => 'Registrar lectura',
+        'lecturas.mostrar' => 'Detalle de la lectura',
 
         'donaciones.listar' => 'Gestión de donaciones',
         'donaciones.crear' => 'Registrar donación',
@@ -102,7 +102,7 @@ class AppLayout extends Component
         'ejemplares.' => ['section' => 'Acervo y catálogo', 'index' => 'ejemplares.listar', 'label' => 'Ejemplares'],
         'categorias-libro.' => ['section' => 'Acervo y catálogo', 'index' => 'categorias-libro.listar', 'label' => 'Categorías'],
         'colecciones-libro.' => ['section' => 'Acervo y catálogo', 'index' => 'colecciones-libro.listar', 'label' => 'Colecciones'],
-        'readings.' => ['section' => 'Circulación', 'index' => 'readings.index', 'label' => 'Lecturas'],
+        'lecturas.' => ['section' => 'Circulación', 'index' => 'lecturas.listar', 'label' => 'Lecturas'],
         'donaciones.' => ['section' => 'Circulación', 'index' => 'donaciones.listar', 'label' => 'Donaciones'],
         'incidents.' => ['section' => 'Circulación', 'index' => 'incidents.index', 'label' => 'Incidencias'],
         'sanction-rules.' => ['section' => 'Circulación', 'index' => 'sanction-rules.index', 'label' => 'Reglas de sanción'],

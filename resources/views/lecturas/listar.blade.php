@@ -1,10 +1,10 @@
 <x-app-layout>
     @php
-        $searchValue = $filters['search'] ?? '';
-        $stateValue = $filters['state'] ?? '';
-        $readerValue = $filters['reader'] ?? '';
-        $bookValue = $filters['book'] ?? '';
-        $hasFilters = $searchValue !== '' || $stateValue !== '' || $readerValue !== '' || $bookValue !== '';
+        $busqueda = $filtros['search'] ?? '';
+        $estado = $filtros['estado'] ?? '';
+        $lector = $filtros['lector'] ?? '';
+        $obra = $filtros['obra'] ?? '';
+        $hayFiltros = $busqueda !== '' || $estado !== '' || $lector !== '' || $obra !== '';
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -23,7 +23,7 @@
                 title="Lecturas en sala"
                 description="Una lectura vincula a un lector con un único ejemplar y permanece activa hasta su devolución con inspección física.">
                 <x-slot name="actions">
-                    <a href="{{ route('readings.create') }}"
+                    <a href="{{ route('lecturas.crear') }}"
                        class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -34,33 +34,33 @@
             </x-encabezado-pagina>
 
             <x-panel>
-                <form action="{{ route('readings.index') }}" method="GET" class="space-y-3">
+                <form action="{{ route('lecturas.listar') }}" method="GET" class="space-y-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
-                            <label for="readings-search" class="sr-only">Buscar lecturas</label>
-                            <input id="readings-search" type="text" name="search" value="{{ $searchValue }}"
+                            <label for="lecturas-search" class="sr-only">Buscar lecturas</label>
+                            <input id="lecturas-search" type="text" name="search" value="{{ $busqueda }}"
                                    placeholder="Lector, obra o código de barras..."
                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                         </div>
                         <div>
-                            <label for="readings-reader" class="sr-only">Filtrar por lector</label>
-                            <input id="readings-reader" type="text" name="reader" value="{{ $readerValue }}"
+                            <label for="lecturas-lector" class="sr-only">Filtrar por lector</label>
+                            <input id="lecturas-lector" type="text" name="lector" value="{{ $lector }}"
                                    placeholder="Filtrar por lector (nombre o cédula)"
                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                         </div>
                         <div>
-                            <label for="readings-book" class="sr-only">Filtrar por obra</label>
-                            <input id="readings-book" type="text" name="book" value="{{ $bookValue }}"
+                            <label for="lecturas-obra" class="sr-only">Filtrar por obra</label>
+                            <input id="lecturas-obra" type="text" name="obra" value="{{ $obra }}"
                                    placeholder="Filtrar por obra"
                                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
                         </div>
                         <div>
-                            <label for="readings-state" class="sr-only">Filtrar por estado</label>
-                            <select id="readings-state" name="estado"
+                            <label for="lecturas-estado" class="sr-only">Filtrar por estado</label>
+                            <select id="lecturas-estado" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las lecturas</option>
-                                <option value="activa" @selected($stateValue === 'activa')>Activas</option>
-                                <option value="finalizada" @selected($stateValue === 'finalizada')>Finalizadas</option>
+                                <option value="activa" @selected($estado === 'activa')>Activas</option>
+                                <option value="finalizada" @selected($estado === 'finalizada')>Finalizadas</option>
                             </select>
                         </div>
                     </div>
@@ -70,8 +70,8 @@
                                 class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             Filtrar
                         </button>
-                        @if ($hasFilters)
-                            <a href="{{ route('readings.index') }}"
+                        @if ($hayFiltros)
+                            <a href="{{ route('lecturas.listar') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
@@ -81,12 +81,12 @@
             </x-panel>
 
             <x-panel :padded="false">
-                @if ($readings->isEmpty())
+                @if ($lecturas->isEmpty())
                     <x-estado-vacio
                         title="No hay lecturas registradas"
                         description="Registre la primera lectura en sala para comenzar el historial de circulación.">
                         <x-slot name="action">
-                            <a href="{{ route('readings.create') }}"
+                            <a href="{{ route('lecturas.crear') }}"
                                class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                                 Registrar lectura
                             </a>
@@ -106,39 +106,39 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line bg-parchment">
-                                @foreach ($readings as $reading)
+                                @foreach ($lecturas as $lectura)
                                     @php
-                                        $inspection = $reading->inspeccionValida();
+                                        $inspeccion = $lectura->inspeccionValida();
                                     @endphp
                                     <tr class="transition-colors hover:bg-surface-muted/50">
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $reading->lector?->nombre_completo ?? '—' }}</div>
-                                            <div class="text-xs text-muted">{{ $reading->lector?->cedula ?? '—' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $lectura->lector?->nombre_completo ?? '—' }}</div>
+                                            <div class="text-xs text-muted">{{ $lectura->lector?->cedula ?? '—' }}</div>
                                         </td>
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-semibold text-ink">{{ $reading->ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}</div>
+                                            <div class="text-sm font-semibold text-ink">{{ $lectura->ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}</div>
                                             <div class="text-xs text-muted">
-                                                {{ $reading->ejemplar?->codigo_barras ?? '—' }}
-                                                @if ($reading->ejemplar?->es_restringido)
+                                                {{ $lectura->ejemplar?->codigo_barras ?? '—' }}
+                                                @if ($lectura->ejemplar?->es_restringido)
                                                     · <span class="font-bold text-warning">Restringido</span>
                                                 @endif
                                             </div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
-                                            {{ $reading->iniciada_en?->format('d/m/Y H:i') ?? '—' }}
+                                            {{ $lectura->iniciada_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-6 py-4 text-sm text-ink">
-                                            {{ $reading->finalizada_en?->format('d/m/Y H:i') ?? '—' }}
+                                            {{ $lectura->finalizada_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-6 py-4">
-                                            @if ($reading->estaActiva())
+                                            @if ($lectura->estaActiva())
                                                 <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
                                             @else
                                                 <div class="space-y-1">
                                                     <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
-                                                    @if ($inspection)
-                                                        <x-etiqueta-estado :variant="$inspection->resultado === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : 'success'">
-                                                            {{ $inspection->etiquetaResultado() }}
+                                                    @if ($inspeccion)
+                                                        <x-etiqueta-estado :variant="$inspeccion->resultado === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : 'success'">
+                                                            {{ $inspeccion->etiquetaResultado() }}
                                                         </x-etiqueta-estado>
                                                     @endif
                                                 </div>
@@ -146,10 +146,10 @@
                                         </td>
                                         <td class="px-6 py-4 text-right">
                                             <div class="flex flex-wrap items-center justify-end gap-2">
-                                                @if ($reading->lector !== null)
-                                                    <x-enlace-accion :href="route('readers.status', $reading->lector)">Estado</x-enlace-accion>
+                                                @if ($lectura->lector !== null)
+                                                    <x-enlace-accion :href="route('readers.status', $lectura->lector)">Estado</x-enlace-accion>
                                                 @endif
-                                                <x-enlace-accion :href="route('readings.show', $reading)">Ver</x-enlace-accion>
+                                                <x-enlace-accion :href="route('lecturas.mostrar', $lectura)">Ver</x-enlace-accion>
                                             </div>
                                         </td>
                                     </tr>
@@ -159,7 +159,7 @@
                     </div>
 
                     <div class="border-t border-line bg-parchment px-6 py-4">
-                        {{ $readings->links() }}
+                        {{ $lecturas->links() }}
                     </div>
                 @endif
             </x-panel>

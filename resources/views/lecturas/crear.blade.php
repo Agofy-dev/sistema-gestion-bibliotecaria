@@ -11,7 +11,7 @@
                 title="Registrar lectura"
                 description="Seleccione al lector y el ejemplar que consultará en sala. Una lectura solo puede tener un ejemplar y un lector a la vez.">
                 <x-slot name="actions">
-                    <a href="{{ route('readings.index') }}"
+                    <a href="{{ route('lecturas.listar') }}"
                        class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-wider text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                         Volver al listado
                     </a>
@@ -21,17 +21,17 @@
             <x-panel
                 title="Buscar lector y ejemplar"
                 description="La búsqueda filtra los lectores activos y los ejemplares disponibles (máximo 50 coincidencias).">
-                <form action="{{ route('readings.create') }}" method="GET" class="space-y-3">
+                <form action="{{ route('lecturas.crear') }}" method="GET" class="space-y-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                            <x-input-label for="reader_search" value="Lector (nombre o cédula)" />
-                            <x-text-input id="reader_search" name="reader_search" type="text"
-                                :value="$readerSearch" class="mt-1 block w-full"
+                            <x-input-label for="busqueda_lector" value="Lector (nombre o cédula)" />
+                            <x-text-input id="busqueda_lector" name="busqueda_lector" type="text"
+                                :value="$lectorSearch" class="mt-1 block w-full"
                                 placeholder="Ej. Pérez o V-12345678" />
                         </div>
                         <div>
-                            <x-input-label for="copy_search" value="Ejemplar (título, ISBN o código)" />
-                            <x-text-input id="copy_search" name="copy_search" type="text"
+                            <x-input-label for="busqueda_ejemplar" value="Ejemplar (título, ISBN o código)" />
+                            <x-text-input id="busqueda_ejemplar" name="busqueda_ejemplar" type="text"
                                 :value="$busquedaEjemplar" class="mt-1 block w-full"
                                 placeholder="Ej. Cien años o 978-..." />
                         </div>
@@ -41,8 +41,8 @@
                                 class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
                             Buscar
                         </button>
-                        @if ($readerSearch !== '' || $busquedaEjemplar !== '')
-                            <a href="{{ route('readings.create') }}"
+                        @if ($lectorSearch !== '' || $busquedaEjemplar !== '')
+                            <a href="{{ route('lecturas.crear') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Limpiar
                             </a>
@@ -51,18 +51,18 @@
                 </form>
             </x-panel>
 
-            @if ($readers->isEmpty() || $ejemplares->isEmpty())
+            @if ($lectores->isEmpty() || $ejemplares->isEmpty())
                 <x-panel>
                     <x-estado-vacio
-                        title="{{ $readers->isEmpty() ? 'Sin lectores disponibles' : 'Sin ejemplares disponibles' }}"
-                        description="{{ $readers->isEmpty()
+                        title="{{ $lectores->isEmpty() ? 'Sin lectores disponibles' : 'Sin ejemplares disponibles' }}"
+                        description="{{ $lectores->isEmpty()
                             ? 'No hay cuentas activas que coincidan con la búsqueda. Registre o habilite al lector antes de continuar.'
                             : 'No hay ejemplares disponibles que coincidan con la búsqueda. Verifique el estado operativo o finalice la lectura en curso.' }}">
                     </x-estado-vacio>
                 </x-panel>
             @else
                 <x-panel title="Datos de la lectura">
-                    <form method="POST" action="{{ route('readings.store') }}" class="space-y-6">
+                    <form method="POST" action="{{ route('lecturas.guardar') }}" class="space-y-6">
                         @csrf
 
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -72,14 +72,14 @@
                                     class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
                                     aria-describedby="lector_id-error" aria-invalid="{{ $errors->has('lector_id') ? 'true' : 'false' }}">
                                     <option value="">Seleccione un lector</option>
-                                    @foreach ($readers as $reader)
-                                        @php($restricted = in_array($reader->id, $restrictedReaderIds ?? [], true))
-                                        <option value="{{ $reader->id }}" @selected(old('lector_id') == $reader->id) @disabled($restricted)>
-                                            {{ $reader->nombre_completo }} — {{ $reader->cedula }}{{ $restricted ? ' · RESTRINGIDO por sanción' : '' }}
+                                    @foreach ($lectores as $lector)
+                                        @php($restringido = in_array($lector->id, $lectoresRestringidos ?? [], true))
+                                        <option value="{{ $lector->id }}" @selected(old('lector_id') == $lector->id) @disabled($restringido)>
+                                            {{ $lector->nombre_completo }} — {{ $lector->cedula }}{{ $restringido ? ' · RESTRINGIDO por sanción' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @if (! empty($restrictedReaderIds))
+                                @if (! empty($lectoresRestringidos))
                                     <p class="mt-2 text-xs font-semibold text-danger">
                                         Los lectores marcados como RESTRINGIDO tienen una sanción vigente que les retira la lectura en sala (RF-20).
                                     </p>
@@ -112,7 +112,7 @@
                         </p>
 
                         <div class="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
-                            <a href="{{ route('readings.index') }}"
+                            <a href="{{ route('lecturas.listar') }}"
                                class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
                                 Cancelar
                             </a>
