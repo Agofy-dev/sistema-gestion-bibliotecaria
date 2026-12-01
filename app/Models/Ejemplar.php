@@ -242,4 +242,9 @@ class Ejemplar extends Model
     {
         return $this->hasMany(Lectura::class, 'ejemplar_id');
     }
+
+    public function incidencias(): HasMany
+    {
+        return $this->hasMany(Incidencia::class, 'ejemplar_id');
+    }
 }

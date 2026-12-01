@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\Ejemplar;
-use App\Models\Incident;
+use App\Models\Incidencia;
 use App\Models\Lectura;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Incident>
+ * @extends Factory<Incidencia>
  */
-class IncidentFactory extends Factory
+class IncidenciaFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -28,41 +28,41 @@ class IncidentFactory extends Factory
             'observaciones' => null,
             'lectura_id' => null,
             'ejemplar_id' => null,
-            'estado' => Incident::STATUS_PENDIENTE,
+            'estado' => Incidencia::ESTADO_PENDIENTE,
         ];
     }
 
-    public function pendingIncident(): static
+    public function pendiente(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'estado' => Incident::STATUS_PENDIENTE,
+            'estado' => Incidencia::ESTADO_PENDIENTE,
         ]);
     }
 
-    public function sanctioned(): static
+    public function sancionada(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'estado' => Incident::STATUS_SANCIONADA,
+            'estado' => Incidencia::ESTADO_SANCIONADA,
         ]);
     }
 
-    public function withoutSanction(): static
+    public function sinSancion(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'estado' => Incident::STATUS_SIN_SANCION,
+            'estado' => Incidencia::ESTADO_SIN_SANCION,
         ]);
     }
 
-    public function forReading(Lectura $reading): static
+    public function paraLectura(Lectura $lectura): static
     {
         return $this->state(fn (array $attributes): array => [
-            'lector_id' => $reading->lector_id,
-            'lectura_id' => $reading->id,
-            'ejemplar_id' => $reading->ejemplar_id,
+            'lector_id' => $lectura->lector_id,
+            'lectura_id' => $lectura->id,
+            'ejemplar_id' => $lectura->ejemplar_id,
         ]);
     }
 
-    public function forCopy(Ejemplar $ejemplar): static
+    public function paraEjemplar(Ejemplar $ejemplar): static
     {
         return $this->state(fn (array $attributes): array => [
             'ejemplar_id' => $ejemplar->id,

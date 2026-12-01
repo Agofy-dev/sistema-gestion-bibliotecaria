@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Permiso;
-use App\Models\SanctionRule;
+use App\Models\ReglaSancion;
 use Illuminate\Database\Seeder;
 
 /**
@@ -18,7 +18,7 @@ use Illuminate\Database\Seeder;
  *
  * Idempotente: actualiza por `conducta` y sincroniza los permisos por código.
  */
-class SanctionRuleSeeder extends Seeder
+class ReglaSancionSeeder extends Seeder
 {
     /**
      * @var array<int, array{
@@ -26,67 +26,67 @@ class SanctionRuleSeeder extends Seeder
      *     gravedad: string,
      *     tipo_medida: string,
      *     dias_duracion: int|null,
-     *     permissions: array<int, string>
+     *     permisos: array<int, string>
      * }>
      */
-    private const RULES = [
+    private const REGLAS = [
         [
             'conducta' => 'Uso indebido de la sala',
-            'gravedad' => SanctionRule::SEVERITY_BAJO,
-            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'gravedad' => ReglaSancion::GRAVEDAD_BAJA,
+            'tipo_medida' => ReglaSancion::MEDIDA_AMONESTACION,
             'dias_duracion' => null,
-            'permissions' => [],
+            'permisos' => [],
         ],
         [
             'conducta' => 'Rayar o marcar un ejemplar',
-            'gravedad' => SanctionRule::SEVERITY_BAJO,
-            'tipo_medida' => SanctionRule::MEASURE_AMONESTACION,
+            'gravedad' => ReglaSancion::GRAVEDAD_BAJA,
+            'tipo_medida' => ReglaSancion::MEDIDA_AMONESTACION,
             'dias_duracion' => null,
-            'permissions' => [],
+            'permisos' => [],
         ],
         [
             'conducta' => 'Dañar un ejemplar',
-            'gravedad' => SanctionRule::SEVERITY_MEDIO,
-            'tipo_medida' => SanctionRule::MEASURE_REPOSICION_EJEMPLAR,
+            'gravedad' => ReglaSancion::GRAVEDAD_MEDIA,
+            'tipo_medida' => ReglaSancion::MEDIDA_REPOSICION_EJEMPLAR,
             'dias_duracion' => null,
-            'permissions' => ['leer_en_sala'],
+            'permisos' => ['leer_en_sala'],
         ],
         [
             'conducta' => 'Reincidencia en daños',
-            'gravedad' => SanctionRule::SEVERITY_ALTO,
-            'tipo_medida' => SanctionRule::MEASURE_SUSPENSION_TEMPORAL,
+            'gravedad' => ReglaSancion::GRAVEDAD_ALTA,
+            'tipo_medida' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
             'dias_duracion' => 30,
-            'permissions' => ['leer_en_sala'],
+            'permisos' => ['leer_en_sala'],
         ],
         [
             'conducta' => 'Sustraer un ejemplar',
-            'gravedad' => SanctionRule::SEVERITY_ALTO,
-            'tipo_medida' => SanctionRule::MEASURE_BLOQUEO_DEFINITIVO,
+            'gravedad' => ReglaSancion::GRAVEDAD_ALTA,
+            'tipo_medida' => ReglaSancion::MEDIDA_BLOQUEO_DEFINITIVO,
             'dias_duracion' => null,
-            'permissions' => Permiso::PERMISOS_LECTOR,
+            'permisos' => Permiso::PERMISOS_LECTOR,
         ],
     ];
 
     public function run(): void
     {
-        foreach (self::RULES as $definition) {
-            /** @var SanctionRule $rule */
-            $rule = SanctionRule::updateOrCreate(
-                ['conducta' => $definition['conducta']],
+        foreach (self::REGLAS as $definicion) {
+            /** @var ReglaSancion $regla */
+            $regla = ReglaSancion::updateOrCreate(
+                ['conducta' => $definicion['conducta']],
                 [
-                    'gravedad' => $definition['gravedad'],
-                    'tipo_medida' => $definition['tipo_medida'],
-                    'dias_duracion' => $definition['dias_duracion'],
+                    'gravedad' => $definicion['gravedad'],
+                    'tipo_medida' => $definicion['tipo_medida'],
+                    'dias_duracion' => $definicion['dias_duracion'],
                     'activa' => true,
                 ]
             );
 
-            $permissionIds = Permiso::query()
-                ->whereIn('codigo', $definition['permissions'])
+            $permisoIds = Permiso::query()
+                ->whereIn('codigo', $definicion['permisos'])
                 ->pluck('id')
                 ->all();
 
-            $rule->permissions()->sync($permissionIds);
+            $regla->permisos()->sync($permisoIds);
         }
     }
 }

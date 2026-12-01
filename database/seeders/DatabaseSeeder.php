@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
             RolSeeder::class,
             RolPermisoSeeder::class,
             UsuarioSeeder::class,
-            SanctionRuleSeeder::class,
+            ReglaSancionSeeder::class,
         ]);
 
         if (app()->environment(['local', 'testing'])) {

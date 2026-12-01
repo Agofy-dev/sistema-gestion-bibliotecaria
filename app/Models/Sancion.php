@@ -31,31 +31,31 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $gravedad_instantanea
  * @property string $medida_instantanea
  * @property int|null $dias_duracion_instantanea
- * @property-read Incident $incident
- * @property-read SanctionRule $rule
- * @property-read Usuario $decidedBy
- * @property-read Usuario|null $closedBy
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Permiso> $permissions
+ * @property-read Incidencia $incidencia
+ * @property-read ReglaSancion $reglaSancion
+ * @property-read Usuario $decididoPor
+ * @property-read Usuario|null $cerradoPor
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Permiso> $permisos
  *
- * @method static Builder<Sanction> active()
+ * @method static Builder<Sancion> activas()
  */
-class Sanction extends Model
+class Sancion extends Model
 {
     use HasFactory;
 
     protected $table = 'sanciones';
 
-    public const STATUS_VIGENTE = 'VIGENTE';
-    public const STATUS_LEVANTADA = 'LEVANTADA';
-    public const STATUS_CUMPLIDA = 'CUMPLIDA';
+    public const ESTADO_VIGENTE = 'VIGENTE';
+    public const ESTADO_LEVANTADA = 'LEVANTADA';
+    public const ESTADO_CUMPLIDA = 'CUMPLIDA';
 
     /**
      * @var array<string, string>
      */
-    public const STATUSES = [
-        self::STATUS_VIGENTE => 'Vigente',
-        self::STATUS_LEVANTADA => 'Levantada',
-        self::STATUS_CUMPLIDA => 'Cumplida',
+    public const ESTADOS = [
+        self::ESTADO_VIGENTE => 'Vigente',
+        self::ESTADO_LEVANTADA => 'Levantada',
+        self::ESTADO_CUMPLIDA => 'Cumplida',
     ];
 
     protected $fillable = [
@@ -83,30 +83,30 @@ class Sanction extends Model
         ];
     }
 
-    public function incident(): BelongsTo
+    public function incidencia(): BelongsTo
     {
-        return $this->belongsTo(Incident::class, 'incidencia_id');
+        return $this->belongsTo(Incidencia::class, 'incidencia_id');
     }
 
     /**
      * Regla base de la sanción (puede cambiar; la instantánea es inmutable).
      */
-    public function rule(): BelongsTo
+    public function reglaSancion(): BelongsTo
     {
-        return $this->belongsTo(SanctionRule::class, 'regla_sancion_id');
+        return $this->belongsTo(ReglaSancion::class, 'regla_sancion_id');
     }
 
-    public function decidedBy(): BelongsTo
+    public function decididoPor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'decidido_por_id')->withTrashed();
     }
 
-    public function closedBy(): BelongsTo
+    public function cerradoPor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'cerrado_por_id')->withTrashed();
     }
 
-    public function permissions(): BelongsToMany
+    public function permisos(): BelongsToMany
     {
         return $this->belongsToMany(Permiso::class, 'sancion_permiso', 'sancion_id', 'permiso_id');
     }
@@ -114,44 +114,44 @@ class Sanction extends Model
     /**
      * Sanciones que producen efectos en este momento.
      *
-     * @param Builder<Sanction> $query
-     * @return Builder<Sanction>
+     * @param Builder<Sancion> $query
+     * @return Builder<Sancion>
      */
-    public function scopeActive(Builder $query): Builder
+    public function scopeActivas(Builder $query): Builder
     {
-        return $query->where('estado', self::STATUS_VIGENTE);
+        return $query->where('estado', self::ESTADO_VIGENTE);
     }
 
-    public function isActive(): bool
+    public function estaActiva(): bool
     {
-        return $this->estado === self::STATUS_VIGENTE;
+        return $this->estado === self::ESTADO_VIGENTE;
     }
 
-    public function isTemporarySuspension(): bool
+    public function esSuspensionTemporal(): bool
     {
-        return $this->medida_instantanea === SanctionRule::MEASURE_SUSPENSION_TEMPORAL;
+        return $this->medida_instantanea === ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL;
     }
 
-    public function statusLabel(): string
+    public function etiquetaEstado(): string
     {
-        return self::STATUSES[$this->estado] ?? $this->estado;
+        return self::ESTADOS[$this->estado] ?? $this->estado;
     }
 
-    public function measureLabel(): string
+    public function etiquetaMedida(): string
     {
-        return SanctionRule::MEASURES[$this->medida_instantanea] ?? $this->medida_instantanea;
+        return ReglaSancion::MEDIDAS[$this->medida_instantanea] ?? $this->medida_instantanea;
     }
 
-    public function severityLabel(): string
+    public function etiquetaGravedad(): string
     {
-        return SanctionRule::SEVERITIES[$this->gravedad_instantanea] ?? $this->gravedad_instantanea;
+        return ReglaSancion::GRAVEDADES[$this->gravedad_instantanea] ?? $this->gravedad_instantanea;
     }
 
     /**
      * @return array<string, string>
      */
-    public static function statuses(): array
+    public static function estados(): array
     {
-        return self::STATUSES;
+        return self::ESTADOS;
     }
 }

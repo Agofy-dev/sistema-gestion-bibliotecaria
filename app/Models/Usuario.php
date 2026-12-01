@@ -87,21 +87,21 @@ class Usuario extends Authenticatable
     /**
      * Sanciones aplicadas al usuario como lector.
      *
-     * @return HasMany<Sanction, $this>
+     * @return HasMany<Sancion, $this>
      */
     public function sanciones(): HasMany
     {
-        return $this->hasMany(Sanction::class, 'lector_id');
+        return $this->hasMany(Sancion::class, 'lector_id');
     }
 
     /**
      * Incidencias registradas contra el usuario como lector.
      *
-     * @return HasMany<Incident, $this>
+     * @return HasMany<Incidencia, $this>
      */
     public function incidencias(): HasMany
     {
-        return $this->hasMany(Incident::class, 'lector_id');
+        return $this->hasMany(Incidencia::class, 'lector_id');
     }
 
     /**
@@ -293,7 +293,7 @@ class Usuario extends Authenticatable
             ->join('sanciones', 'sanciones.id', '=', 'sancion_permiso.sancion_id')
             ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
             ->where('incidencias.lector_id', $this->getKey())
-            ->where('sanciones.estado', Sanction::STATUS_VIGENTE)
+            ->where('sanciones.estado', Sancion::ESTADO_VIGENTE)
             ->distinct()
             ->orderBy('permisos.codigo')
             ->pluck('permisos.codigo')

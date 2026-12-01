@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Usuario $registradoPor
  * @property-read Ejemplar $ejemplar
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Inspeccion> $inspecciones
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Incidencia> $incidencias
  *
  * @method static Builder<Lectura> activas()
  * @method static Builder<Lectura> finalizadas()
@@ -72,6 +73,11 @@ class Lectura extends Model
     public function inspecciones(): HasMany
     {
         return $this->hasMany(Inspeccion::class, 'lectura_id');
+    }
+
+    public function incidencias(): HasMany
+    {
+        return $this->hasMany(Incidencia::class, 'lectura_id');
     }
 
     /**

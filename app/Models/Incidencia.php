@@ -26,33 +26,33 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $lectura_id
  * @property int|null $ejemplar_id
  * @property string $estado
- * @property-read Usuario $reader
- * @property-read Usuario $registeredBy
+ * @property-read Usuario $lector
+ * @property-read Usuario $registradoPor
  * @property-read Lectura|null $lectura
  * @property-read Ejemplar|null $ejemplar
- * @property-read Sanction|null $sanction
+ * @property-read Sancion|null $sancion
  *
- * @method static Builder<Incident> pending()
- * @method static Builder<Incident> sanctioned()
- * @method static Builder<Incident> withoutSanction()
+ * @method static Builder<Incidencia> pendientes()
+ * @method static Builder<Incidencia> sancionadas()
+ * @method static Builder<Incidencia> sinSancion()
  */
-class Incident extends Model
+class Incidencia extends Model
 {
     use HasFactory;
 
     protected $table = 'incidencias';
 
-    public const STATUS_PENDIENTE = 'PENDIENTE';
-    public const STATUS_SANCIONADA = 'SANCIONADA';
-    public const STATUS_SIN_SANCION = 'SIN_SANCION';
+    public const ESTADO_PENDIENTE = 'PENDIENTE';
+    public const ESTADO_SANCIONADA = 'SANCIONADA';
+    public const ESTADO_SIN_SANCION = 'SIN_SANCION';
 
     /**
      * @var array<string, string>
      */
-    public const STATUSES = [
-        self::STATUS_PENDIENTE => 'Pendiente',
-        self::STATUS_SANCIONADA => 'Sancionada',
-        self::STATUS_SIN_SANCION => 'Sin sanción',
+    public const ESTADOS = [
+        self::ESTADO_PENDIENTE => 'Pendiente',
+        self::ESTADO_SANCIONADA => 'Sancionada',
+        self::ESTADO_SIN_SANCION => 'Sin sanción',
     ];
 
     protected $fillable = [
@@ -73,12 +73,12 @@ class Incident extends Model
         ];
     }
 
-    public function reader(): BelongsTo
+    public function lector(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'lector_id')->withTrashed();
     }
 
-    public function registeredBy(): BelongsTo
+    public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'registrado_por_id')->withTrashed();
     }
@@ -96,60 +96,60 @@ class Incident extends Model
     /**
      * Sanción derivada de la incidencia (a lo sumo una).
      */
-    public function sanction(): HasOne
+    public function sancion(): HasOne
     {
-        return $this->hasOne(Sanction::class, 'incidencia_id');
+        return $this->hasOne(Sancion::class, 'incidencia_id');
     }
 
     /**
      * Incidencias aún sin decisión del Director.
      *
-     * @param Builder<Incident> $query
-     * @return Builder<Incident>
+     * @param Builder<Incidencia> $query
+     * @return Builder<Incidencia>
      */
-    public function scopePending(Builder $query): Builder
+    public function scopePendientes(Builder $query): Builder
     {
-        return $query->where('estado', self::STATUS_PENDIENTE);
+        return $query->where('estado', self::ESTADO_PENDIENTE);
     }
 
     /**
-     * @param Builder<Incident> $query
-     * @return Builder<Incident>
+     * @param Builder<Incidencia> $query
+     * @return Builder<Incidencia>
      */
-    public function scopeSanctioned(Builder $query): Builder
+    public function scopeSancionadas(Builder $query): Builder
     {
-        return $query->where('estado', self::STATUS_SANCIONADA);
+        return $query->where('estado', self::ESTADO_SANCIONADA);
     }
 
     /**
-     * @param Builder<Incident> $query
-     * @return Builder<Incident>
+     * @param Builder<Incidencia> $query
+     * @return Builder<Incidencia>
      */
-    public function scopeWithoutSanction(Builder $query): Builder
+    public function scopeSinSancion(Builder $query): Builder
     {
-        return $query->where('estado', self::STATUS_SIN_SANCION);
+        return $query->where('estado', self::ESTADO_SIN_SANCION);
     }
 
-    public function isPending(): bool
+    public function estaPendiente(): bool
     {
-        return $this->estado === self::STATUS_PENDIENTE;
+        return $this->estado === self::ESTADO_PENDIENTE;
     }
 
-    public function isSanctioned(): bool
+    public function estaSancionada(): bool
     {
-        return $this->estado === self::STATUS_SANCIONADA;
+        return $this->estado === self::ESTADO_SANCIONADA;
     }
 
-    public function statusLabel(): string
+    public function etiquetaEstado(): string
     {
-        return self::STATUSES[$this->estado] ?? $this->estado;
+        return self::ESTADOS[$this->estado] ?? $this->estado;
     }
 
     /**
      * @return array<string, string>
      */
-    public static function statuses(): array
+    public static function estados(): array
     {
-        return self::STATUSES;
+        return self::ESTADOS;
     }
 }
