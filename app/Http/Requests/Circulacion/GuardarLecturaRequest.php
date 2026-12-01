@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Circulation;
+namespace App\Http\Requests\Circulacion;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreReadingRequest extends FormRequest
+class GuardarLecturaRequest extends FormRequest
 {
     public function authorize(): bool
     {

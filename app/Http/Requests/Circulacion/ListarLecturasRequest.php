@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Circulation;
+namespace App\Http\Requests\Circulacion;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexReadingRequest extends FormRequest
+class ListarLecturasRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -23,8 +23,8 @@ class IndexReadingRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:255'],
             'estado' => ['nullable', 'string', Rule::in(['activa', 'finalizada'])],
-            'reader' => ['nullable', 'string', 'max:255'],
-            'book' => ['nullable', 'string', 'max:255'],
+            'lector' => ['nullable', 'string', 'max:255'],
+            'obra' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -36,8 +36,8 @@ class IndexReadingRequest extends FormRequest
         return [
             'search.max' => 'La búsqueda no puede exceder los :max caracteres.',
             'estado.in' => 'El estado de la lectura seleccionado no es válido.',
-            'reader.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
-            'book.max' => 'La búsqueda de obra no puede exceder los :max caracteres.',
+            'lector.max' => 'La búsqueda de lector no puede exceder los :max caracteres.',
+            'obra.max' => 'La búsqueda de obra no puede exceder los :max caracteres.',
         ];
     }
 }

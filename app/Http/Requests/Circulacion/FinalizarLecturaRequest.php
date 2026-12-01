@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Circulation;
+namespace App\Http\Requests\Circulacion;
 
 use App\Models\Inspeccion;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class CorrectInspectionRequest extends FormRequest
+class FinalizarLecturaRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -33,7 +33,7 @@ class CorrectInspectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'resultado.required' => 'Debe registrar el resultado corregido de la inspección.',
+            'resultado.required' => 'Debe registrar el resultado de la inspección física.',
             'resultado.in' => 'El resultado debe ser «Buenas condiciones» o «Con daños».',
             'observaciones.max' => 'Las observaciones no pueden exceder los :max caracteres.',
         ];

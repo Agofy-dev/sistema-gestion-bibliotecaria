@@ -6,8 +6,8 @@ use App\Http\Controllers\Catalogo\CategoriaLibroController;
 use App\Http\Controllers\Catalogo\ColeccionLibroController;
 use App\Http\Controllers\Catalogo\EjemplarController;
 use App\Http\Controllers\Catalogo\LibroController;
-use App\Http\Controllers\Circulation\InspectionController;
-use App\Http\Controllers\Circulation\ReadingController;
+use App\Http\Controllers\Circulacion\InspeccionController;
+use App\Http\Controllers\Circulacion\LecturaController;
 use App\Http\Controllers\Donaciones\DonacionController;
 use App\Http\Controllers\Donaciones\DonanteController;
 use App\Http\Controllers\PerfilController;
@@ -112,25 +112,25 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:consultar_catalogo')
         ->name('catalogo.mostrar');
 
-    // Readings (lectura en sala) - permisos de un solo argumento
-    Route::get('readings', [ReadingController::class, 'index'])
+    // Lecturas (lectura en sala) - permisos de un solo argumento
+    Route::get('lecturas', [LecturaController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_lecturas')
-        ->name('readings.index');
-    Route::get('readings/create', [ReadingController::class, 'create'])
+        ->name('lecturas.listar');
+    Route::get('lecturas/crear', [LecturaController::class, 'crear'])
         ->middleware('verificar_permiso:gestionar_lecturas')
-        ->name('readings.create');
-    Route::post('readings', [ReadingController::class, 'store'])
+        ->name('lecturas.crear');
+    Route::post('lecturas', [LecturaController::class, 'guardar'])
         ->middleware('verificar_permiso:gestionar_lecturas')
-        ->name('readings.store');
-    Route::get('readings/{reading}', [ReadingController::class, 'show'])
+        ->name('lecturas.guardar');
+    Route::get('lecturas/{lectura}', [LecturaController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_lecturas')
-        ->name('readings.show');
-    Route::patch('readings/{reading}/finalize', [ReadingController::class, 'finalize'])
+        ->name('lecturas.mostrar');
+    Route::patch('lecturas/{lectura}/finalizar', [LecturaController::class, 'finalizar'])
         ->middleware('verificar_permiso:gestionar_devoluciones')
-        ->name('readings.finalize');
-    Route::patch('inspections/{inspection}/correct', [InspectionController::class, 'correct'])
+        ->name('lecturas.finalizar');
+    Route::patch('inspecciones/{inspeccion}/corregir', [InspeccionController::class, 'corregir'])
         ->middleware('verificar_permiso:gestionar_devoluciones')
-        ->name('inspections.correct');
+        ->name('inspecciones.corregir');
 
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
     Route::get('my-status', [MyStatusController::class, 'show'])

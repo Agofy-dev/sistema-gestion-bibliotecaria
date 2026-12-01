@@ -450,7 +450,7 @@ final class HistoryService
             titulo: 'Lectura #'.$reading->id.' finalizada',
             detalle: ($reading->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro.' · Ejemplar #'.($reading->ejemplar?->id ?? '—'),
             actor: $reading->registradoPor?->nombre_completo ?? '—',
-            url: route('readings.show', $reading),
+            url: route('lecturas.mostrar', $reading),
             badgeVariant: 'success',
             badgeLabel: 'Finalizada',
         );
@@ -467,7 +467,7 @@ final class HistoryService
             titulo: ($inspection->esCorreccion() ? 'Corrección de inspección #' : 'Inspección #').$inspection->id,
             detalle: $inspection->etiquetaResultado().' · '.($reading?->lector?->nombre_completo ?? 'Lector no disponible').' · '.$libro,
             actor: $inspection->inspeccionadoPor?->nombre_completo ?? '—',
-            url: $reading !== null ? route('readings.show', $reading) : null,
+            url: $reading !== null ? route('lecturas.mostrar', $reading) : null,
             badgeVariant: $inspection->resultado === Inspeccion::RESULTADO_CON_DANOS ? 'warning' : 'success',
             badgeLabel: $inspection->etiquetaResultado(),
         );

@@ -14,109 +14,109 @@ use Illuminate\Support\Facades\DB;
 /**
  * Registro y cierre de lecturas en sala (RN-01…RN-07).
  *
- * `register()` es el único punto que crea lecturas; `finalize()` delega en
- * `InspectionService` porque no existe finalización sin inspección (RN-04).
+ * `registrar()` es el único punto que crea lecturas; `finalizar()` delega en
+ * `ServicioInspecciones` porque no existe finalización sin inspección (RN-04).
  */
-class ReadingService
+class ServicioLecturas
 {
     /**
      * Registra una lectura en sala.
      *
      * @throws ExcepcionReglaNegocio si el lector o el ejemplar no pueden usarse
      */
-    public function register(Usuario $reader, Ejemplar $ejemplar, Usuario $registeredBy): Lectura
+    public function registrar(Usuario $lector, Ejemplar $ejemplar, Usuario $registradoPor): Lectura
     {
         try {
-            return DB::transaction(function () use ($reader, $ejemplar, $registeredBy): Lectura {
-                /** @var Usuario|null $lockedReader */
-                $lockedReader = Usuario::query()
-                    ->whereKey($reader->getKey())
+            return DB::transaction(function () use ($lector, $ejemplar, $registradoPor): Lectura {
+                /** @var Usuario|null $lectorBloqueado */
+                $lectorBloqueado = Usuario::query()
+                    ->whereKey($lector->getKey())
                     ->lockForUpdate()
                     ->first();
 
-                /** @var Ejemplar|null $lockedCopy */
-                $lockedCopy = Ejemplar::query()
+                /** @var Ejemplar|null $ejemplarBloqueado */
+                $ejemplarBloqueado = Ejemplar::query()
                     ->whereKey($ejemplar->getKey())
                     ->lockForUpdate()
                     ->first();
 
-                if ($lockedReader === null || $lockedReader->estado !== Usuario::ESTADO_ACTIVA) {
+                if ($lectorBloqueado === null || $lectorBloqueado->estado !== Usuario::ESTADO_ACTIVA) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector no existe o su cuenta está deshabilitada.'
                     );
                 }
 
-                if ($lockedReader->tieneRestriccionActiva('leer_en_sala')) {
+                if ($lectorBloqueado->tieneRestriccionActiva('leer_en_sala')) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector tiene una sanción vigente que restringe la lectura en sala (RF-20).'
                     );
                 }
 
-                if (! $lockedReader->tienePermiso('leer_en_sala')) {
+                if (! $lectorBloqueado->tienePermiso('leer_en_sala')) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector no tiene habilitada la lectura en sala.'
                     );
                 }
 
-                if ($lockedCopy === null) {
+                if ($ejemplarBloqueado === null) {
                     throw new ExcepcionReglaNegocio('ejemplar_id', 'El ejemplar no existe.');
                 }
 
-                if ($lockedCopy->estado_operativo !== Ejemplar::ESTADO_ACTIVO) {
+                if ($ejemplarBloqueado->estado_operativo !== Ejemplar::ESTADO_ACTIVO) {
                     throw new ExcepcionReglaNegocio(
                         'ejemplar_id',
                         'El ejemplar no está operativo para lectura en sala.'
                     );
                 }
 
-                if ($this->tieneLecturaActivaForReader($lockedReader)) {
+                if ($this->tieneLecturaActivaDelLector($lectorBloqueado)) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
                         'El lector ya tiene una lectura en sala activa. Debe finalizarla antes de registrar otra (RN-02).'
                     );
                 }
 
-                if ($this->tieneLecturaActivaForCopy($lockedCopy)) {
+                if ($this->tieneLecturaActivaDelEjemplar($ejemplarBloqueado)) {
                     throw new ExcepcionReglaNegocio(
                         'ejemplar_id',
                         'El ejemplar está siendo usado en otra lectura activa.'
                     );
                 }
 
-                if ($lockedCopy->es_restringido && ! $registeredBy->tieneRol('director')) {
+                if ($ejemplarBloqueado->es_restringido && ! $registradoPor->tieneRol('director')) {
                     abort(403, 'Solo el Director puede registrar lecturas de ejemplares restringidos (RN-06).');
                 }
 
-                $reading = Lectura::create([
-                    'lector_id' => $lockedReader->id,
-                    'ejemplar_id' => $lockedCopy->id,
-                    'registrado_por_id' => $registeredBy->id,
+                $lectura = Lectura::create([
+                    'lector_id' => $lectorBloqueado->id,
+                    'ejemplar_id' => $ejemplarBloqueado->id,
+                    'registrado_por_id' => $registradoPor->id,
                     'iniciada_en' => now(),
                     'finalizada_en' => null,
                 ]);
 
-                if ($lockedCopy->es_restringido) {
+                if ($ejemplarBloqueado->es_restringido) {
                     activity()
-                        ->performedOn($reading)
-                        ->causedBy($registeredBy)
+                        ->performedOn($lectura)
+                        ->causedBy($registradoPor)
                         ->withProperties([
-                            'lector_id' => $lockedReader->id,
-                            'ejemplar_id' => $lockedCopy->id,
-                            'registered_at' => $reading->iniciada_en?->toIso8601String(),
-                            'restricted' => true,
+                            'lector_id' => $lectorBloqueado->id,
+                            'ejemplar_id' => $ejemplarBloqueado->id,
+                            'registrada_en' => $lectura->iniciada_en?->toIso8601String(),
+                            'restringido' => true,
                         ])
                         ->log('Lectura en sala de ejemplar restringido registrada por el Director (RN-07).');
                 }
 
-                return $reading;
+                return $lectura;
             });
         } catch (QueryException $exception) {
             // Carrera entre dos peticiones: los índices únicos parciales son la
             // última defensa de RN-02.
-            if ($this->isActiveReadingCollision($exception)) {
+            if ($this->esColisionDeLecturaActiva($exception)) {
                 throw new ExcepcionReglaNegocio(
                     'ejemplar_id',
                     'Ya existe una lectura activa para este lector o ejemplar (RN-02).'
@@ -130,32 +130,32 @@ class ReadingService
     /**
      * Finaliza la lectura con la inspección física obligatoria (RN-04).
      *
-     * @param array{result: string, observaciones?: string|null} $inspection
+     * @param array{resultado: string, observaciones?: string|null} $inspeccion
      */
-    public function finalize(Lectura $reading, Usuario $actor, array $inspection): Lectura
+    public function finalizar(Lectura $lectura, Usuario $actor, array $inspeccion): Lectura
     {
-        /** @var InspectionService $inspections */
-        $inspections = app(InspectionService::class);
+        /** @var ServicioInspecciones $servicioInspecciones */
+        $servicioInspecciones = app(ServicioInspecciones::class);
 
-        $inspections->inspect(
-            $reading,
+        $servicioInspecciones->inspeccionar(
+            $lectura,
             $actor,
-            $inspection['resultado'],
-            $inspection['observaciones'] ?? null
+            $inspeccion['resultado'],
+            $inspeccion['observaciones'] ?? null
         );
 
-        return $reading->refresh();
+        return $lectura->refresh();
     }
 
-    private function tieneLecturaActivaForReader(Usuario $reader): bool
+    private function tieneLecturaActivaDelLector(Usuario $lector): bool
     {
         return Lectura::query()
-            ->where('lector_id', $reader->id)
+            ->where('lector_id', $lector->id)
             ->whereNull('finalizada_en')
             ->exists();
     }
 
-    private function tieneLecturaActivaForCopy(Ejemplar $ejemplar): bool
+    private function tieneLecturaActivaDelEjemplar(Ejemplar $ejemplar): bool
     {
         return Lectura::query()
             ->where('ejemplar_id', $ejemplar->id)
@@ -163,7 +163,7 @@ class ReadingService
             ->exists();
     }
 
-    private function isActiveReadingCollision(QueryException $exception): bool
+    private function esColisionDeLecturaActiva(QueryException $exception): bool
     {
         $sqlState = (string) ($exception->errorInfo[0] ?? '');
         $message = $exception->getMessage();

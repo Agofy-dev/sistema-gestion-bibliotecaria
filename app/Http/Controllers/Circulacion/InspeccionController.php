@@ -2,35 +2,35 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Circulation;
+namespace App\Http\Controllers\Circulacion;
 
 use App\Exceptions\ExcepcionReglaNegocio;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Circulation\CorrectInspectionRequest;
+use App\Http\Requests\Circulacion\CorregirInspeccionRequest;
 use App\Models\Inspeccion;
 use App\Models\Usuario;
-use App\Services\InspectionService;
+use App\Services\ServicioInspecciones;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 
-class InspectionController extends Controller
+class InspeccionController extends Controller
 {
-    public function __construct(private InspectionService $inspections)
+    public function __construct(private ServicioInspecciones $inspecciones)
     {
     }
 
-    public function correct(CorrectInspectionRequest $request, Inspeccion $inspection): RedirectResponse
+    public function corregir(CorregirInspeccionRequest $request, Inspeccion $inspeccion): RedirectResponse
     {
         /** @var Usuario $actor */
         $actor = $request->user();
-        $data = $request->validated();
+        $datos = $request->validated();
 
         try {
-            $this->inspections->correct(
-                $inspection,
+            $this->inspecciones->corregir(
+                $inspeccion,
                 $actor,
-                $data['resultado'],
-                $data['observaciones'] ?? null
+                $datos['resultado'],
+                $datos['observaciones'] ?? null
             );
         } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
@@ -39,7 +39,7 @@ class InspectionController extends Controller
         }
 
         return redirect()
-            ->route('readings.show', $inspection->lectura_id)
+            ->route('lecturas.mostrar', $inspeccion->lectura_id)
             ->with('success', 'Corrección de inspección registrada.');
     }
 }

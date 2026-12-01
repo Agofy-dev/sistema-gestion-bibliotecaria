@@ -67,7 +67,7 @@ class IncidentController extends Controller
             ->limit(200)
             ->get();
 
-        $readings = Lectura::query()
+        $lecturas = Lectura::query()
             ->with(['lector', 'ejemplar.libro'])
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id')
@@ -80,7 +80,7 @@ class IncidentController extends Controller
             ->limit(200)
             ->get();
 
-        return view('incidents.create', compact('readers', 'readings', 'ejemplares'));
+        return view('incidents.create', compact('readers', 'lecturas', 'ejemplares'));
     }
 
     public function store(StoreIncidentRequest $request): RedirectResponse
