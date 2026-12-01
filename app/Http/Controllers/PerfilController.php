@@ -4,29 +4,29 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\ActualizarPerfilRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
-class ProfileController extends Controller
+class PerfilController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Muestra el formulario del perfil del usuario autenticado.
      */
-    public function edit(Request $request): View
+    public function editar(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
+        return view('perfil.editar', [
+            'usuario' => $request->user(),
         ]);
     }
 
     /**
-     * Update the user's profile information.
+     * Actualiza la información del perfil.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function actualizar(ActualizarPerfilRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
 
@@ -36,23 +36,23 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('success', 'Información actualizada satisfactoriamente.');
+        return Redirect::route('perfil.editar')->with('success', 'Información actualizada satisfactoriamente.');
     }
 
     /**
-     * Delete the user's account.
+     * Elimina la cuenta del usuario autenticado.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function eliminar(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
+        $request->validateWithBag('eliminacionUsuario', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $usuario = $request->user();
 
         Auth::logout();
 
-        $user->delete();
+        $usuario->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

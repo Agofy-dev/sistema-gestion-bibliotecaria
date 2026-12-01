@@ -23,7 +23,7 @@
 @endphp
 
 @if ($compact)
-    {{-- Logotipo oficial compacto: mismo asset circular que el dashboard. --}}
+    {{-- Logotipo oficial compacto: mismo asset circular que el inicio. --}}
     <div {{ $attributes->class(['flex items-center gap-3 text-left']) }}>
         <img src="{{ asset('images/optimized/logo-casa-ramos-sucre.webp') }}"
              alt=""

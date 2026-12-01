@@ -19,7 +19,7 @@
                 </button>
 
                 <!-- Marca institucional visible solo en móvil (en desktop vive en el sidebar) -->
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ route('inicio') }}"
                    class="lg:hidden flex min-w-0 items-center gap-2 rounded-lg font-serif font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                     <x-marca-institucional compact :show-affiliation="false" class="min-w-0" />
                 </a>
@@ -73,13 +73,13 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        @if (Auth::user()->hasPermission('consult_own_status'))
+                        @if (Auth::user()->tienePermiso('consultar_estado_propio'))
                             <x-dropdown-link :href="route('my-status')">
                                 {{ __('Mi estado') }}
                             </x-dropdown-link>
                         @endif
 
-                        <x-dropdown-link :href="route('profile.edit')">
+                        <x-dropdown-link :href="route('perfil.editar')">
                             {{ __('Perfil') }}
                         </x-dropdown-link>
 

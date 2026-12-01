@@ -40,7 +40,7 @@
             @if (Route::has('login'))
                 <nav class="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Acceso a la plataforma">
                     @auth
-                        <a href="{{ url('/dashboard') }}"
+                        <a href="{{ url('/inicio') }}"
                             class="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-parchment shadow-sm transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active sm:px-4 sm:text-xs">
                             Panel
                         </a>
@@ -99,7 +99,7 @@
 
                     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                         @auth
-                            <a href="{{ url('/dashboard') }}"
+                            <a href="{{ url('/inicio') }}"
                                 class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
                                 Ir al panel
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

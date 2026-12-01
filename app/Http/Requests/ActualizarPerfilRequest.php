@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ProfileUpdateRequest extends FormRequest
+class ActualizarPerfilRequest extends FormRequest
 {
     /**
      * Determina si el usuario esta autorizado para realizar esta solicitud.
      *
-     * La autorizacion real la aplican el middleware 'administrador' de la ruta y
-     * el middleware del controlador; aqui se permite el paso para validar.
+     * La autorizacion real la aplican el middleware `verificar_permiso` de la
+     * ruta y el middleware del controlador; aqui se permite el paso para validar.
      */
     public function authorize(): bool
     {
@@ -36,7 +36,7 @@ class ProfileUpdateRequest extends FormRequest
             'segundo_apellido' => ['nullable', 'string', 'max:255'],
             'cedula' => ['required', 'string', 'max:20', Rule::unique('usuarios', 'cedula')->ignore($this->user()->id)->withoutTrashed()],
             'telefono' => ['nullable', 'string', 'max:20'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(Usuario::class)->ignore($this->user()->id)],
         ];
     }
 

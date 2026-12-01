@@ -14,8 +14,8 @@
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
     >{{ __('Eliminar cuenta') }}</x-danger-button>
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+    <x-modal name="confirm-user-deletion" :show="$errors->eliminacionUsuario->isNotEmpty()" focusable>
+        <form method="post" action="{{ route('perfil.eliminar') }}" class="p-6">
             @csrf
             @method('delete')
 
@@ -37,11 +37,11 @@
                     class="mt-1 block w-3/4"
                     required
                     autocomplete="current-password"
-                    :aria-describedby="$errors->userDeletion->has('password') ? 'password-error' : null"
-                    aria-invalid="{{ $errors->userDeletion->has('password') ? 'true' : 'false' }}"
+                    :aria-describedby="$errors->eliminacionUsuario->has('password') ? 'password-error' : null"
+                    aria-invalid="{{ $errors->eliminacionUsuario->has('password') ? 'true' : 'false' }}"
                 />
 
-                <x-input-error :messages="$errors->userDeletion->get('password')" id="password-error" class="mt-2" />
+                <x-input-error :messages="$errors->eliminacionUsuario->get('password')" id="password-error" class="mt-2" />
             </div>
 
             <div class="mt-6 flex justify-end">

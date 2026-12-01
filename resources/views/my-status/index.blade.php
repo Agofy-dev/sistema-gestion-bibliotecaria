@@ -7,7 +7,7 @@
                 title="Mi estado"
                 description="Consulte su situación frente a la biblioteca: cuenta, sanciones vigentes, restricciones actuales y lecturas en sala.">
                 <x-slot name="actions">
-                    <a href="{{ route('profile.edit') }}"
+                    <a href="{{ route('perfil.editar') }}"
                        class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
                         Editar perfil
                     </a>

@@ -17,25 +17,25 @@
 
             <x-panel>
                 <div class="max-w-xl">
-                    @include('profile.partials.show-profile-information')
+                    @include('perfil.parciales.mostrar-informacion-perfil')
                 </div>
             </x-panel>
 
             <x-panel>
                 <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
+                    @include('perfil.parciales.actualizar-informacion-perfil')
                 </div>
             </x-panel>
 
             <x-panel>
                 <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
+                    @include('perfil.parciales.actualizar-contrasena')
                 </div>
             </x-panel>
 
             <x-panel>
                 <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
+                    @include('perfil.parciales.eliminar-cuenta')
                 </div>
             </x-panel>
         </div>

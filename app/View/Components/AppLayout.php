@@ -20,8 +20,8 @@ class AppLayout extends Component
      * @var array<string, string>
      */
     private const PAGE_TITLES = [
-        'dashboard' => 'Panel de control',
-        'profile.edit' => 'Perfil',
+        'inicio' => 'Panel de control',
+        'perfil.editar' => 'Perfil',
         'my-status' => 'Mi estado',
         'readers.status' => 'Estado del lector',
 
@@ -75,14 +75,14 @@ class AppLayout extends Component
         'reports.index' => 'Reportes',
         'history.index' => 'Historial',
 
-        'users.index' => 'Gestión de Usuarios',
-        'users.create' => 'Crear Nuevo Usuario',
-        'users.edit' => 'Editar Usuario',
+        'usuarios.listar' => 'Gestión de Usuarios',
+        'usuarios.crear' => 'Crear Nuevo Usuario',
+        'usuarios.editar' => 'Editar Usuario',
 
-        'roles.index' => 'Roles del sistema',
-        'roles.edit' => 'Editar Rol',
+        'roles.listar' => 'Roles del sistema',
+        'roles.editar' => 'Editar Rol',
 
-        'permissions.index' => 'Catálogo de permisos',
+        'permisos.listar' => 'Catálogo de permisos',
 
         'donors.index' => 'Gestión de Donantes',
         'donors.create' => 'Crear Nuevo Donante',
@@ -109,9 +109,9 @@ class AppLayout extends Component
         'sanctions.' => ['section' => 'Circulación', 'index' => 'sanctions.index', 'label' => 'Sanciones'],
         'reports.' => ['section' => 'Administración', 'index' => 'reports.index', 'label' => 'Reportes'],
         'history.' => ['section' => 'Administración', 'index' => 'history.index', 'label' => 'Historial'],
-        'users.' => ['section' => 'Administración', 'index' => 'users.index', 'label' => 'Usuarios'],
-        'roles.' => ['section' => 'Administración', 'index' => 'roles.index', 'label' => 'Roles'],
-        'permissions.' => ['section' => 'Administración', 'index' => 'permissions.index', 'label' => 'Permisos'],
+        'usuarios.' => ['section' => 'Administración', 'index' => 'usuarios.listar', 'label' => 'Usuarios'],
+        'roles.' => ['section' => 'Administración', 'index' => 'roles.listar', 'label' => 'Roles'],
+        'permisos.' => ['section' => 'Administración', 'index' => 'permisos.listar', 'label' => 'Permisos'],
         'donors.' => ['section' => 'Administración', 'index' => 'donors.index', 'label' => 'Donantes'],
     ];
 
@@ -147,14 +147,14 @@ class AppLayout extends Component
     {
         $routeName = request()->route()?->getName();
         $trail = [
-            ['label' => 'Inicio', 'url' => $routeName === 'dashboard' ? null : route('dashboard')],
+            ['label' => 'Inicio', 'url' => $routeName === 'inicio' ? null : route('inicio')],
         ];
 
-        if ($routeName === 'dashboard') {
+        if ($routeName === 'inicio') {
             return $trail;
         }
 
-        if ($routeName === 'profile.edit') {
+        if ($routeName === 'perfil.editar') {
             $trail[] = ['label' => 'Perfil', 'url' => null];
 
             return $trail;
