@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F4-T1 · Contrato de esquema de `readings`.
+ * F4-T1 · Contrato de esquema de `lecturas`.
  *
  * Los índices únicos parciales se prueban insertando directamente en la base
  * de datos: la regla RN-02 debe fallar en el motor, no solo en el servicio.

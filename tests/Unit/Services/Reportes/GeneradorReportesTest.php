@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Services\Reports;
+namespace Tests\Unit\Services\Reportes;
 
 use App\Models\Ejemplar;
 use App\Models\Donacion;
@@ -11,15 +11,15 @@ use App\Models\Incidencia;
 use App\Models\Lectura;
 use App\Models\Sancion;
 use App\Models\Usuario;
-use App\Services\Reports\FormateadorReporte;
-use App\Services\Reports\GeneradorReportes;
+use App\Services\Reportes\FormateadorReporte;
+use App\Services\Reportes\GeneradorReportes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\TestCase;
 
 /**
- * F6-T1 · El generador consulta el dominio y delega el formato.
+ * F8 · El generador consulta el dominio y delega el formato.
  */
 class GeneradorReportesTest extends TestCase
 {
@@ -40,10 +40,10 @@ class GeneradorReportesTest extends TestCase
         $generador = new GeneradorReportes;
 
         foreach ([
-            GeneradorReportes::TIPO_READINGS,
-            GeneradorReportes::TIPO_INVENTORY,
-            GeneradorReportes::TIPO_DONATIONS,
-            GeneradorReportes::TIPO_SANCTIONS,
+            GeneradorReportes::TIPO_LECTURAS,
+            GeneradorReportes::TIPO_INVENTARIO,
+            GeneradorReportes::TIPO_DONACIONES,
+            GeneradorReportes::TIPO_SANCIONES,
         ] as $tipo) {
             $formateador = new FakeFormateador;
             $path = $generador->generar($tipo, [], $formateador);
@@ -56,9 +56,9 @@ class GeneradorReportesTest extends TestCase
             @unlink($path);
         }
 
-        $this->assertSame($reading->id, $generador->datos(GeneradorReportes::TIPO_READINGS, [])['filas'][0]['id']);
-        $this->assertSame($donacion->id, $generador->datos(GeneradorReportes::TIPO_DONATIONS, [])['filas'][0]['id']);
-        $this->assertSame($sanction->id, $generador->datos(GeneradorReportes::TIPO_SANCTIONS, [])['filas'][0]['id']);
+        $this->assertSame($reading->id, $generador->datos(GeneradorReportes::TIPO_LECTURAS, [])['filas'][0]['id']);
+        $this->assertSame($donacion->id, $generador->datos(GeneradorReportes::TIPO_DONACIONES, [])['filas'][0]['id']);
+        $this->assertSame($sanction->id, $generador->datos(GeneradorReportes::TIPO_SANCIONES, [])['filas'][0]['id']);
     }
 
     public function test_filtra_lecturas_por_estado_y_rango_de_fechas(): void
@@ -68,16 +68,16 @@ class GeneradorReportesTest extends TestCase
 
         $generador = new GeneradorReportes;
 
-        $activas = $generador->datos(GeneradorReportes::TIPO_READINGS, ['estado' => 'active']);
+        $activas = $generador->datos(GeneradorReportes::TIPO_LECTURAS, ['estado' => 'en_sala']);
         $this->assertCount(1, $activas['filas']);
         $this->assertSame($active->id, $activas['filas'][0]['id']);
 
-        $recientes = $generador->datos(GeneradorReportes::TIPO_READINGS, [
+        $recientes = $generador->datos(GeneradorReportes::TIPO_LECTURAS, [
             'desde' => now()->subWeek()->toDateString(),
         ]);
         $this->assertCount(1, $recientes['filas']);
 
-        $antiguas = $generador->datos(GeneradorReportes::TIPO_READINGS, [
+        $antiguas = $generador->datos(GeneradorReportes::TIPO_LECTURAS, [
             'hasta' => now()->subWeek()->toDateString(),
         ]);
         $this->assertCount(1, $antiguas['filas']);
@@ -98,7 +98,7 @@ class GeneradorReportesTest extends TestCase
         }
 
         DB::enableQueryLog();
-        $datos = (new GeneradorReportes)->datos(GeneradorReportes::TIPO_INVENTORY, []);
+        $datos = (new GeneradorReportes)->datos(GeneradorReportes::TIPO_INVENTARIO, []);
         $queryCount = count(DB::getQueryLog());
         DB::disableQueryLog();
 
@@ -112,7 +112,7 @@ class GeneradorReportesTest extends TestCase
         $this->assertSame('No', $rows[$lost->id]['disponible']);
         $this->assertSame('No', $rows[$lost->id]['en_sala']);
 
-        $perdidos = (new GeneradorReportes())->datos(GeneradorReportes::TIPO_INVENTORY, [
+        $perdidos = (new GeneradorReportes())->datos(GeneradorReportes::TIPO_INVENTARIO, [
             'estado' => Ejemplar::ESTADO_PERDIDO,
         ]);
 
@@ -128,11 +128,11 @@ class GeneradorReportesTest extends TestCase
 
         $generador = new GeneradorReportes;
 
-        $aceptadas = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['estado' => Donacion::ESTADO_ACEPTADA]);
+        $aceptadas = $generador->datos(GeneradorReportes::TIPO_DONACIONES, ['estado' => Donacion::ESTADO_ACEPTADA]);
         $this->assertCount(1, $aceptadas['filas']);
         $this->assertSame($accepted->id, $aceptadas['filas'][0]['id']);
 
-        $porDonante = $generador->datos(GeneradorReportes::TIPO_DONATIONS, ['entidad' => $donante->id]);
+        $porDonante = $generador->datos(GeneradorReportes::TIPO_DONACIONES, ['entidad' => $donante->id]);
         $this->assertCount(1, $porDonante['filas']);
     }
 
@@ -150,11 +150,11 @@ class GeneradorReportesTest extends TestCase
 
         $generador = new GeneradorReportes;
 
-        $vigentes = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['estado' => Sancion::ESTADO_VIGENTE]);
+        $vigentes = $generador->datos(GeneradorReportes::TIPO_SANCIONES, ['estado' => Sancion::ESTADO_VIGENTE]);
         $this->assertCount(1, $vigentes['filas']);
         $this->assertSame($reader->nombre_completo, $vigentes['filas'][0]['lector']);
 
-        $delLector = $generador->datos(GeneradorReportes::TIPO_SANCTIONS, ['entidad' => $reader->id]);
+        $delLector = $generador->datos(GeneradorReportes::TIPO_SANCIONES, ['entidad' => $reader->id]);
         $this->assertCount(1, $delLector['filas']);
     }
 

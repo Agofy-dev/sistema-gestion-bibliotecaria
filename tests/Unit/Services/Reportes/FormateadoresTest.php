@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Services\Reports;
+namespace Tests\Unit\Services\Reportes;
 
-use App\Services\Reports\FormateadorExcel;
-use App\Services\Reports\FormateadorPdf;
+use App\Services\Reportes\FormateadorExcel;
+use App\Services\Reportes\FormateadorPdf;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 /**
- * F6-T1 · PDF y Excel válidos a partir de los datos normalizados.
+ * F8 · PDF y Excel válidos a partir de los datos normalizados.
  */
 class FormateadoresTest extends TestCase
 {
@@ -20,7 +20,7 @@ class FormateadoresTest extends TestCase
     private function datos(): array
     {
         return [
-            'tipo' => 'readings',
+            'tipo' => 'lecturas',
             'titulo' => 'Reporte de lecturas en sala',
             'descripcion' => 'Lecturas registradas, con su lector, ejemplar y estado actual.',
             'generado_en' => '30/11/2026 10:00',

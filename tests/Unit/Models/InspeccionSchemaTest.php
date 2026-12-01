@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * F4-T2 · Contrato de esquema de `inspections`.
+ * F4-T2 · Contrato de esquema de `inspecciones`.
  *
  * La corrección única y la pertenencia a la misma lectura se prueban con
  * inserciones directas: son garantías del motor, no del servicio.

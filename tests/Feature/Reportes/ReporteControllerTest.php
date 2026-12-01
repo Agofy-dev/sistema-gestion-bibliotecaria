@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Reports;
+namespace Tests\Feature\Reportes;
 
 use App\Models\Ejemplar;
 use App\Models\Donacion;
@@ -19,9 +19,9 @@ use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 /**
- * F6-T2 · CU-18 por HTTP: solo Director, filtros validados y descarga.
+ * F8 · CU-18 por HTTP: solo Director, filtros validados y descarga.
  */
-class ReportControllerTest extends TestCase
+class ReporteControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -43,8 +43,8 @@ class ReportControllerTest extends TestCase
 
     public function test_guests_are_redirected_to_login(): void
     {
-        $this->get('/reports')->assertRedirect('/login');
-        $this->post('/reports/export', [])->assertRedirect('/login');
+        $this->get('/reportes')->assertRedirect('/login');
+        $this->post('/reportes/exportar', [])->assertRedirect('/login');
     }
 
     public function test_bibliotecario_and_lector_cannot_access_reports(): void
@@ -52,9 +52,9 @@ class ReportControllerTest extends TestCase
         foreach (['bibliotecario', 'lector'] as $roleKey) {
             $user = $this->userWithRole($roleKey);
 
-            $this->actingAs($user)->get('/reports')->assertForbidden();
-            $this->actingAs($user)->post('/reports/export', [
-                'tipo' => 'readings',
+            $this->actingAs($user)->get('/reportes')->assertForbidden();
+            $this->actingAs($user)->post('/reportes/exportar', [
+                'tipo' => 'lecturas',
                 'formato' => 'pdf',
             ])->assertForbidden();
         }
@@ -65,7 +65,7 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)
-            ->get('/reports')
+            ->get('/reportes')
             ->assertOk()
             ->assertSee('Reportes')
             ->assertSee('Lecturas en sala')
@@ -80,8 +80,8 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
         Lectura::factory()->finalizada()->create();
 
-        $response = $this->actingAs($director)->post('/reports/export', [
-            'tipo' => 'readings',
+        $response = $this->actingAs($director)->post('/reportes/exportar', [
+            'tipo' => 'lecturas',
             'formato' => 'pdf',
         ]);
 
@@ -103,8 +103,8 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
         Lectura::factory()->finalizada()->create();
 
-        $response = $this->actingAs($director)->post('/reports/export', [
-            'tipo' => 'readings',
+        $response = $this->actingAs($director)->post('/reportes/exportar', [
+            'tipo' => 'lecturas',
             'formato' => 'excel',
         ]);
 
@@ -145,9 +145,9 @@ class ReportControllerTest extends TestCase
             ],
         ];
 
-        foreach (['readings', 'inventory', 'donations', 'sanctions'] as $tipo) {
+        foreach (['lecturas', 'inventario', 'donaciones', 'sanciones'] as $tipo) {
             foreach ($formats as $formato => [$mime, $signature, $extension]) {
-                $response = $this->actingAs($director)->post('/reports/export', [
+                $response = $this->actingAs($director)->post('/reportes/exportar', [
                     'tipo' => $tipo,
                     'formato' => $formato,
                 ]);
@@ -172,8 +172,8 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
         Lectura::factory()->count(3)->finalizada()->create();
 
-        $response = $this->actingAs($director)->post('/reports/export', [
-            'tipo' => 'readings',
+        $response = $this->actingAs($director)->post('/reportes/exportar', [
+            'tipo' => 'lecturas',
             'formato' => 'pdf',
         ]);
 
@@ -181,12 +181,12 @@ class ReportControllerTest extends TestCase
         @unlink($response->baseResponse->getFile()->getPathname());
 
         $activity = Activity::query()
-            ->where('log_name', 'reports')
-            ->where('event', 'export')
+            ->where('log_name', 'reportes')
+            ->where('event', 'exportacion')
             ->firstOrFail();
 
         $this->assertSame($director->id, $activity->causer_id);
-        $this->assertSame('readings', $activity->properties['tipo']);
+        $this->assertSame('lecturas', $activity->properties['tipo']);
         $this->assertSame('pdf', $activity->properties['formato']);
         $this->assertSame([], (array) $activity->properties['filtros']);
     }
@@ -196,8 +196,8 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)
-            ->post('/reports/export', [
-                'tipo' => 'readings',
+            ->post('/reportes/exportar', [
+                'tipo' => 'lecturas',
                 'formato' => 'pdf',
                 'desde' => '2026-11-30',
                 'hasta' => '2026-11-01',
@@ -211,8 +211,8 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)
-            ->post('/reports/export', [
-                'tipo' => 'readings',
+            ->post('/reportes/exportar', [
+                'tipo' => 'lecturas',
                 'formato' => 'pdf',
                 'estado' => 'ACEPTADA',
             ])
@@ -225,12 +225,12 @@ class ReportControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)
-            ->post('/reports/export', ['tipo' => 'loans', 'formato' => 'pdf'])
+            ->post('/reportes/exportar', ['tipo' => 'prestamos', 'formato' => 'pdf'])
             ->assertRedirect()
             ->assertSessionHasErrors('tipo');
 
         $this->actingAs($director)
-            ->post('/reports/export', ['tipo' => 'readings', 'formato' => 'csv'])
+            ->post('/reportes/exportar', ['tipo' => 'lecturas', 'formato' => 'csv'])
             ->assertRedirect()
             ->assertSessionHasErrors('formato');
     }
@@ -248,8 +248,8 @@ class ReportControllerTest extends TestCase
             'iniciada_en' => now()->subDays(40),
         ]);
 
-        $response = $this->actingAs($director)->post('/reports/export', [
-            'tipo' => 'readings',
+        $response = $this->actingAs($director)->post('/reportes/exportar', [
+            'tipo' => 'lecturas',
             'formato' => 'pdf',
             'desde' => now()->subWeek()->toDateString(),
             'entidad' => $reader->id,
@@ -259,8 +259,8 @@ class ReportControllerTest extends TestCase
         @unlink($response->baseResponse->getFile()->getPathname());
 
         $activity = Activity::query()
-            ->where('log_name', 'reports')
-            ->where('event', 'export')
+            ->where('log_name', 'reportes')
+            ->where('event', 'exportacion')
             ->firstOrFail();
 
         $this->assertSame($reader->id, (int) $activity->properties['filtros']['entidad']);

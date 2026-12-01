@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Reports;
+namespace Tests\Feature\Reportes;
 
 use App\Models\Incidencia;
 use App\Models\Lectura;
@@ -15,9 +15,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * F6-T3 · CU-19: historial de solo lectura, solo Director.
+ * F8 · CU-19: historial de solo lectura, solo Director.
  */
-class HistoryControllerTest extends TestCase
+class HistorialControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -39,8 +39,8 @@ class HistoryControllerTest extends TestCase
 
     public function test_guests_are_redirected_to_login(): void
     {
-        $this->get('/history')->assertRedirect('/login');
-        $this->post('/history/export', [])->assertRedirect('/login');
+        $this->get('/historial')->assertRedirect('/login');
+        $this->post('/historial/exportar', [])->assertRedirect('/login');
     }
 
     public function test_bibliotecario_and_lector_cannot_access_history(): void
@@ -48,9 +48,9 @@ class HistoryControllerTest extends TestCase
         foreach (['bibliotecario', 'lector'] as $roleKey) {
             $user = $this->userWithRole($roleKey);
 
-            $this->actingAs($user)->get('/history')->assertForbidden();
-            $this->actingAs($user)->post('/history/export', [
-                'categoria' => 'activity',
+            $this->actingAs($user)->get('/historial')->assertForbidden();
+            $this->actingAs($user)->post('/historial/exportar', [
+                'categoria' => 'actividad',
                 'formato' => 'pdf',
             ])->assertForbidden();
         }
@@ -61,7 +61,7 @@ class HistoryControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)
-            ->get('/history')
+            ->get('/historial')
             ->assertOk()
             ->assertSee('Historial')
             ->assertSee('Actividad administrativa')
@@ -81,7 +81,7 @@ class HistoryControllerTest extends TestCase
         ]);
 
         $this->actingAs($director)
-            ->get('/history?categoria=activity&entidad=Usuario')
+            ->get('/historial?categoria=actividad&entidad=Usuario')
             ->assertOk()
             ->assertSee('Modificación')
             ->assertSee('Rol');
@@ -107,7 +107,7 @@ class HistoryControllerTest extends TestCase
             ->log('Prueba de datos sensibles');
 
         $this->actingAs($director)
-            ->get('/history?categoria=activity')
+            ->get('/historial?categoria=actividad')
             ->assertOk()
             ->assertSee('visible@example.test')
             ->assertSee('Correo')
@@ -123,16 +123,16 @@ class HistoryControllerTest extends TestCase
             activity()->event('updated')->log('Evento histórico '.$index);
         }
 
-        $first = $this->actingAs($director)->get('/history?categoria=activity&evento=updated');
+        $first = $this->actingAs($director)->get('/historial?categoria=actividad&evento=updated');
         $first->assertOk();
 
-        $paginator = $first->viewData('entries');
+        $paginator = $first->viewData('entradas');
         $this->assertSame(25, $paginator->total());
         $this->assertCount(20, $paginator->items());
 
-        $second = $this->actingAs($director)->get('/history?categoria=activity&evento=updated&page=2');
+        $second = $this->actingAs($director)->get('/historial?categoria=actividad&evento=updated&page=2');
         $second->assertOk();
-        $this->assertCount(5, $second->viewData('entries')->items());
+        $this->assertCount(5, $second->viewData('entradas')->items());
     }
 
     public function test_domain_categories_and_user_filters_work(): void
@@ -146,13 +146,13 @@ class HistoryControllerTest extends TestCase
         Incidencia::factory()->create(['lector_id' => $reader->id]);
 
         $this->actingAs($director)
-            ->get('/history?categoria=readings&usuario='.$reader->id)
+            ->get('/historial?categoria=lecturas&usuario='.$reader->id)
             ->assertOk()
             ->assertSee('Lectura #'.$reading->id.' finalizada')
             ->assertSee($reader->nombre_completo);
 
         $this->actingAs($director)
-            ->get('/history?categoria=readings&usuario='.$reader->id.'&desde='.now()->toDateString())
+            ->get('/historial?categoria=lecturas&usuario='.$reader->id.'&desde='.now()->toDateString())
             ->assertOk()
             ->assertSee('Sin registros históricos');
     }
@@ -161,17 +161,17 @@ class HistoryControllerTest extends TestCase
     {
         $director = $this->userWithRole('director');
 
-        activity()->event('export')->log('Exportación visible');
+        activity()->event('exportacion')->log('Exportación visible');
         activity()->event('updated')->log('Modificación oculta');
 
         $this->actingAs($director)
-            ->get('/history?categoria=activity&evento=export')
+            ->get('/historial?categoria=actividad&evento=exportacion')
             ->assertOk()
             ->assertSee('Exportación visible')
             ->assertDontSee('Modificación oculta');
 
         $this->actingAs($director)
-            ->get('/history?categoria=activity&desde='.now()->addDay()->toDateString())
+            ->get('/historial?categoria=actividad&desde='.now()->addDay()->toDateString())
             ->assertOk()
             ->assertSee('Sin registros históricos');
     }
@@ -181,7 +181,7 @@ class HistoryControllerTest extends TestCase
         $director = $this->userWithRole('director');
 
         $this->actingAs($director)
-            ->get('/history?desde=2026-11-30&hasta=2026-11-01')
+            ->get('/historial?desde=2026-11-30&hasta=2026-11-01')
             ->assertRedirect()
             ->assertSessionHasErrors('hasta');
     }
@@ -189,10 +189,10 @@ class HistoryControllerTest extends TestCase
     public function test_the_director_exports_the_history_and_it_is_logged(): void
     {
         $director = $this->userWithRole('director');
-        activity()->causedBy($director)->event('export')->log('Evento exportable');
+        activity()->causedBy($director)->event('exportacion')->log('Evento exportable');
 
-        $response = $this->actingAs($director)->post('/history/export', [
-            'categoria' => 'activity',
+        $response = $this->actingAs($director)->post('/historial/exportar', [
+            'categoria' => 'actividad',
             'formato' => 'pdf',
         ]);
 
@@ -205,8 +205,8 @@ class HistoryControllerTest extends TestCase
         @unlink($path);
 
         $this->assertDatabaseHas('activity_log', [
-            'log_name' => 'history',
-            'event' => 'export',
+            'log_name' => 'historial',
+            'event' => 'exportacion',
             'causer_id' => $director->id,
         ]);
     }
@@ -214,10 +214,10 @@ class HistoryControllerTest extends TestCase
     public function test_the_history_exports_in_excel(): void
     {
         $director = $this->userWithRole('director');
-        activity()->causedBy($director)->event('export')->log('Evento exportable');
+        activity()->causedBy($director)->event('exportacion')->log('Evento exportable');
 
-        $response = $this->actingAs($director)->post('/history/export', [
-            'categoria' => 'activity',
+        $response = $this->actingAs($director)->post('/historial/exportar', [
+            'categoria' => 'actividad',
             'formato' => 'excel',
         ]);
 
