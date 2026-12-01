@@ -518,43 +518,45 @@ Los IDs se recrean con la nueva línea base; no hay datos que preservar. Las eti
   - Verificar que no queden aliases ingleses.
   - **Criterio:** suite verde.
 
-### F3 — RBAC, usuarios y perfil (7 tareas)
+### F3 — RBAC, usuarios y perfil (7 tareas) — ✅ cerrada 2026-11-30, G3 con reserva PostgreSQL
 
-- [ ] **F3-T1 — Modelo `Usuario`.**
+> Commits: `6180d2f`, `bc98c4d`, `fa0fdfa`, `bfd1ce6`, `78a794e`, `8436bd7`, `d9e5aed`. Modelos `Usuario`, `Rol`, `Permiso`; 19 permisos en español; rutas `/usuarios`, `/permisos`, `/perfil`, `/inicio`; 520 tests, 485 pasan, 35 omitidos, 0 fallos (2.002 aserciones); guard 3.692 (−891). **Reserva:** PostgreSQL 17.12 sigue sin verificar desde el Mac; se retoma en F9 o cuando `clementine` vuelva.
+
+- [x] **F3-T1 — Modelo `Usuario`.**
   - `app/Models/Usuario.php`, relaciones `rol()`, `lecturas()`, `sanciones()`, `incidencias()`.
   - `hasRole()` → `tieneRol()`, `hasPermission()` → `tienePermiso()`, `effectivePermissions()` → `permisosEfectivos()`.
   - Mantener la normalización de roles (quitar espacios/guiones/guiones bajos).
   - Factory y seeder.
 
-- [ ] **F3-T2 — Modelos `Rol` y `Permiso`.**
+- [x] **F3-T2 — Modelos `Rol` y `Permiso`.**
   - `Rol`, `Permiso`, pivote `rol_permiso`.
   - `Permission::LABELS` → `Permiso::ETIQUETAS`; `LECTOR_PERMISSIONS` → `PERMISOS_LECTOR`.
   - `byKey()` → `porClave()` si aplica.
 
-- [ ] **F3-T3 — Códigos de permiso (19).**
+- [x] **F3-T3 — Códigos de permiso (19).**
   - Traducir `permisos.codigo` y seeders.
   - Actualizar `middleware`, `routes`, controladores, servicios, vistas y tests.
   - Actualizar `Permiso::ETIQUETAS`, `PERMISOS_LECTOR`, `sanction_permissions`/`regla_sancion_permiso`.
   - **Criterio:** `grep` de códigos ingleses sin resultados.
 
-- [ ] **F3-T4 — Controladores, requests y servicios.**
+- [x] **F3-T4 — Controladores, requests y servicios.**
   - `UsuarioController`, `RolController`, `PermisoController`.
   - `GuardarUsuarioRequest`, `ActualizarUsuarioRequest`, `ListarUsuariosRequest`.
   - `ServicioUsuarios`.
   - `perfil.*` y `PerfilController`.
 
-- [ ] **F3-T5 — Rutas, vistas y sidebar.**
+- [x] **F3-T5 — Rutas, vistas y sidebar.**
   - `/usuarios`, `/roles`, `/permisos`, `/perfil`, `/inicio`.
   - Vistas `usuarios/`, `roles/`, `permisos/`, `perfil/`.
   - Sidebar con `routeIs('usuarios.*')`, etc.
   - **Criterio:** navegación completa.
 
-- [ ] **F3-T6 — Historial y activity log.**
+- [x] **F3-T6 — Historial y activity log.**
   - `ServicioHistorial::subjectLabel()` con `Usuario`, `Rol`, `Permiso`.
   - `subject_type` nuevo (`App\Models\Usuario`); data fresca, sin backfill.
   - Tests de historial.
 
-- [ ] **F3-T7 — Tests y E2E RBAC.**
+- [x] **F3-T7 — Tests y E2E RBAC.**
   - Renombrar tests de Auth/Users/Roles/Permissions.
   - E2E de login, registro, usuarios, roles, permisos.
   - **Criterio:** G3 verde.
