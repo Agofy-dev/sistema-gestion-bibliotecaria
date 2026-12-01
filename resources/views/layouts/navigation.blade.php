@@ -74,7 +74,7 @@
 
                     <x-slot name="content">
                         @if (Auth::user()->tienePermiso('consultar_estado_propio'))
-                            <x-dropdown-link :href="route('my-status')">
+                            <x-dropdown-link :href="route('mi-estado')">
                                 {{ __('Mi estado') }}
                             </x-dropdown-link>
                         @endif

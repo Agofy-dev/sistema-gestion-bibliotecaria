@@ -12,15 +12,15 @@ use Illuminate\View\View;
 /**
  * CU-07 · Estado de un lector visto por el personal (Bibliotecario/Director).
  *
- * No sustituye a `/my-status`: el Lector nunca llega aquí porque la ruta exige
+ * No sustituye a `/mi-estado`: el Lector nunca llega aquí porque la ruta exige
  * `gestionar_lecturas`.
  */
 final class EstadoLectorController extends Controller
 {
-    public function mostrar(Usuario $user, ServicioEstadoLector $statusService): View
+    public function mostrar(Usuario $usuario, ServicioEstadoLector $statusService): View
     {
-        return view('readers.status', [
-            'status' => $statusService->for($user),
+        return view('lectores.estado', [
+            'status' => $statusService->for($usuario),
         ]);
     }
 }

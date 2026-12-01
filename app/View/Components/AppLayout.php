@@ -22,8 +22,8 @@ class AppLayout extends Component
     private const PAGE_TITLES = [
         'inicio' => 'Panel de control',
         'perfil.editar' => 'Perfil',
-        'my-status' => 'Mi estado',
-        'readers.status' => 'Estado del lector',
+        'mi-estado' => 'Mi estado',
+        'lectores.estado' => 'Estado del lector',
 
         'catalogo.listar' => 'Catálogo',
         'catalogo.mostrar' => 'Ficha de la obra',
@@ -72,8 +72,8 @@ class AppLayout extends Component
         'sanciones.listar' => 'Sanciones',
         'sanciones.mostrar' => 'Detalle de la sanción',
 
-        'reports.index' => 'Reportes',
-        'history.index' => 'Historial',
+        'reportes.listar' => 'Reportes',
+        'historial.listar' => 'Historial',
 
         'usuarios.listar' => 'Gestión de Usuarios',
         'usuarios.crear' => 'Crear Nuevo Usuario',
@@ -107,8 +107,8 @@ class AppLayout extends Component
         'incidencias.' => ['section' => 'Circulación', 'index' => 'incidencias.listar', 'label' => 'Incidencias'],
         'reglas-sancion.' => ['section' => 'Circulación', 'index' => 'reglas-sancion.listar', 'label' => 'Reglas de sanción'],
         'sanciones.' => ['section' => 'Circulación', 'index' => 'sanciones.listar', 'label' => 'Sanciones'],
-        'reports.' => ['section' => 'Administración', 'index' => 'reports.index', 'label' => 'Reportes'],
-        'history.' => ['section' => 'Administración', 'index' => 'history.index', 'label' => 'Historial'],
+        'reportes.' => ['section' => 'Administración', 'index' => 'reportes.listar', 'label' => 'Reportes'],
+        'historial.' => ['section' => 'Administración', 'index' => 'historial.listar', 'label' => 'Historial'],
         'usuarios.' => ['section' => 'Administración', 'index' => 'usuarios.listar', 'label' => 'Usuarios'],
         'roles.' => ['section' => 'Administración', 'index' => 'roles.listar', 'label' => 'Roles'],
         'permisos.' => ['section' => 'Administración', 'index' => 'permisos.listar', 'label' => 'Permisos'],
@@ -160,13 +160,13 @@ class AppLayout extends Component
             return $trail;
         }
 
-        if ($routeName === 'my-status') {
+        if ($routeName === 'mi-estado') {
             $trail[] = ['label' => 'Mi estado', 'url' => null];
 
             return $trail;
         }
 
-        if ($routeName === 'readers.status') {
+        if ($routeName === 'lectores.estado') {
             $trail[] = ['label' => 'Circulación', 'url' => null];
             $trail[] = ['label' => 'Estado del lector', 'url' => null];
 

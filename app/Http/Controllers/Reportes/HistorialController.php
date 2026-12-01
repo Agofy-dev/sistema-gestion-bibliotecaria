@@ -36,7 +36,7 @@ final class HistorialController extends Controller
         $filtros = $request->validated();
         $categoria = $this->historial->categoria($filtros);
 
-        return view('history.index', [
+        return view('historial.listar', [
             'entries' => $this->historial->paginate($filtros),
             'filtros' => $filtros + ['categoria' => $categoria],
             'categoria' => $categoria,

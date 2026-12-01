@@ -3,10 +3,10 @@
         $tipoActual = old('tipo', $tipoSeleccionado);
         $formatoActual = old('formato', 'pdf');
         $descripciones = [
-            \App\Services\Reports\GeneradorReportes::TIPO_READINGS => 'Lecturas en sala: lector, obra, ejemplar, inicio, fin y estado.',
-            \App\Services\Reports\GeneradorReportes::TIPO_INVENTORY => 'Estado del acervo: ejemplares, estado operativo, restricción y disponibilidad derivada.',
-            \App\Services\Reports\GeneradorReportes::TIPO_DONATIONS => 'Donaciones: donante, tipo, estado, moneda y monto (sin mezclar monedas).',
-            \App\Services\Reports\GeneradorReportes::TIPO_SANCTIONS => 'Sanciones: lector, conducta, gravedad, medida y vigencia.',
+            \App\Services\Reportes\GeneradorReportes::TIPO_READINGS => 'Lecturas en sala: lector, obra, ejemplar, inicio, fin y estado.',
+            \App\Services\Reportes\GeneradorReportes::TIPO_INVENTORY => 'Estado del acervo: ejemplares, estado operativo, restricción y disponibilidad derivada.',
+            \App\Services\Reportes\GeneradorReportes::TIPO_DONATIONS => 'Donaciones: donante, tipo, estado, moneda y monto (sin mezclar monedas).',
+            \App\Services\Reportes\GeneradorReportes::TIPO_SANCTIONS => 'Sanciones: lector, conducta, gravedad, medida y vigencia.',
         ];
     @endphp
 
@@ -24,7 +24,7 @@
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <x-panel class="lg:col-span-2" title="Configurar reporte" description="Los filtros son opcionales: sin filtros se exporta el reporte completo.">
-                    <form method="POST" action="{{ route('reports.export') }}" class="space-y-6"
+                    <form method="POST" action="{{ route('reportes.exportar') }}" class="space-y-6"
                           x-data="{ tipo: @js($tipoActual) }">
                         @csrf
 

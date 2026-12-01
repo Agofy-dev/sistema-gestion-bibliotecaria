@@ -133,12 +133,12 @@ Route::middleware(['auth'])->group(function () {
         ->name('inspecciones.corregir');
 
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
-    Route::get('my-status', [MiEstadoController::class, 'mostrar'])
+    Route::get('mi-estado', [MiEstadoController::class, 'mostrar'])
         ->middleware('verificar_permiso:consultar_estado_propio')
-        ->name('my-status');
-    Route::get('readers/{user}/status', [EstadoLectorController::class, 'mostrar'])
+        ->name('mi-estado');
+    Route::get('lectores/{usuario}/estado', [EstadoLectorController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_lecturas')
-        ->name('readers.status');
+        ->name('lectores.estado');
 
     // Donaciones (CU-14) - registrar y decidir con permisos separados
     Route::get('donaciones', [DonacionController::class, 'listar'])
@@ -206,20 +206,20 @@ Route::middleware(['auth'])->group(function () {
         ->name('sanciones.cerrar');
 
     // Reportes (CU-18) - solo Director
-    Route::get('reports', [ReporteController::class, 'listar'])
+    Route::get('reportes', [ReporteController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_reportes')
-        ->name('reports.index');
-    Route::post('reports/export', [ReporteController::class, 'exportar'])
+        ->name('reportes.listar');
+    Route::post('reportes/exportar', [ReporteController::class, 'exportar'])
         ->middleware('verificar_permiso:gestionar_reportes')
-        ->name('reports.export');
+        ->name('reportes.exportar');
 
     // Historial (CU-19) - solo Director
-    Route::get('history', [HistorialController::class, 'listar'])
+    Route::get('historial', [HistorialController::class, 'listar'])
         ->middleware('verificar_permiso:consultar_historial')
-        ->name('history.index');
-    Route::post('history/export', [HistorialController::class, 'exportar'])
+        ->name('historial.listar');
+    Route::post('historial/exportar', [HistorialController::class, 'exportar'])
         ->middleware('verificar_permiso:consultar_historial')
-        ->name('history.export');
+        ->name('historial.exportar');
 
     // Roles (fijos: solo edición de descripción y permisos)
     Route::get('roles', [RolController::class, 'listar'])

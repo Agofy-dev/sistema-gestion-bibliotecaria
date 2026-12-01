@@ -21,7 +21,7 @@
             @endif
 
             <x-panel title="Filtros" description="Los filtros son opcionales y se combinan entre sí.">
-                <form method="GET" action="{{ route('history.index') }}" class="space-y-4"
+                <form method="GET" action="{{ route('historial.listar') }}" class="space-y-4"
                       x-data="{ categoria: @js($categoriaActual) }">
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <div>
@@ -91,7 +91,7 @@
 
                     <div class="flex flex-wrap items-center gap-2">
                         <x-primary-button>Filtrar</x-primary-button>
-                        <a href="{{ route('history.index') }}"
+                        <a href="{{ route('historial.listar') }}"
                            class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
                             Limpiar
                         </a>
@@ -171,7 +171,7 @@
                 </div>
 
                 <x-panel title="Exportar historial" description="Se exporta la categoría y los filtros actuales.">
-                    <form method="POST" action="{{ route('history.export') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('historial.exportar') }}" class="space-y-4">
                         @csrf
                         <input type="hidden" name="categoria" value="{{ $categoriaActual }}">
                         <input type="hidden" name="desde" value="{{ $filtros['desde'] ?? '' }}">

@@ -20,7 +20,7 @@
     x-data="{
         abrirCirculacion: {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'true' : 'false' }},
         abrirCatalogo: {{ request()->routeIs('catalogo.*', 'libros.*', 'ejemplares.*', 'autores.*', 'categorias-libro.*', 'colecciones-libro.*') ? 'true' : 'false' }},
-        abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*', 'reports.*', 'history.*') ? 'true' : 'false' }}
+        abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*', 'reportes.*', 'historial.*') ? 'true' : 'false' }}
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
     :inert="! isDesktop && ! sidebarOpen"
@@ -268,20 +268,20 @@
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_reportes'))
-                        <a href="{{ route('reports.index') }}"
-                           @if (request()->routeIs('reports.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('reports.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('reports.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('reportes.listar') }}"
+                           @if (request()->routeIs('reportes.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('reportes.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('reportes.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                             </svg>
                             <span>Reportes</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('consultar_historial'))
-                        <a href="{{ route('history.index') }}"
-                           @if (request()->routeIs('history.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('history.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('history.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('historial.listar') }}"
+                           @if (request()->routeIs('historial.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('historial.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('historial.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
                             <span>Historial</span>
@@ -303,10 +303,10 @@
 
         {{-- Mi estado (CU-07) --}}
         @if(Auth::user()->tienePermiso('consultar_estado_propio'))
-            <a href="{{ route('my-status') }}"
-               @if (request()->routeIs('my-status')) aria-current="page" @endif
-               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('my-status') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('my-status') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a href="{{ route('mi-estado') }}"
+               @if (request()->routeIs('mi-estado')) aria-current="page" @endif
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('mi-estado') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('mi-estado') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
                 <span>Mi estado</span>

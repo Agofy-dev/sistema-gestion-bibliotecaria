@@ -19,7 +19,7 @@ final class MiEstadoController extends Controller
         /** @var Usuario $user */
         $user = auth()->user();
 
-        return view('my-status.index', [
+        return view('mi-estado.index', [
             'status' => $statusService->for($user),
         ]);
     }

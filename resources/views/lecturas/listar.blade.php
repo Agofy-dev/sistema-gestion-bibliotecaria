@@ -147,7 +147,7 @@
                                         <td class="px-6 py-4 text-right">
                                             <div class="flex flex-wrap items-center justify-end gap-2">
                                                 @if ($lectura->lector !== null)
-                                                    <x-enlace-accion :href="route('readers.status', $lectura->lector)">Estado</x-enlace-accion>
+                                                    <x-enlace-accion :href="route('lectores.estado', $lectura->lector)">Estado</x-enlace-accion>
                                                 @endif
                                                 <x-enlace-accion :href="route('lecturas.mostrar', $lectura)">Ver</x-enlace-accion>
                                             </div>

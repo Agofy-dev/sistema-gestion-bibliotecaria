@@ -40,7 +40,7 @@ final class ReporteController extends Controller
             $estados[$key] = $this->generador->estados($key);
         }
 
-        return view('reports.index', [
+        return view('reportes.listar', [
             'tipos' => $tipos,
             'tipoSeleccionado' => $tipo,
             'estados' => $estados,

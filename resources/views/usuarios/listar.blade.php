@@ -88,7 +88,7 @@
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
                                             @if (Auth::user()->tienePermiso('gestionar_lecturas'))
-                                                <x-enlace-accion :href="route('readers.status', $usuario)">
+                                                <x-enlace-accion :href="route('lectores.estado', $usuario)">
                                                     Estado
                                                 </x-enlace-accion>
                                             @endif
