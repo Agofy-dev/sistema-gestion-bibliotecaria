@@ -34,7 +34,7 @@ class SchemaAlignmentTest extends TestCase
         'rol_permiso' => ['rol_id', 'permiso_id'],
         'usuarios' => [
             'id', 'primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido',
-            'cedula', 'email', 'email_verified_at', 'password', 'remember_token',
+            'cedula', 'telefono', 'email', 'email_verified_at', 'password', 'remember_token',
             'estado', 'rol_id', 'created_at', 'updated_at',
         ],
         'autores' => ['id', 'nombre', 'created_at', 'updated_at'],

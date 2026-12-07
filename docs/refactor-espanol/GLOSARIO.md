@@ -76,6 +76,7 @@
 | `first_surname` | `primer_apellido` | |
 | `second_surname` | `segundo_apellido` | nullable |
 | `identification_number` | `cedula` | único |
+| `phone` | `telefono` | nullable, opcional (ADR-0005) |
 | `email` | `email` | Auth, conservar |
 | `email_verified_at` | `email_verified_at` | Auth, conservar |
 | `password` | `password` | Auth, conservar |

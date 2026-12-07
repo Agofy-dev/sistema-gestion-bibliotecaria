@@ -27,6 +27,7 @@ class RegistrationTest extends TestCase
             'primer_apellido' => 'Example',
             'segundo_apellido' => 'Name',
             'cedula' => 'V-12345678',
+            'telefono' => '0414-1234567',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
@@ -34,6 +35,11 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('inicio', absolute: false));
+
+        $this->assertDatabaseHas('usuarios', [
+            'email' => 'test@example.com',
+            'telefono' => '0414-1234567',
+        ]);
     }
 
     public function test_registration_assigns_lector_role(): void

@@ -105,6 +105,7 @@ class UsuarioControllerTest extends TestCase
         $this->assertDatabaseHas('usuarios', [
             'email' => 'nuevo@example.com',
             'cedula' => '99999999',
+            'telefono' => '0414-5555555',
             'rol_id' => $this->rolLector->id,
         ]);
     }
@@ -150,14 +151,14 @@ class UsuarioControllerTest extends TestCase
                 'primer_nombre' => 'Modificado',
                 'primer_apellido' => $objetivo->primer_apellido,
                 'cedula' => $objetivo->cedula,
-                'telefono' => $objetivo->telefono,
+                'telefono' => '0424-7777777',
                 'email' => $objetivo->email,
                 'rol_id' => $this->rolBibliotecario->id,
             ])
             ->assertRedirect('/usuarios')
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('usuarios', ['id' => $objetivo->id, 'primer_nombre' => 'Modificado', 'rol_id' => $this->rolBibliotecario->id]);
+        $this->assertDatabaseHas('usuarios', ['id' => $objetivo->id, 'primer_nombre' => 'Modificado', 'telefono' => '0424-7777777', 'rol_id' => $this->rolBibliotecario->id]);
     }
 
     public function test_director_puede_eliminar_logicamente_un_usuario(): void

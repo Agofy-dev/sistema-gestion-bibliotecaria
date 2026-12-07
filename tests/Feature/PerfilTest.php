@@ -46,6 +46,7 @@ class PerfilTest extends TestCase
         $this->assertSame('Test Usuario', $usuario->primer_nombre);
         $this->assertSame('Doe', $usuario->primer_apellido);
         $this->assertSame('12345678', $usuario->cedula);
+        $this->assertSame('0412-5555555', $usuario->telefono);
         $this->assertSame('test@example.com', $usuario->email);
         $this->assertNull($usuario->email_verified_at);
     }

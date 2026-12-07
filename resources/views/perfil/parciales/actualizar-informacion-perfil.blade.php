@@ -60,7 +60,7 @@
 
             <div>
                 <x-input-label for="telefono" :value="__('Teléfono')" />
-                <x-text-input id="telefono" name="telefono" type="text" class="mt-1 block w-full" :value="old('telefono', $usuario->telefono)" required autocomplete="off" placeholder="Teléfono"
+                <x-text-input id="telefono" name="telefono" type="text" class="mt-1 block w-full" :value="old('telefono', $usuario->telefono)" autocomplete="off" placeholder="Teléfono"
                     :aria-describedby="$errors->has('telefono') ? 'telefono-error' : null"
                     aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}" />
                 <x-input-error class="mt-2" :messages="$errors->get('telefono')" name="telefono" />

@@ -30,6 +30,7 @@ class UsuarioFactory extends Factory
             'primer_apellido' => fake()->lastName(),
             'segundo_apellido' => fake()->optional()->lastName(),
             'cedula' => fake()->unique()->numerify('V-########'),
+            'telefono' => fake()->optional()->numerify('04##-#######'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= 'password',

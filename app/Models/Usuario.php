@@ -48,9 +48,8 @@ class Usuario extends Authenticatable
     /**
      * Atributos asignables de forma masiva.
      *
-     * `telefono` se conserva como campo de formulario aunque la tabla
-     * `usuarios` no tenga columna: el accesor de abajo lo descarta. El resto
-     * son las columnas reales del esquema español.
+     * Son las columnas reales del esquema español, incluido el teléfono de
+     * contacto opcional (`telefono`).
      *
      * @var array<int, string>
      */
@@ -121,18 +120,6 @@ class Usuario extends Authenticatable
     {
         return Attribute::make(
             get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->primer_nombre} {$this->segundo_nombre} {$this->primer_apellido} {$this->segundo_apellido}"))
-        );
-    }
-
-    /**
-     * `usuarios` no tiene columna `telefono`; el formulario lo envía y aquí se
-     * descarta para no alterar el esquema aprobado en F1.
-     */
-    protected function telefono(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => null,
-            set: fn (): array => [],
         );
     }
 

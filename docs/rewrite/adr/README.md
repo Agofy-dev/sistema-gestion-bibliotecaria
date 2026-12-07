@@ -14,6 +14,7 @@
 | [0002](0002-paleta-institucional-oficial.md) | Paleta institucional oficial | Aprobado (neutrales ajustados por 0003) | 2026-11-29 |
 | [0003](0003-neutrales-definitivos.md) | Neutrales definitivos de la paleta | Aprobado | 2026-11-29 |
 | [0004](0004-idioma-espanol.md) | Idioma del código: español | Aprobado | 2026-11-30 |
+| [0005](0005-telefono-usuarios.md) | Teléfono de contacto del usuario | Aprobado | 2026-12-01 |
 
 ---
 

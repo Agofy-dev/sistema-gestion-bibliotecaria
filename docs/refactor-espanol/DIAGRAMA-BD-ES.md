@@ -52,6 +52,7 @@ erDiagram
         varchar primer_apellido
         varchar segundo_apellido
         varchar cedula UK
+        varchar telefono
         varchar email UK
         bigint rol_id FK
         varchar estado
@@ -202,7 +203,7 @@ erDiagram
 
 | Tabla | Propósito |
 |---|---|
-| `usuarios` | Identidad, cédula, credenciales Auth, rol y estado |
+| `usuarios` | Identidad, cédula, teléfono de contacto, credenciales Auth, rol y estado |
 | `roles` | Roles fijos `lector`, `bibliotecario`, `director` |
 | `permisos` | 19 códigos de autorización |
 | `rol_permiso` | Matriz rol → permiso |
