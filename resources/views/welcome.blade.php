@@ -19,12 +19,12 @@
     </a>
 
     <!-- Encabezado institucional -->
-    <header class="border-b border-line bg-parchment">
+    <header class="sticky top-0 z-20 border-b border-line bg-parchment">
         <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
             <a href="{{ url('/') }}" title="Biblioteca Literaria Casa Ramos Sucre — Inicio"
                 class="flex min-w-0 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                {{-- Lockup tipográfico recortado: sin el margen del cuadrado oficial la firma se lee a 48 px. --}}
-                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre-recortado.webp') }}" alt="Casa Ramos Sucre"
+                {{-- Lockup tipográfico recortado sobre fondo pergamino: sin el margen del cuadrado oficial la firma se lee a 48 px. --}}
+                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre-recortado-claro.webp') }}" alt="Casa Ramos Sucre"
                     width="256" height="175" decoding="async"
                     class="h-12 w-auto shrink-0 rounded-md sm:h-14">
                 <span class="hidden min-w-0 sm:block">
@@ -63,15 +63,8 @@
     </header>
 
     <main id="contenido" class="flex-1">
-        <!-- Hero institucional sobre la fachada de la Casa -->
-        <section class="relative isolate overflow-hidden border-b border-line">
-            <img src="{{ asset('images/optimized/fachada-casa-ramos-sucre.webp') }}"
-                alt="" aria-hidden="true" width="1392" height="752" fetchpriority="high"
-                class="absolute inset-0 -z-10 h-full w-full object-cover object-center">
-
-            <div class="absolute inset-0 -z-10 bg-gradient-to-b from-parchment/95 via-parchment/90 to-parchment/70 sm:bg-gradient-to-r sm:from-parchment sm:via-parchment/95 sm:to-parchment/40"
-                aria-hidden="true"></div>
-
+        <!-- Hero institucional limpio con retrato protagonista -->
+        <section class="border-b border-line bg-parchment">
             <div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:py-24">
                 <div class="max-w-2xl lg:col-span-7">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -117,7 +110,7 @@
 
                             @if (Route::has('register'))
                                 <a href="{{ route('register') }}"
-                                    class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment/80 px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink transition hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                    class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink transition hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
                                     Crear cuenta
                                 </a>
                             @endif
@@ -135,9 +128,7 @@
 
                 <!-- Retrato de José Antonio Ramos Sucre -->
                 <figure class="relative mx-auto w-full max-w-[15rem] sm:max-w-xs lg:col-span-5 lg:max-w-sm">
-                    <div class="absolute -inset-2 rounded-2xl border border-line-strong/70 bg-parchment/50" aria-hidden="true"></div>
-
-                    <div class="relative overflow-hidden rounded-xl border border-line-strong bg-parchment p-2.5 shadow-xl sm:p-3">
+                    <div class="relative overflow-hidden rounded-xl border border-line-strong bg-paper p-2.5 shadow-xl sm:p-3">
                         <img src="{{ asset('images/optimized/retrato-ramos-sucre.webp') }}"
                             alt="Retrato de José Antonio Ramos Sucre"
                             width="400" height="504" loading="lazy" decoding="async"
@@ -162,8 +153,8 @@
 
         <!-- La Casa y su acervo -->
         <section class="border-b border-line bg-paper" aria-labelledby="la-casa">
-            <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-                <div class="max-w-2xl">
+            <div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8">
+                <div class="lg:col-span-7">
                     <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-coffee sm:text-[11px]">
                         Casa natal · Cumaná
                     </p>
@@ -174,73 +165,76 @@
                         La Casa Ramos Sucre es la casa natal del escritor José Antonio Ramos Sucre y sede de una
                         biblioteca literaria vinculada a la Universidad de Oriente.
                     </p>
+
+                    <div class="mt-6 space-y-4">
+                        <article class="flex items-start gap-4 rounded-xl border border-line bg-parchment p-5 shadow-sm">
+                            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"></path>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3 class="font-serif text-base font-semibold text-ink">La Casa</h3>
+                                <p class="mt-1 text-sm leading-relaxed text-muted">
+                                    Casa natal del escritor José Antonio Ramos Sucre, en la Calle Sucre Nº 29, frente a la
+                                    Iglesia Santa Inés, Cumaná.
+                                </p>
+                            </div>
+                        </article>
+
+                        <article class="flex items-start gap-4 rounded-xl border border-line bg-parchment p-5 shadow-sm">
+                            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3 class="font-serif text-base font-semibold text-ink">El acervo</h3>
+                                <p class="mt-1 text-sm leading-relaxed text-muted">
+                                    Acervo documental e histórico de la biblioteca literaria, disponible para consulta a
+                                    través del catálogo de la plataforma.
+                                </p>
+                            </div>
+                        </article>
+
+                        <article class="flex items-start gap-4 rounded-xl border border-line bg-parchment p-5 shadow-sm">
+                            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 16.5a12.083 12.083 0 01-9 4 12.083 12.083 0 01-9-4 12.083 12.083 0 012.84-5.922L12 14z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v7"></path>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3 class="font-serif text-base font-semibold text-ink">La institución</h3>
+                                <p class="mt-1 text-sm leading-relaxed text-muted">
+                                    Biblioteca literaria vinculada a la Universidad de Oriente, en Cumaná, dedicada a la
+                                    lectura y a la memoria de la Casa.
+                                </p>
+                            </div>
+                        </article>
+                    </div>
                 </div>
 
-                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <article class="rounded-xl border border-line bg-parchment p-6 shadow-sm">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"></path>
-                            </svg>
-                        </span>
-                        <h3 class="mt-4 font-serif text-lg font-semibold text-ink">La Casa</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-muted">
-                            Casa natal del escritor José Antonio Ramos Sucre, en la Calle Sucre Nº 29, frente a la
-                            Iglesia Santa Inés, Cumaná.
-                        </p>
-                    </article>
-
-                    <article class="rounded-xl border border-line bg-parchment p-6 shadow-sm">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                            </svg>
-                        </span>
-                        <h3 class="mt-4 font-serif text-lg font-semibold text-ink">El acervo</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-muted">
-                            Acervo documental e histórico de la biblioteca literaria, disponible para consulta a
-                            través del catálogo de la plataforma.
-                        </p>
-                    </article>
-
-                    <article class="rounded-xl border border-line bg-parchment p-6 shadow-sm sm:col-span-2 lg:col-span-1">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-coffee ring-1 ring-line">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422A12.083 12.083 0 0121 16.5a12.083 12.083 0 01-9 4 12.083 12.083 0 01-9-4 12.083 12.083 0 012.84-5.922L12 14z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v7"></path>
-                            </svg>
-                        </span>
-                        <h3 class="mt-4 font-serif text-lg font-semibold text-ink">La institución</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-muted">
-                            Biblioteca literaria vinculada a la Universidad de Oriente, en Cumaná, dedicada a la
-                            lectura y a la memoria de la Casa.
-                        </p>
-                    </article>
-                </div>
+                <!-- Fotografía de la sala y estanterías de la biblioteca -->
+                <figure class="mx-auto w-full max-w-sm lg:col-span-5">
+                    <div class="overflow-hidden rounded-xl border border-line-strong bg-parchment p-2.5 shadow-lg sm:p-3">
+                        <img src="{{ asset('images/optimized/biblioteca-ramos-sucre.jpg') }}"
+                            alt="Sala de lectura y estanterías de la Biblioteca Literaria Casa Ramos Sucre"
+                            loading="lazy" decoding="async"
+                            class="aspect-[3/4] w-full rounded-lg object-cover object-center">
+                        <figcaption class="px-1 pb-1 pt-3 text-center">
+                            <p class="font-serif text-sm font-semibold text-ink">
+                                Sala de lectura y acervo
+                            </p>
+                            <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+                                Consulta en sala · Casa Ramos Sucre
+                            </p>
+                        </figcaption>
+                    </div>
+                </figure>
             </div>
         </section>
     </main>
-
-    <!-- Pie de página en el flujo normal del documento -->
-    <footer class="bg-parchment">
-        <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('images/optimized/escudo-udo.webp') }}" alt="Escudo de la Universidad de Oriente"
-                    width="128" height="128" loading="lazy" decoding="async"
-                    class="h-9 w-9 shrink-0 object-contain mix-blend-multiply">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-ink">Biblioteca Literaria Casa Ramos Sucre</p>
-                    <p class="mt-1 text-[11px] leading-relaxed text-muted">
-                        Calle Sucre Nº 29, frente a la Iglesia Santa Inés · Cumaná
-                    </p>
-                </div>
-            </div>
-
-            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-                Universidad de Oriente
-            </p>
-        </div>
-    </footer>
 </body>
 </html>

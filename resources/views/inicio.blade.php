@@ -190,16 +190,15 @@
                     <div class="flex flex-col justify-between gap-8">
                         <div>
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-                                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre.webp') }}"
-                                     alt="Logotipo de la Casa Ramos Sucre"
+                                <img src="{{ asset('images/optimized/logo-casa-ramos-sucre-recortado-transparente.webp') }}"
+                                     alt="Casa Ramos Sucre"
                                      width="256"
-                                     height="264"
+                                     height="175"
                                      decoding="async"
-                                     class="h-14 w-14 rounded-full border border-line-strong object-cover sm:h-16 sm:w-16">
+                                     class="h-12 w-auto shrink-0 object-contain sm:h-14">
                                 <span class="hidden h-12 w-px bg-line-strong sm:block" aria-hidden="true"></span>
                                 <span class="min-w-0">
                                     <span class="block text-[11px] font-bold uppercase tracking-[0.18em] text-muted">Biblioteca Literaria</span>
-                                    <span class="block font-serif text-xl font-bold text-ink sm:text-2xl">Casa Ramos Sucre</span>
                                 </span>
                             </div>
 

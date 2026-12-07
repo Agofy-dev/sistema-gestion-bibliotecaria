@@ -6,8 +6,9 @@
       - showAffiliation (bool, true): muestra el escudo y el nombre de la Universidad de Oriente.
 
     Los atributos y clases adicionales se fusionan en el contenedor raíz.
-    Los logotipos oficiales se usan tal cual: no se recolorean ni se recortan.
-    La versión completa está pensada para superficies claras del tema sépia.
+    La variante compact usa el wordmark recortado con transparencia para mejorar
+    la legibilidad sobre paper y parchment. La versión completa conserva el
+    logotipo oficial sin recolorear ni recortar.
 --}}
 
 @props([
@@ -23,19 +24,17 @@
 @endphp
 
 @if ($compact)
-    {{-- Logotipo oficial compacto: mismo asset circular que el inicio. --}}
+    {{-- Wordmark recortado y transparente: legible sobre paper y parchment. --}}
     <div {{ $attributes->class(['flex items-center gap-3 text-left']) }}>
-        <img src="{{ asset('images/optimized/logo-casa-ramos-sucre.webp') }}"
-             alt=""
-             aria-hidden="true"
+        <img src="{{ asset('images/optimized/logo-casa-ramos-sucre-recortado-transparente.webp') }}"
+             alt="Casa Ramos Sucre"
              width="256"
-             height="264"
+             height="175"
              decoding="async"
-             class="h-11 w-11 shrink-0 rounded-full border border-line-strong object-cover shadow-sm">
+             class="h-10 w-auto shrink-0 object-contain">
 
         <span class="min-w-0">
             <span class="block font-serif text-sm font-bold leading-snug text-ink">Biblioteca Literaria</span>
-            <span class="mt-0.5 block font-serif text-sm font-bold leading-snug text-coffee">Casa Ramos Sucre</span>
 
             @if ($showAffiliation)
                 <span class="mt-1 block truncate text-[0.7rem] font-semibold text-muted">

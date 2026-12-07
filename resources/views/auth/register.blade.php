@@ -1,13 +1,13 @@
-<x-guest-layout title="Crear cuenta">
-    <div class="mb-5 text-center">
+<x-guest-layout title="Crear cuenta" ancho="max-w-[600px]" :compacta="true">
+    <div class="mb-4 text-center">
         <h1 class="font-serif text-xl font-bold text-ink">Crear cuenta</h1>
-        <p class="mt-1 text-sm text-muted">Registra tus datos para solicitar el acceso a la biblioteca.</p>
+        <p class="mt-1 text-xs text-muted">Registra tus datos para solicitar el acceso a la biblioteca.</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <div class="space-y-4">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
             <!-- Primer Nombre -->
             <div>
                 <x-input-label for="name" :value="__('Primer Nombre')" />
@@ -29,26 +29,6 @@
                 </div>
             </div>
 
-            <!-- Segundo Nombre -->
-            <div>
-                <x-input-label for="segundo_nombre" :value="__('Segundo Nombre')" />
-                <x-text-input
-                    id="segundo_nombre"
-                    class="block mt-1 w-full"
-                    type="text"
-                    name="segundo_nombre"
-                    :value="old('segundo_nombre')"
-                    placeholder="Segundo nombre"
-                    required
-                    autocomplete="additional-name"
-                    aria-describedby="segundo_nombre-error"
-                    aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}"
-                />
-                <div id="segundo_nombre-error">
-                    <x-input-error :messages="$errors->get('segundo_nombre')" class="mt-2" />
-                </div>
-            </div>
-
             <!-- Primer Apellido -->
             <div>
                 <x-input-label for="primer_apellido" :value="__('Primer Apellido')" />
@@ -66,6 +46,26 @@
                 />
                 <div id="primer_apellido-error">
                     <x-input-error :messages="$errors->get('primer_apellido')" class="mt-2" />
+                </div>
+            </div>
+
+            <!-- Segundo Nombre -->
+            <div>
+                <x-input-label for="segundo_nombre" :value="__('Segundo Nombre')" />
+                <x-text-input
+                    id="segundo_nombre"
+                    class="block mt-1 w-full"
+                    type="text"
+                    name="segundo_nombre"
+                    :value="old('segundo_nombre')"
+                    placeholder="Segundo nombre"
+                    required
+                    autocomplete="additional-name"
+                    aria-describedby="segundo_nombre-error"
+                    aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}"
+                />
+                <div id="segundo_nombre-error">
+                    <x-input-error :messages="$errors->get('segundo_nombre')" class="mt-2" />
                 </div>
             </div>
 
@@ -129,8 +129,8 @@
                 </div>
             </div>
 
-            <!-- Correo Electrónico -->
-            <div>
+            <!-- Correo Electrónico (ancho completo) -->
+            <div class="sm:col-span-2">
                 <x-input-label for="email" :value="__('Correo Electrónico')" />
                 <x-text-input
                     id="email"
@@ -165,7 +165,7 @@
                     aria-describedby="password-help password-error"
                     aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
                 />
-                <p id="password-help" class="mt-1 text-xs text-muted">Mínimo 8 caracteres.</p>
+                <p id="password-help" class="mt-1 text-[11px] text-muted">Mínimo 8 caracteres.</p>
                 <div id="password-error">
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
@@ -193,16 +193,15 @@
         </div>
 
         <!-- Botones y Acciones -->
-        <div class="mt-6 flex flex-col space-y-3">
-            <x-primary-button class="w-full justify-center py-3">
+        <div class="mt-4 flex flex-col items-center">
+            <x-primary-button class="w-full justify-center py-2.5">
                 {{ __('Registrar') }}
             </x-primary-button>
 
-            <div class="text-right">
-                <a class="rounded-md text-sm font-medium text-coffee underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-coffee focus:ring-offset-2" href="{{ route('login') }}">
-                    {{ __('¿Ya tienes cuenta? Inicia sesión') }}
-                </a>
-            </div>
+            <a class="mt-3 rounded-md text-xs font-medium text-coffee underline hover:text-ink focus:outline-none focus:ring-2 focus:ring-coffee focus:ring-offset-2"
+                href="{{ route('login') }}">
+                {{ __('¿Ya tienes cuenta? Inicia sesión') }}
+            </a>
         </div>
     </form>
 </x-guest-layout>

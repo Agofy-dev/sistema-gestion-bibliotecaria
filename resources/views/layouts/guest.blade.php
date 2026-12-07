@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'ancho' => 'max-w-[420px]', 'compacta' => false])
 
 @php
     // APP_NAME sigue en "Laravel" en el entorno local; el nombre institucional es la fuente de verdad
@@ -27,27 +27,29 @@
         <!-- Scripts y Estilos (Vite) -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-ink bg-surface-muted">
+    <body class="font-sans antialiased text-ink bg-parchment">
         <!-- Fondo con la Fachada de la Casa Ramos Sucre -->
         <div class="min-h-screen flex flex-col justify-center items-center bg-cover bg-center bg-no-repeat p-4"
             style="background-image: url('{{ asset('images/optimized/fachada-casa-ramos-sucre.webp') }}');">
 
-            <main class="w-full max-w-[420px]">
-                <!-- Tarjeta Principal (pergamino uniforme con el logotipo institucional) -->
+            <main class="w-full {{ $ancho }}">
+
+                <!-- Tarjeta Principal -->
                 <div class="bg-surface-muted rounded-2xl shadow-2xl p-6 sm:p-7 border border-line">
 
-                    <!-- LOCKUP INSTITUCIONAL (escudo, logotipo, nombre y sede en un solo bloque) -->
-                    <a href="{{ url('/') }}"
-                        class="block rounded-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-guest-parchment"
-                        title="Volver al inicio"
-                        aria-label="Inicio de la Biblioteca Literaria Casa Ramos Sucre">
-                        <x-marca-institucional />
-                    </a>
+                    <!-- Navegación hacia la página principal -->
+                    <div class="mb-4">
+                        <a href="{{ url('/') }}"
+                            class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-coffee transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2"
+                            title="Volver a la página principal"
+                            aria-label="Volver al inicio">
+                            <span aria-hidden="true">←</span>
+                            <span>Volver al inicio</span>
+                        </a>
+                    </div>
 
                     <!-- CONTENIDO DINÁMICO (LOGIN / REGISTRO / RECUPERACIÓN) -->
-                    <div class="mt-5 border-t border-line pt-5">
-                        {{ $slot }}
-                    </div>
+                    {{ $slot }}
 
                 </div>
             </main>
