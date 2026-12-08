@@ -20,6 +20,9 @@ class ColeccionLibroFactory extends Factory
         return [
             'nombre' => fake()->unique()->company(),
             'descripcion' => fake()->optional()->sentence(),
+            'tipo' => fake()->optional()->randomElement(['Fondo', 'Serie', 'Donación', 'Referencia']),
+            'editorial' => fake()->optional()->company(),
+            'anio' => fake()->optional()->numberBetween(1900, 2026),
         ];
     }
 }

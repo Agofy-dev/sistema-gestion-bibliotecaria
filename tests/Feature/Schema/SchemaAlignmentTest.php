@@ -94,9 +94,9 @@ class SchemaAlignmentTest extends TestCase
     private const APPROVED_EXTENSIONS = [
         'roles' => ['deleted_at'],
         'usuarios' => ['deleted_at'],
-        'autores' => ['deleted_at'],
+        'autores' => ['deleted_at', 'apellido', 'fecha_nacimiento', 'nacionalidad'],
         'categorias_libro' => ['deleted_at'],
-        'colecciones_libro' => ['deleted_at'],
+        'colecciones_libro' => ['deleted_at', 'tipo', 'editorial', 'anio'],
         'libros' => ['imagen_portada', 'deleted_at'],
         'ejemplares' => ['codigo_barras', 'deleted_at'],
         'donantes' => ['deleted_at'],
