@@ -29,6 +29,24 @@
                                 <x-input-error :messages="$errors->get('descripcion')" class="mt-2" />
                             </div>
                         </div>
+
+                        <div>
+                            <x-input-label for="tipo" value="Tipo de colección" />
+                            <x-text-input id="tipo" name="tipo" type="text" value="{{ old('tipo', $coleccion->tipo) }}" class="mt-1 block w-full" />
+                            <x-input-error :messages="$errors->get('tipo')" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="editorial" value="Editorial" />
+                            <x-text-input id="editorial" name="editorial" type="text" value="{{ old('editorial', $coleccion->editorial) }}" class="mt-1 block w-full" />
+                            <x-input-error :messages="$errors->get('editorial')" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="anio" value="Año" />
+                            <x-text-input id="anio" name="anio" type="number" min="1" max="2100" value="{{ old('anio', $coleccion->anio) }}" class="mt-1 block w-full" />
+                            <x-input-error :messages="$errors->get('anio')" class="mt-2" />
+                        </div>
                     </div>
 
                     <div class="flex items-center justify-end gap-3 border-t border-line pt-4">

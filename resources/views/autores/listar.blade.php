@@ -63,7 +63,8 @@
                         <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
-                                <th scope="col" class="px-6 py-4">Nombre</th>
+                                <th scope="col" class="px-6 py-4">Autor</th>
+                                <th scope="col" class="px-6 py-4">Nacionalidad</th>
                                 <th scope="col" class="px-6 py-4 text-center">Acciones</th>
                             </tr>
                         </thead>
@@ -74,7 +75,10 @@
                                         #{{ $autor->id }}
                                     </td>
                                     <td class="px-6 py-4 font-semibold text-primary-active">
-                                        {{ $autor->nombre }}
+                                        {{ trim($autor->nombre.' '.($autor->apellido ?? '')) }}
+                                    </td>
+                                    <td class="px-6 py-4 text-ink">
+                                        {{ $autor->nacionalidad ?? '—' }}
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
@@ -101,7 +105,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="px-6 py-4">
+                                    <td colspan="4" class="px-6 py-4">
                                         @if ($hasFilters)
                                             <x-estado-vacio
                                                 title="Sin resultados"
