@@ -2,6 +2,21 @@
     $autoresActuales = old('autores', $libro?->autores?->pluck('id')->all() ?? []);
     $categoriasActuales = old('categorias', $libro?->categorias?->pluck('id')->all() ?? []);
     $coleccionesActuales = old('colecciones', $libro?->colecciones?->pluck('id')->all() ?? []);
+
+    $autoresOpciones = $autores->map(fn ($autor) => [
+        'id' => $autor->id,
+        'texto' => trim($autor->nombre.' '.($autor->apellido ?? '')),
+    ])->all();
+
+    $categoriasOpciones = $categorias->map(fn ($categoria) => [
+        'id' => $categoria->id,
+        'texto' => $categoria->nombre,
+    ])->all();
+
+    $coleccionesOpciones = $colecciones->map(fn ($coleccion) => [
+        'id' => $coleccion->id,
+        'texto' => $coleccion->nombre,
+    ])->all();
 @endphp
 
 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -97,55 +112,37 @@
     </div>
 
     <div>
-        <label for="autores" class="block text-xs font-bold uppercase tracking-wider text-primary">Autores</label>
-        <select id="autores" name="autores[]" multiple size="5"
-            class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-            aria-describedby="autores-error" aria-invalid="{{ $errors->has('autores') || $errors->has('autores.*') ? 'true' : 'false' }}">
-            @foreach ($autores as $autor)
-                <option value="{{ $autor->id }}" {{ in_array($autor->id, $autoresActuales) ? 'selected' : '' }}>
-                    {{ $autor->nombre }}
-                </option>
-            @endforeach
-        </select>
-        <div id="autores-error">
-            <x-input-error :messages="$errors->get('autores')" class="mt-2" />
-            <x-input-error :messages="collect($errors->get('autores.*'))->flatten()->all()" class="mt-2" />
-        </div>
+        <x-selector-multiple-buscable
+            name="autores[]"
+            id="autores"
+            label="Autores"
+            :opciones="$autoresOpciones"
+            :seleccionados="$autoresActuales"
+            :tamano="5"
+            placeholder="Buscar autores…" />
     </div>
 
     <div>
-        <label for="categorias" class="block text-xs font-bold uppercase tracking-wider text-primary">Categorías</label>
-        <select id="categorias" name="categorias[]" multiple size="5"
-            class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-            aria-describedby="categorias-error" aria-invalid="{{ $errors->has('categorias') || $errors->has('categorias.*') ? 'true' : 'false' }}">
-            @foreach ($categorias as $categoria)
-                <option value="{{ $categoria->id }}" {{ in_array($categoria->id, $categoriasActuales) ? 'selected' : '' }}>
-                    {{ $categoria->nombre }}
-                </option>
-            @endforeach
-        </select>
-        <div id="categorias-error">
-            <x-input-error :messages="$errors->get('categorias')" class="mt-2" />
-            <x-input-error :messages="collect($errors->get('categorias.*'))->flatten()->all()" class="mt-2" />
-        </div>
+        <x-selector-multiple-buscable
+            name="categorias[]"
+            id="categorias"
+            label="Categorías"
+            :opciones="$categoriasOpciones"
+            :seleccionados="$categoriasActuales"
+            :tamano="5"
+            placeholder="Buscar categorías…" />
     </div>
 
     <div class="md:col-span-2">
-        <label for="colecciones" class="block text-xs font-bold uppercase tracking-wider text-primary">Colecciones</label>
-        <select id="colecciones" name="colecciones[]" multiple size="4"
-            class="mt-1 block w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee"
-            aria-describedby="colecciones-error" aria-invalid="{{ $errors->has('colecciones') || $errors->has('colecciones.*') ? 'true' : 'false' }}">
-            @foreach ($colecciones as $coleccion)
-                <option value="{{ $coleccion->id }}" {{ in_array($coleccion->id, $coleccionesActuales) ? 'selected' : '' }}>
-                    {{ $coleccion->nombre }}
-                </option>
-            @endforeach
-        </select>
-        <p class="mt-1 text-xs text-muted">Mantenga pulsada la tecla Ctrl (o Cmd en Mac) para seleccionar varias colecciones.</p>
-        <div id="colecciones-error">
-            <x-input-error :messages="$errors->get('colecciones')" class="mt-2" />
-            <x-input-error :messages="collect($errors->get('colecciones.*'))->flatten()->all()" class="mt-2" />
-        </div>
+        <x-selector-multiple-buscable
+            name="colecciones[]"
+            id="colecciones"
+            label="Colecciones"
+            :opciones="$coleccionesOpciones"
+            :seleccionados="$coleccionesActuales"
+            :tamano="4"
+            placeholder="Buscar colecciones…"
+            ayuda="Mantenga pulsada la tecla Ctrl (o Cmd en Mac) para seleccionar varias colecciones." />
     </div>
 
     <div class="md:col-span-2">

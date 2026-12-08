@@ -397,4 +397,27 @@ class LibroControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Libro Con Ejemplares');
     }
+
+    public function test_formulario_de_creacion_muestra_los_buscadores(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/libros/crear')
+            ->assertOk()
+            ->assertSee('Buscar autores…')
+            ->assertSee('Buscar categorías…')
+            ->assertSee('Buscar colecciones…');
+    }
+
+    public function test_formulario_muestra_autores_con_apellido(): void
+    {
+        Autor::factory()->create([
+            'nombre' => 'Gabriel',
+            'apellido' => 'García Márquez',
+        ]);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->get('/libros/crear')
+            ->assertOk()
+            ->assertSee('Gabriel García Márquez');
+    }
 }
