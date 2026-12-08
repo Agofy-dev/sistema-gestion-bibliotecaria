@@ -210,6 +210,11 @@ test('CU-13 · El Bibliotecario crea autor, categoría y colección', async () =
   await expect(paginaBibliotecario.locator('table')).toContainText(`E2E Autora ${MARCA}`);
 
   await paginaBibliotecario.goto('/categorias-libro/crear');
+  const botonExplorar = paginaBibliotecario.getByRole('button', { name: 'Explorar categorías' });
+  await expect(botonExplorar).toBeVisible();
+  await botonExplorar.click();
+  await expect(paginaBibliotecario.getByRole('dialog')).toContainText('Categorías sugeridas');
+  await paginaBibliotecario.keyboard.press('Escape');
   await paginaBibliotecario.locator('input[name="nombre"]').fill(`E2E Categoría ${MARCA}`);
   await paginaBibliotecario.locator('textarea[name="descripcion"]').fill('Categoría creada por la suite E2E.');
   await enviarYEsperar(paginaBibliotecario, 'Guardar Categoría', /\/categorias-libro$/);
@@ -224,6 +229,9 @@ test('CU-13 · El Bibliotecario crea autor, categoría y colección', async () =
 
 test('CU-11 · El Bibliotecario registra y edita una obra', async () => {
   await paginaBibliotecario.goto('/libros/crear');
+  await expect(paginaBibliotecario.getByPlaceholder('Buscar autores…')).toBeVisible();
+  await expect(paginaBibliotecario.getByPlaceholder('Buscar categorías…')).toBeVisible();
+  await expect(paginaBibliotecario.getByPlaceholder('Buscar colecciones…')).toBeVisible();
   await paginaBibliotecario.locator('input[name="titulo"]').fill(TITULO_LIBRO);
   await paginaBibliotecario.locator('input[name="isbn"]').fill(ISBN_LIBRO);
   await paginaBibliotecario.locator('input[name="edicion"]').fill('1a edición E2E');
