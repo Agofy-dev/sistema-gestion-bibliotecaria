@@ -9,22 +9,20 @@ use App\Http\Requests\Catalogo\ActualizarAutorRequest;
 use App\Http\Requests\Catalogo\GuardarAutorRequest;
 use App\Http\Requests\Catalogo\ListarAutoresRequest;
 use App\Models\Autor;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\ServicioAutores;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AutorController extends Controller
 {
+    public function __construct(private readonly ServicioAutores $servicio) {}
+
     // Lectura: listar() -> Lista paginada de autores con búsqueda opcional (?search=...)
     public function listar(ListarAutoresRequest $request): View
     {
         $search = trim((string) $request->validated('search') ?? '');
 
-        $autores = $this->consultaFiltrada($search)
-            ->orderBy('id', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+        $autores = $this->servicio->listar($search);
 
         return view('autores.listar', compact('autores', 'search'));
     }
@@ -38,9 +36,7 @@ class AutorController extends Controller
     // Creación: guardar($datos) -> Guardar nuevo autor
     public function guardar(GuardarAutorRequest $request): RedirectResponse
     {
-        Autor::create($request->validated());
-
-        Cache::forget('catalogo.autores');
+        $this->servicio->crear($request->validated());
 
         return redirect()->route('autores.listar')->with('success', 'Autor creado exitosamente.');
     }
@@ -60,9 +56,7 @@ class AutorController extends Controller
     // Actualización: actualizar($id, $datos) -> Actualizar autor
     public function actualizar(ActualizarAutorRequest $request, Autor $autor): RedirectResponse
     {
-        $autor->update($request->validated());
-
-        Cache::forget('catalogo.autores');
+        $this->servicio->actualizar($autor, $request->validated());
 
         return redirect()->route('autores.listar')->with('success', 'Autor actualizado correctamente.');
     }
@@ -70,34 +64,8 @@ class AutorController extends Controller
     // Eliminación: eliminar($id) -> Eliminar autor (soft delete)
     public function eliminar(Autor $autor): RedirectResponse
     {
-        $autor->delete();
-
-        Cache::forget('catalogo.autores');
+        $this->servicio->eliminar($autor);
 
         return redirect()->route('autores.listar')->with('success', 'Autor eliminado correctamente.');
-    }
-
-    /**
-     * Construye la consulta base con filtro de búsqueda opcional.
-     *
-     * Usa LOWER() + LIKE escapando comodines para un comportamiento
-     * insensible a mayúsculas idéntico en PostgreSQL y SQLite
-     * (LIKE es sensible a mayúsculas en PostgreSQL).
-     *
-     * @return Builder<Autor>
-     */
-    protected function consultaFiltrada(string $search): Builder
-    {
-        $query = Autor::query();
-
-        if ($search === '') {
-            return $query;
-        }
-
-        $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
-
-        return $query->where(function (Builder $inner) use ($pattern): void {
-            $inner->whereRaw("LOWER(nombre) LIKE ? ESCAPE '\\'", [$pattern]);
-        });
     }
 }

@@ -203,4 +203,51 @@ class AutorControllerTest extends TestCase
             ->get('/autores?search='.str_repeat('a', 256))
             ->assertSessionHasErrors('search');
     }
+
+    public function test_director_puede_registrar_un_autor_con_datos_completos(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/autores', [
+                'nombre' => 'Gabriel',
+                'apellido' => 'García Márquez',
+                'fecha_nacimiento' => '1927-03-06',
+                'nacionalidad' => 'Colombiana',
+            ])
+            ->assertRedirect('/autores')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('autores', [
+            'nombre' => 'Gabriel',
+            'apellido' => 'García Márquez',
+            'nacionalidad' => 'Colombiana',
+        ]);
+
+        $this->assertSame(
+            '1927-03-06',
+            Autor::where('nombre', 'Gabriel')->where('apellido', 'García Márquez')->first()?->fecha_nacimiento?->format('Y-m-d')
+        );
+    }
+
+    public function test_permite_homonimos_con_apellidos_distintos(): void
+    {
+        Autor::create(['nombre' => 'José', 'apellido' => 'Pérez']);
+
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/autores', [
+                'nombre' => 'José',
+                'apellido' => 'Gómez',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/autores');
+    }
+
+    public function test_fecha_de_nacimiento_no_puede_ser_futura(): void
+    {
+        $this->actingAs($this->userWithRole($this->superAdminRole))
+            ->post('/autores', [
+                'nombre' => 'Autor Futuro',
+                'fecha_nacimiento' => now()->addDay()->format('Y-m-d'),
+            ])
+            ->assertSessionHasErrors('fecha_nacimiento');
+    }
 }

@@ -253,4 +253,46 @@ class ColeccionLibroControllerTest extends TestCase
             ->get('/colecciones-libro?search='.str_repeat('a', 256))
             ->assertSessionHasErrors('search');
     }
+
+    public function test_director_puede_crear_coleccion_con_datos_completos(): void
+    {
+        $superAdmin = $this->createUserWithRole('super_admin');
+
+        $this->actingAs($superAdmin)
+            ->post('/colecciones-libro', [
+                'nombre' => 'Literatura Venezolana',
+                'descripcion' => 'Obras venezolanas.',
+                'tipo' => 'Serie',
+                'editorial' => 'Monte Ávila',
+                'anio' => 1985,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/colecciones-libro');
+
+        $this->assertDatabaseHas('colecciones_libro', [
+            'nombre' => 'Literatura Venezolana',
+            'tipo' => 'Serie',
+            'editorial' => 'Monte Ávila',
+            'anio' => 1985,
+        ]);
+    }
+
+    public function test_anio_debe_ser_un_entero_valido(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->post('/colecciones-libro', [
+                'nombre' => 'Colección Año Inválido',
+                'anio' => 'mil novecientos',
+            ])
+            ->assertSessionHasErrors('anio');
+
+        $this->actingAs($admin)
+            ->post('/colecciones-libro', [
+                'nombre' => 'Colección Año Futuro',
+                'anio' => 2101,
+            ])
+            ->assertSessionHasErrors('anio');
+    }
 }
