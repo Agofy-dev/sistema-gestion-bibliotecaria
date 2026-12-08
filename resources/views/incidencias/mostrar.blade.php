@@ -85,7 +85,7 @@
                                     <dd class="mt-1 text-ink">
                                         @if ($incidencia->ejemplar)
                                             {{ $incidencia->ejemplar->libro?->titulo ?? 'Ejemplar' }}
-                                            · {{ $incidencia->ejemplar->codigo_barras }}
+                                            · {{ $incidencia->ejemplar->cota }}
                                         @else
                                             —
                                         @endif

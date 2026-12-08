@@ -102,7 +102,12 @@
                                         <div>{{ $libro->categorias->isNotEmpty() ? $libro->categorias->pluck('nombre')->join(', ') : 'Sin categorías' }}</div>
                                         <div class="text-xs text-muted">{{ $libro->colecciones->isNotEmpty() ? $libro->colecciones->pluck('nombre')->join(', ') : 'Sin colecciones' }}</div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-ink">{{ $libro->ejemplares_count }}</td>
+                                    <td class="px-6 py-4 text-sm text-ink">
+                                        <div>{{ $libro->ejemplares_count }}</div>
+                                        <div class="text-xs text-muted">
+                                            {{ $libro->ejemplares->isNotEmpty() ? 'Cotas: '.$libro->ejemplares->pluck('cota')->join(', ') : 'Sin cotas' }}
+                                        </div>
+                                    </td>
                                     @if ($puedeVerDisponibilidad)
                                         <td class="px-6 py-4">
                                             @if ($libro->ejemplares_count === 0)

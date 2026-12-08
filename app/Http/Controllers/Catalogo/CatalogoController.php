@@ -37,7 +37,14 @@ final class CatalogoController extends Controller
                 $this->enteroONulo($data['categoria_libro_id'] ?? null),
                 $this->enteroONulo($data['coleccion_libro_id'] ?? null),
             )
-            ->with(['autores', 'categorias', 'colecciones'])
+            ->with([
+                'autores',
+                'categorias',
+                'colecciones',
+                'ejemplares' => fn ($ejemplares) => $ejemplares
+                    ->select('id', 'libro_id', 'cota')
+                    ->orderBy('id'),
+            ])
             ->withCount('ejemplares');
 
         if ($puedeVerDisponibilidad) {
@@ -74,6 +81,7 @@ final class CatalogoController extends Controller
             'ejemplares' => $ejemplares,
             'ejemplaresDisponibles' => $ejemplaresDisponibles,
             'puedeVerDisponibilidad' => $puedeVerDisponibilidad,
+            'puedeRestringir' => auth()->user()->tieneRol('director'),
         ]);
     }
 

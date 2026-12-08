@@ -84,7 +84,7 @@
                                 <option value="">Sin ejemplar específico</option>
                                 @foreach ($ejemplares as $ejemplar)
                                     <option value="{{ $ejemplar->id }}" @selected(old('ejemplar_id') == $ejemplar->id)>
-                                        {{ $ejemplar->libro?->titulo ?? 'Ejemplar' }} — {{ $ejemplar->codigo_barras }}
+                                        {{ $ejemplar->libro?->titulo ?? 'Ejemplar' }} — {{ $ejemplar->cota }}
                                     </option>
                                 @endforeach
                             </select>

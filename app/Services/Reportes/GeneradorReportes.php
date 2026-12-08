@@ -250,6 +250,7 @@ final class GeneradorReportes
 
             return [
                 'id' => $ejemplar->id,
+                'cota' => $ejemplar->cota,
                 'obra' => $ejemplar->libro?->titulo ?? '—',
                 'estado' => self::ESTADOS_INVENTARIO[$ejemplar->estado_operativo] ?? $ejemplar->estado_operativo,
                 'restringido' => $ejemplar->es_restringido ? 'Sí' : 'No',
@@ -265,6 +266,7 @@ final class GeneradorReportes
             'filtros' => $this->resumenFiltros($filtros, self::ESTADOS_INVENTARIO, 'Obra'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
+                ['key' => 'cota', 'label' => 'Cota', 'width' => 16],
                 ['key' => 'obra', 'label' => 'Obra', 'width' => 44],
                 ['key' => 'estado', 'label' => 'Estado operativo', 'width' => 18],
                 ['key' => 'restringido', 'label' => 'Restringido', 'width' => 12],

@@ -97,7 +97,7 @@
                                     <option value="">Seleccione un ejemplar</option>
                                     @foreach ($ejemplares as $ejemplar)
                                         <option value="{{ $ejemplar->id }}" @selected(old('ejemplar_id') == $ejemplar->id)>
-                                            {{ $ejemplar->libro?->titulo ?? 'Obra eliminada' }} — {{ $ejemplar->codigo_barras }}{{ $ejemplar->es_restringido ? ' (restringido)' : '' }}
+                                            {{ $ejemplar->libro?->titulo ?? 'Obra eliminada' }} — {{ $ejemplar->cota }}{{ $ejemplar->es_restringido ? ' (restringido)' : '' }}
                                         </option>
                                     @endforeach
                                 </select>

@@ -88,12 +88,16 @@
                     @else
                         <div class="overflow-x-auto">
                             <table class="min-w-full divide-y divide-line text-left text-sm text-ink">
-                                <caption class="sr-only">Ejemplares y disponibilidad de la obra</caption>
+                                <caption class="sr-only">Ejemplares, estado, disponibilidad y restricción de la obra</caption>
                                 <thead class="bg-surface-muted text-xs font-bold uppercase text-primary">
                                     <tr>
-                                        <th scope="col" class="px-6 py-3">Ejemplar</th>
+                                        <th scope="col" class="px-6 py-3">Cota</th>
                                         <th scope="col" class="px-6 py-3">Estado</th>
+                                        <th scope="col" class="px-6 py-3">Disponibilidad</th>
                                         <th scope="col" class="px-6 py-3">Restricción</th>
+                                        @if ($puedeRestringir ?? false)
+                                            <th scope="col" class="px-6 py-3 text-right">Acciones</th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-line">
@@ -101,6 +105,13 @@
                                         @php
                                             $estaDisponible = $ejemplar->estaDisponibleDesdeInstantanea();
                                             $enSala = $ejemplar->lectura_activa_id !== null;
+
+                                            $estadoConservacion = $ejemplar->estadoConservacion();
+                                            $varianteConservacion = match ($estadoConservacion) {
+                                                'Bueno' => 'success',
+                                                'Dañado' => 'danger',
+                                                default => 'neutral',
+                                            };
 
                                             $estado = match (true) {
                                                 $ejemplar->estado_operativo !== \App\Models\Ejemplar::ESTADO_ACTIVO => 'No disponible',
@@ -116,7 +127,12 @@
                                             };
                                         @endphp
                                         <tr class="transition hover:bg-paper">
-                                            <td class="px-6 py-3 font-semibold text-ink">#{{ $ejemplar->id }}</td>
+                                            <td class="px-6 py-3 font-semibold text-ink">{{ $ejemplar->cota }}</td>
+                                            <td class="px-6 py-3">
+                                                <x-etiqueta-estado :variant="$varianteConservacion" dot>
+                                                    {{ $estadoConservacion ?? 'Sin inspección' }}
+                                                </x-etiqueta-estado>
+                                            </td>
                                             <td class="px-6 py-3">
                                                 <x-etiqueta-estado :variant="$variante" dot>{{ $estado }}</x-etiqueta-estado>
                                             </td>
@@ -127,6 +143,20 @@
                                                     <span class="text-xs text-muted">Consulta ordinaria</span>
                                                 @endif
                                             </td>
+                                            @if ($puedeRestringir ?? false)
+                                                <td class="px-6 py-3 text-right">
+                                                    <x-enlace-accion
+                                                        :href="route('ejemplares.restriccion', $ejemplar)"
+                                                        variant="edit"
+                                                        method="PATCH"
+                                                        confirm="{{ $ejemplar->es_restringido ? '¿Quitar la restricción de este ejemplar?' : '¿Marcar este ejemplar como restringido?' }}">
+                                                        {{ $ejemplar->es_restringido ? 'Quitar restricción' : 'Restringir' }}
+                                                        <x-slot name="form">
+                                                            <input type="hidden" name="es_restringido" value="{{ $ejemplar->es_restringido ? '0' : '1' }}">
+                                                        </x-slot>
+                                                    </x-enlace-accion>
+                                                </td>
+                                            @endif
                                         </tr>
                                     @endforeach
                                 </tbody>

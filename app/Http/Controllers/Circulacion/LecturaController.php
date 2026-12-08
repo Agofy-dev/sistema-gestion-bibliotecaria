@@ -46,7 +46,7 @@ class LecturaController extends Controller
                         $inner->orWhereHas('ejemplar.libro', function (Builder $libro) use ($patron): void {
                             $libro->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$patron]);
                         })->orWhereHas('ejemplar', function (Builder $ejemplar) use ($patron): void {
-                            $ejemplar->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$patron]);
+                            $ejemplar->whereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$patron]);
                         });
                     });
                 }
@@ -101,7 +101,7 @@ class LecturaController extends Controller
                     $inner->whereHas('libro', function (Builder $libro) use ($patron): void {
                         $libro->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$patron])
                             ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$patron]);
-                    })->orWhereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$patron]);
+                    })->orWhereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$patron]);
                 });
             })
             ->orderBy('id')

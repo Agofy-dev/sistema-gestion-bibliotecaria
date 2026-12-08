@@ -60,11 +60,11 @@ class ServicioLibrosTest extends TestCase
         $this->assertCount(0, $libro->refresh()->autores);
     }
 
-    public function test_consulta_ejemplares_busca_codigo_barras(): void
+    public function test_consulta_ejemplares_busca_cota(): void
     {
         $libro = Libro::factory()->create();
-        Ejemplar::factory()->create(['libro_id' => $libro->id, 'codigo_barras' => 'BC-UNIQUE-1']);
-        Ejemplar::factory()->create(['libro_id' => $libro->id, 'codigo_barras' => 'BC-OTHER-2']);
+        Ejemplar::factory()->create(['libro_id' => $libro->id, 'cota' => 'BC-UNIQUE-1']);
+        Ejemplar::factory()->create(['libro_id' => $libro->id, 'cota' => 'BC-OTHER-2']);
 
         $this->assertEquals(1, $this->servicio()->consultaEjemplares('BC-UNIQUE-1')->count());
     }

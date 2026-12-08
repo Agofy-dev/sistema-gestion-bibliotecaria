@@ -67,7 +67,7 @@
                                 <dd class="text-sm font-semibold text-ink sm:col-span-2">
                                     {{ $ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}
                                     <span class="block text-xs font-normal text-muted">
-                                        Código {{ $ejemplar?->codigo_barras ?? '—' }}
+                                        Cota {{ $ejemplar?->cota ?? '—' }}
                                     </span>
                                 </dd>
                             </div>

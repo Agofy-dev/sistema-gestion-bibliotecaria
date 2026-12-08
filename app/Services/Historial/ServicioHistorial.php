@@ -108,6 +108,7 @@ final class ServicioHistorial
         'lector_id' => 'Lector',
         'lectura_id' => 'Lectura',
         'ejemplar_id' => 'Ejemplar',
+        'cota' => 'Cota',
         'inspeccion_id' => 'Inspección',
         'inspeccionada_en' => 'Fecha de inspección',
         'ocurrida_en' => 'Fecha del hecho',

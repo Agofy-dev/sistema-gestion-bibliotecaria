@@ -126,19 +126,19 @@ class CatalogoControllerTest extends TestCase
 
         $available = Ejemplar::factory()->create([
             'libro_id' => $libro->id,
-            'codigo_barras' => 'BC-INTERNO-01',
+            'cota' => 'BC-INTERNO-01',
         ]);
         $occupied = Ejemplar::factory()->create([
             'libro_id' => $libro->id,
-            'codigo_barras' => 'BC-INTERNO-02',
+            'cota' => 'BC-INTERNO-02',
         ]);
         $lost = Ejemplar::factory()->perdido()->create([
             'libro_id' => $libro->id,
-            'codigo_barras' => 'BC-INTERNO-03',
+            'cota' => 'BC-INTERNO-03',
         ]);
         $restricted = Ejemplar::factory()->restringido()->create([
             'libro_id' => $libro->id,
-            'codigo_barras' => 'BC-INTERNO-04',
+            'cota' => 'BC-INTERNO-04',
         ]);
 
         Lectura::factory()->create(['ejemplar_id' => $occupied->id]);
@@ -152,10 +152,11 @@ class CatalogoControllerTest extends TestCase
             ->assertSee('En sala')
             ->assertSee('No disponible')
             ->assertSee('Solo consulta con el Director')
-            ->assertDontSee('BC-INTERNO-01')
-            ->assertDontSee('BC-INTERNO-02')
-            ->assertDontSee('BC-INTERNO-03')
-            ->assertDontSee('BC-INTERNO-04');
+            ->assertSee('BC-INTERNO-01')
+            ->assertSee('BC-INTERNO-02')
+            ->assertSee('BC-INTERNO-03')
+            ->assertSee('BC-INTERNO-04')
+            ->assertSee('Sin inspección');
 
         $this->assertSame(2, $response->viewData('ejemplaresDisponibles'));
         $this->assertCount(4, $response->viewData('ejemplares'));
@@ -181,7 +182,7 @@ class CatalogoControllerTest extends TestCase
         $lector = $this->userWithRole('lector');
         $response = $this->actingAs($lector)->get('/catalogo/'.$libro->id);
 
-        $response->assertOk()->assertSee('No disponible');
+        $response->assertOk()->assertSee('No disponible')->assertSee('Dañado');
         $this->assertSame(0, $response->viewData('ejemplaresDisponibles'));
     }
 
@@ -190,7 +191,7 @@ class CatalogoControllerTest extends TestCase
         $libro = Libro::factory()->create();
         Ejemplar::factory()->restringido()->create([
             'libro_id' => $libro->id,
-            'codigo_barras' => 'BC-PRIVADO-99',
+            'cota' => 'BC-PRIVADO-99',
         ]);
 
         $permission = Permiso::query()->where('codigo', 'consultar_disponibilidad')->firstOrFail();

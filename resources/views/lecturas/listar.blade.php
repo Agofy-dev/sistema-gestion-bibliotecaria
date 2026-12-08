@@ -118,7 +118,7 @@
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-semibold text-ink">{{ $lectura->ejemplar?->libro?->titulo ?? 'Ejemplar eliminado' }}</div>
                                             <div class="text-xs text-muted">
-                                                {{ $lectura->ejemplar?->codigo_barras ?? '—' }}
+                                                {{ $lectura->ejemplar?->cota ?? '—' }}
                                                 @if ($lectura->ejemplar?->es_restringido)
                                                     · <span class="font-bold text-warning">Restringido</span>
                                                 @endif

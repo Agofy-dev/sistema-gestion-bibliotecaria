@@ -182,8 +182,8 @@ class ReglasNegocioTest extends TestCase
         $this->actingAs($librarian)
             ->get('/ejemplares?es_restringido=1')
             ->assertOk()
-            ->assertSee($restricted->codigo_barras)
-            ->assertDontSee($ordinary->codigo_barras);
+            ->assertSee($restricted->cota)
+            ->assertDontSee($ordinary->cota);
     }
 
     public function test_rn06_only_the_director_operates_a_restricted_copy(): void

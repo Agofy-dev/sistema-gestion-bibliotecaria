@@ -45,7 +45,7 @@ class EjemplarControllerTest extends TestCase
         $this->actingAs($lector)
             ->post('/ejemplares', [
                 'libro_id' => 1,
-                'codigo_barras' => 'BC-9999',
+                'cota' => 'BC-9999',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertForbidden();
@@ -72,7 +72,7 @@ class EjemplarControllerTest extends TestCase
         $response = $this->actingAs($superAdmin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'codigo_barras' => 'BC-0001',
+                'cota' => 'BC-0001',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
                 'es_restringido' => 1,
             ]);
@@ -83,7 +83,7 @@ class EjemplarControllerTest extends TestCase
             ->assertSessionHas('success', 'Ejemplar creado exitosamente.');
 
         $this->assertDatabaseHas('ejemplares', [
-            'codigo_barras' => 'BC-0001',
+            'cota' => 'BC-0001',
             'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             'es_restringido' => true,
         ]);
@@ -97,13 +97,13 @@ class EjemplarControllerTest extends TestCase
         $this->actingAs($admin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'codigo_barras' => 'BC-BIB-1',
+                'cota' => 'BC-BIB-1',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertRedirect('/ejemplares')
             ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('ejemplares', ['codigo_barras' => 'BC-BIB-1']);
+        $this->assertDatabaseHas('ejemplares', ['cota' => 'BC-BIB-1']);
     }
 
     public function test_campos_obligatorios_al_crear(): void
@@ -112,7 +112,7 @@ class EjemplarControllerTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/ejemplares', [])
-            ->assertSessionHasErrors(['libro_id', 'codigo_barras', 'estado_operativo']);
+            ->assertSessionHasErrors(['libro_id', 'cota', 'estado_operativo']);
 
         $this->assertDatabaseCount('ejemplares', 0);
     }
@@ -125,40 +125,43 @@ class EjemplarControllerTest extends TestCase
         $this->actingAs($admin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'codigo_barras' => 'BC-9999',
+                'cota' => 'BC-9999',
                 'estado_operativo' => 'EXTRAVIADO',
             ])
             ->assertSessionHasErrors('estado_operativo');
     }
 
-    public function test_codigo_barras_debe_ser_unico(): void
+    public function test_cota_debe_ser_unico(): void
     {
-        Ejemplar::factory()->create(['codigo_barras' => 'BC-0001']);
+        Ejemplar::factory()->create(['cota' => 'BC-0001']);
         $admin = $this->createUserWithRole('admin');
         $libro = Libro::factory()->create();
 
         $this->actingAs($admin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'codigo_barras' => 'BC-0001',
+                'cota' => 'BC-0001',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
-            ->assertSessionHasErrors('codigo_barras');
+            ->assertSessionHasErrors('cota');
     }
 
-    public function test_codigo_barras_puede_reutilizarse_tras_eliminacion_logica(): void
+    public function test_cota_puede_reutilizarse_tras_eliminacion_logica(): void
     {
-        Ejemplar::factory()->create(['codigo_barras' => 'BC-0002'])->delete();
+        Ejemplar::factory()->create(['cota' => 'BC-0002'])->delete();
         $admin = $this->createUserWithRole('admin');
         $libro = Libro::factory()->create();
 
         $this->actingAs($admin)
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
-                'codigo_barras' => 'BC-0002',
+                'cota' => 'BC-0002',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
+            ->assertRedirect('/ejemplares')
             ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('ejemplares', ['cota' => 'BC-0002', 'deleted_at' => null]);
     }
 
     public function test_bibliotecario_puede_actualizar_un_ejemplar(): void
@@ -169,9 +172,8 @@ class EjemplarControllerTest extends TestCase
         $response = $this->actingAs($admin)
             ->put("/ejemplares/{$ejemplar->id}", [
                 'libro_id' => $ejemplar->libro_id,
-                'codigo_barras' => $ejemplar->codigo_barras,
+                'cota' => $ejemplar->cota,
                 'estado_operativo' => Ejemplar::ESTADO_PERDIDO,
-                'es_restringido' => 1,
             ]);
 
         $response
@@ -182,12 +184,82 @@ class EjemplarControllerTest extends TestCase
         $ejemplar->refresh();
 
         $this->assertSame(Ejemplar::ESTADO_PERDIDO, $ejemplar->estado_operativo);
-        $this->assertTrue($ejemplar->es_restringido);
+        $this->assertFalse($ejemplar->es_restringido);
+    }
+
+    public function test_bibliotecario_no_puede_marcar_un_ejemplar_como_restringido(): void
+    {
+        $ejemplar = Ejemplar::factory()->create();
+        $admin = $this->createUserWithRole('bibliotecario');
+
+        $this->actingAs($admin)
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $ejemplar->libro_id,
+                'cota' => $ejemplar->cota,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
+                'es_restringido' => 1,
+            ])
+            ->assertSessionHasErrors('es_restringido');
+
+        $this->assertFalse($ejemplar->refresh()->es_restringido);
+    }
+
+    public function test_bibliotecario_no_puede_conservar_un_ejemplar_restringido(): void
+    {
+        $ejemplar = Ejemplar::factory()->restringido()->create();
+        $admin = $this->createUserWithRole('bibliotecario');
+
+        $this->actingAs($admin)
+            ->put("/ejemplares/{$ejemplar->id}", [
+                'libro_id' => $ejemplar->libro_id,
+                'cota' => $ejemplar->cota,
+                'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
+            ])
+            ->assertSessionHasErrors('es_restringido');
+
+        $this->assertTrue($ejemplar->refresh()->es_restringido);
+    }
+
+    public function test_director_puede_restringir_y_desrestringir_un_ejemplar(): void
+    {
+        $ejemplar = Ejemplar::factory()->create();
+        $director = $this->createUserWithRole('director');
+
+        $this->actingAs($director)
+            ->patch("/ejemplares/{$ejemplar->id}/restriccion", ['es_restringido' => 1])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($ejemplar->refresh()->es_restringido);
+        $this->assertDatabaseHas('activity_log', [
+            'subject_type' => Ejemplar::class,
+            'subject_id' => $ejemplar->id,
+            'event' => 'updated',
+        ]);
+
+        $this->actingAs($director)
+            ->patch("/ejemplares/{$ejemplar->id}/restriccion", ['es_restringido' => 0])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($ejemplar->refresh()->es_restringido);
+    }
+
+    public function test_bibliotecario_no_puede_cambiar_la_restriccion(): void
+    {
+        $ejemplar = Ejemplar::factory()->create();
+        $admin = $this->createUserWithRole('bibliotecario');
+
+        $this->actingAs($admin)
+            ->patch("/ejemplares/{$ejemplar->id}/restriccion", ['es_restringido' => 1])
+            ->assertForbidden();
+
+        $this->assertFalse($ejemplar->refresh()->es_restringido);
     }
 
     public function test_bibliotecario_puede_ver_un_ejemplar(): void
     {
-        $ejemplar = Ejemplar::factory()->create(['codigo_barras' => 'BC-Visible']);
+        $ejemplar = Ejemplar::factory()->create(['cota' => 'BC-Visible']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -212,8 +284,8 @@ class EjemplarControllerTest extends TestCase
     {
         $bookA = Libro::factory()->create(['titulo' => 'Libro Buscable']);
         $bookB = Libro::factory()->create(['titulo' => 'Otro Libro']);
-        Ejemplar::factory()->create(['libro_id' => $bookA->id, 'codigo_barras' => 'BC-Search-1']);
-        Ejemplar::factory()->create(['libro_id' => $bookB->id, 'codigo_barras' => 'BC-Search-2']);
+        Ejemplar::factory()->create(['libro_id' => $bookA->id, 'cota' => 'BC-Search-1']);
+        Ejemplar::factory()->create(['libro_id' => $bookB->id, 'cota' => 'BC-Search-2']);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -225,9 +297,9 @@ class EjemplarControllerTest extends TestCase
 
     public function test_listado_filtra_por_estado_operativo_y_restriccion(): void
     {
-        Ejemplar::factory()->create(['codigo_barras' => 'BC-ACT', 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
-        Ejemplar::factory()->create(['codigo_barras' => 'BC-LOST', 'estado_operativo' => Ejemplar::ESTADO_PERDIDO]);
-        Ejemplar::factory()->restringido()->create(['codigo_barras' => 'BC-RES', 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
+        Ejemplar::factory()->create(['cota' => 'BC-ACT', 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
+        Ejemplar::factory()->create(['cota' => 'BC-LOST', 'estado_operativo' => Ejemplar::ESTADO_PERDIDO]);
+        Ejemplar::factory()->restringido()->create(['cota' => 'BC-RES', 'estado_operativo' => Ejemplar::ESTADO_ACTIVO]);
         $admin = $this->createUserWithRole('admin');
 
         $this->actingAs($admin)
@@ -265,7 +337,7 @@ class EjemplarControllerTest extends TestCase
         $this->actingAs($admin)
             ->put("/ejemplares/{$ejemplar->id}", [
                 'libro_id' => $ejemplar->libro_id,
-                'codigo_barras' => $ejemplar->codigo_barras,
+                'cota' => $ejemplar->cota,
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertStatus(422);
@@ -293,7 +365,7 @@ class EjemplarControllerTest extends TestCase
         $this->actingAs($admin)
             ->put("/ejemplares/{$ejemplar->id}", [
                 'libro_id' => $ejemplar->libro_id,
-                'codigo_barras' => $ejemplar->codigo_barras,
+                'cota' => $ejemplar->cota,
                 'estado_operativo' => Ejemplar::ESTADO_DE_BAJA,
             ])
             ->assertSessionHasNoErrors()
@@ -334,14 +406,14 @@ class EjemplarControllerTest extends TestCase
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
                 'donacion_id' => $donacion->id,
-                'codigo_barras' => 'DON-COPY-001',
+                'cota' => 'DON-COPY-001',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/ejemplares');
 
         $this->assertDatabaseHas('ejemplares', [
-            'codigo_barras' => 'DON-COPY-001',
+            'cota' => 'DON-COPY-001',
             'donacion_id' => $donacion->id,
         ]);
     }
@@ -358,12 +430,12 @@ class EjemplarControllerTest extends TestCase
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
                 'donacion_id' => $donacion->id,
-                'codigo_barras' => 'DON-COPY-002',
+                'cota' => 'DON-COPY-002',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasErrors('donacion_id');
 
-        $this->assertDatabaseMissing('ejemplares', ['codigo_barras' => 'DON-COPY-002']);
+        $this->assertDatabaseMissing('ejemplares', ['cota' => 'DON-COPY-002']);
     }
 
     public function test_ejemplar_no_puede_vincular_donacion_no_aceptada(): void
@@ -378,7 +450,7 @@ class EjemplarControllerTest extends TestCase
                 ->post('/ejemplares', [
                     'libro_id' => $libro->id,
                     'donacion_id' => $donacion->id,
-                    'codigo_barras' => 'DON-COPY-'.$donacion->id,
+                    'cota' => 'DON-COPY-'.$donacion->id,
                     'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
                 ])
                 ->assertSessionHasErrors('donacion_id');
@@ -396,7 +468,7 @@ class EjemplarControllerTest extends TestCase
             ->post('/ejemplares', [
                 'libro_id' => $libro->id,
                 'donacion_id' => 999999,
-                'codigo_barras' => 'DON-COPY-003',
+                'cota' => 'DON-COPY-003',
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasErrors('donacion_id');
@@ -413,7 +485,7 @@ class EjemplarControllerTest extends TestCase
             ->put("/ejemplares/{$ejemplar->id}", [
                 'libro_id' => $libro->id,
                 'donacion_id' => $donacion->id,
-                'codigo_barras' => $ejemplar->codigo_barras,
+                'cota' => $ejemplar->cota,
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors();
@@ -424,7 +496,7 @@ class EjemplarControllerTest extends TestCase
             ->put("/ejemplares/{$ejemplar->id}", [
                 'libro_id' => $libro->id,
                 'donacion_id' => null,
-                'codigo_barras' => $ejemplar->codigo_barras,
+                'cota' => $ejemplar->cota,
                 'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
             ])
             ->assertSessionHasNoErrors();

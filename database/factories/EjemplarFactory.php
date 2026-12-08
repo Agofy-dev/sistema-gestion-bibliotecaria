@@ -23,7 +23,7 @@ class EjemplarFactory extends Factory
             'libro_id' => Libro::factory(),
             'es_restringido' => false,
             'estado_operativo' => Ejemplar::ESTADO_ACTIVO,
-            'codigo_barras' => fake()->unique()->bothify('BC-########'),
+            'cota' => fake()->unique()->bothify('BC-########'),
         ];
     }
 

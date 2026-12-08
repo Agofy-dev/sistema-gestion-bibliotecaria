@@ -364,7 +364,7 @@ class CasoUso14Test extends TestCase
         $libro = Libro::factory()->create(['titulo' => 'Obra Donada Única']);
         Ejemplar::factory()->desdeDonacion($donacion)->create([
             'libro_id' => $libro->id,
-            'codigo_barras' => 'DON-0001',
+            'cota' => 'DON-0001',
         ]);
 
         $this->actingAs($director)
