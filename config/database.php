@@ -97,6 +97,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // La sesión de PostgreSQL debe usar la misma zona que la
+            // aplicación: con `timestamptz`, un desfase entre ambas desplaza
+            // cada instante escrito o leído por la diferencia horaria.
+            'timezone' => env('DB_TIMEZONE', 'America/Caracas'),
         ],
 
         'sqlsrv' => [

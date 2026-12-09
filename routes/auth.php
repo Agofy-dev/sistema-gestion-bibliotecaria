@@ -12,8 +12,6 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    // Throttling deshabilitado en desarrollo (Fase 2): sin throttle:5,1
-    // para eliminar el error 429 en login/registro.
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 

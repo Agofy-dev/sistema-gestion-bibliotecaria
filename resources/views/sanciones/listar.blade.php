@@ -4,6 +4,12 @@
         $medidaValor = $filtros['medida'] ?? '';
         $lectorValor = $filtros['lector'] ?? '';
         $hayFiltros = $estadoValor !== '' || $medidaValor !== '' || $lectorValor !== '';
+
+        $chipsFiltros = array_values(array_filter([
+            $lectorValor !== '' ? 'Lector: «'.$lectorValor.'»' : null,
+            $medidaValor !== '' ? 'Medida: '.(\App\Models\ReglaSancion::medidas()[$medidaValor] ?? $medidaValor) : null,
+            $estadoValor !== '' ? 'Estado: '.(\App\Models\Sancion::estados()[$estadoValor] ?? $estadoValor) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -16,7 +22,7 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Sanciones"
-                description="Sanciones aplicadas por el Director. Cada registro conserva la regla que se usó al momento de sancionar.">
+                description="Sanciones aplicadas. Cada registro conserva la regla que se usó al momento de sancionar.">
                 <x-slot name="actions">
                     <a href="{{ route('incidencias.listar') }}"
                        class="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-parchment px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
@@ -25,51 +31,42 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('sanciones.listar') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div>
-                            <label for="sanciones-lector" class="sr-only">Buscar por lector</label>
-                            <input id="sanciones-lector" type="text" name="lector" value="{{ $lectorValor }}"
-                                   placeholder="Lector (nombre o cédula)"
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="sanciones-medida" class="sr-only">Filtrar por medida</label>
-                            <select id="sanciones-medida" name="medida"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las medidas</option>
-                                @foreach (\App\Models\ReglaSancion::medidas() as $value => $label)
-                                    <option value="{{ $value }}" @selected($medidaValor === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="sanciones-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="sanciones-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los estados</option>
-                                @foreach (\App\Models\Sancion::estados() as $value => $label)
-                                    <option value="{{ $value }}" @selected($estadoValor === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar sanciones"
+                boton="Filtrar"
+                :accion="route('sanciones.listar')"
+                :hay-filtros="$hayFiltros"
+                :limpiar="route('sanciones.listar')"
+                :chips="$chipsFiltros">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                        <x-input-label for="sanciones-lector" value="Lector (nombre o cédula)" />
+                        <input id="sanciones-lector" type="text" name="lector" value="{{ $lectorValor }}"
+                               placeholder="Lector (nombre o cédula)"
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Filtrar
-                        </button>
-                        @if ($hayFiltros)
-                            <a href="{{ route('sanciones.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="sanciones-medida" value="Medida" />
+                        <select id="sanciones-medida" name="medida"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las medidas</option>
+                            @foreach (\App\Models\ReglaSancion::medidas() as $value => $label)
+                                <option value="{{ $value }}" @selected($medidaValor === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                    <div>
+                        <x-input-label for="sanciones-estado" value="Estado" />
+                        <select id="sanciones-estado" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los estados</option>
+                            @foreach (\App\Models\Sancion::estados() as $value => $label)
+                                <option value="{{ $value }}" @selected($estadoValor === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 @if ($sanciones->isEmpty())

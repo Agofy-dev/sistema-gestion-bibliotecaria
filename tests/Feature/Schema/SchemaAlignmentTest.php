@@ -34,7 +34,7 @@ class SchemaAlignmentTest extends TestCase
         'rol_permiso' => ['rol_id', 'permiso_id'],
         'usuarios' => [
             'id', 'primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido',
-            'cedula', 'telefono', 'email', 'email_verified_at', 'password', 'remember_token',
+            'cedula', 'telefono', 'foto', 'email', 'email_verified_at', 'password', 'remember_token',
             'estado', 'rol_id', 'created_at', 'updated_at',
         ],
         'autores' => ['id', 'nombre', 'created_at', 'updated_at'],
@@ -58,6 +58,10 @@ class SchemaAlignmentTest extends TestCase
             'recibida_en', 'descripcion', 'observaciones', 'monto', 'moneda',
             'estado', 'decidido_por_id', 'decidida_en', 'observaciones_decision',
             'created_at', 'updated_at',
+        ],
+        'renglones_donacion' => [
+            'id', 'donacion_id', 'tipo', 'descripcion', 'autor', 'cantidad',
+            'monto', 'moneda', 'created_at', 'updated_at',
         ],
         'lecturas' => [
             'id', 'lector_id', 'ejemplar_id', 'registrado_por_id',
@@ -84,10 +88,16 @@ class SchemaAlignmentTest extends TestCase
             'dias_duracion_instantanea', 'created_at', 'updated_at',
         ],
         'sancion_permiso' => ['sancion_id', 'permiso_id'],
+        'solicitudes_lectura' => [
+            'id', 'lector_id', 'libro_id', 'ejemplar_id', 'estado', 'motivo_rechazo',
+            'revisado_por_id', 'revisada_en', 'entregada_en', 'lectura_id',
+            'created_at', 'updated_at',
+        ],
     ];
 
     /**
-     * Extensiones aprobadas (ADR-0001 D1/D2).
+     * Extensiones aprobadas (ADR-0001 D1/D2) y columnas de dominio del
+     * Frente 5B en `lecturas`.
      *
      * @var array<string, array<int, string>>
      */
@@ -100,6 +110,9 @@ class SchemaAlignmentTest extends TestCase
         'libros' => ['imagen_portada', 'deleted_at'],
         'ejemplares' => ['cota', 'deleted_at'],
         'donantes' => ['deleted_at'],
+        'lecturas' => [
+            'pausada_en', 'motivo_pausa', 'reserva_vence_en', 'devolucion_solicitada_en',
+        ],
     ];
 
     /**
@@ -150,13 +163,15 @@ class SchemaAlignmentTest extends TestCase
         return $columns;
     }
 
-    public function test_the_21_domain_tables_exist(): void
+    public function test_the_domain_tables_exist(): void
     {
         foreach (array_keys(self::TABLES) as $table) {
             $this->assertTrue(Schema::hasTable($table), "Falta la tabla {$table}.");
         }
 
-        $this->assertCount(21, self::TABLES);
+        // 21 tablas del glosario F1 + `solicitudes_lectura` (Frente 4) +
+        // `renglones_donacion` (Frente 6).
+        $this->assertCount(23, self::TABLES);
     }
 
     public function test_legacy_tables_are_gone(): void
@@ -244,6 +259,7 @@ class SchemaAlignmentTest extends TestCase
             ['inspecciones', ['id', 'lectura_id']],
             ['inspecciones', ['corrige_inspeccion_id']],
             ['sanciones', ['incidencia_id']],
+            ['solicitudes_lectura', ['lectura_id']],
         ];
 
         foreach ($expected as [$table, $columns]) {
@@ -276,6 +292,7 @@ class SchemaAlignmentTest extends TestCase
             ['ejemplares', 'donacion_id', 'donaciones'],
             ['donaciones', 'donante_id', 'donantes'],
             ['donaciones', 'registrado_por_id', 'usuarios'],
+            ['renglones_donacion', 'donacion_id', 'donaciones'],
             ['lecturas', 'lector_id', 'usuarios'],
             ['lecturas', 'ejemplar_id', 'ejemplares'],
             ['inspecciones', 'lectura_id', 'lecturas'],
@@ -283,6 +300,11 @@ class SchemaAlignmentTest extends TestCase
             ['sanciones', 'incidencia_id', 'incidencias'],
             ['sanciones', 'regla_sancion_id', 'reglas_sancion'],
             ['sancion_permiso', 'sancion_id', 'sanciones'],
+            ['solicitudes_lectura', 'lector_id', 'usuarios'],
+            ['solicitudes_lectura', 'libro_id', 'libros'],
+            ['solicitudes_lectura', 'ejemplar_id', 'ejemplares'],
+            ['solicitudes_lectura', 'revisado_por_id', 'usuarios'],
+            ['solicitudes_lectura', 'lectura_id', 'lecturas'],
         ];
 
         foreach ($expected as [$table, $column, $parent]) {
@@ -306,6 +328,7 @@ class SchemaAlignmentTest extends TestCase
             ['usuarios', 'rol_id', 'restrict'],
             ['donaciones', 'donante_id', 'restrict'],
             ['ejemplares', 'donacion_id', 'set null'],
+            ['renglones_donacion', 'donacion_id', 'cascade'],
             ['lecturas', 'ejemplar_id', 'restrict'],
             ['inspecciones', 'lectura_id', 'restrict'],
             ['sanciones', 'incidencia_id', 'restrict'],

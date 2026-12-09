@@ -14,6 +14,7 @@ use App\Models\Lectura;
 use App\Models\Rol;
 use App\Models\Sancion;
 use App\Models\ReglaSancion;
+use App\Models\RenglonDonacion;
 use App\Models\Usuario;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,7 +42,12 @@ class PostgresIntegrityTest extends TestCase
     private function assertSqlState(string $expected, callable $callback): void
     {
         try {
-            $callback();
+            // Transacción anidada = savepoint: PostgreSQL aborta la sentencia
+            // que viola un CHECK, y sin el savepoint la transacción externa de
+            // la prueba quedaría inutilizable para las siguientes aserciones.
+            DB::transaction(static function () use ($callback): void {
+                $callback();
+            });
             $this->fail("Se esperaba SQLSTATE {$expected}, pero la operación fue aceptada.");
         } catch (QueryException $exception) {
             $this->assertSame(
@@ -136,6 +142,51 @@ class PostgresIntegrityTest extends TestCase
 
         $this->assertSqlState('23514', function () use ($donacion): void {
             DB::table('donaciones')->where('id', $donacion->id)->update(['monto' => 100]);
+        });
+    }
+
+    public function test_renglones_de_donacion_rechazan_tipos_desconocidos(): void
+    {
+        $renglon = RenglonDonacion::factory()->create();
+
+        $this->assertSqlState('23514', function () use ($renglon): void {
+            DB::table('renglones_donacion')->where('id', $renglon->id)->update(['tipo' => 'ESPECIE']);
+        });
+    }
+
+    public function test_renglones_de_donacion_limitan_la_cantidad_a_mil(): void
+    {
+        $renglon = RenglonDonacion::factory()->create();
+
+        foreach ([0, 1001] as $cantidad) {
+            $this->assertSqlState('23514', function () use ($renglon, $cantidad): void {
+                DB::table('renglones_donacion')->where('id', $renglon->id)->update(['cantidad' => $cantidad]);
+            });
+        }
+    }
+
+    public function test_renglones_monetarios_exigen_importe_y_moneda(): void
+    {
+        $renglon = RenglonDonacion::factory()->monetario()->create();
+
+        $this->assertSqlState('23514', function () use ($renglon): void {
+            DB::table('renglones_donacion')->where('id', $renglon->id)->update(['monto' => null]);
+        });
+
+        $this->assertSqlState('23514', function () use ($renglon): void {
+            DB::table('renglones_donacion')->where('id', $renglon->id)->update(['moneda' => null]);
+        });
+    }
+
+    public function test_renglones_no_monetarios_rechazan_importe_y_moneda(): void
+    {
+        $renglon = RenglonDonacion::factory()->create();
+
+        $this->assertSqlState('23514', function () use ($renglon): void {
+            DB::table('renglones_donacion')->where('id', $renglon->id)->update([
+                'monto' => 100,
+                'moneda' => Donacion::MONEDA_BOLIVARES,
+            ]);
         });
     }
 

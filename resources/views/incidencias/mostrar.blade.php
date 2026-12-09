@@ -29,6 +29,9 @@
                 <x-slot name="actions">
                     <x-etiqueta-estado :variant="$estadoVariante" dot>{{ $incidencia->etiquetaEstado() }}</x-etiqueta-estado>
                     @if ($incidencia->estaPendiente() && $sancion === null)
+                        <x-enlace-accion :href="route('incidencias.editar', $incidencia)" variant="edit">
+                            Editar
+                        </x-enlace-accion>
                         <x-enlace-accion :href="route('incidencias.descartar', $incidencia)" variant="edit"
                             method="PATCH" confirm="¿Cerrar esta incidencia sin sanción? La decisión queda registrada.">
                             Cerrar sin sanción

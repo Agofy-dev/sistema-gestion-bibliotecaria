@@ -8,6 +8,7 @@ use App\Models\Ejemplar;
 use App\Models\Donacion;
 use App\Models\Inspeccion;
 use App\Models\Lectura;
+use App\Models\RenglonDonacion;
 use App\Models\Sancion;
 use App\Services\Historial\ServicioHistorial;
 use Illuminate\Database\Eloquent\Builder;
@@ -285,7 +286,7 @@ final class GeneradorReportes
     private function donaciones(array $filtros): array
     {
         $query = Donacion::query()
-            ->with(['donante', 'decididoPor'])
+            ->with(['donante', 'decididoPor', 'renglones'])
             ->orderByDesc('recibida_en')
             ->orderByDesc('id');
 
@@ -302,10 +303,17 @@ final class GeneradorReportes
         }
 
         $filas = $query->get()->map(function (Donacion $donacion): array {
+            $renglones = $donacion->renglones;
+
             return [
                 'id' => $donacion->id,
                 'donante' => $donacion->donante?->nombre ?? '—',
                 'tipo' => $donacion->etiquetaTipo(),
+                'renglones' => $renglones->isEmpty()
+                    ? '—'
+                    : $renglones->count().' · '.$renglones->map(
+                        static fn (RenglonDonacion $renglon): string => $renglon->etiquetaTipo()
+                    )->unique()->implode(', '),
                 'estado' => $donacion->etiquetaEstado(),
                 'moneda' => $donacion->etiquetaMoneda() ?? '—',
                 'monto' => $donacion->monto !== null
@@ -325,6 +333,7 @@ final class GeneradorReportes
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],
                 ['key' => 'donante', 'label' => 'Donante', 'width' => 32],
                 ['key' => 'tipo', 'label' => 'Tipo', 'width' => 16],
+                ['key' => 'renglones', 'label' => 'Renglones', 'width' => 30],
                 ['key' => 'estado', 'label' => 'Estado', 'width' => 14],
                 ['key' => 'moneda', 'label' => 'Moneda', 'width' => 12],
                 ['key' => 'monto', 'label' => 'Monto', 'width' => 14],
@@ -377,7 +386,7 @@ final class GeneradorReportes
 
         return [
             'titulo' => 'Reporte de sanciones',
-            'descripcion' => 'Sanciones aplicadas por el Director, con su medida y vigencia.',
+            'descripcion' => 'Sanciones aplicadas, con su medida y vigencia.',
             'filtros' => $this->resumenFiltros($filtros, Sancion::estados(), 'Lector'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],

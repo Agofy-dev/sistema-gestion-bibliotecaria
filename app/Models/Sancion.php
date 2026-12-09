@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
- * Sanción disciplinaria aplicada por el Director (RF-20).
+ * Sanción disciplinaria aplicada por el personal autorizado (RF-20).
  *
  * Conserva una fotografía de la regla vigente al momento de aplicar, de modo
  * que los cambios posteriores del catálogo no alteran el antecedente. Los

@@ -22,8 +22,9 @@ use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 /**
- * F5-T10 · RN-10 (solo el Director sanciona y administra reglas) y
- * RN-11 (incidencia y sanción son registros separados).
+ * F5-T10 · RN-10 (lector no registra; Director y Bibliotecario sí, y solo el
+ * Director administra reglas) y RN-11 (incidencia y sanción son registros
+ * separados).
  *
  * Pruebas de aceptación de la fase a través de HTTP y del servicio, con el
  * catálogo sembrado.
@@ -63,21 +64,17 @@ class ReglasNegocioSancionesTest extends TestCase
         ], $overrides);
     }
 
-    public function test_rn_10_solo_el_director_registra_incidencias_y_sanciones(): void
+    public function test_rn_10_el_lector_no_registra_incidencias_ni_sanciones(): void
     {
         $reader = $this->userWithRole('lector');
         $rule = ReglaSancion::query()->where('tipo_medida', ReglaSancion::MEDIDA_AMONESTACION)->firstOrFail();
         $existing = Incidencia::factory()->create();
 
-        foreach (['bibliotecario', 'lector'] as $roleKey) {
-            $user = $this->userWithRole($roleKey);
-
-            $this->actingAs($user)->post('/incidencias', $this->incidentPayload($reader))->assertForbidden();
-            $this->actingAs($user)->post('/sanciones', [
-                'incidencia_id' => $existing->id,
-                'regla_sancion_id' => $rule->id,
-            ])->assertForbidden();
-        }
+        $this->actingAs($reader)->post('/incidencias', $this->incidentPayload($reader))->assertForbidden();
+        $this->actingAs($reader)->post('/sanciones', [
+            'incidencia_id' => $existing->id,
+            'regla_sancion_id' => $rule->id,
+        ])->assertForbidden();
 
         $this->assertSame(1, Incidencia::count());
         $this->assertSame(0, Sancion::count());
@@ -88,6 +85,29 @@ class ReglasNegocioSancionesTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(2, Incidencia::count());
+    }
+
+    public function test_rn_10_el_bibliotecario_registra_incidencias_y_sanciones(): void
+    {
+        $reader = $this->userWithRole('lector');
+        $librarian = $this->userWithRole('bibliotecario');
+        $rule = ReglaSancion::query()->where('tipo_medida', ReglaSancion::MEDIDA_AMONESTACION)->firstOrFail();
+
+        $this->actingAs($librarian)
+            ->post('/incidencias', $this->incidentPayload($reader))
+            ->assertSessionHasNoErrors();
+
+        $incident = Incidencia::query()->latest('id')->firstOrFail();
+
+        $this->actingAs($librarian)->post('/sanciones', [
+            'incidencia_id' => $incident->id,
+            'regla_sancion_id' => $rule->id,
+        ])->assertSessionHasNoErrors();
+
+        $sanction = Sancion::firstOrFail();
+
+        $this->assertSame($incident->id, $sanction->incidencia_id);
+        $this->assertSame($librarian->id, $sanction->decidido_por_id);
     }
 
     public function test_rn_11_an_incident_can_be_closed_without_any_sanction(): void

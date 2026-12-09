@@ -262,7 +262,116 @@ class CasoUso14Test extends TestCase
             ->get('/donaciones/crear')
             ->assertOk()
             ->assertSee('Registrar donación')
-            ->assertSee('Monetaria');
+            ->assertSee('Monetaria')
+            ->assertSee('Renglones de la donación')
+            ->assertSee('Agregar renglón')
+            ->assertSee('Título de la obra');
+    }
+
+    public function test_el_formulario_de_alta_conserva_los_renglones_y_sus_errores(): void
+    {
+        $bibliotecario = $this->crearUsuarioConRol('admin');
+        $donante = Donante::factory()->create();
+
+        $this->actingAs($bibliotecario)
+            ->post('/donaciones', [
+                'donante_id' => $donante->id,
+                'recibida_en' => '2026-12-08',
+                'renglones' => [[
+                    'tipo' => Donacion::TIPO_BIBLIOGRAFICA,
+                    'descripcion' => 'Obra sin autor',
+                    'autor' => '',
+                    'cantidad' => 2,
+                ]],
+            ])
+            ->assertSessionHasErrors('renglones.0.autor');
+
+        $this->actingAs($bibliotecario)
+            ->get('/donaciones/crear')
+            ->assertOk()
+            ->assertSee('Obra sin autor', false)
+            ->assertSee('renglones[${indice}][descripcion]', false);
+    }
+
+    public function test_el_detalle_muestra_la_tabla_de_renglones(): void
+    {
+        $bibliotecario = $this->crearUsuarioConRol('admin');
+        $donante = Donante::factory()->create();
+
+        $this->actingAs($bibliotecario)
+            ->post('/donaciones', [
+                'donante_id' => $donante->id,
+                'recibida_en' => '2026-12-08',
+                'renglones' => [
+                    [
+                        'tipo' => Donacion::TIPO_BIBLIOGRAFICA,
+                        'descripcion' => 'Cien años de soledad',
+                        'autor' => 'Gabriel García Márquez',
+                        'cantidad' => 2,
+                    ],
+                    [
+                        'tipo' => Donacion::TIPO_ARTICULOS,
+                        'descripcion' => 'Resmas de papel',
+                        'cantidad' => 10,
+                    ],
+                    [
+                        'tipo' => Donacion::TIPO_MONETARIA,
+                        'descripcion' => 'Aporte en efectivo',
+                        'monto' => '1250.50',
+                        'moneda' => Donacion::MONEDA_DOLARES,
+                    ],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $donacion = Donacion::firstOrFail();
+
+        $this->actingAs($bibliotecario)
+            ->get("/donaciones/{$donacion->id}")
+            ->assertOk()
+            ->assertSee('Renglones de la donación')
+            ->assertSee('Cien años de soledad')
+            ->assertSee('Gabriel García Márquez')
+            ->assertSee('Resmas de papel')
+            ->assertSee('Aporte en efectivo')
+            ->assertSee('1.250,50')
+            ->assertSee('Dólares');
+    }
+
+    public function test_el_listado_resume_los_renglones_y_el_total_monetario(): void
+    {
+        $bibliotecario = $this->crearUsuarioConRol('admin');
+        $donante = Donante::factory()->create(['nombre' => 'Donante Resumen Renglones']);
+
+        $this->actingAs($bibliotecario)
+            ->post('/donaciones', [
+                'donante_id' => $donante->id,
+                'recibida_en' => '2026-12-08',
+                'renglones' => [
+                    [
+                        'tipo' => Donacion::TIPO_BIBLIOGRAFICA,
+                        'descripcion' => 'Atlas de anatomía',
+                        'autor' => 'Frank Netter',
+                        'cantidad' => 1,
+                    ],
+                    [
+                        'tipo' => Donacion::TIPO_MONETARIA,
+                        'descripcion' => 'Aporte para estanterías',
+                        'monto' => '250.50',
+                        'moneda' => Donacion::MONEDA_DOLARES,
+                    ],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($bibliotecario)
+            ->get('/donaciones')
+            ->assertOk()
+            ->assertSee('Donante Resumen Renglones')
+            ->assertSee('renglones:')
+            ->assertSee('Bibliográfica, Monetaria')
+            ->assertSee('250,50')
+            ->assertSee('Dólares');
     }
 
     public function test_el_lector_no_puede_ver_el_alta_ni_el_detalle(): void

@@ -18,9 +18,9 @@
 <aside
     id="app-sidebar"
     x-data="{
-        abrirCirculacion: {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'true' : 'false' }},
+        abrirCirculacion: {{ request()->routeIs('lecturas.*', 'mis-lecturas.*', 'solicitudes.*', 'donaciones.*', 'donantes.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'true' : 'false' }},
         abrirCatalogo: {{ request()->routeIs('catalogo.*', 'libros.*', 'ejemplares.*', 'autores.*', 'categorias-libro.*', 'colecciones-libro.*') ? 'true' : 'false' }},
-        abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*', 'reportes.*', 'historial.*') ? 'true' : 'false' }}
+        abrirAdministracion: {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'reportes.*', 'historial.*') ? 'true' : 'false' }}
     }"
     :class="{ '-translate-x-full': ! sidebarOpen }"
     :inert="! isDesktop && ! sidebarOpen"
@@ -62,13 +62,13 @@
         </a>
 
         {{-- Circulación --}}
-        @if(Auth::user()->tienePermiso('gestionar_lecturas') || Auth::user()->tienePermiso('registrar_donaciones') || Auth::user()->tienePermiso('gestionar_incidencias_sanciones'))
+        @if(Auth::user()->tienePermiso('gestionar_lecturas') || Auth::user()->tienePermiso('leer_en_sala') || Auth::user()->tienePermiso('registrar_donaciones') || Auth::user()->tienePermiso('gestionar_incidencias_sanciones'))
             <div>
                 <button type="button"
                     @click="abrirCirculacion = ! abrirCirculacion"
                     :aria-expanded="abrirCirculacion ? 'true' : 'false'"
                     aria-controls="nav-circulacion"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('lecturas.*', 'donaciones.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('lecturas.*', 'mis-lecturas.*', 'solicitudes.*', 'donaciones.*', 'donantes.*', 'incidencias.*', 'reglas-sancion.*', 'sanciones.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
@@ -90,6 +90,36 @@
                             <span>Lecturas</span>
                         </a>
                     @endif
+                    @if(Auth::user()->tienePermiso('gestionar_lecturas'))
+                        <a href="{{ route('solicitudes.listar') }}"
+                           @if (request()->routeIs('solicitudes.listar', 'solicitudes.mostrar')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('solicitudes.listar', 'solicitudes.mostrar') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('solicitudes.listar', 'solicitudes.mostrar') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span>Solicitudes</span>
+                        </a>
+                    @endif
+                    @if(Auth::user()->tienePermiso('leer_en_sala'))
+                        <a href="{{ route('solicitudes.mias') }}"
+                           @if (request()->routeIs('solicitudes.mias', 'solicitudes.mia')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('solicitudes.mias', 'solicitudes.mia') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('solicitudes.mias', 'solicitudes.mia') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                            </svg>
+                            <span>Mis solicitudes</span>
+                        </a>
+                    @endif
+                    @if(Auth::user()->tienePermiso('consultar_estado_propio'))
+                        <a href="{{ route('mis-lecturas.listar') }}"
+                           @if (request()->routeIs('mis-lecturas.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('mis-lecturas.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('mis-lecturas.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <span>Mis lecturas</span>
+                        </a>
+                    @endif
                     @if(Auth::user()->tienePermiso('registrar_donaciones'))
                         <a href="{{ route('donaciones.listar') }}"
                            @if (request()->routeIs('donaciones.*')) aria-current="page" @endif
@@ -98,6 +128,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                             </svg>
                             <span>Donaciones</span>
+                        </a>
+                    @endif
+                    @if(Auth::user()->tienePermiso('registrar_donaciones'))
+                        <a href="{{ route('donantes.listar') }}"
+                           @if (request()->routeIs('donantes.*')) aria-current="page" @endif
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('donantes.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('donantes.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                            <span>Donantes</span>
                         </a>
                     @endif
                     @if(Auth::user()->tienePermiso('gestionar_incidencias_sanciones'))
@@ -218,13 +258,13 @@
         @endif
 
         {{-- Administración --}}
-        @if(Auth::user()->tienePermiso('gestionar_usuarios') || Auth::user()->tienePermiso('gestionar_roles_usuarios') || Auth::user()->tienePermiso('gestionar_permisos_roles') || Auth::user()->tienePermiso('registrar_donaciones') || Auth::user()->tienePermiso('gestionar_reportes') || Auth::user()->tienePermiso('consultar_historial'))
+        @if(Auth::user()->tienePermiso('gestionar_usuarios') || Auth::user()->tienePermiso('gestionar_roles_usuarios') || Auth::user()->tienePermiso('gestionar_permisos_roles') || Auth::user()->tienePermiso('gestionar_reportes') || Auth::user()->tienePermiso('consultar_historial'))
             <div>
                 <button type="button"
                     @click="abrirAdministracion = ! abrirAdministracion"
                     :aria-expanded="abrirAdministracion ? 'true' : 'false'"
                     aria-controls="nav-administracion"
-                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'donantes.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
+                    class="w-full flex justify-between items-center px-3 py-2.5 rounded-xl cursor-pointer text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('usuarios.*', 'roles.*', 'permisos.*', 'reportes.*', 'historial.*') ? 'text-ink font-bold' : 'text-muted hover:bg-parchment hover:text-ink' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -287,16 +327,6 @@
                             <span>Historial</span>
                         </a>
                     @endif
-                    @if(Auth::user()->tienePermiso('registrar_donaciones'))
-                        <a href="{{ route('donantes.listar') }}"
-                           @if (request()->routeIs('donantes.*')) aria-current="page" @endif
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all {{ $anilloFoco }} {{ request()->routeIs('donantes.*') ? 'bg-surface-muted text-ink font-bold border border-line-strong' : 'text-muted hover:bg-parchment hover:text-ink' }}">
-                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('donantes.*') ? 'text-coffee' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                            </svg>
-                            <span>Donantes</span>
-                        </a>
-                    @endif
                 </div>
             </div>
         @endif
@@ -324,48 +354,78 @@
         </a>
     </nav>
 
-    {{-- Pie: tarjeta de perfil --}}
+    {{-- Pie: tarjeta de cuenta con menú desplegable --}}
     <div class="p-4 border-t border-line">
         @php
-            $esSuperAdminPie = auth()->user()->tieneRol('super_admin');
-            $esBibliotecarioPie = ! $esSuperAdminPie && auth()->user()->tieneRol('admin');
+            $usuarioPie = auth()->user();
+            $esSuperAdminPie = $usuarioPie->tieneRol('super_admin');
+            $esBibliotecarioPie = ! $esSuperAdminPie && $usuarioPie->tieneRol('admin');
         @endphp
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-parchment border border-line">
-            @if($esSuperAdminPie)
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment shrink-0" title="SuperAdmin" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                    </svg>
-                </span>
-            @elseif($esBibliotecarioPie)
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-muted text-parchment shrink-0" title="Administrador" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
-                    </svg>
-                </span>
-            @elseif(auth()->user()->rol)
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-muted text-ink shrink-0" title="Lector" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                    </svg>
-                </span>
-            @else
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment font-serif font-bold shrink-0">
-                    {{ substr(auth()->user()->primer_nombre ?? 'A', 0, 1) }}
-                </span>
-            @endif
-            <span class="flex-1 min-w-0">
-                <span class="block text-sm font-bold text-ink truncate">{{ auth()->user()->primer_nombre }}</span>
-                <span class="block text-xs text-muted truncate">{{ auth()->user()->rol?->nombre ?? '—' }}</span>
-            </span>
-            <form method="POST" action="{{ route('logout') }}" class="shrink-0">
-                @csrf
-                <button type="submit" title="Cerrar Sesión" aria-label="Cerrar sesión" class="flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-ink hover:bg-surface-muted/60 transition {{ $anilloFoco }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+        <x-dropdown align="left" width="w-56" direction="up">
+            <x-slot name="trigger">
+                <button
+                    type="button"
+                    x-ref="trigger"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    :aria-expanded="open ? 'true' : 'false'"
+                    aria-label="Menú del usuario {{ $usuarioPie->primer_nombre }}"
+                    class="w-full flex items-center gap-3 p-3 rounded-xl bg-parchment border border-line transition hover:border-line-strong hover:bg-surface-muted {{ $anilloFoco }}"
+                >
+                    <x-avatar-usuario :usuario="$usuarioPie" tamano="h-9 w-9">
+                        @if($esSuperAdminPie)
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment shrink-0" title="SuperAdmin" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </span>
+                        @elseif($esBibliotecarioPie)
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-muted text-parchment shrink-0" title="Administrador" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                                </svg>
+                            </span>
+                        @elseif($usuarioPie->rol)
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-muted text-ink shrink-0" title="Lector" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </span>
+                        @else
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment font-serif font-bold shrink-0">
+                                {{ substr($usuarioPie->primer_nombre ?? 'A', 0, 1) }}
+                            </span>
+                        @endif
+                    </x-avatar-usuario>
+                    <span class="flex-1 min-w-0 text-left">
+                        <span class="block text-sm font-bold text-ink truncate">{{ $usuarioPie->primer_nombre }}</span>
+                        <span class="block text-xs text-muted truncate">{{ $usuarioPie->rol?->nombre ?? '—' }}</span>
+                    </span>
+                    <svg class="w-4 h-4 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
                     </svg>
                 </button>
-            </form>
-        </div>
+            </x-slot>
+
+            <x-slot name="content">
+                @if ($usuarioPie->tienePermiso('consultar_estado_propio'))
+                    <x-dropdown-link :href="route('mi-estado')">
+                        Mi estado
+                    </x-dropdown-link>
+                @endif
+
+                <x-dropdown-link :href="route('perfil.editar')">
+                    Perfil
+                </x-dropdown-link>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button type="submit" class="block w-full px-4 py-2 text-start text-sm leading-5 text-ink transition duration-150 ease-in-out hover:bg-surface-muted focus:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-inset">
+                        Cerrar sesión
+                    </button>
+                </form>
+            </x-slot>
+        </x-dropdown>
     </div>
 </aside>

@@ -1,4 +1,10 @@
 <x-app-layout>
+    @php
+        $patronNombre = \App\Support\PatronesValidacion::NOMBRE_HTML;
+        $patronCedula = \App\Support\PatronesValidacion::CEDULA_HTML;
+        $patronTelefono = \App\Support\PatronesValidacion::TELEFONO_HTML;
+    @endphp
+
     <div class="min-h-screen bg-paper py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
 
@@ -18,6 +24,7 @@
                         <div>
                             <label for="primer_nombre" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Nombre *</label>
                             <x-text-input id="primer_nombre" name="primer_nombre" type="text" value="{{ old('primer_nombre', $usuario->primer_nombre) }}" class="mt-1 block w-full" required autofocus
+                                autocomplete="given-name" maxlength="255" pattern="{{ $patronNombre }}" title="Solo letras, espacios, guion y apóstrofo."
                                 :aria-describedby="$errors->has('primer_nombre') ? 'primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('primer_nombre') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('primer_nombre')" name="primer_nombre" class="mt-2" />
@@ -26,6 +33,7 @@
                         <div>
                             <label for="segundo_nombre" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Nombre</label>
                             <x-text-input id="segundo_nombre" name="segundo_nombre" type="text" value="{{ old('segundo_nombre', $usuario->segundo_nombre) }}" class="mt-1 block w-full"
+                                autocomplete="additional-name" maxlength="255" pattern="{{ $patronNombre }}" title="Solo letras, espacios, guion y apóstrofo."
                                 :aria-describedby="$errors->has('segundo_nombre') ? 'second_primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('segundo_nombre')" name="segundo_nombre" class="mt-2" />
@@ -37,6 +45,7 @@
                         <div>
                             <label for="primer_apellido" class="block text-xs font-bold uppercase tracking-wider text-coffee">Primer Apellido *</label>
                             <x-text-input id="primer_apellido" name="primer_apellido" type="text" value="{{ old('primer_apellido', $usuario->primer_apellido) }}" class="mt-1 block w-full" required
+                                autocomplete="family-name" maxlength="255" pattern="{{ $patronNombre }}" title="Solo letras, espacios, guion y apóstrofo."
                                 :aria-describedby="$errors->has('primer_apellido') ? 'last_primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('primer_apellido') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('primer_apellido')" name="primer_apellido" class="mt-2" />
@@ -45,6 +54,7 @@
                         <div>
                             <label for="segundo_apellido" class="block text-xs font-bold uppercase tracking-wider text-coffee">Segundo Apellido</label>
                             <x-text-input id="segundo_apellido" name="segundo_apellido" type="text" value="{{ old('segundo_apellido', $usuario->segundo_apellido) }}" class="mt-1 block w-full"
+                                autocomplete="family-name" maxlength="255" pattern="{{ $patronNombre }}" title="Solo letras, espacios, guion y apóstrofo."
                                 :aria-describedby="$errors->has('segundo_apellido') ? 'second_last_primer_nombre-error' : null"
                                 aria-invalid="{{ $errors->has('segundo_apellido') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('segundo_apellido')" name="segundo_apellido" class="mt-2" />
@@ -56,6 +66,7 @@
                         <div>
                             <label for="cedula" class="block text-xs font-bold uppercase tracking-wider text-coffee">Cédula *</label>
                             <x-text-input id="cedula" name="cedula" type="text" value="{{ old('cedula', $usuario->cedula) }}" class="mt-1 block w-full" required
+                                autocomplete="off" inputmode="text" maxlength="20" pattern="{{ $patronCedula }}" title="Formato venezolano: V-12345678 o 12345678."
                                 :aria-describedby="$errors->has('cedula') ? 'cedula-error' : null"
                                 aria-invalid="{{ $errors->has('cedula') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('cedula')" name="cedula" class="mt-2" />
@@ -63,7 +74,8 @@
 
                         <div>
                             <label for="telefono" class="block text-xs font-bold uppercase tracking-wider text-coffee">Teléfono</label>
-                            <x-text-input id="telefono" name="telefono" type="text" value="{{ old('telefono', $usuario->telefono) }}" class="mt-1 block w-full"
+                            <x-text-input id="telefono" name="telefono" type="tel" value="{{ old('telefono', $usuario->telefono) }}" class="mt-1 block w-full"
+                                autocomplete="tel" inputmode="tel" maxlength="20" pattern="{{ $patronTelefono }}" title="Móvil venezolano: 0414-1234567."
                                 :aria-describedby="$errors->has('telefono') ? 'telefono-error' : null"
                                 aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('telefono')" name="telefono" class="mt-2" />
@@ -75,6 +87,7 @@
                         <div>
                             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-coffee">Correo Electrónico *</label>
                             <x-text-input id="email" name="email" type="email" value="{{ old('email', $usuario->email) }}" class="mt-1 block w-full" required
+                                autocomplete="email" inputmode="email" maxlength="255"
                                 :aria-describedby="$errors->has('email') ? 'email-error' : null"
                                 aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" />
                             <x-input-error :messages="$errors->get('email')" name="email" class="mt-2" />

@@ -8,13 +8,15 @@ use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Inspeccion;
 use App\Models\Lectura;
 use App\Models\Usuario;
+use App\Support\HorarioBiblioteca;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Inspección física obligatoria (RN-04).
  *
  * `inspeccionar()` crea la inspección original y sella la finalización de la
- * lectura en la misma transacción. `corregir()` agrega una inspección que
+ * lectura en la misma transacción; el cierre limpia la pausa, la reserva y la
+ * devolución solicitada (Frente 5B). `corregir()` agrega una inspección que
  * corrige a una original de la misma lectura, una sola vez. El resultado no
  * escribe condición ni disponibilidad en `ejemplares`: se derivan.
  */
@@ -25,6 +27,7 @@ class ServicioInspecciones
      */
     public function inspeccionar(Lectura $lectura, Usuario $inspector, string $resultado, ?string $observaciones): Inspeccion
     {
+        $this->asegurarHorarioDeAtencion();
         $this->asegurarResultadoValido($resultado);
         $this->asegurarDirectorParaRestringido($lectura, $inspector);
 
@@ -67,7 +70,13 @@ class ServicioInspecciones
                 'corrige_inspeccion_id' => null,
             ]);
 
-            $lecturaBloqueada->update(['finalizada_en' => $inspeccionadaEn]);
+            $lecturaBloqueada->update([
+                'finalizada_en' => $inspeccionadaEn,
+                'pausada_en' => null,
+                'motivo_pausa' => null,
+                'reserva_vence_en' => null,
+                'devolucion_solicitada_en' => null,
+            ]);
 
             activity()
                 ->performedOn($lecturaBloqueada)
@@ -180,6 +189,25 @@ class ServicioInspecciones
 
         if ($ejemplar !== null && $ejemplar->es_restringido && ! $inspector->tieneRol('director')) {
             abort(403, 'Solo el Director puede inspeccionar ejemplares restringidos (RN-06).');
+        }
+    }
+
+    /**
+     * La devolución con inspección solo se registra dentro del horario.
+     *
+     * @throws ExcepcionReglaNegocio si la biblioteca está cerrada
+     */
+    private function asegurarHorarioDeAtencion(): void
+    {
+        if (! (bool) config('biblioteca.validar_horario', true)) {
+            return;
+        }
+
+        $ahora = now();
+        $horario = app(HorarioBiblioteca::class);
+
+        if (! $horario->estaAbierto($ahora)) {
+            throw new ExcepcionReglaNegocio('horario', $horario->mensajeFueraDeHorario($ahora));
         }
     }
 }

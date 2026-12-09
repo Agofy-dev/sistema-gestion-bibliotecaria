@@ -123,7 +123,8 @@ por `«include»` desde `CU-09`.
 | CU-A01 | Verificar disponibilidad (incluido por CU-08) | ✅ | Scope `available()` + vista; `BookCopyAvailabilityTest` |
 
 **Resumen final:** 21/21 CU + CU-A01 operables, con ruta, controlador, Form
-Request y test.
+Request y test. A ellos se suman tres flujos de apoyo/extensión que el plan por
+frentes incorporó después del RF v1.5.4 (**CU-22…CU-24**, véase §2.2).
 
 **Diagnóstico inicial (histórico):** 10 completos, 6 parciales, 5 ausentes y 1
 parcial de apoyo.
@@ -137,6 +138,60 @@ Cada CU debe cumplir, además de su flujo:
 - respuesta Blade con redirect + mensaje flash;
 - registro en `activity_log` cuando el RF lo exija (operaciones del Director);
 - prueba Feature del camino feliz + al menos un camino de rechazo.
+
+### 2.2 Extensiones post-normativas (CU-22…CU-24)
+
+El RF v1.5.4 fija 21 CU. El plan por frentes aprobado por el dueño agregó
+después tres flujos que el corpus original no describe. Se documentan aquí para
+que la trazabilidad CU ↔ RF no quede rota; **no** sustituyen a ningún CU
+vigente.
+
+| CU | Nombre | Actor | Relación con el corpus | Evidencia |
+|---|---|---|---|---|
+| CU-22 | Solicitar lectura en sala | Lector (Bibliotecario y Director heredan) | **Extensión** de CU-08: añade un estado digital previo (`EN_REVISION`) a la gestión presencial; la autorización y la entrega siguen siendo del Bibliotecario | `SolicitudLecturaController`, `ServicioSolicitudesLectura`, rutas `solicitudes.*`, `SolicitudLecturaControllerTest` |
+| CU-23 | Mis lecturas: pausa, reanudación y devolución pendiente | Lector (consulta propia) | **Extensión** de CU-07/CU-08: expone el ciclo de la lectura al lector sin darle la potestad de cerrarla | `MiLecturaController`, `ServicioLecturas::pausar/reanudar/solicitarDevolucion` |
+| CU-24 | Registrar donación con varios renglones | Bibliotecario | **Refinamiento** de CU-14: una donación con N renglones tipados (bibliográfica, artículos, monetaria) | `RenglonDonacion`, `DonacionController::guardar`, `GuardarDonacionRequest` |
+
+**Por qué CU-22 es una extensión y no un CU del RF.** El RF v1.5.4 afirma que
+«no se modela una solicitud digital iniciada por el Lector ni un flujo separado
+donde el Bibliotecario envíe una petición de permiso al Director». El Frente 4
+del plan introdujo el canal digital sin alterar la regla de fondo: el lector
+**solicita**, pero **nadie aprueba su propia solicitud** y solo el Bibliotecario
+(o el Director) **entrega**. Se conserva RN-01 (sin salida del recinto) y RN-06
+(restringidos solo por el Director). Si la institución adopta el RF como
+contrato, corresponde una nota de versión que reconozca CU-22.
+
+#### Nota sobre Donantes y «Gestionar donaciones» (CU-14)
+
+El corpus del RF no define un CU de donantes: los datos del donante forman parte
+de RF-14 y se describen como atributos de la donación («tipo, nombre o razón
+social, teléfono y correo opcionales»). En el código, en cambio, **Donantes es
+una entidad y un CRUD propios**:
+
+- Modelo `Donante`; rutas `donantes.listar/crear/guardar/mostrar/editar/actualizar/eliminar`;
+  `DonanteController`; Form Requests `GuardarDonanteRequest` y
+  `ActualizarDonanteRequest`; permiso `registrar_donaciones` (el mismo de
+  CU-14); menú en *Circulación*; `DonanteControllerTest`.
+- La donación **exige un donante ya existente**:
+  `GuardarDonacionRequest` valida `donante_id` con `required` +
+  `Rule::exists('donantes', 'id')->whereNull('deleted_at')`.
+- El formulario de donación **selecciona** un donante de la lista; no lo crea
+  en línea.
+
+**Relación UML:** `Gestionar donaciones` (CU-14) **no ejecuta** «registrar
+donante», porque el donante puede existir de antes y el alta vive en su propio
+módulo. Por tanto, «Registrar donante» es un **CU de apoyo independiente** que
+**`«extend»`** al flujo de donación **solo cuando el donante es nuevo**: en ese
+caso el actor debe registrarlo primero y volver al formulario de donación. No es
+un `«include»`, porque un `«include»` se ejecutaría en **toda** donación; aquí la
+ejecución es **condicional** (donante inexistente) y **opcional** (puede
+reutilizarse uno ya registrado).
+
+> La frase del plan «Toda donación incluye un donante» describe una **obligación
+> de datos** (la FK `donante_id` es obligatoria), no una relación `«include»`
+> entre casos de uso. La distinción importa para el diagrama: dibujar un
+> `«include»` obligaría a ejecutar el alta de donante en cada donación, lo que el
+> código no hace.
 
 ---
 

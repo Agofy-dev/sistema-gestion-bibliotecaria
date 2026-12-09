@@ -10,6 +10,17 @@
             : 'Sin inspecciones';
         $ejemplarDisponible = $ejemplar?->esta_disponible ?? false;
         $ejemplarEnUso = $ejemplar?->tieneLecturaActiva() ?? false;
+        $estadoLectura = $lectura->estado();
+        $varianteEstadoLectura = match ($estadoLectura) {
+            \App\Models\Lectura::ESTADO_PAUSADA => 'warning',
+            \App\Models\Lectura::ESTADO_DEVOLUCION_PENDIENTE => 'danger',
+            \App\Models\Lectura::ESTADO_FINALIZADA => 'success',
+            default => 'info',
+        };
+        $reservaVencida = $lectura->estaPausada() && $lectura->reservaVencida();
+        $motivoPausa = $lectura->motivo_pausa
+            ? (\App\Models\Lectura::MOTIVOS[$lectura->motivo_pausa] ?? $lectura->motivo_pausa)
+            : null;
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -32,11 +43,7 @@
                 title="Detalle de la lectura"
                 :description="'Lectura #'.$lectura->id.' · '.($lectura->lector?->nombre_completo ?? 'Lector eliminado')">
                 <x-slot name="actions">
-                    @if ($lectura->estaActiva())
-                        <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
-                    @else
-                        <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
-                    @endif
+                    <x-etiqueta-estado :variant="$varianteEstadoLectura" dot>{{ $lectura->etiquetaEstado() }}</x-etiqueta-estado>
 
                     @if ($ejemplar?->es_restringido)
                         <x-etiqueta-estado variant="warning">Restringido</x-etiqueta-estado>
@@ -139,6 +146,29 @@
                 </div>
 
                 <div class="space-y-6">
+                    @if ($estadoLectura === \App\Models\Lectura::ESTADO_PAUSADA)
+                        <x-panel title="Pausa y reserva">
+                            <p class="text-sm text-ink">
+                                Motivo: <strong>{{ $motivoPausa ?? 'Continuaré mañana' }}</strong>
+                            </p>
+                            <p class="mt-2 text-sm {{ $reservaVencida ? 'font-semibold text-danger' : 'text-muted' }}">
+                                @if ($reservaVencida)
+                                    La reserva venció el {{ $lectura->reserva_vence_en?->format('d/m/Y H:i') ?? '—' }}.
+                                    El Lector debe entregar el ejemplar; la lectura ya no puede reanudarse.
+                                @else
+                                    El ejemplar está reservado para el Lector hasta el
+                                    {{ $lectura->reserva_vence_en?->format('d/m/Y H:i') ?? '—' }}.
+                                @endif
+                            </p>
+                        </x-panel>
+                    @elseif ($estadoLectura === \App\Models\Lectura::ESTADO_DEVOLUCION_PENDIENTE)
+                        <x-panel title="Devolución pendiente">
+                            <p class="rounded-md border border-info-line bg-info-soft px-4 py-3 text-xs font-semibold text-info">
+                                El Lector solicitó la devolución @if ($motivoPausa) · «{{ $motivoPausa }}» @endif Confirme la entrega con la inspección física obligatoria.
+                            </p>
+                        </x-panel>
+                    @endif
+
                     <x-panel title="Estado del ejemplar">
                         <dl class="space-y-4 text-sm">
                             <div>
@@ -164,7 +194,7 @@
                         </dl>
                     </x-panel>
 
-                    @if ($lectura->estaActiva())
+                    @if (! $lectura->estaFinalizada())
                         @if ($bloqueadoPorRestriccion)
                             <x-panel title="Finalizar lectura">
                                 <p class="rounded-md border border-warning-line bg-warning-soft px-4 py-3 text-xs font-semibold text-warning">

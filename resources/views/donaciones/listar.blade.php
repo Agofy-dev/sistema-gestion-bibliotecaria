@@ -14,6 +14,12 @@
             \App\Models\Donacion::ESTADO_ACEPTADA => 'success',
             \App\Models\Donacion::ESTADO_RECHAZADA => 'danger',
         ];
+
+        $chipsFiltros = array_values(array_filter([
+            ($searchValue !== '' && $searchValue !== null) ? 'Búsqueda: «'.$searchValue.'»' : null,
+            $selectedStatus ? 'Estado: '.($statusLabels[$selectedStatus] ?? $selectedStatus) : null,
+            $selectedType ? 'Tipo: '.($typeLabels[$selectedType] ?? $selectedType) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -44,51 +50,43 @@
                 @endif
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('donaciones.listar') }}" method="GET" class="space-y-3">
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                        <label for="donaciones-search" class="sr-only">Buscar donaciones</label>
-                        <input id="donaciones-search" type="text" name="search" value="{{ $searchValue }}"
-                               placeholder="Buscar por donante o descripción..."
-                               class="w-full flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        <div class="flex gap-2">
-                            <button type="submit"
-                                    class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                                Buscar
-                            </button>
-                            @if ($hasFilters)
-                                <a href="{{ route('donaciones.listar') }}"
-                                   class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                    Limpiar
-                                </a>
-                            @endif
-                        </div>
-                    </div>
+            <x-panel-filtros
+                titulo="Buscar donaciones"
+                boton="Buscar"
+                :accion="route('donaciones.listar')"
+                :hay-filtros="$hasFilters"
+                :limpiar="route('donaciones.listar')"
+                :chips="$chipsFiltros">
+                <div>
+                    <x-input-label for="donaciones-search" value="Donante o descripción" />
+                    <input id="donaciones-search" type="text" name="search" value="{{ $searchValue }}"
+                           placeholder="Buscar por donante o descripción..."
+                           class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                </div>
 
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <label for="donaciones-status" class="sr-only">Filtrar por estado</label>
-                            <select id="donaciones-status" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los estados</option>
-                                @foreach ($statusLabels as $key => $label)
-                                    <option value="{{ $key }}" @selected($selectedStatus === $key)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="donaciones-type" class="sr-only">Filtrar por tipo</label>
-                            <select id="donaciones-type" name="tipo_donacion"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los tipos</option>
-                                @foreach ($typeLabels as $key => $label)
-                                    <option value="{{ $key }}" @selected($selectedType === $key)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <x-input-label for="donaciones-status" value="Estado" />
+                        <select id="donaciones-status" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los estados</option>
+                            @foreach ($statusLabels as $key => $label)
+                                <option value="{{ $key }}" @selected($selectedStatus === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                    <div>
+                        <x-input-label for="donaciones-type" value="Tipo de donación" />
+                        <select id="donaciones-type" name="tipo_donacion"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los tipos</option>
+                            @foreach ($typeLabels as $key => $label)
+                                <option value="{{ $key }}" @selected($selectedType === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
@@ -122,14 +120,30 @@
                                         <x-etiqueta-estado :variant="$donacion->esMonetaria() ? 'info' : 'neutral'">
                                             {{ $donacion->etiquetaTipo() }}
                                         </x-etiqueta-estado>
+                                        @if ($donacion->renglones->isNotEmpty())
+                                            @php
+                                                $resumenTipos = collect($donacion->resumenTiposRenglones())
+                                                    ->map(fn (array $fila): string => $fila['cantidad'] > 1
+                                                        ? $fila['etiqueta'].' ×'.$fila['cantidad']
+                                                        : $fila['etiqueta'])
+                                                    ->implode(', ');
+                                            @endphp
+                                            <p class="mt-1 text-xs text-muted">
+                                                {{ $donacion->renglones->count() }}
+                                                {{ $donacion->renglones->count() === 1 ? 'renglón' : 'renglones' }}:
+                                                {{ $resumenTipos }}
+                                            </p>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
-                                        @if ($donacion->esMonetaria())
-                                            {{ number_format((float) $donacion->monto, 2, ',', '.') }}
-                                            {{ $donacion->etiquetaMoneda() }}
-                                        @else
+                                        @forelse ($donacion->importesMonetarios() as $moneda => $total)
+                                            <span class="block">
+                                                {{ number_format($total, 2, ',', '.') }}
+                                                {{ \App\Models\Donacion::monedas()[$moneda] ?? $moneda }}
+                                            </span>
+                                        @empty
                                             —
-                                        @endif
+                                        @endforelse
                                     </td>
                                     <td class="px-4 py-3">
                                         <x-etiqueta-estado :variant="$statusVariants[$donacion->estado] ?? 'neutral'" dot>

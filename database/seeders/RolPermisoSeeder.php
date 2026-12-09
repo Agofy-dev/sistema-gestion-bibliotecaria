@@ -35,6 +35,7 @@ class RolPermisoSeeder extends Seeder
             'gestionar_ejemplares',
             'gestionar_categorias',
             'registrar_donaciones',
+            'gestionar_incidencias_sanciones',
         ],
         'director' => [
             'consultar_catalogo',

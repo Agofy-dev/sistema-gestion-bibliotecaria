@@ -7,6 +7,7 @@ namespace Tests\Unit\Models;
 use App\Models\Donacion;
 use App\Models\Donante;
 use App\Models\Ejemplar;
+use App\Models\RenglonDonacion;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -157,5 +158,55 @@ class DonacionTest extends TestCase
 
         $this->assertTrue($ejemplar->donacion->is($donacion));
         $this->assertTrue($donacion->ejemplares->contains($ejemplar));
+    }
+
+    public function test_resume_los_tipos_de_renglones_y_sus_importes_por_moneda(): void
+    {
+        $donacion = Donacion::factory()->create();
+
+        RenglonDonacion::factory()->bibliografico()->create(['donacion_id' => $donacion->id]);
+        RenglonDonacion::factory()->bibliografico()->create(['donacion_id' => $donacion->id]);
+        RenglonDonacion::factory()->articulo()->create(['donacion_id' => $donacion->id]);
+        RenglonDonacion::factory()->monetario()->create([
+            'donacion_id' => $donacion->id,
+            'monto' => '100.25',
+            'moneda' => Donacion::MONEDA_DOLARES,
+        ]);
+        RenglonDonacion::factory()->monetario()->create([
+            'donacion_id' => $donacion->id,
+            'monto' => '50.25',
+            'moneda' => Donacion::MONEDA_DOLARES,
+        ]);
+        RenglonDonacion::factory()->monetario()->create([
+            'donacion_id' => $donacion->id,
+            'monto' => '10.00',
+            'moneda' => Donacion::MONEDA_BOLIVARES,
+        ]);
+
+        $donacion->load('renglones');
+
+        $resumen = $donacion->resumenTiposRenglones();
+
+        $this->assertSame(2, $resumen[Donacion::TIPO_BIBLIOGRAFICA]['cantidad']);
+        $this->assertSame(1, $resumen[Donacion::TIPO_ARTICULOS]['cantidad']);
+        $this->assertSame(3, $resumen[Donacion::TIPO_MONETARIA]['cantidad']);
+
+        $importes = $donacion->importesMonetarios();
+
+        $this->assertEqualsWithDelta(150.50, $importes[Donacion::MONEDA_DOLARES], 0.001);
+        $this->assertEqualsWithDelta(10.00, $importes[Donacion::MONEDA_BOLIVARES], 0.001);
+    }
+
+    public function test_una_donacion_sin_renglones_conserva_el_importe_del_encabezado(): void
+    {
+        $donacion = Donacion::factory()->monetaria()->create([
+            'monto' => '99.90',
+            'moneda' => Donacion::MONEDA_EUROS,
+        ]);
+
+        $donacion->load('renglones');
+
+        $this->assertSame([], $donacion->resumenTiposRenglones());
+        $this->assertEqualsWithDelta(99.90, $donacion->importesMonetarios()[Donacion::MONEDA_EUROS], 0.001);
     }
 }

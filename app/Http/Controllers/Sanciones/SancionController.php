@@ -22,8 +22,9 @@ use Illuminate\View\View;
 /**
  * Gestión de sanciones (RF-20).
  *
- * Solo el Director accede (`gestionar_incidencias_sanciones`). La aplicación y el
- * cierre delegarán siempre en `ServicioSanciones`; el controlador orquesta.
+ * Acceden los roles con `gestionar_incidencias_sanciones` (Director y
+ * Bibliotecario). La aplicación y el cierre delegarán siempre en
+ * `ServicioSanciones`; el controlador orquesta.
  */
 class SancionController extends Controller
 {
@@ -84,11 +85,11 @@ class SancionController extends Controller
         $incidencia = Incidencia::query()->findOrFail($datos['incidencia_id']);
         /** @var ReglaSancion $regla */
         $regla = ReglaSancion::query()->findOrFail($datos['regla_sancion_id']);
-        /** @var Usuario $director */
-        $director = $request->user();
+        /** @var Usuario $actor */
+        $actor = $request->user();
 
         try {
-            $sancion = $this->sanciones->aplicar($incidencia, $regla, $director);
+            $sancion = $this->sanciones->aplicar($incidencia, $regla, $actor);
         } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
                 $exception->campo => $exception->getMessage(),
@@ -104,11 +105,11 @@ class SancionController extends Controller
     {
         $datos = $request->validated();
 
-        /** @var Usuario $director */
-        $director = $request->user();
+        /** @var Usuario $actor */
+        $actor = $request->user();
 
         try {
-            $this->sanciones->cerrar($sancion, $director, $datos['resultado']);
+            $this->sanciones->cerrar($sancion, $actor, $datos['resultado']);
         } catch (ExcepcionReglaNegocio $exception) {
             throw ValidationException::withMessages([
                 $exception->campo => $exception->getMessage(),

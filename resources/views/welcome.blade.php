@@ -49,13 +49,6 @@
                             class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-ink transition hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment sm:px-4 sm:text-xs">
                             Iniciar sesión
                         </a>
-
-                        @if (Route::has('register'))
-                            <a href="{{ route('register') }}"
-                                class="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-parchment shadow-sm transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active sm:px-4 sm:text-xs">
-                                Regístrate
-                            </a>
-                        @endif
                     @endauth
                 </nav>
             @endif
@@ -102,18 +95,11 @@
                         @else
                             <a href="{{ route('login') }}"
                                 class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                                Ir a la biblioteca
+                                Iniciar sesión
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                                 </svg>
                             </a>
-
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}"
-                                    class="inline-flex items-center justify-center rounded-lg border border-line-strong bg-parchment px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink transition hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                                    Crear cuenta
-                                </a>
-                            @endif
                         @endauth
                     </div>
 

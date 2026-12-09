@@ -28,8 +28,18 @@ class GuardarEjemplarRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('donaciones', 'id')
-                    ->where('tipo_donacion', Donacion::TIPO_BIBLIOGRAFICA)
-                    ->where('estado', Donacion::ESTADO_ACEPTADA),
+                    ->where('estado', Donacion::ESTADO_ACEPTADA)
+                    ->where(function ($query): void {
+                        // Encabezado bibliográfico (contrato previo) o donación
+                        // mixta con al menos un renglón bibliográfico.
+                        $query->where('tipo_donacion', Donacion::TIPO_BIBLIOGRAFICA)
+                            ->orWhereExists(function ($subconsulta): void {
+                                $subconsulta->selectRaw('1')
+                                    ->from('renglones_donacion')
+                                    ->whereColumn('renglones_donacion.donacion_id', 'donaciones.id')
+                                    ->where('renglones_donacion.tipo', Donacion::TIPO_BIBLIOGRAFICA);
+                            });
+                    }),
             ],
             'es_restringido' => ['sometimes', 'boolean'],
             'estado_operativo' => [

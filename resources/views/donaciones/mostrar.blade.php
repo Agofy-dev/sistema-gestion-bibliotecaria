@@ -83,6 +83,48 @@
                         </dl>
                     </x-panel>
 
+                    <x-panel title="Renglones de la donación" :padded="false">
+                        @if ($donacion->renglones->isEmpty())
+                            <x-estado-vacio
+                                title="Sin renglones detallados"
+                                description="Esta donación se registró con el encabezado anterior. Los renglones se capturan desde el nuevo formulario de registro." />
+                        @else
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm text-ink">
+                                    <caption class="sr-only">Renglones de la donación</caption>
+                                    <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase tracking-wider text-primary">
+                                        <tr>
+                                            <th scope="col" class="px-4 py-3">Tipo</th>
+                                            <th scope="col" class="px-4 py-3">Descripción</th>
+                                            <th scope="col" class="px-4 py-3">Autor</th>
+                                            <th scope="col" class="px-4 py-3">Cantidad</th>
+                                            <th scope="col" class="px-4 py-3">Importe</th>
+                                            <th scope="col" class="px-4 py-3">Moneda</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-line">
+                                        @foreach ($donacion->renglones as $renglon)
+                                            <tr class="transition-colors duration-150 hover:bg-surface-muted/60">
+                                                <td class="whitespace-nowrap px-4 py-3">
+                                                    <x-etiqueta-estado :variant="$renglon->esMonetaria() ? 'info' : 'neutral'">
+                                                        {{ $renglon->etiquetaTipo() }}
+                                                    </x-etiqueta-estado>
+                                                </td>
+                                                <td class="px-4 py-3 text-ink">{{ $renglon->descripcion }}</td>
+                                                <td class="px-4 py-3 text-muted">{{ $renglon->autor ?: '—' }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3 text-muted">{{ $renglon->cantidad ?? '—' }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3 text-muted">
+                                                    {{ $renglon->monto !== null ? number_format((float) $renglon->monto, 2, ',', '.') : '—' }}
+                                                </td>
+                                                <td class="whitespace-nowrap px-4 py-3 text-muted">{{ $renglon->etiquetaMoneda() ?? '—' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </x-panel>
+
                     <x-panel title="Ejemplares vinculados" :padded="false">
                         @if ($ejemplares->isEmpty())
                             <x-estado-vacio

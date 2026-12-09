@@ -1,4 +1,10 @@
 <x-guest-layout title="Crear cuenta" ancho="max-w-[600px]" :compacta="true">
+    @php
+        $patronNombre = \App\Support\PatronesValidacion::NOMBRE_HTML;
+        $patronCedula = \App\Support\PatronesValidacion::CEDULA_HTML;
+        $patronTelefono = \App\Support\PatronesValidacion::TELEFONO_HTML;
+    @endphp
+
     <div class="mb-4 text-center">
         <h1 class="font-serif text-xl font-bold text-ink">Crear cuenta</h1>
         <p class="mt-1 text-xs text-muted">Registra tus datos para solicitar el acceso a la biblioteca.</p>
@@ -21,6 +27,9 @@
                     required
                     autofocus
                     autocomplete="given-name"
+                    maxlength="255"
+                    pattern="{{ $patronNombre }}"
+                    title="Solo letras, espacios, guion y apóstrofo."
                     aria-describedby="primer_nombre-error"
                     aria-invalid="{{ $errors->has('primer_nombre') ? 'true' : 'false' }}"
                 />
@@ -41,6 +50,9 @@
                     placeholder="Primer apellido"
                     required
                     autocomplete="family-name"
+                    maxlength="255"
+                    pattern="{{ $patronNombre }}"
+                    title="Solo letras, espacios, guion y apóstrofo."
                     aria-describedby="primer_apellido-error"
                     aria-invalid="{{ $errors->has('primer_apellido') ? 'true' : 'false' }}"
                 />
@@ -61,6 +73,9 @@
                     placeholder="Segundo nombre"
                     required
                     autocomplete="additional-name"
+                    maxlength="255"
+                    pattern="{{ $patronNombre }}"
+                    title="Solo letras, espacios, guion y apóstrofo."
                     aria-describedby="segundo_nombre-error"
                     aria-invalid="{{ $errors->has('segundo_nombre') ? 'true' : 'false' }}"
                 />
@@ -81,6 +96,9 @@
                     placeholder="Segundo apellido"
                     required
                     autocomplete="family-name"
+                    maxlength="255"
+                    pattern="{{ $patronNombre }}"
+                    title="Solo letras, espacios, guion y apóstrofo."
                     aria-describedby="segundo_apellido-error"
                     aria-invalid="{{ $errors->has('segundo_apellido') ? 'true' : 'false' }}"
                 />
@@ -101,6 +119,10 @@
                     placeholder="V-12345678"
                     required
                     autocomplete="off"
+                    inputmode="text"
+                    maxlength="20"
+                    pattern="{{ $patronCedula }}"
+                    title="Formato venezolano: V-12345678 o 12345678."
                     aria-describedby="cedula-error"
                     aria-invalid="{{ $errors->has('cedula') ? 'true' : 'false' }}"
                 />
@@ -121,6 +143,9 @@
                     placeholder="0414-0000000"
                     autocomplete="tel"
                     inputmode="tel"
+                    maxlength="20"
+                    pattern="{{ $patronTelefono }}"
+                    title="Móvil venezolano: 0414-1234567."
                     aria-describedby="telefono-error"
                     aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}"
                 />
@@ -142,6 +167,7 @@
                     required
                     autocomplete="username"
                     inputmode="email"
+                    maxlength="255"
                     aria-describedby="email-error"
                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
                 />

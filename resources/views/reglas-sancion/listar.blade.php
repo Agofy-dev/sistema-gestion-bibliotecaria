@@ -4,6 +4,12 @@
         $medidaValor = $filtros['tipo_medida'] ?? '';
         $estadoValor = $filtros['estado'] ?? '';
         $hayFiltros = $gravedadValor !== '' || $medidaValor !== '' || $estadoValor !== '';
+
+        $chipsFiltros = array_values(array_filter([
+            $gravedadValor !== '' ? 'Gravedad: '.(\App\Models\ReglaSancion::gravedades()[$gravedadValor] ?? $gravedadValor) : null,
+            $medidaValor !== '' ? 'Medida: '.(\App\Models\ReglaSancion::medidas()[$medidaValor] ?? $medidaValor) : null,
+            $estadoValor !== '' ? 'Estado: '.($estadoValor === 'activa' ? 'Activas' : 'Inactivas') : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -28,54 +34,45 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('reglas-sancion.listar') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div>
-                            <label for="reglas-gravedad" class="sr-only">Filtrar por gravedad</label>
-                            <select id="reglas-gravedad" name="gravedad"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las gravedades</option>
-                                @foreach (\App\Models\ReglaSancion::gravedades() as $value => $label)
-                                    <option value="{{ $value }}" @selected($gravedadValor === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="reglas-medida" class="sr-only">Filtrar por medida</label>
-                            <select id="reglas-medida" name="tipo_medida"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las medidas</option>
-                                @foreach (\App\Models\ReglaSancion::medidas() as $value => $label)
-                                    <option value="{{ $value }}" @selected($medidaValor === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="reglas-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="reglas-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los estados</option>
-                                <option value="activa" @selected($estadoValor === 'activa')>Activas</option>
-                                <option value="inactiva" @selected($estadoValor === 'inactiva')>Inactivas</option>
-                            </select>
-                        </div>
+            <x-panel-filtros
+                titulo="Filtrar reglas"
+                boton="Filtrar"
+                :accion="route('reglas-sancion.listar')"
+                :hay-filtros="$hayFiltros"
+                :limpiar="route('reglas-sancion.listar')"
+                :chips="$chipsFiltros">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                        <x-input-label for="reglas-gravedad" value="Gravedad" />
+                        <select id="reglas-gravedad" name="gravedad"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las gravedades</option>
+                            @foreach (\App\Models\ReglaSancion::gravedades() as $value => $label)
+                                <option value="{{ $value }}" @selected($gravedadValor === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                     </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Filtrar
-                        </button>
-                        @if ($hayFiltros)
-                            <a href="{{ route('reglas-sancion.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="reglas-medida" value="Medida" />
+                        <select id="reglas-medida" name="tipo_medida"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las medidas</option>
+                            @foreach (\App\Models\ReglaSancion::medidas() as $value => $label)
+                                <option value="{{ $value }}" @selected($medidaValor === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                    <div>
+                        <x-input-label for="reglas-estado" value="Estado" />
+                        <select id="reglas-estado" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los estados</option>
+                            <option value="activa" @selected($estadoValor === 'activa')>Activas</option>
+                            <option value="inactiva" @selected($estadoValor === 'inactiva')>Inactivas</option>
+                        </select>
+                    </div>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 @if ($reglas->isEmpty())

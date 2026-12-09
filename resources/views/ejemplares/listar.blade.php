@@ -13,6 +13,14 @@
             \App\Models\Ejemplar::ESTADO_PERDIDO => 'danger',
             \App\Models\Ejemplar::ESTADO_DE_BAJA => 'neutral',
         ];
+
+        $chipsFiltros = array_values(array_filter([
+            ($searchValue !== '' && $searchValue !== null) ? 'Búsqueda: «'.$searchValue.'»' : null,
+            $estadoSeleccionado ? 'Estado: '.$estadoSeleccionado : null,
+            ($restringidoSeleccionado !== null && $restringidoSeleccionado !== '')
+                ? ((string) $restringidoSeleccionado === '1' ? 'Solo restringidos' : 'Solo no restringidos')
+                : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -43,49 +51,41 @@
                 @endif
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('ejemplares.listar') }}" method="GET" class="flex flex-col gap-3">
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                        <label for="ejemplares-search" class="sr-only">Buscar ejemplares</label>
-                        <input id="ejemplares-search" type="text" name="search" value="{{ $searchValue }}"
-                               placeholder="Buscar por código de barras o título de la obra..."
-                               class="w-full flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        <div class="flex gap-2">
-                            <button type="submit"
-                                    class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                                Buscar
-                            </button>
-                            @if ($hasFilters)
-                                <a href="{{ route('ejemplares.listar') }}"
-                                   class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                    Limpiar
-                                </a>
-                            @endif
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar ejemplares"
+                boton="Buscar"
+                :accion="route('ejemplares.listar')"
+                :hay-filtros="$hasFilters"
+                :limpiar="route('ejemplares.listar')"
+                :chips="$chipsFiltros">
+                <div>
+                    <x-input-label for="ejemplares-search" value="Cota o título de la obra" />
+                    <input id="ejemplares-search" type="text" name="search" value="{{ $searchValue }}"
+                           placeholder="Buscar por código de barras o título de la obra..."
+                           class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <x-input-label for="ejemplares-status" value="Estado operativo" />
+                        <select id="ejemplares-status" name="estado_operativo"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los estados operativos</option>
+                            @foreach ([\App\Models\Ejemplar::ESTADO_ACTIVO, \App\Models\Ejemplar::ESTADO_PERDIDO, \App\Models\Ejemplar::ESTADO_DE_BAJA] as $estado)
+                                <option value="{{ $estado }}" @selected($estadoSeleccionado === $estado)>{{ $estado }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <label for="ejemplares-status" class="sr-only">Filtrar por estado operativo</label>
-                            <select id="ejemplares-status" name="estado_operativo"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los estados operativos</option>
-                                @foreach ([\App\Models\Ejemplar::ESTADO_ACTIVO, \App\Models\Ejemplar::ESTADO_PERDIDO, \App\Models\Ejemplar::ESTADO_DE_BAJA] as $estado)
-                                    <option value="{{ $estado }}" @selected($estadoSeleccionado === $estado)>{{ $estado }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="ejemplares-restricted" class="sr-only">Filtrar por restricción</label>
-                            <select id="ejemplares-restricted" name="es_restringido"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los ejemplares</option>
-                                <option value="1" @selected((string) $restringidoSeleccionado === '1')>Solo restringidos</option>
-                                <option value="0" @selected((string) $restringidoSeleccionado === '0')>Solo no restringidos</option>
-                            </select>
-                        </div>
+                    <div>
+                        <x-input-label for="ejemplares-restricted" value="Restricción" />
+                        <select id="ejemplares-restricted" name="es_restringido"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los ejemplares</option>
+                            <option value="1" @selected((string) $restringidoSeleccionado === '1')>Solo restringidos</option>
+                            <option value="0" @selected((string) $restringidoSeleccionado === '0')>Solo no restringidos</option>
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">

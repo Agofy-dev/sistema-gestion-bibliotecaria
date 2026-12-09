@@ -8,8 +8,11 @@ use App\Http\Controllers\Catalogo\EjemplarController;
 use App\Http\Controllers\Catalogo\LibroController;
 use App\Http\Controllers\Circulacion\InspeccionController;
 use App\Http\Controllers\Circulacion\LecturaController;
+use App\Http\Controllers\Circulacion\MiLecturaController;
+use App\Http\Controllers\Circulacion\SolicitudLecturaController;
 use App\Http\Controllers\Donaciones\DonacionController;
 use App\Http\Controllers\Donaciones\DonanteController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PermisoController;
 use App\Http\Controllers\Lectores\MiEstadoController;
@@ -27,13 +30,15 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/inicio', function () {
-    return view('inicio');
-})->middleware(['auth', 'verified'])->name('inicio');
+Route::get('/inicio', [InicioController::class, 'mostrar'])
+    ->middleware(['auth', 'verified'])
+    ->name('inicio');
 
 Route::middleware('auth')->group(function () {
     Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil.editar');
     Route::patch('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::patch('/perfil/foto', [PerfilController::class, 'actualizarFoto'])->name('perfil.foto');
+    Route::delete('/perfil/foto', [PerfilController::class, 'eliminarFoto'])->name('perfil.foto.eliminar');
     Route::delete('/perfil', [PerfilController::class, 'eliminar'])->name('perfil.eliminar');
 });
 
@@ -132,6 +137,49 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:gestionar_devoluciones')
         ->name('inspecciones.corregir');
 
+    // Solicitudes de lectura en sala (Frente 4, CU-22)
+    Route::post('catalogo/{libro}/solicitar', [SolicitudLecturaController::class, 'solicitar'])
+        ->middleware('verificar_permiso:leer_en_sala')
+        ->name('solicitudes.solicitar');
+
+    Route::get('solicitudes', [SolicitudLecturaController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.listar');
+    Route::get('solicitudes/{solicitud}', [SolicitudLecturaController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.mostrar');
+    Route::patch('solicitudes/{solicitud}/aprobar', [SolicitudLecturaController::class, 'aprobar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.aprobar');
+    Route::patch('solicitudes/{solicitud}/rechazar', [SolicitudLecturaController::class, 'rechazar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.rechazar');
+    Route::patch('solicitudes/{solicitud}/entregar', [SolicitudLecturaController::class, 'entregar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.entregar');
+
+    // Mis solicitudes: cada lector solo ve las propias (accesible a todo lector).
+    Route::get('mis-solicitudes', [SolicitudLecturaController::class, 'mias'])
+        ->middleware('verificar_permiso:leer_en_sala')
+        ->name('solicitudes.mias');
+    Route::get('mis-solicitudes/{solicitud}', [SolicitudLecturaController::class, 'mia'])
+        ->middleware('verificar_permiso:leer_en_sala')
+        ->name('solicitudes.mia');
+
+    // Mis lecturas (Frente 5C, CU-23): el Lector dueño pausa, reanuda o pide la devolución.
+    Route::get('mis-lecturas', [MiLecturaController::class, 'listar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.listar');
+    Route::patch('mis-lecturas/{lectura}/pausar', [MiLecturaController::class, 'pausar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.pausar');
+    Route::patch('mis-lecturas/{lectura}/reanudar', [MiLecturaController::class, 'reanudar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.reanudar');
+    Route::patch('mis-lecturas/{lectura}/devolver', [MiLecturaController::class, 'devolver'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.devolver');
+
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
     Route::get('mi-estado', [MiEstadoController::class, 'mostrar'])
         ->middleware('verificar_permiso:consultar_estado_propio')
@@ -157,7 +205,7 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:decidir_donaciones')
         ->name('donaciones.decidir');
 
-    // Incidencias y sanciones (RN-10, RN-11) - solo Director
+    // Incidencias y sanciones (RN-10, RN-11) - Director y Bibliotecario
     Route::get('incidencias', [IncidenciaController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('incidencias.listar');
@@ -170,6 +218,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('incidencias/{incidencia}', [IncidenciaController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('incidencias.mostrar');
+    Route::get('incidencias/{incidencia}/editar', [IncidenciaController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.editar');
+    Route::put('incidencias/{incidencia}', [IncidenciaController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.actualizar');
     Route::patch('incidencias/{incidencia}/descartar', [IncidenciaController::class, 'descartar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('incidencias.descartar');
@@ -191,7 +245,7 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:administrar_reglas_sancion')
         ->name('reglas-sancion.actualizar');
 
-    // Sanciones aplicadas (RF-20) - solo Director
+    // Sanciones aplicadas (RF-20) - Director y Bibliotecario
     Route::get('sanciones', [SancionController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('sanciones.listar');

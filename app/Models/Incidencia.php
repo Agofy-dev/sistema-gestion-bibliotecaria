@@ -11,11 +11,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * Incidencia registrada por el Director (RN-10, RN-11).
+ * Incidencia registrada por el personal autorizado (RN-10, RN-11).
+ *
+ * Una incidencia nace PENDIENTE y solo puede corregirse mientras siga en ese
+ * estado; al sancionarse o cerrarse sin sanción el registro queda inmutable
+ * para conservar el historial.
  *
  * Una incidencia corresponde a un único Lector y no genera sanción por sí
- * misma: nace `PENDIENTE` y el Director decide entre `SANCIONADA` (con una
- * única sanción) o `SIN_SANCION` (antecedente conservado).
+ * misma: nace `PENDIENTE` y el personal autorizado decide entre `SANCIONADA`
+ * (con una única sanción) o `SIN_SANCION` (antecedente conservado).
  *
  * @property int $id
  * @property int $lector_id
@@ -102,7 +106,7 @@ class Incidencia extends Model
     }
 
     /**
-     * Incidencias aún sin decisión del Director.
+     * Incidencias aún sin decisión del personal autorizado.
      *
      * @param Builder<Incidencia> $query
      * @return Builder<Incidencia>

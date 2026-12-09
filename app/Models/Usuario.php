@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,6 +64,7 @@ class Usuario extends Authenticatable
         'password',
         'rol_id',
         'telefono',
+        'foto',
     ];
 
     /**
@@ -121,6 +123,28 @@ class Usuario extends Authenticatable
         return Attribute::make(
             get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->primer_nombre} {$this->segundo_nombre} {$this->primer_apellido} {$this->segundo_apellido}"))
         );
+    }
+
+    /**
+     * URL pública de la foto de perfil, o null si el usuario no tiene.
+     *
+     * Se construye con `asset()` para respetar el host de la petición actual;
+     * el archivo se guarda en `storage/app/public/fotos`.
+     */
+    public function urlFoto(): ?string
+    {
+        return $this->foto ? asset('storage/'.$this->foto) : null;
+    }
+
+    /**
+     * Iniciales del usuario para el círculo cuando no hay foto.
+     */
+    public function iniciales(): string
+    {
+        $iniciales = mb_substr((string) $this->primer_nombre, 0, 1)
+            .mb_substr((string) $this->primer_apellido, 0, 1);
+
+        return $iniciales !== '' ? mb_strtoupper($iniciales) : 'A';
     }
 
     /**
@@ -264,8 +288,11 @@ class Usuario extends Authenticatable
     /**
      * Permisos que las sanciones `VIGENTE` del usuario retiran como Lector.
      *
-     * Equivalente Eloquent de `v_restricciones_activas`. Se memoiza por
-     * request para no repetir la consulta en tablas, menús y servicios.
+     * Equivalente Eloquent de `v_restricciones_activas`. Respeta `vence_en`:
+     * una suspensión temporal cuya fecha ya pasó no restringe aunque el
+     * comando diario `sanciones:expirar` todavía no la haya marcado CUMPLIDA.
+     * Se memoiza por request para no repetir la consulta en tablas, menús y
+     * servicios.
      *
      * @return array<int, string>
      */
@@ -281,6 +308,10 @@ class Usuario extends Authenticatable
             ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
             ->where('incidencias.lector_id', $this->getKey())
             ->where('sanciones.estado', Sancion::ESTADO_VIGENTE)
+            ->where(function (Builder $query): void {
+                $query->whereNull('sanciones.vence_en')
+                    ->orWhere('sanciones.vence_en', '>', now());
+            })
             ->distinct()
             ->orderBy('permisos.codigo')
             ->pluck('permisos.codigo')
