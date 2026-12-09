@@ -249,4 +249,39 @@ class CategoriaLibroTest extends TestCase
             ->get('/categorias-libro?search='.str_repeat('a', 256))
             ->assertSessionHasErrors('search');
     }
+
+    public function test_formulario_de_creacion_muestra_explorar_y_sugerencias(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/categorias-libro/crear')
+            ->assertOk()
+            ->assertSee('Explorar categorías')
+            ->assertSee('Poesía')
+            ->assertSee('Novela histórica')
+            ->assertSee('Literatura venezolana');
+    }
+
+    public function test_sugerencias_marcan_las_categorias_existentes(): void
+    {
+        CategoriaLibro::factory()->create(['nombre' => 'Poesía']);
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/categorias-libro/crear')
+            ->assertOk()
+            ->assertSee('Ya registrada');
+    }
+
+    public function test_sugerencias_marcan_las_categorias_eliminadas(): void
+    {
+        CategoriaLibro::factory()->create(['nombre' => 'Poesía'])->delete();
+        $admin = $this->createUserWithRole('admin');
+
+        $this->actingAs($admin)
+            ->get('/categorias-libro/crear')
+            ->assertOk()
+            ->assertSee('Ya registrada');
+    }
 }

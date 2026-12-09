@@ -9,6 +9,7 @@ use App\Http\Requests\Catalogo\ActualizarCategoriaLibroRequest;
 use App\Http\Requests\Catalogo\GuardarCategoriaLibroRequest;
 use App\Http\Requests\Catalogo\ListarCategoriasLibroRequest;
 use App\Models\CategoriaLibro;
+use App\Support\CategoriasSugeridas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
@@ -32,7 +33,11 @@ class CategoriaLibroController extends Controller
     // Formulario de creación
     public function crear(): View
     {
-        return view('categorias-libro.crear');
+        $sugerencias = CategoriasSugeridas::paraFormulario(
+            CategoriaLibro::withTrashed()->pluck('nombre')
+        );
+
+        return view('categorias-libro.crear', compact('sugerencias'));
     }
 
     // Creación: guardar($datos) -> Guardar nueva categoría
