@@ -29,7 +29,7 @@
 | 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ✅ |
 | 6A | Frente 6: renglones de donación y validaciones (dominio) | ✅ |
 | 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ✅ |
-| 7A | Frente 7A: welcome, inicio, avatar | ⏳ |
+| 7A | Frente 7A: welcome, inicio, avatar | ✅ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ⏳ |
 | 7C | Frente 7C: filtros, validaciones y límite de intentos | ⏳ |
 | F | Cierre: suite completa, e2e, PostgreSQL, documentación | ⏳ |
@@ -89,3 +89,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - Formulario multi-renglón con «Agregar» (Alpine), campos por tipo, errores por fila y resumen de renglones en listado, ficha y reporte; CU-24 e2e.
 - Verificación: suite **682 tests, 642 pasados, 40 omitidos, 0 fallos**; e2e **29/29**; guard de idioma OK.
 - Commit: `021bedf`.
+
+### Fase 7A · Frente 7 (navegación y avatar) ✅
+- Welcome sin «Ir a la biblioteca»/«Crear cuenta»; inicio con «Consultar catálogo» + «Solicitar lectura en sala»; foto de usuario persistida (columna `foto`, drag-and-drop, JPG/PNG/WebP ≤ 2 MB) visible en todos los círculos; menú del pie del sidebar con Mi estado/Perfil/Cerrar sesión.
+- Verificación: suite **687 tests, 647 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
+- Commit: `b72940b`.
