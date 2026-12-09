@@ -42,7 +42,12 @@ class PostgresIntegrityTest extends TestCase
     private function assertSqlState(string $expected, callable $callback): void
     {
         try {
-            $callback();
+            // Transacción anidada = savepoint: PostgreSQL aborta la sentencia
+            // que viola un CHECK, y sin el savepoint la transacción externa de
+            // la prueba quedaría inutilizable para las siguientes aserciones.
+            DB::transaction(static function () use ($callback): void {
+                $callback();
+            });
             $this->fail("Se esperaba SQLSTATE {$expected}, pero la operación fue aceptada.");
         } catch (QueryException $exception) {
             $this->assertSame(

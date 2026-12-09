@@ -67,7 +67,12 @@ class RestriccionesActivasVistaTest extends TestCase
         $reader = Usuario::factory()->create();
         $director = Usuario::factory()->create();
         $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
-        $rule = ReglaSancion::factory()->restringiendo($permission)->create();
+        // Suspensión temporal: el CHECK de sanciones solo admite `vence_en`
+        // en esa medida.
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create([
+            'tipo_medida' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
+            'dias_duracion' => 30,
+        ]);
         $incident = Incidencia::factory()->pendiente()->create([
             'lector_id' => $reader->id,
         ]);

@@ -62,7 +62,10 @@ class ServicioInspeccionesTest extends TestCase
         );
 
         $reading->refresh();
+        $inspection->refresh();
 
+        // Ambos valores se comparan tras leerlos de la base: PostgreSQL
+        // trunca a segundos y la instancia en memoria conserva microsegundos.
         $this->assertTrue($reading->finalizada_en->equalTo($inspection->inspeccionada_en));
         $this->assertFalse($reading->estaActiva());
         $this->assertDatabaseHas('inspecciones', [
