@@ -84,9 +84,49 @@ class HorarioBibliotecaTest extends TestCase
 
         $this->horario->estaAbierto($momento);
         $this->horario->proximaApertura($momento);
+        $this->horario->proximaReserva($momento);
         $this->horario->mensajeFueraDeHorario($momento);
 
         $this->assertSame($original, $momento->format('Y-m-d H:i:s e'));
+    }
+
+    public function test_a_monday_pause_reserves_until_tuesday_at_four(): void
+    {
+        $reserva = $this->horario->proximaReserva($this->momento('2026-12-07 10:00:00'));
+
+        $this->assertSame('2026-12-08 16:00', $reserva->format('Y-m-d H:i'));
+        $this->assertSame(HorarioBiblioteca::ZONA_HORARIA, $reserva->timezoneName);
+    }
+
+    public function test_a_friday_pause_reserves_until_monday_at_four(): void
+    {
+        $reserva = $this->horario->proximaReserva($this->momento('2026-12-11 10:00:00'));
+
+        $this->assertSame('2026-12-14 16:00', $reserva->format('Y-m-d H:i'));
+    }
+
+    public function test_a_weekend_pause_reserves_until_monday_at_four(): void
+    {
+        $this->assertSame(
+            '2026-12-14 16:00',
+            $this->horario->proximaReserva($this->momento('2026-12-12 10:00:00'))->format('Y-m-d H:i')
+        );
+        $this->assertSame(
+            '2026-12-14 16:00',
+            $this->horario->proximaReserva($this->momento('2026-12-13 10:00:00'))->format('Y-m-d H:i')
+        );
+    }
+
+    public function test_a_pause_after_closing_reserves_the_next_business_day(): void
+    {
+        $this->assertSame(
+            '2026-12-08 16:00',
+            $this->horario->proximaReserva($this->momento('2026-12-07 17:00:00'))->format('Y-m-d H:i')
+        );
+        $this->assertSame(
+            '2026-12-14 16:00',
+            $this->horario->proximaReserva($this->momento('2026-12-11 17:00:00'))->format('Y-m-d H:i')
+        );
     }
 
     public function test_the_out_of_schedule_message_states_the_schedule_and_next_opening(): void

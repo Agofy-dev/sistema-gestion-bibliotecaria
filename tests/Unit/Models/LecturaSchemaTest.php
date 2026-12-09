@@ -18,7 +18,8 @@ use Tests\TestCase;
  * El índice único parcial del ejemplar se prueba insertando directamente en la
  * base de datos: la regla RN-02 debe fallar en el motor, no solo en el
  * servicio. El índice del lector dejó de ser único en el Frente 5 porque el
- * límite es de tres lecturas activas y se valida en el servicio.
+ * límite es de tres lecturas activas y se valida en el servicio. Frente 5B
+ * agrega las columnas de pausa, reserva y devolución solicitada.
  */
 class LecturaSchemaTest extends TestCase
 {
@@ -67,6 +68,10 @@ class LecturaSchemaTest extends TestCase
             'registrado_por_id',
             'iniciada_en',
             'finalizada_en',
+            'pausada_en',
+            'motivo_pausa',
+            'reserva_vence_en',
+            'devolucion_solicitada_en',
             'created_at',
             'updated_at',
         ] as $column) {
@@ -189,5 +194,15 @@ class LecturaSchemaTest extends TestCase
             (bool) $indices['lecturas_lector_activa']['unique'],
             'El índice del lector debe permitir hasta tres lecturas activas.'
         );
+    }
+
+    public function test_the_reserve_partial_index_has_the_expected_shape(): void
+    {
+        $indice = collect(Schema::getIndexes('lecturas'))
+            ->firstWhere('name', 'lecturas_reserva_vence_index');
+
+        $this->assertNotNull($indice, 'Falta el índice parcial lecturas_reserva_vence_index.');
+        $this->assertFalse((bool) $indice['unique'], 'El índice de la reserva no debe ser único.');
+        $this->assertSame(['reserva_vence_en'], array_values($indice['columns']));
     }
 }

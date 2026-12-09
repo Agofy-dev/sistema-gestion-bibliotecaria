@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  * Inspección física obligatoria (RN-04).
  *
  * `inspeccionar()` crea la inspección original y sella la finalización de la
- * lectura en la misma transacción. `corregir()` agrega una inspección que
+ * lectura en la misma transacción; el cierre limpia la pausa, la reserva y la
+ * devolución solicitada (Frente 5B). `corregir()` agrega una inspección que
  * corrige a una original de la misma lectura, una sola vez. El resultado no
  * escribe condición ni disponibilidad en `ejemplares`: se derivan.
  */
@@ -69,7 +70,13 @@ class ServicioInspecciones
                 'corrige_inspeccion_id' => null,
             ]);
 
-            $lecturaBloqueada->update(['finalizada_en' => $inspeccionadaEn]);
+            $lecturaBloqueada->update([
+                'finalizada_en' => $inspeccionadaEn,
+                'pausada_en' => null,
+                'motivo_pausa' => null,
+                'reserva_vence_en' => null,
+                'devolucion_solicitada_en' => null,
+            ]);
 
             activity()
                 ->performedOn($lecturaBloqueada)

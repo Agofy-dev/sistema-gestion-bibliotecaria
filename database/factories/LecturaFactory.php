@@ -7,6 +7,7 @@ namespace Database\Factories;
 use App\Models\Ejemplar;
 use App\Models\Lectura;
 use App\Models\Usuario;
+use App\Support\HorarioBiblioteca;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -32,6 +33,29 @@ class LecturaFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'finalizada_en' => now(),
+        ]);
+    }
+
+    /**
+     * Lectura pausada con reserva hasta el siguiente día hábil (Frente 5B).
+     */
+    public function pausada(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'pausada_en' => now(),
+            'motivo_pausa' => Lectura::MOTIVO_CONTINUARE_MANANA,
+            'reserva_vence_en' => app(HorarioBiblioteca::class)->proximaReserva(now()),
+        ]);
+    }
+
+    /**
+     * Lectura cuyo lector pidió la devolución (Frente 5B).
+     */
+    public function conDevolucionPendiente(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'devolucion_solicitada_en' => now(),
+            'motivo_pausa' => Lectura::MOTIVO_TERMINE,
         ]);
     }
 

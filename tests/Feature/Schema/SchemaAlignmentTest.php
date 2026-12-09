@@ -92,7 +92,8 @@ class SchemaAlignmentTest extends TestCase
     ];
 
     /**
-     * Extensiones aprobadas (ADR-0001 D1/D2).
+     * Extensiones aprobadas (ADR-0001 D1/D2) y columnas de dominio del
+     * Frente 5B en `lecturas`.
      *
      * @var array<string, array<int, string>>
      */
@@ -105,6 +106,9 @@ class SchemaAlignmentTest extends TestCase
         'libros' => ['imagen_portada', 'deleted_at'],
         'ejemplares' => ['cota', 'deleted_at'],
         'donantes' => ['deleted_at'],
+        'lecturas' => [
+            'pausada_en', 'motivo_pausa', 'reserva_vence_en', 'devolucion_solicitada_en',
+        ],
     ];
 
     /**

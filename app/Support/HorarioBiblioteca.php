@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
  *
  * Lunes a viernes, de 08:00 a 16:00 en `America/Caracas`. Las horas de entrega
  * y devolución se validan contra este horario; ningún método muta el momento
- * recibido: siempre opera sobre una copia.
+ * recibido: siempre opera sobre una copia. La reserva de una lectura pausada
+ * vence a las 16:00 del siguiente día hábil (Frente 5B).
  */
 class HorarioBiblioteca
 {
@@ -65,6 +66,27 @@ class HorarioBiblioteca
 
         while ($candidato->lessThanOrEqualTo($local) || ! $this->estaAbierto($candidato)) {
             $candidato = $candidato->copy()->addDay()->setTime(self::HORA_APERTURA, 0);
+        }
+
+        return $candidato;
+    }
+
+    /**
+     * Vencimiento de la reserva de una lectura pausada (Frente 5B).
+     *
+     * La reserva dura hasta las 16:00 del siguiente día hábil: pausar un
+     * viernes, un sábado o un domingo reserva hasta el lunes a las 16:00. Si
+     * el momento ya pasó el cierre, el siguiente día hábil también es el
+     * destino (un lunes por la tarde reserva hasta el martes).
+     */
+    public function proximaReserva(Carbon $momento): Carbon
+    {
+        $local = $momento->copy()->setTimezone(self::ZONA_HORARIA);
+
+        $candidato = $local->copy()->addDay()->setTime(self::HORA_CIERRE, 0);
+
+        while ($candidato->dayOfWeekIso > 5) {
+            $candidato = $candidato->copy()->addDay()->setTime(self::HORA_CIERRE, 0);
         }
 
         return $candidato;
