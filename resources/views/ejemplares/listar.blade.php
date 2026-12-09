@@ -95,7 +95,7 @@
                             <tr>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Obra</th>
-                                <th scope="col" class="whitespace-nowrap px-4 py-3">Código de barras</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Cota</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Restringido</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Estado operativo</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Disponibilidad</th>
@@ -112,7 +112,7 @@
                                         {{ $ejemplar->libro?->titulo ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
-                                        {{ $ejemplar->codigo_barras }}
+                                        {{ $ejemplar->cota }}
                                     </td>
                                     <td class="px-4 py-3">
                                         <x-etiqueta-estado :variant="$ejemplar->es_restringido ? 'warning' : 'neutral'">
@@ -134,6 +134,18 @@
                                             @if (Auth::user()->tienePermiso('gestionar_ejemplares'))
                                                 <x-enlace-accion :href="route('ejemplares.mostrar', $ejemplar)" variant="view">Ver</x-enlace-accion>
                                                 <x-enlace-accion :href="route('ejemplares.editar', $ejemplar)" variant="edit">Editar</x-enlace-accion>
+                                                @if (Auth::user()->tieneRol('director'))
+                                                    <x-enlace-accion
+                                                        :href="route('ejemplares.restriccion', $ejemplar)"
+                                                        variant="edit"
+                                                        method="PATCH"
+                                                        confirm="{{ $ejemplar->es_restringido ? '¿Quitar la restricción de este ejemplar?' : '¿Marcar este ejemplar como restringido?' }}">
+                                                        {{ $ejemplar->es_restringido ? 'Quitar restricción' : 'Restringir' }}
+                                                        <x-slot name="form">
+                                                            <input type="hidden" name="es_restringido" value="{{ $ejemplar->es_restringido ? '0' : '1' }}">
+                                                        </x-slot>
+                                                    </x-enlace-accion>
+                                                @endif
                                                 <x-enlace-accion :href="route('ejemplares.eliminar', $ejemplar)" variant="delete"
                                                                method="DELETE" confirm="¿Está seguro de eliminar este ejemplar?">Eliminar</x-enlace-accion>
                                             @endif

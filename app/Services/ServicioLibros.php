@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Ejemplar;
 use App\Models\Inspeccion;
 use App\Models\Libro;
 use App\Models\Lectura;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -56,7 +58,7 @@ class ServicioLibros
             $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
 
             $query->where(function (Builder $inner) use ($pattern): void {
-                $inner->whereRaw("LOWER(codigo_barras) LIKE ? ESCAPE '\\'", [$pattern])
+                $inner->whereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$pattern])
                     ->orWhereHas('libro', function (Builder $libroQuery) use ($pattern): void {
                         $libroQuery->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$pattern]);
                     });
@@ -71,7 +73,10 @@ class ServicioLibros
             $query->where('es_restringido', $restringido);
         }
 
-        return $query;
+        return $query->addSelect([
+            'lectura_activa_id' => $this->subconsultaLecturaActiva(),
+            'ultimo_resultado_inspeccion' => $this->subconsultaUltimaInspeccion(),
+        ]);
     }
 
     /**
@@ -114,13 +119,113 @@ class ServicioLibros
      */
     public function ejemplaresConDisponibilidad(Libro $libro): Collection
     {
-        $activeReading = Lectura::query()
+        return Ejemplar::query()
+            ->where('libro_id', $libro->getKey())
+            ->addSelect([
+                'lectura_activa_id' => $this->subconsultaLecturaActiva(),
+                'ultimo_resultado_inspeccion' => $this->subconsultaUltimaInspeccion(),
+            ])
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    public function crearEjemplar(array $validated, Usuario $actor): Ejemplar
+    {
+        return Ejemplar::create($this->datosPersistibles($validated, $actor));
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    public function actualizarEjemplar(Ejemplar $ejemplar, array $validated, Usuario $actor): Ejemplar
+    {
+        $this->asegurarEjemplarDisponible($ejemplar);
+
+        $ejemplar->update($this->datosPersistibles($validated, $actor, $ejemplar));
+
+        return $ejemplar->refresh();
+    }
+
+    public function eliminarEjemplar(Ejemplar $ejemplar): void
+    {
+        $this->asegurarEjemplarDisponible($ejemplar);
+
+        $ejemplar->delete();
+    }
+
+    /**
+     * Marca o desmarca un ejemplar como restringido (solo Director).
+     *
+     * El cambio queda auditado automáticamente por `LogsActivity` en el modelo.
+     */
+    public function actualizarRestriccion(Ejemplar $ejemplar, bool $restringido, Usuario $actor): Ejemplar
+    {
+        if (! $actor->tieneRol('director')) {
+            abort(403, 'Solo el Director puede marcar o desmarcar un ejemplar como restringido.');
+        }
+
+        $ejemplar->update(['es_restringido' => $restringido]);
+
+        return $ejemplar->refresh();
+    }
+
+    public function asegurarEjemplarDisponible(Ejemplar $ejemplar): void
+    {
+        if ($ejemplar->tieneLecturaActiva()) {
+            abort(422, 'No se puede modificar un ejemplar con una lectura en sala activa.');
+        }
+    }
+
+    /**
+     * Normaliza los datos del ejemplar y aplica la regla de restricción.
+     *
+     * Ningún usuario distinto del Director puede activar ni conservar la marca
+     * `es_restringido`; el intento se rechaza como regla de negocio.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function datosPersistibles(array $validated, Usuario $actor, ?Ejemplar $ejemplar = null): array
+    {
+        $datos = Arr::except($validated, ['es_restringido']);
+        $esDirector = $actor->tieneRol('director');
+
+        if ($esDirector) {
+            $datos['es_restringido'] = (bool) ($validated['es_restringido'] ?? $ejemplar?->es_restringido ?? false);
+
+            return $datos;
+        }
+
+        $solicitaRestriccion = (bool) ($validated['es_restringido'] ?? false);
+        $yaRestringido = (bool) ($ejemplar?->es_restringido ?? false);
+
+        if ($solicitaRestriccion || $yaRestringido) {
+            throw new ExcepcionReglaNegocio(
+                'es_restringido',
+                'Solo el Director puede marcar o mantener un ejemplar como restringido.'
+            );
+        }
+
+        $datos['es_restringido'] = false;
+
+        return $datos;
+    }
+
+    private function subconsultaLecturaActiva(): Builder
+    {
+        return Lectura::query()
             ->select('id')
             ->whereColumn('lecturas.ejemplar_id', 'ejemplares.id')
             ->whereNull('finalizada_en')
             ->limit(1);
+    }
 
-        $lastInspection = Inspeccion::query()
+    private function subconsultaUltimaInspeccion(): Builder
+    {
+        return Inspeccion::query()
             ->from('inspecciones as i')
             ->select('i.resultado')
             ->join('lecturas as r', 'r.id', '=', 'i.lectura_id')
@@ -133,21 +238,5 @@ class ServicioLibros
             ->orderByDesc('i.inspeccionada_en')
             ->orderByDesc('i.id')
             ->limit(1);
-
-        return Ejemplar::query()
-            ->where('libro_id', $libro->getKey())
-            ->addSelect([
-                'lectura_activa_id' => $activeReading,
-                'ultimo_resultado_inspeccion' => $lastInspection,
-            ])
-            ->orderBy('id')
-            ->get();
-    }
-
-    public function asegurarEjemplarDisponible(Ejemplar $ejemplar): void
-    {
-        if ($ejemplar->tieneLecturaActiva()) {
-            abort(422, 'No se puede modificar un ejemplar con una lectura en sala activa.');
-        }
     }
 }

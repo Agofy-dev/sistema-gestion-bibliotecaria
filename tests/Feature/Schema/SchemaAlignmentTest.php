@@ -17,7 +17,7 @@ use Tests\TestCase;
  *
  * Diferencias permitidas (extensiones aprobadas en ADR-0001):
  *   D1 · `deleted_at` en entidades de negocio.
- *   D2 · `libros.imagen_portada` y `ejemplares.codigo_barras`.
+ *   D2 · `libros.imagen_portada` y `ejemplares.cota`.
  */
 class SchemaAlignmentTest extends TestCase
 {
@@ -98,7 +98,7 @@ class SchemaAlignmentTest extends TestCase
         'categorias_libro' => ['deleted_at'],
         'colecciones_libro' => ['deleted_at'],
         'libros' => ['imagen_portada', 'deleted_at'],
-        'ejemplares' => ['codigo_barras', 'deleted_at'],
+        'ejemplares' => ['cota', 'deleted_at'],
         'donantes' => ['deleted_at'],
     ];
 
@@ -239,7 +239,7 @@ class SchemaAlignmentTest extends TestCase
             ['categorias_libro', ['nombre']],
             ['colecciones_libro', ['nombre']],
             ['libros', ['isbn']],
-            ['ejemplares', ['codigo_barras']],
+            ['ejemplares', ['cota']],
             ['lecturas', ['id', 'ejemplar_id']],
             ['inspecciones', ['id', 'lectura_id']],
             ['inspecciones', ['corrige_inspeccion_id']],

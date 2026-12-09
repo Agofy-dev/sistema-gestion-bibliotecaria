@@ -5,7 +5,7 @@
             <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Editar ejemplar"
-                :description="'Actualice los datos del ejemplar '.$ejemplar->codigo_barras.'.'">
+                :description="'Actualice los datos del ejemplar '.$ejemplar->cota.'.'">
             </x-encabezado-pagina>
 
             <x-panel>
@@ -52,11 +52,11 @@
                         </div>
 
                         <div>
-                            <x-input-label for="codigo_barras" value="Código de barras *" />
-                            <x-text-input id="codigo_barras" name="codigo_barras" type="text" value="{{ old('codigo_barras', $ejemplar->codigo_barras) }}" class="mt-1 block w-full" required
-                                aria-describedby="codigo_barras-error" aria-invalid="{{ $errors->has('codigo_barras') ? 'true' : 'false' }}" />
-                            <div id="codigo_barras-error">
-                                <x-input-error :messages="$errors->get('codigo_barras')" class="mt-2" />
+                            <x-input-label for="cota" value="Cota *" />
+                            <x-text-input id="cota" name="cota" type="text" value="{{ old('cota', $ejemplar->cota) }}" class="mt-1 block w-full" required
+                                aria-describedby="cota-error" aria-invalid="{{ $errors->has('cota') ? 'true' : 'false' }}" />
+                            <div id="cota-error">
+                                <x-input-error :messages="$errors->get('cota')" class="mt-2" />
                             </div>
                         </div>
 
@@ -76,15 +76,24 @@
                             </div>
                         </div>
 
-                        <label for="es_restringido" class="flex items-start gap-3 rounded-md border border-line bg-surface-muted/60 p-4">
-                            <input id="es_restringido" name="es_restringido" type="checkbox" value="1"
-                                class="mt-0.5 rounded border-line-strong text-coffee focus:ring-coffee"
-                                @checked(old('es_restringido', $ejemplar->es_restringido))>
-                            <span>
-                                <span class="block text-sm font-semibold text-ink">Ejemplar restringido</span>
-                                <span class="block text-xs text-muted">Patrimonial: solo el Director puede operarlo.</span>
-                            </span>
-                        </label>
+                        @if (Auth::user()->tieneRol('director'))
+                            <label for="es_restringido" class="flex items-start gap-3 rounded-md border border-line bg-surface-muted/60 p-4">
+                                <input id="es_restringido" name="es_restringido" type="checkbox" value="1"
+                                    class="mt-0.5 rounded border-line-strong text-coffee focus:ring-coffee"
+                                    @checked(old('es_restringido', $ejemplar->es_restringido))>
+                                <span>
+                                    <span class="block text-sm font-semibold text-ink">Ejemplar restringido</span>
+                                    <span class="block text-xs text-muted">Patrimonial: solo el Director puede operarlo.</span>
+                                </span>
+                            </label>
+                        @else
+                            <div class="rounded-md border border-line bg-surface-muted/60 p-4 text-xs text-muted">
+                                La marca de restricción patrimonial solo puede asignarla el Director.
+                                @if ($ejemplar->es_restringido)
+                                    Este ejemplar está restringido y no puede modificarlo.
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     <div class="flex items-center justify-end gap-4 border-t border-line pt-4">

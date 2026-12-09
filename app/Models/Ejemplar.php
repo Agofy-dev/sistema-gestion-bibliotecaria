@@ -11,10 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Ejemplar extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, LogsActivity, SoftDeletes;
 
     protected $table = 'ejemplares';
 
@@ -29,7 +31,7 @@ class Ejemplar extends Model
         'donacion_id',
         'es_restringido',
         'estado_operativo',
-        'codigo_barras',
+        'cota',
     ];
 
     protected function casts(): array
@@ -37,6 +39,20 @@ class Ejemplar extends Model
         return [
             'es_restringido' => 'boolean',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'cota',
+                'libro_id',
+                'donacion_id',
+                'estado_operativo',
+                'es_restringido',
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 
     /**
@@ -103,6 +119,30 @@ class Ejemplar extends Model
     }
 
     /**
+     * Estado de conservación legible derivado de la última inspección válida.
+     *
+     * En pantallas con instantánea (`ultimo_resultado_inspeccion`) se usa ese
+     * valor sin consultar la base; en el resto se resuelve la condición física.
+     */
+    public function estadoConservacion(): ?string
+    {
+        $resultado = array_key_exists('ultimo_resultado_inspeccion', $this->attributes)
+            ? $this->attributes['ultimo_resultado_inspeccion']
+            : $this->condicionFisica();
+
+        return match ($resultado) {
+            Inspeccion::RESULTADO_BUENAS_CONDICIONES => 'Bueno',
+            Inspeccion::RESULTADO_CON_DANOS => 'Dañado',
+            default => null,
+        };
+    }
+
+    public function getEstadoConservacionAttribute(): ?string
+    {
+        return $this->estadoConservacion();
+    }
+
+    /**
      * Indica si el ejemplar tiene una lectura activa (RN-02).
      */
     public function tieneLecturaActiva(): bool
@@ -143,6 +183,13 @@ class Ejemplar extends Model
 
     public function getEstaDisponibleAttribute(): bool
     {
+        if (
+            array_key_exists('lectura_activa_id', $this->attributes)
+            || array_key_exists('ultimo_resultado_inspeccion', $this->attributes)
+        ) {
+            return $this->estaDisponibleDesdeInstantanea();
+        }
+
         return $this->estaDisponible();
     }
 

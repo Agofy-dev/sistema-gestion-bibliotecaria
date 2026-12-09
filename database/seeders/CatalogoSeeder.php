@@ -86,10 +86,10 @@ class CatalogoSeeder extends Seeder
         $torre->categorias()->syncWithoutDetaching([$poesia->id]);
         $torre->colecciones()->syncWithoutDetaching([$fondo->id]);
 
-        Ejemplar::firstOrCreate(['codigo_barras' => 'CAT-0001'], ['libro_id' => $cienAnios->id]);
-        Ejemplar::firstOrCreate(['codigo_barras' => 'CAT-0002'], ['libro_id' => $ifigenia->id]);
+        Ejemplar::firstOrCreate(['cota' => 'CAT-0001'], ['libro_id' => $cienAnios->id]);
+        Ejemplar::firstOrCreate(['cota' => 'CAT-0002'], ['libro_id' => $ifigenia->id]);
         Ejemplar::firstOrCreate(
-            ['codigo_barras' => 'CAT-0003'],
+            ['cota' => 'CAT-0003'],
             ['libro_id' => $torre->id, 'es_restringido' => true]
         );
     }

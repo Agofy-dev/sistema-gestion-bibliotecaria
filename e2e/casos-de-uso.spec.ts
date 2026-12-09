@@ -249,7 +249,7 @@ test('CU-11 · El Bibliotecario registra y edita una obra', async () => {
 test('CU-12 · El Bibliotecario registra un ejemplar operativo', async () => {
   await paginaBibliotecario.goto('/ejemplares/crear');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
-  await paginaBibliotecario.locator('input[name="codigo_barras"]').fill(CODIGO_EJEMPLAR);
+  await paginaBibliotecario.locator('input[name="cota"]').fill(CODIGO_EJEMPLAR);
   await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
   await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
 
@@ -291,7 +291,7 @@ test('CU-14 · Donación: Bibliotecario registra, Director decide y se vincula e
   await paginaBibliotecario.goto('/ejemplares/crear');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="donacion_id"]', `#${donacionId}`);
-  await paginaBibliotecario.locator('input[name="codigo_barras"]').fill(CODIGO_EJEMPLAR_DONADO);
+  await paginaBibliotecario.locator('input[name="cota"]').fill(CODIGO_EJEMPLAR_DONADO);
   await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
   await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
   await expect(paginaBibliotecario.locator('table')).toContainText(CODIGO_EJEMPLAR_DONADO);
@@ -377,13 +377,13 @@ test('CU-09/CU-10 · La devolución exige inspección y libera el ejemplar', asy
 });
 
 test('CU-12/RN-06 · Solo el Director opera un ejemplar restringido', async () => {
-  await paginaBibliotecario.goto('/ejemplares/crear');
-  await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
-  await paginaBibliotecario.locator('input[name="codigo_barras"]').fill(CODIGO_EJEMPLAR_RESTRINGIDO);
-  await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
-  await paginaBibliotecario.locator('input[name="es_restringido"]').check();
-  await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
-  await expect(paginaBibliotecario.locator('table')).toContainText(CODIGO_EJEMPLAR_RESTRINGIDO);
+  await paginaDirector.goto('/ejemplares/crear');
+  await seleccionarPorTexto(paginaDirector, 'select[name="libro_id"]', TITULO_LIBRO);
+  await paginaDirector.locator('input[name="cota"]').fill(CODIGO_EJEMPLAR_RESTRINGIDO);
+  await paginaDirector.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
+  await paginaDirector.locator('input[name="es_restringido"]').check();
+  await enviarYEsperar(paginaDirector, 'Guardar ejemplar', /\/ejemplares$/);
+  await expect(paginaDirector.locator('table')).toContainText(CODIGO_EJEMPLAR_RESTRINGIDO);
 
   await paginaBibliotecario.goto('/lecturas/crear');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');

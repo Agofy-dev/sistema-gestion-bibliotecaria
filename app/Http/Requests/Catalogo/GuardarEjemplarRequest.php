@@ -37,7 +37,7 @@ class GuardarEjemplarRequest extends FormRequest
                 'string',
                 Rule::in([Ejemplar::ESTADO_ACTIVO, Ejemplar::ESTADO_PERDIDO, Ejemplar::ESTADO_DE_BAJA]),
             ],
-            'codigo_barras' => ['required', 'string', 'max:255', Rule::unique('ejemplares', 'codigo_barras')->withoutTrashed()],
+            'cota' => ['required', 'string', 'max:255', Rule::unique('ejemplares', 'cota')->withoutTrashed()],
         ];
     }
 
@@ -54,9 +54,9 @@ class GuardarEjemplarRequest extends FormRequest
             'es_restringido.boolean' => 'La restricción del ejemplar no es válida.',
             'estado_operativo.required' => 'El estado operativo es obligatorio.',
             'estado_operativo.in' => 'El estado operativo seleccionado no es válido.',
-            'codigo_barras.required' => 'El código de barras es obligatorio.',
-            'codigo_barras.max' => 'El código de barras no puede exceder los :max caracteres.',
-            'codigo_barras.unique' => 'Ya existe un ejemplar registrado con este código de barras.',
+            'cota.required' => 'La cota es obligatoria.',
+            'cota.max' => 'La cota no puede exceder los :max caracteres.',
+            'cota.unique' => 'Ya existe un ejemplar registrado con esta cota.',
         ];
     }
 }

@@ -328,6 +328,9 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('ejemplares/{ejemplar}', [EjemplarController::class, 'eliminar'])
         ->middleware('verificar_permiso:gestionar_ejemplares')
         ->name('ejemplares.eliminar');
+    Route::patch('ejemplares/{ejemplar}/restriccion', [EjemplarController::class, 'actualizarRestriccion'])
+        ->middleware('verificar_permiso:gestionar_ejemplares')
+        ->name('ejemplares.restriccion');
 });
 
 require __DIR__.'/auth.php';

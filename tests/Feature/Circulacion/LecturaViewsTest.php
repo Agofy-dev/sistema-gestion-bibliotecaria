@@ -47,7 +47,7 @@ class LecturaViewsTest extends TestCase
             ->assertOk()
             ->assertSee('Lecturas en sala')
             ->assertSee($reading->lector->nombre_completo)
-            ->assertSee($reading->ejemplar->codigo_barras)
+            ->assertSee($reading->ejemplar->cota)
             ->assertSee('Lecturas')
             ->assertDontSee('Transacciones')
             ->assertSee('Registrar lectura');
@@ -89,16 +89,16 @@ class LecturaViewsTest extends TestCase
             ->assertOk()
             ->assertSee('Registrar lectura')
             ->assertSee($reader->cedula)
-            ->assertSee($ejemplar->codigo_barras)
+            ->assertSee($ejemplar->cota)
             ->assertSee('solo pueden ser registrados por el Director');
     }
 
     public function test_the_create_form_hides_copies_with_an_active_reading(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
-        $busy = Ejemplar::factory()->create(['codigo_barras' => 'BC-OCUPADO']);
+        $busy = Ejemplar::factory()->create(['cota' => 'BC-OCUPADO']);
         Lectura::factory()->paraEjemplar($busy)->create();
-        Ejemplar::factory()->create(['codigo_barras' => 'BC-LIBRE']);
+        Ejemplar::factory()->create(['cota' => 'BC-LIBRE']);
 
         $this->actingAs($librarian)
             ->get('/lecturas/crear')

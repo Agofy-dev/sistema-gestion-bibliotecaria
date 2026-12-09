@@ -107,7 +107,7 @@
                         <thead class="border-b border-line-strong bg-surface-muted text-xs font-bold uppercase text-primary">
                             <tr>
                                 <th scope="col" class="px-6 py-4">ID</th>
-                                <th scope="col" class="px-6 py-4">Código de barras</th>
+                                <th scope="col" class="px-6 py-4">Cota</th>
                                 <th scope="col" class="px-6 py-4">Restringido</th>
                                 <th scope="col" class="px-6 py-4">Estado operativo</th>
                             </tr>
@@ -119,7 +119,7 @@
                                         #{{ $ejemplar->id }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-coffee">
-                                        {{ $ejemplar->codigo_barras }}
+                                        {{ $ejemplar->cota }}
                                     </td>
                                     <td class="px-6 py-4">
                                         <x-etiqueta-estado :variant="$ejemplar->es_restringido ? 'warning' : 'neutral'">

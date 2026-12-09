@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Catalogo;
 
+use App\Exceptions\ExcepcionReglaNegocio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalogo\ActualizarEjemplarRequest;
+use App\Http\Requests\Catalogo\ActualizarRestriccionEjemplarRequest;
 use App\Http\Requests\Catalogo\GuardarEjemplarRequest;
 use App\Http\Requests\Catalogo\ListarEjemplaresRequest;
 use App\Models\Donacion;
@@ -13,6 +15,7 @@ use App\Models\Ejemplar;
 use App\Models\Libro;
 use App\Services\ServicioLibros;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class EjemplarController extends Controller
@@ -50,10 +53,13 @@ class EjemplarController extends Controller
 
     public function guardar(GuardarEjemplarRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $data['es_restringido'] = $request->boolean('es_restringido');
-
-        Ejemplar::create($data);
+        try {
+            $this->libros->crearEjemplar($request->validated(), $request->user());
+        } catch (ExcepcionReglaNegocio $exception) {
+            throw ValidationException::withMessages([
+                $exception->campo => $exception->getMessage(),
+            ]);
+        }
 
         return redirect()->route('ejemplares.listar')->with('success', 'Ejemplar creado exitosamente.');
     }
@@ -79,21 +85,31 @@ class EjemplarController extends Controller
 
     public function actualizar(ActualizarEjemplarRequest $request, Ejemplar $ejemplar): RedirectResponse
     {
-        $this->libros->asegurarEjemplarDisponible($ejemplar);
-
-        $data = $request->validated();
-        $data['es_restringido'] = $request->boolean('es_restringido');
-
-        $ejemplar->update($data);
+        try {
+            $this->libros->actualizarEjemplar($ejemplar, $request->validated(), $request->user());
+        } catch (ExcepcionReglaNegocio $exception) {
+            throw ValidationException::withMessages([
+                $exception->campo => $exception->getMessage(),
+            ]);
+        }
 
         return redirect()->route('ejemplares.listar')->with('success', 'Ejemplar actualizado correctamente.');
     }
 
+    public function actualizarRestriccion(ActualizarRestriccionEjemplarRequest $request, Ejemplar $ejemplar): RedirectResponse
+    {
+        $this->libros->actualizarRestriccion(
+            $ejemplar,
+            $request->boolean('es_restringido'),
+            $request->user()
+        );
+
+        return back()->with('success', 'Restricción del ejemplar actualizada.');
+    }
+
     public function eliminar(Ejemplar $ejemplar): RedirectResponse
     {
-        $this->libros->asegurarEjemplarDisponible($ejemplar);
-
-        $ejemplar->delete();
+        $this->libros->eliminarEjemplar($ejemplar);
 
         return redirect()->route('ejemplares.listar')->with('success', 'Ejemplar eliminado correctamente.');
     }
