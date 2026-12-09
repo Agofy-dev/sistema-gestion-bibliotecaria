@@ -8,6 +8,7 @@ use App\Http\Controllers\Catalogo\EjemplarController;
 use App\Http\Controllers\Catalogo\LibroController;
 use App\Http\Controllers\Circulacion\InspeccionController;
 use App\Http\Controllers\Circulacion\LecturaController;
+use App\Http\Controllers\Circulacion\SolicitudLecturaController;
 use App\Http\Controllers\Donaciones\DonacionController;
 use App\Http\Controllers\Donaciones\DonanteController;
 use App\Http\Controllers\PerfilController;
@@ -131,6 +132,35 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('inspecciones/{inspeccion}/corregir', [InspeccionController::class, 'corregir'])
         ->middleware('verificar_permiso:gestionar_devoluciones')
         ->name('inspecciones.corregir');
+
+    // Solicitudes de lectura en sala (Frente 4, CU-22)
+    Route::post('catalogo/{libro}/solicitar', [SolicitudLecturaController::class, 'solicitar'])
+        ->middleware('verificar_permiso:leer_en_sala')
+        ->name('solicitudes.solicitar');
+
+    Route::get('solicitudes', [SolicitudLecturaController::class, 'listar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.listar');
+    Route::get('solicitudes/{solicitud}', [SolicitudLecturaController::class, 'mostrar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.mostrar');
+    Route::patch('solicitudes/{solicitud}/aprobar', [SolicitudLecturaController::class, 'aprobar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.aprobar');
+    Route::patch('solicitudes/{solicitud}/rechazar', [SolicitudLecturaController::class, 'rechazar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.rechazar');
+    Route::patch('solicitudes/{solicitud}/entregar', [SolicitudLecturaController::class, 'entregar'])
+        ->middleware('verificar_permiso:gestionar_lecturas')
+        ->name('solicitudes.entregar');
+
+    // Mis solicitudes: cada lector solo ve las propias (accesible a todo lector).
+    Route::get('mis-solicitudes', [SolicitudLecturaController::class, 'mias'])
+        ->middleware('verificar_permiso:leer_en_sala')
+        ->name('solicitudes.mias');
+    Route::get('mis-solicitudes/{solicitud}', [SolicitudLecturaController::class, 'mia'])
+        ->middleware('verificar_permiso:leer_en_sala')
+        ->name('solicitudes.mia');
 
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
     Route::get('mi-estado', [MiEstadoController::class, 'mostrar'])

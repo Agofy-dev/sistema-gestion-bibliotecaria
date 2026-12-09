@@ -2,6 +2,10 @@
     <div class="min-h-screen bg-paper py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
+            @if ($errors->any())
+                <x-alerta type="error" :message="$errors->first()" />
+            @endif
+
             <x-encabezado-pagina
                 eyebrow="Acervo y catálogo"
                 title="Ficha de la obra"
@@ -66,6 +70,9 @@
             </x-panel>
 
             @if ($puedeVerDisponibilidad)
+                @php
+                    $mostrarAcciones = ($puedeSolicitar ?? false) || ($puedeRestringir ?? false);
+                @endphp
                 <x-panel :padded="false" title="Disponibilidad" description="Estado actual de cada ejemplar. La consulta no equivale a la autorización de uso.">
                     <div class="grid grid-cols-1 gap-4 border-b border-line px-6 py-4 sm:grid-cols-3">
                         <div>
@@ -95,7 +102,7 @@
                                         <th scope="col" class="px-6 py-3">Estado</th>
                                         <th scope="col" class="px-6 py-3">Disponibilidad</th>
                                         <th scope="col" class="px-6 py-3">Restricción</th>
-                                        @if ($puedeRestringir ?? false)
+                                        @if ($mostrarAcciones)
                                             <th scope="col" class="px-6 py-3 text-right">Acciones</th>
                                         @endif
                                     </tr>
@@ -143,18 +150,33 @@
                                                     <span class="text-xs text-muted">Consulta ordinaria</span>
                                                 @endif
                                             </td>
-                                            @if ($puedeRestringir ?? false)
+                                            @if ($mostrarAcciones)
                                                 <td class="px-6 py-3 text-right">
-                                                    <x-enlace-accion
-                                                        :href="route('ejemplares.restriccion', $ejemplar)"
-                                                        variant="edit"
-                                                        method="PATCH"
-                                                        confirm="{{ $ejemplar->es_restringido ? '¿Quitar la restricción de este ejemplar?' : '¿Marcar este ejemplar como restringido?' }}">
-                                                        {{ $ejemplar->es_restringido ? 'Quitar restricción' : 'Restringir' }}
-                                                        <x-slot name="form">
-                                                            <input type="hidden" name="es_restringido" value="{{ $ejemplar->es_restringido ? '0' : '1' }}">
-                                                        </x-slot>
-                                                    </x-enlace-accion>
+                                                    <div class="flex flex-wrap items-center justify-end gap-2">
+                                                        @if (($puedeSolicitar ?? false) && $estaDisponible && ! $ejemplar->es_restringido)
+                                                            <form method="POST" action="{{ route('solicitudes.solicitar', $libro) }}" class="inline-flex">
+                                                                @csrf
+                                                                <input type="hidden" name="ejemplar_id" value="{{ $ejemplar->id }}">
+                                                                <button type="submit"
+                                                                        class="inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-primary px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-parchment shadow-sm transition ease-in-out duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active"
+                                                                        aria-label="Solicitar la lectura en sala del ejemplar {{ $ejemplar->cota }}">
+                                                                    Solicitar
+                                                                </button>
+                                                            </form>
+                                                        @endif
+                                                        @if ($puedeRestringir ?? false)
+                                                            <x-enlace-accion
+                                                                :href="route('ejemplares.restriccion', $ejemplar)"
+                                                                variant="edit"
+                                                                method="PATCH"
+                                                                confirm="{{ $ejemplar->es_restringido ? '¿Quitar la restricción de este ejemplar?' : '¿Marcar este ejemplar como restringido?' }}">
+                                                                {{ $ejemplar->es_restringido ? 'Quitar restricción' : 'Restringir' }}
+                                                                <x-slot name="form">
+                                                                    <input type="hidden" name="es_restringido" value="{{ $ejemplar->es_restringido ? '0' : '1' }}">
+                                                                </x-slot>
+                                                            </x-enlace-accion>
+                                                        @endif
+                                                    </div>
                                                 </td>
                                             @endif
                                         </tr>

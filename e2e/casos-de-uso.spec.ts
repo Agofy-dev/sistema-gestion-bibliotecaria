@@ -23,6 +23,7 @@ const ISBN_LIBRO = `978${String(MARCA).slice(-10)}`;
 const CODIGO_EJEMPLAR = `E2E-COPY-${MARCA}`;
 const CODIGO_EJEMPLAR_DONADO = `E2E-DON-${MARCA}`;
 const CODIGO_EJEMPLAR_RESTRINGIDO = `E2E-RES-${MARCA}`;
+const CODIGO_EJEMPLAR_SOLICITUD = `E2E-SOL-${MARCA}`;
 const CONDUCTA_REGLA = `E2E Conducta ${MARCA}`;
 const NOMBRE_DONANTE = `E2E Donante ${MARCA}`;
 const DESCRIPCION_INCIDENCIA = `E2E Incidencia ${MARCA}`;
@@ -572,4 +573,79 @@ test('RN-01 · No existe UI ni rutas de préstamo circulante', async () => {
 
   await paginaDirector.goto('/inicio');
   await expect(paginaDirector.locator('#app-sidebar')).not.toContainText(/préstamo|reserva|multa/i);
+});
+
+test('CU-22 · Solicitud de lectura en sala: Lector solicita, Bibliotecario aprueba y entrega', async () => {
+  // El Lector solicita desde la ficha del catálogo el ejemplar donado (disponible
+  // y no restringido en este punto de la suite).
+  await paginaLector.goto('/catalogo');
+  await abrirFila(paginaLector, TITULO_LIBRO, 'Ver ficha');
+
+  const filaSolicitada = paginaLector.locator('tr', { hasText: CODIGO_EJEMPLAR_DONADO }).first();
+  await expect(filaSolicitada).toBeVisible();
+  await filaSolicitada.getByRole('button', { name: 'Solicitar' }).click();
+  await paginaLector.waitForURL(/\/mis-solicitudes$/);
+  await expect(paginaLector.locator('body')).toContainText('Solicitud de lectura en sala enviada');
+  await expect(paginaLector.locator('body')).toContainText('En revisión');
+  await expect(paginaLector.locator('body')).not.toContainText(CORREO_LECTOR);
+
+  // El Bibliotecario la ve en el listado y la aprueba.
+  await paginaBibliotecario.goto('/solicitudes');
+  const filaEnRevision = paginaBibliotecario.locator('tr', { hasText: CODIGO_EJEMPLAR_DONADO }).first();
+  await expect(filaEnRevision).toBeVisible();
+  await filaEnRevision.getByRole('link', { name: 'Ver' }).click();
+  await paginaBibliotecario.waitForLoadState('networkidle');
+
+  await paginaBibliotecario.getByRole('button', { name: 'Aprobar' }).click();
+  await expect(paginaBibliotecario.locator('body')).toContainText('Solicitud aprobada');
+  await expect(paginaBibliotecario.locator('body')).toContainText('Aprobada');
+
+  // La entrega crea la lectura en sala.
+  await paginaBibliotecario.getByRole('button', { name: 'Entregado', exact: true }).click();
+  await expect(paginaBibliotecario.locator('body')).toContainText('Ejemplar entregado');
+  await expect(paginaBibliotecario.locator('body')).toContainText(/lectura en sala #\d+/i);
+  await expect(paginaBibliotecario.locator('body')).toContainText('Entregada');
+
+  await paginaLector.goto('/mis-solicitudes');
+  await expect(paginaLector.locator('body')).toContainText(CODIGO_EJEMPLAR_DONADO);
+  await expect(paginaLector.locator('body')).toContainText('Entregada');
+
+  // Segundo ejemplar para probar el rechazo con motivo visible al Lector.
+  await paginaBibliotecario.goto('/ejemplares/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
+  await paginaBibliotecario.locator('input[name="cota"]').fill(CODIGO_EJEMPLAR_SOLICITUD);
+  await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
+  await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
+
+  await paginaLector.goto('/catalogo');
+  await abrirFila(paginaLector, TITULO_LIBRO, 'Ver ficha');
+
+  const filaRechazo = paginaLector.locator('tr', { hasText: CODIGO_EJEMPLAR_SOLICITUD }).first();
+  await expect(filaRechazo).toBeVisible();
+  await filaRechazo.getByRole('button', { name: 'Solicitar' }).click();
+  await paginaLector.waitForURL(/\/mis-solicitudes$/);
+
+  await paginaBibliotecario.goto('/solicitudes');
+  await abrirFila(paginaBibliotecario, CODIGO_EJEMPLAR_SOLICITUD);
+  await paginaBibliotecario.getByRole('button', { name: 'Rechazar' }).click();
+
+  const dialogoRechazo = paginaBibliotecario.getByRole('dialog');
+  await expect(dialogoRechazo).toBeVisible();
+  const motivoRechazo = 'El ejemplar requiere revisión técnica antes de la entrega.';
+  await dialogoRechazo.locator('textarea[name="motivo_rechazo"]').fill(motivoRechazo);
+  await dialogoRechazo.getByRole('button', { name: 'Confirmar rechazo' }).click();
+  await expect(paginaBibliotecario.locator('body')).toContainText('Solicitud rechazada');
+  await expect(paginaBibliotecario.locator('body')).toContainText('Rechazada');
+
+  // El Lector recibe el motivo en la aplicación (sin correo).
+  await paginaLector.goto('/mis-solicitudes');
+  await expect(paginaLector.locator('body')).toContainText(motivoRechazo);
+  await expect(paginaLector.locator('body')).toContainText('Rechazada');
+  await expect(paginaLector.locator('body')).not.toContainText(CORREO_LECTOR);
+
+  const filaRechazada = paginaLector.locator('tr', { hasText: CODIGO_EJEMPLAR_SOLICITUD }).first();
+  await filaRechazada.getByRole('link', { name: 'Ver' }).click();
+  await paginaLector.waitForLoadState('networkidle');
+  await expect(paginaLector.locator('body')).toContainText('Motivo del rechazo');
+  await expect(paginaLector.locator('body')).toContainText(motivoRechazo);
 });

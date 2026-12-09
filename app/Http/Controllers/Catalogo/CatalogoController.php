@@ -82,6 +82,7 @@ final class CatalogoController extends Controller
             'ejemplaresDisponibles' => $ejemplaresDisponibles,
             'puedeVerDisponibilidad' => $puedeVerDisponibilidad,
             'puedeRestringir' => auth()->user()->tieneRol('director'),
+            'puedeSolicitar' => auth()->user()->tienePermiso('leer_en_sala'),
         ]);
     }
 
