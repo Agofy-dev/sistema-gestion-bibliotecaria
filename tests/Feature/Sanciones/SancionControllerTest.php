@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * F5-T7 · HTTP de sanciones: solo Director aplica y cierra (RN-10).
+ * F5-T7 · HTTP de sanciones: Director y Bibliotecario aplican y cierran (RN-10).
  */
 class SancionControllerTest extends TestCase
 {
@@ -46,22 +46,38 @@ class SancionControllerTest extends TestCase
         $this->post('/sanciones', [])->assertRedirect('/login');
     }
 
-    public function test_bibliotecario_y_lector_no_gestionan_sanciones(): void
+    public function test_el_lector_no_gestiona_sanciones(): void
     {
         $incident = Incidencia::factory()->pendiente()->create();
         $rule = ReglaSancion::factory()->create();
+        $lector = $this->userWithRole('lector');
 
-        foreach (['bibliotecario', 'lector'] as $roleKey) {
-            $user = $this->userWithRole($roleKey);
-
-            $this->actingAs($user)->get('/sanciones')->assertForbidden();
-            $this->actingAs($user)->post('/sanciones', [
-                'incidencia_id' => $incident->id,
-                'regla_sancion_id' => $rule->id,
-            ])->assertForbidden();
-        }
+        $this->actingAs($lector)->get('/sanciones')->assertForbidden();
+        $this->actingAs($lector)->post('/sanciones', [
+            'incidencia_id' => $incident->id,
+            'regla_sancion_id' => $rule->id,
+        ])->assertForbidden();
 
         $this->assertSame(0, Sancion::count());
+    }
+
+    public function test_el_bibliotecario_lista_y_aplica_sanciones(): void
+    {
+        $librarian = $this->userWithRole('bibliotecario');
+        $incident = Incidencia::factory()->pendiente()->create();
+        $rule = ReglaSancion::query()->where('conducta', 'Reincidencia en daños')->firstOrFail();
+
+        $this->actingAs($librarian)->get('/sanciones')
+            ->assertOk()
+            ->assertSee('Sanciones');
+
+        $this->actingAs($librarian)->post('/sanciones', [
+            'incidencia_id' => $incident->id,
+            'regla_sancion_id' => $rule->id,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Sancion::count());
+        $this->assertSame($librarian->id, Sancion::firstOrFail()->decidido_por_id);
     }
 
     public function test_the_director_applies_a_sanction_from_an_incident(): void

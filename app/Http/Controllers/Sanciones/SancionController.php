@@ -22,8 +22,9 @@ use Illuminate\View\View;
 /**
  * Gestión de sanciones (RF-20).
  *
- * Solo el Director accede (`gestionar_incidencias_sanciones`). La aplicación y el
- * cierre delegarán siempre en `ServicioSanciones`; el controlador orquesta.
+ * Acceden los roles con `gestionar_incidencias_sanciones` (Director y
+ * Bibliotecario). La aplicación y el cierre delegarán siempre en
+ * `ServicioSanciones`; el controlador orquesta.
  */
 class SancionController extends Controller
 {

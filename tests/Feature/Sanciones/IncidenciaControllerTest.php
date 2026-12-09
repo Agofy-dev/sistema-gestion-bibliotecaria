@@ -17,7 +17,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * F5-T5 · Incidencias: solo el Director registra y decide (RN-10, RN-11).
+ * F5-T5 · Incidencias: Director y Bibliotecario registran; el lector no
+ * accede (RN-10, RN-11).
  */
 class IncidenciaControllerTest extends TestCase
 {
@@ -59,18 +60,78 @@ class IncidenciaControllerTest extends TestCase
         $this->post('/incidencias', [])->assertRedirect('/login');
     }
 
-    public function test_bibliotecario_y_lector_no_acceden_a_incidencias(): void
+    public function test_el_lector_no_accede_a_incidencias(): void
     {
-        $librarian = $this->userWithRole('bibliotecario');
         $lector = $this->userWithRole('lector');
 
-        foreach ([$librarian, $lector] as $user) {
-            $this->actingAs($user)->get('/incidencias')->assertForbidden();
-            $this->actingAs($user)->get('/incidencias/crear')->assertForbidden();
-            $this->actingAs($user)->post('/incidencias', $this->payload($lector))->assertForbidden();
-        }
+        $this->actingAs($lector)->get('/incidencias')->assertForbidden();
+        $this->actingAs($lector)->get('/incidencias/crear')->assertForbidden();
+        $this->actingAs($lector)->post('/incidencias', $this->payload($lector))->assertForbidden();
 
         $this->assertSame(0, Incidencia::count());
+    }
+
+    public function test_el_bibliotecario_registra_incidencias(): void
+    {
+        $librarian = $this->userWithRole('bibliotecario');
+        $reader = $this->userWithRole('lector');
+
+        $this->actingAs($librarian)->get('/incidencias')
+            ->assertOk()
+            ->assertSee('Incidencias');
+
+        $this->actingAs($librarian)->get('/incidencias/crear')
+            ->assertOk()
+            ->assertSee('Registrar incidencia');
+
+        $this->actingAs($librarian)
+            ->post('/incidencias', $this->payload($reader))
+            ->assertSessionHasNoErrors();
+
+        $incident = Incidencia::firstOrFail();
+
+        $this->assertSame($reader->id, $incident->lector_id);
+        $this->assertSame($librarian->id, $incident->registrado_por_id);
+    }
+
+    public function test_el_formulario_filtra_lectores_por_busqueda(): void
+    {
+        $director = $this->userWithRole('director');
+        $buscado = Usuario::factory()->create([
+            'rol_id' => Rol::porClave('lector')->id,
+            'primer_nombre' => 'Zuleima',
+            'primer_apellido' => 'Marcano',
+        ]);
+        Usuario::factory()->create([
+            'rol_id' => Rol::porClave('lector')->id,
+            'primer_nombre' => 'Ana',
+            'primer_apellido' => 'Rojas',
+        ]);
+
+        $this->actingAs($director)
+            ->get('/incidencias/crear?busqueda_lector=zuleima')
+            ->assertOk()
+            ->assertSee('Zuleima')
+            ->assertDontSee('Rojas')
+            ->assertViewHas(
+                'lectores',
+                fn ($lectores): bool => $lectores->pluck('id')->all() === [$buscado->id]
+            );
+    }
+
+    public function test_el_formulario_filtra_ejemplares_por_busqueda(): void
+    {
+        $director = $this->userWithRole('director');
+        $buscado = Ejemplar::factory()->create(['cota' => 'BC-BUSCADO-1']);
+        Ejemplar::factory()->create(['cota' => 'BC-OTRO-2']);
+
+        $this->actingAs($director)
+            ->get('/incidencias/crear?busqueda_ejemplar=bc-buscado')
+            ->assertOk()
+            ->assertViewHas(
+                'ejemplares',
+                fn ($ejemplares): bool => $ejemplares->pluck('id')->all() === [$buscado->id]
+            );
     }
 
     public function test_the_director_registers_an_incident_and_it_starts_pending(): void

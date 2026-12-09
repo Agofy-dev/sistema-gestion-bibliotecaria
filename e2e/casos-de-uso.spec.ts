@@ -545,10 +545,17 @@ test('RN-12 · Matriz de actores: Lector y Bibliotecario no acceden a módulos d
     expect(respuesta?.status(), `Lector ${ruta}`).toBe(403);
   }
 
-  const rutasProhibidasBibliotecario = ['/usuarios', '/roles', '/permisos', '/incidencias', '/reglas-sancion', '/sanciones', '/reportes', '/historial'];
+  // El Bibliotecario registra incidencias y sanciones (plan Frente 3), pero no
+  // administra reglas ni módulos exclusivos del Director.
+  const rutasProhibidasBibliotecario = ['/usuarios', '/roles', '/permisos', '/reglas-sancion', '/reportes', '/historial'];
   for (const ruta of rutasProhibidasBibliotecario) {
     const respuesta = await paginaBibliotecario.goto(ruta);
     expect(respuesta?.status(), `Bibliotecario ${ruta}`).toBe(403);
+  }
+
+  for (const ruta of ['/incidencias', '/sanciones']) {
+    const respuesta = await paginaBibliotecario.goto(ruta);
+    expect(respuesta?.status(), `Bibliotecario ${ruta}`).toBe(200);
   }
 
   for (const ruta of ['/usuarios', '/roles', '/permisos', '/incidencias', '/reglas-sancion', '/sanciones', '/reportes', '/historial']) {

@@ -157,7 +157,7 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:decidir_donaciones')
         ->name('donaciones.decidir');
 
-    // Incidencias y sanciones (RN-10, RN-11) - solo Director
+    // Incidencias y sanciones (RN-10, RN-11) - Director y Bibliotecario
     Route::get('incidencias', [IncidenciaController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('incidencias.listar');
@@ -191,7 +191,7 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('verificar_permiso:administrar_reglas_sancion')
         ->name('reglas-sancion.actualizar');
 
-    // Sanciones aplicadas (RF-20) - solo Director
+    // Sanciones aplicadas (RF-20) - Director y Bibliotecario
     Route::get('sanciones', [SancionController::class, 'listar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('sanciones.listar');

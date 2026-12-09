@@ -15,15 +15,16 @@ use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
  * Incidencias (RF-20, RN-10, RN-11).
  *
- * Solo el Director accede: las rutas exigen `gestionar_incidencias_sanciones`. Una
- * incidencia no se elimina y no genera sanción por sí sola; el Director decide
- * después entre sancionar o cerrar con `SIN_SANCION`.
+ * Acceden los roles con `gestionar_incidencias_sanciones` (Director y
+ * Bibliotecario). Una incidencia no se elimina y no genera sanción por sí sola;
+ * después se decide entre sancionar o cerrar con `SIN_SANCION`.
  */
 class IncidenciaController extends Controller
 {
@@ -56,32 +57,70 @@ class IncidenciaController extends Controller
         return view('incidencias.listar', compact('incidencias', 'filtros'));
     }
 
-    public function crear(): View
+    public function crear(Request $request): View
     {
+        $busquedaLector = trim((string) $request->query('busqueda_lector', ''));
+        $busquedaLectura = trim((string) $request->query('busqueda_lectura', ''));
+        $busquedaEjemplar = trim((string) $request->query('busqueda_ejemplar', ''));
+
         $rolLectorId = Rol::porClave('lector')?->id;
 
         $lectores = Usuario::query()
             ->when($rolLectorId !== null, fn (Builder $query) => $query->where('rol_id', $rolLectorId))
             ->where('estado', Usuario::ESTADO_ACTIVA)
+            ->when($busquedaLector !== '', function (Builder $query) use ($busquedaLector): void {
+                $this->aplicarBusquedaLector($query, $this->patron($busquedaLector));
+            })
             ->orderBy('primer_apellido')
             ->orderBy('primer_nombre')
-            ->limit(200)
+            ->limit(50)
             ->get();
 
         $lecturas = Lectura::query()
             ->with(['lector', 'ejemplar.libro'])
+            ->when($busquedaLectura !== '', function (Builder $query) use ($busquedaLectura): void {
+                $patron = $this->patron($busquedaLectura);
+
+                $query->where(function (Builder $inner) use ($patron): void {
+                    $inner->whereHas(
+                        'lector',
+                        fn (Builder $lector) => $this->aplicarBusquedaLector($lector, $patron)
+                    )->orWhereHas('ejemplar.libro', function (Builder $libro) use ($patron): void {
+                        $libro->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$patron]);
+                    })->orWhereHas('ejemplar', function (Builder $ejemplar) use ($patron): void {
+                        $ejemplar->whereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$patron]);
+                    });
+                });
+            })
             ->orderByDesc('iniciada_en')
             ->orderByDesc('id')
-            ->limit(200)
+            ->limit(50)
             ->get();
 
         $ejemplares = Ejemplar::query()
             ->with('libro')
+            ->when($busquedaEjemplar !== '', function (Builder $query) use ($busquedaEjemplar): void {
+                $patron = $this->patron($busquedaEjemplar);
+
+                $query->where(function (Builder $inner) use ($patron): void {
+                    $inner->whereHas('libro', function (Builder $libro) use ($patron): void {
+                        $libro->whereRaw("LOWER(titulo) LIKE ? ESCAPE '\\'", [$patron])
+                            ->orWhereRaw("LOWER(isbn) LIKE ? ESCAPE '\\'", [$patron]);
+                    })->orWhereRaw("LOWER(cota) LIKE ? ESCAPE '\\'", [$patron]);
+                });
+            })
             ->orderBy('id')
-            ->limit(200)
+            ->limit(50)
             ->get();
 
-        return view('incidencias.crear', compact('lectores', 'lecturas', 'ejemplares'));
+        return view('incidencias.crear', compact(
+            'lectores',
+            'lecturas',
+            'ejemplares',
+            'busquedaLector',
+            'busquedaLectura',
+            'busquedaEjemplar',
+        ));
     }
 
     public function guardar(GuardarIncidenciaRequest $request): RedirectResponse
@@ -173,5 +212,19 @@ class IncidenciaController extends Controller
     private function patron(string $termino): string
     {
         return '%'.mb_strtolower(addcslashes(trim($termino), '%_\\'), 'UTF-8').'%';
+    }
+
+    /**
+     * Búsqueda por nombre completo o cédula.
+     *
+     * @param Builder<Usuario> $query
+     */
+    private function aplicarBusquedaLector(Builder $query, string $patron): void
+    {
+        $query->where(function (Builder $inner) use ($patron): void {
+            foreach (['primer_nombre', 'segundo_nombre', 'primer_apellido', 'segundo_apellido', 'cedula'] as $columna) {
+                $inner->orWhereRaw("LOWER({$columna}) LIKE ? ESCAPE '\\'", [$patron]);
+            }
+        });
     }
 }
