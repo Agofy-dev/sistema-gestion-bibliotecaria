@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -264,8 +265,11 @@ class Usuario extends Authenticatable
     /**
      * Permisos que las sanciones `VIGENTE` del usuario retiran como Lector.
      *
-     * Equivalente Eloquent de `v_restricciones_activas`. Se memoiza por
-     * request para no repetir la consulta en tablas, menús y servicios.
+     * Equivalente Eloquent de `v_restricciones_activas`. Respeta `vence_en`:
+     * una suspensión temporal cuya fecha ya pasó no restringe aunque el
+     * comando diario `sanciones:expirar` todavía no la haya marcado CUMPLIDA.
+     * Se memoiza por request para no repetir la consulta en tablas, menús y
+     * servicios.
      *
      * @return array<int, string>
      */
@@ -281,6 +285,10 @@ class Usuario extends Authenticatable
             ->join('incidencias', 'incidencias.id', '=', 'sanciones.incidencia_id')
             ->where('incidencias.lector_id', $this->getKey())
             ->where('sanciones.estado', Sancion::ESTADO_VIGENTE)
+            ->where(function (Builder $query): void {
+                $query->whereNull('sanciones.vence_en')
+                    ->orWhere('sanciones.vence_en', '>', now());
+            })
             ->distinct()
             ->orderBy('permisos.codigo')
             ->pluck('permisos.codigo')

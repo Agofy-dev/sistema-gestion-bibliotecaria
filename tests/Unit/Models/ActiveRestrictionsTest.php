@@ -112,6 +112,45 @@ class ActiveRestrictionsTest extends TestCase
         $this->assertTrue($fresh->tienePermiso('leer_en_sala'));
     }
 
+    public function test_a_current_sanction_with_a_past_expiry_no_longer_restricts(): void
+    {
+        $reader = $this->reader();
+        $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
+
+        // La suspensión sigue VIGENTE porque `sanciones:expirar` aún no corrió,
+        // pero su `vence_en` ya pasó: no debe restringir en autorización.
+        $sanction->update([
+            'medida_instantanea' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
+            'dias_duracion_instantanea' => 30,
+            'vence_en' => now()->subMinute(),
+        ]);
+
+        $fresh = $reader->fresh();
+
+        $this->assertSame(Sancion::ESTADO_VIGENTE, $sanction->fresh()->estado);
+        $this->assertSame([], $fresh->restriccionesActivas());
+        $this->assertFalse($fresh->tieneRestriccionActiva('leer_en_sala'));
+        $this->assertTrue($fresh->tienePermiso('leer_en_sala'));
+    }
+
+    public function test_a_current_sanction_with_a_future_expiry_still_restricts(): void
+    {
+        $reader = $this->reader();
+        $sanction = $this->sanctionRestricting($reader, 'leer_en_sala');
+
+        $sanction->update([
+            'medida_instantanea' => ReglaSancion::MEDIDA_SUSPENSION_TEMPORAL,
+            'dias_duracion_instantanea' => 30,
+            'vence_en' => now()->addDay(),
+        ]);
+
+        $fresh = $reader->fresh();
+
+        $this->assertSame(['leer_en_sala'], $fresh->restriccionesActivas());
+        $this->assertTrue($fresh->tieneRestriccionActiva('leer_en_sala'));
+        $this->assertFalse($fresh->tienePermiso('leer_en_sala'));
+    }
+
     public function test_restrictions_do_not_affect_other_readers(): void
     {
         $reader = $this->reader();

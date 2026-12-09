@@ -61,4 +61,34 @@ class RestriccionesActivasVistaTest extends TestCase
             DB::table('v_restricciones_activas')->where('lector_id', $reader->id)->count()
         );
     }
+
+    public function test_la_vista_ignora_sanciones_vigentes_con_vence_en_pasado(): void
+    {
+        $reader = Usuario::factory()->create();
+        $director = Usuario::factory()->create();
+        $permission = Permiso::query()->where('codigo', 'leer_en_sala')->firstOrFail();
+        $rule = ReglaSancion::factory()->restringiendo($permission)->create();
+        $incident = Incidencia::factory()->pendiente()->create([
+            'lector_id' => $reader->id,
+        ]);
+
+        $sanction = app(ServicioSanciones::class)->aplicar($incident, $rule, $director);
+
+        // Vigente con vencimiento futuro: la vista la expone.
+        $sanction->update(['vence_en' => now()->addDay()]);
+
+        $this->assertSame(
+            1,
+            DB::table('v_restricciones_activas')->where('lector_id', $reader->id)->count()
+        );
+
+        // El comando diario aún no corrió: sigue VIGENTE, pero ya venció.
+        $sanction->update(['vence_en' => now()->subMinute()]);
+
+        $this->assertSame(Sancion::ESTADO_VIGENTE, $sanction->fresh()->estado);
+        $this->assertSame(
+            0,
+            DB::table('v_restricciones_activas')->where('lector_id', $reader->id)->count()
+        );
+    }
 }
