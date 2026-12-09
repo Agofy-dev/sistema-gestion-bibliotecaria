@@ -33,7 +33,7 @@
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ✅ |
 | 7C1 | Frente 7C: validaciones por campo y límite de intentos | ✅ |
 | 7C2 | Frente 7C: rediseño de filtros en todos los módulos | ✅ |
-| F | Cierre: suite completa, e2e, PostgreSQL, documentación | 🔄 |
+| F | Cierre: suite completa, e2e, PostgreSQL, documentación | ✅ |
 
 Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda anotada.
 
@@ -115,8 +115,11 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - `docs/plan-frentes/JUSTIFICACION-ALCANCE.md`: el sistema es un sistema de gestión y control de préstamo de lectura en sala; ciclo catálogo → solicitud → entrega → pausa/reserva → devolución con inspección → sanción → reportes; exclusiones justificadas (préstamo circulante, multas, devolución diaria, correo, API/SPA).
 - Casos de uso: `docs/rewrite/02-brecha-clases-casos-de-uso-rbac.md` §2.2 documenta CU-22…CU-24 y la relación **«extend»** entre «Registrar donante» y CU-14 (la donación exige donante existente; el alta es condicional, no un `«include»`).
 - Sin cambios de código ni de normativa congelada. Guard de idioma: 0 hallazgos (los documentos no entran en su alcance).
-- Commit: pendiente de la pasada de documentación.
+- Commit: `bae420a`.
 
-### Fase F · Cierre 🔄
-- Documentación de cierre redactada: `CIERRE-FRENTES-3-7.md`, `AGENTS.md`, `README.md`, `07-registro-de-progreso.md`.
-- Pendiente: ejecutar la suite completa y el e2e, correr los **40 tests `@group pgsql`** en PostgreSQL 17.12 y registrar los conteos reales antes de cerrar la rama.
+### Fase F · Cierre ✅
+- Documentación de cierre: `CIERRE-FRENTES-3-7.md`, `AGENTS.md`, `README.md`, `07-registro-de-progreso.md`.
+- Verificación final: SQLite **702 tests, 662 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma 0.
+- PostgreSQL 17.12 (clementine, `ramo_sucre_test`): **702/702 tests, 2879 aserciones, 0 fallos, 0 omitidos** (~17,6 min).
+- La corrida pgsql destapó cuatro problemas que SQLite ocultaba; corregidos en `dd07aef` (zona horaria de sesión, microsegundos, CHECK de `vence_en` y savepoints en las pruebas de CHECK).
+- Rama lista para el PR a `develop`.

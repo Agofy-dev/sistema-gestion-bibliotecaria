@@ -76,19 +76,20 @@ reserva, renglones de donación y foto).
 
 ## 4. Verificación declarada
 
-Línea base comunicada al cierre (no se volvió a ejecutar la suite en esta pasada
-de documentación):
+Verificación ejecutada en la fase F (2026-12-09):
 
 | Comprobación | Resultado |
 |---|---|
 | PHPUnit (SQLite) | **702 tests · 662 pasados · 40 omitidos (`@group pgsql`) · 0 fallos** |
 | Playwright E2E | **30/30** (21 CU + CU-A01 + CU-22…CU-24) |
-| Guard de idioma | **0 hallazgos** (`php scripts/verificar-idioma.php`, re-ejecutado en esta pasada) |
-| PostgreSQL 17.12 | **Pendiente de re-verificar** para los 40 tests `@group pgsql` en la fase F |
+| Guard de idioma | **0 hallazgos** (`php scripts/verificar-idioma.php`) |
+| PostgreSQL 17.12 (clementine) | **702/702 tests · 2879 aserciones · 0 fallos · 0 omitidos** |
 
-> Los conteos provienen de la última línea base registrada en
-> [`PROGRESO.md`](PROGRESO.md) y del contexto de cierre. No se inventan
-> resultados: cualquier nueva ejecución debe anotarse como fila nueva.
+> La corrida en PostgreSQL destapó y corrigió cuatro clases de problema que
+> SQLite ocultaba: la sesión de Postgres no compartía `America/Caracas` con la
+> aplicación (desfase de 4 h en `timestamptz`), una aserción con microsegundos
+> truncados, un `vence_en` puesto sobre una amonestación (viola su CHECK) y dos
+> pruebas de CHECK que dejaban la transacción abortada. Commit `dd07aef`.
 
 ---
 
@@ -96,14 +97,14 @@ de documentación):
 
 | # | Deuda | Impacto | Dónde se cierra |
 |---|---|---|---|
-| 1 | Los 40 tests `@group pgsql` solo se omiten en SQLite; falta correrlos en PostgreSQL 17.12 | No se ha validado el esquema final en el motor de desarrollo | Fase F (clementine) |
-| 2 | El test de la vista PostgreSQL del Frente 3A queda omitido en SQLite | Cobertura parcial del filtro `vence_en` | Fase F |
+| 1 | ~~Los 40 tests `@group pgsql` solo se omiten en SQLite; falta correrlos en PostgreSQL 17.12~~ | **Cerrada**: 702/702 en PostgreSQL 17.12 (clementine) | Fase F |
+| 2 | ~~El test de la vista PostgreSQL del Frente 3A queda omitido en SQLite~~ | **Cerrada**: cubierta por la corrida completa en PostgreSQL | Fase F |
 | 3 | CU-22 no existe en el RF v1.5.4, que niega la solicitud digital del lector | Tensión normativa documentada, no funcional | Nota de versión del RF si el dueño lo aprueba |
 | 4 | RN-02 dice «un único ejemplar activo» y el sistema aplica 3 | Discrepancia entre normativa y regla operativa | Actualizar RN o registrar la excepción |
 | 5 | Notificaciones solo in-app; sin correo | El lector debe entrar a consultar el motivo del rechazo | Decisión de alcance, no bug |
 | 6 | El horario es configurable (`config/biblioteca.php`) y se desactiva en suites | Riesgo de que un cambio de configuración oculte la validación real | Revisar en Fase F |
 | 7 | Datos de demostración desechables | No hay migración de datos de producción | Política vigente (`migrate:fresh --seed`) |
-| 8 | El panel de filtros (7C2) se cerró sin fila propia de verificación en `PROGRESO.md` | Falta el detalle micro-paso | Fase F |
+| 8 | ~~El panel de filtros (7C2) se cerró sin fila propia de verificación en `PROGRESO.md`~~ | **Cerrada**: fila 7C2 registrada con commit `66d54df` | Fase F |
 
 ---
 
@@ -118,13 +119,12 @@ de documentación):
 | 5A / 5B / 5C | Frente 5: límite, dominio y UI | ✅ |
 | 6A / 6B | Frente 6: dominio e interfaz | ✅ |
 | 7A / 7B / 7C1 / 7C2 | Frente 7 | ✅ |
-| F | Cierre: suite completa, e2e, PostgreSQL, documentación | 🔄 |
+| F | Cierre: suite completa, e2e, PostgreSQL, documentación | ✅ |
 
 ---
 
 ## 7. Siguiente paso
 
-Abrir la **fase F**: ejecutar `php artisan test --compact` y la suite E2E,
-correr los `@group pgsql` en PostgreSQL 17.12, re-ejecutar el guard de idioma y
-`npm run build`, y registrar los conteos reales en `PROGRESO.md` y en este
-documento antes de cerrar la rama.
+Abrir el PR de `feature/frentes-3-7` hacia `develop` con el resumen de los
+frentes 3–7 y la verificación de la fase F (702/702 en PostgreSQL, 702 en
+SQLite, 30/30 E2E, guard de idioma en 0).
