@@ -4,6 +4,11 @@
         $selectedType = $tipoDonante ?? request('tipo_donante');
         $types = $tiposDonante ?? \App\Models\Donante::tipos();
         $hasFilters = ($searchValue !== '' && $searchValue !== null) || $selectedType;
+
+        $chipsFiltros = array_values(array_filter([
+            ($searchValue !== '' && $searchValue !== null) ? 'Búsqueda: «'.$searchValue.'»' : null,
+            $selectedType ? 'Tipo: '.($types[$selectedType] ?? $selectedType) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -34,38 +39,30 @@
                 @endif
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('donantes.listar') }}" method="GET" class="flex flex-col gap-3">
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                        <label for="donantes-search" class="sr-only">Buscar donantes</label>
-                        <input type="text" id="donantes-search" name="search" value="{{ $searchValue }}"
-                            placeholder="Buscar por nombre, teléfono o correo..."
-                            class="flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        <div class="flex gap-2">
-                            <button type="submit"
-                                class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                                Buscar
-                            </button>
-                            @if ($hasFilters)
-                                <a href="{{ route('donantes.listar') }}"
-                                    class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                                    Limpiar
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                    <div>
-                        <label for="donantes-type" class="sr-only">Filtrar por tipo de donante</label>
-                        <select id="donantes-type" name="tipo_donante"
-                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                            <option value="">Todos los tipos de donante</option>
-                            @foreach ($types as $key => $label)
-                                <option value="{{ $key }}" @selected($selectedType === $key)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </form>
-            </x-panel>
+            <x-panel-filtros
+                titulo="Buscar donantes"
+                boton="Buscar"
+                :accion="route('donantes.listar')"
+                :hay-filtros="$hasFilters"
+                :limpiar="route('donantes.listar')"
+                :chips="$chipsFiltros">
+                <div>
+                    <x-input-label for="donantes-search" value="Nombre, teléfono o correo" />
+                    <input type="text" id="donantes-search" name="search" value="{{ $searchValue }}"
+                        placeholder="Buscar por nombre, teléfono o correo..."
+                        class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                </div>
+                <div>
+                    <x-input-label for="donantes-type" value="Tipo de donante" />
+                    <select id="donantes-type" name="tipo_donante"
+                        class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                        <option value="">Todos los tipos de donante</option>
+                        @foreach ($types as $key => $label)
+                            <option value="{{ $key }}" @selected($selectedType === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">

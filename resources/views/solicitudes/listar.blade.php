@@ -4,6 +4,12 @@
         $lector = $filtros['lector'] ?? '';
         $libro = $filtros['libro'] ?? '';
         $hayFiltros = $estado !== '' || $lector !== '' || $libro !== '';
+
+        $chipsFiltros = array_values(array_filter([
+            $lector !== '' ? 'Lector: «'.$lector.'»' : null,
+            $libro !== '' ? 'Libro: «'.$libro.'»' : null,
+            $estado !== '' ? 'Estado: '.(\App\Models\SolicitudLectura::estados()[$estado] ?? $estado) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -29,47 +35,38 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('solicitudes.listar') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <div>
-                            <label for="solicitudes-lector" class="sr-only">Filtrar por lector</label>
-                            <input id="solicitudes-lector" type="text" name="lector" value="{{ $lector }}"
-                                   placeholder="Filtrar por lector (nombre o cédula)"
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="solicitudes-libro" class="sr-only">Filtrar por libro</label>
-                            <input id="solicitudes-libro" type="text" name="libro" value="{{ $libro }}"
-                                   placeholder="Filtrar por libro o cota"
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="solicitudes-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="solicitudes-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las solicitudes</option>
-                                @foreach (\App\Models\SolicitudLectura::estados() as $valor => $etiqueta)
-                                    <option value="{{ $valor }}" @selected($estado === $valor)>{{ $etiqueta }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar solicitudes"
+                boton="Filtrar"
+                :accion="route('solicitudes.listar')"
+                :hay-filtros="$hayFiltros"
+                :limpiar="route('solicitudes.listar')"
+                :chips="$chipsFiltros">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div>
+                        <x-input-label for="solicitudes-lector" value="Lector" />
+                        <input id="solicitudes-lector" type="text" name="lector" value="{{ $lector }}"
+                               placeholder="Filtrar por lector (nombre o cédula)"
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Filtrar
-                        </button>
-                        @if ($hayFiltros)
-                            <a href="{{ route('solicitudes.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="solicitudes-libro" value="Libro o cota" />
+                        <input id="solicitudes-libro" type="text" name="libro" value="{{ $libro }}"
+                               placeholder="Filtrar por libro o cota"
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-                </form>
-            </x-panel>
+                    <div>
+                        <x-input-label for="solicitudes-estado" value="Estado" />
+                        <select id="solicitudes-estado" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las solicitudes</option>
+                            @foreach (\App\Models\SolicitudLectura::estados() as $valor => $etiqueta)
+                                <option value="{{ $valor }}" @selected($estado === $valor)>{{ $etiqueta }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 @if ($solicitudes->isEmpty())

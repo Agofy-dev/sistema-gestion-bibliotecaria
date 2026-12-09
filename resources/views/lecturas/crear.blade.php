@@ -18,38 +18,32 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel
-                title="Buscar lector y ejemplar"
-                description="La búsqueda filtra los lectores activos y los ejemplares disponibles (máximo 50 coincidencias).">
-                <form action="{{ route('lecturas.crear') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <x-input-label for="busqueda_lector" value="Lector (nombre o cédula)" />
-                            <x-text-input id="busqueda_lector" name="busqueda_lector" type="text"
-                                :value="$busquedaLector" class="mt-1 block w-full"
-                                placeholder="Ej. Pérez o V-12345678" />
-                        </div>
-                        <div>
-                            <x-input-label for="busqueda_ejemplar" value="Ejemplar (título, ISBN o código)" />
-                            <x-text-input id="busqueda_ejemplar" name="busqueda_ejemplar" type="text"
-                                :value="$busquedaEjemplar" class="mt-1 block w-full"
-                                placeholder="Ej. Cien años o 978-..." />
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar lector y ejemplar"
+                descripcion="La búsqueda filtra los lectores activos y los ejemplares disponibles (máximo 50 coincidencias)."
+                boton="Buscar"
+                :accion="route('lecturas.crear')"
+                :hay-filtros="$busquedaLector !== '' || $busquedaEjemplar !== ''"
+                :limpiar="route('lecturas.crear')"
+                :chips="array_values(array_filter([
+                    $busquedaLector !== '' ? 'Lector: «'.$busquedaLector.'»' : null,
+                    $busquedaEjemplar !== '' ? 'Ejemplar: «'.$busquedaEjemplar.'»' : null,
+                ]))">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <x-input-label for="busqueda_lector" value="Lector (nombre o cédula)" />
+                        <x-text-input id="busqueda_lector" name="busqueda_lector" type="text"
+                            :value="$busquedaLector" class="mt-1 block w-full"
+                            placeholder="Ej. Pérez o V-12345678" />
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Buscar
-                        </button>
-                        @if ($busquedaLector !== '' || $busquedaEjemplar !== '')
-                            <a href="{{ route('lecturas.crear') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="busqueda_ejemplar" value="Ejemplar (título, ISBN o código)" />
+                        <x-text-input id="busqueda_ejemplar" name="busqueda_ejemplar" type="text"
+                            :value="$busquedaEjemplar" class="mt-1 block w-full"
+                            placeholder="Ej. Cien años o 978-..." />
                     </div>
-                </form>
-            </x-panel>
+                </div>
+            </x-panel-filtros>
 
             @if ($lectores->isEmpty() || $ejemplares->isEmpty())
                 <x-panel>

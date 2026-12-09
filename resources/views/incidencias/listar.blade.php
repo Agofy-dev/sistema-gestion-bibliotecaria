@@ -3,6 +3,11 @@
         $estadoValor = $filtros['estado'] ?? '';
         $lectorValor = $filtros['lector'] ?? '';
         $hayFiltros = $estadoValor !== '' || $lectorValor !== '';
+
+        $chipsFiltros = array_values(array_filter([
+            $lectorValor !== '' ? 'Lector: «'.$lectorValor.'»' : null,
+            $estadoValor !== '' ? 'Estado: '.(\App\Models\Incidencia::estados()[$estadoValor] ?? $estadoValor) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -31,41 +36,32 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('incidencias.listar') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <label for="incidencias-lector" class="sr-only">Buscar por lector</label>
-                            <input id="incidencias-lector" type="text" name="lector" value="{{ $lectorValor }}"
-                                   placeholder="Lector (nombre o cédula)"
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="incidencias-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="incidencias-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las incidencias</option>
-                                @foreach (\App\Models\Incidencia::estados() as $value => $label)
-                                    <option value="{{ $value }}" @selected($estadoValor === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar incidencias"
+                boton="Filtrar"
+                :accion="route('incidencias.listar')"
+                :hay-filtros="$hayFiltros"
+                :limpiar="route('incidencias.listar')"
+                :chips="$chipsFiltros">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <x-input-label for="incidencias-lector" value="Lector (nombre o cédula)" />
+                        <input id="incidencias-lector" type="text" name="lector" value="{{ $lectorValor }}"
+                               placeholder="Lector (nombre o cédula)"
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Filtrar
-                        </button>
-                        @if ($hayFiltros)
-                            <a href="{{ route('incidencias.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="incidencias-estado" value="Estado" />
+                        <select id="incidencias-estado" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las incidencias</option>
+                            @foreach (\App\Models\Incidencia::estados() as $value => $label)
+                                <option value="{{ $value }}" @selected($estadoValor === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 @if ($incidencias->isEmpty())

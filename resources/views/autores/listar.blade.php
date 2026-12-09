@@ -34,26 +34,18 @@
             </x-encabezado-pagina>
 
             {{-- Buscador de autores --}}
-            <x-panel :padded="false" class="p-4">
-                <form action="{{ route('autores.listar') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
-                    <label for="autores-search" class="sr-only">Buscar autores</label>
-                    <input type="text" id="autores-search" name="search" value="{{ $searchValue }}"
-                        placeholder="Buscar por nombre o código..."
-                        class="flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
-                    <div class="flex gap-2">
-                        <button type="submit"
-                            class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                            Buscar
-                        </button>
-                        @if ($hasFilters)
-                            <a href="{{ route('autores.listar') }}"
-                                class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                                Limpiar
-                            </a>
-                        @endif
-                    </div>
-                </form>
-            </x-panel>
+            <x-panel-filtros
+                titulo="Buscar autores"
+                boton="Buscar"
+                :accion="route('autores.listar')"
+                :hay-filtros="$hasFilters"
+                :limpiar="route('autores.listar')"
+                :chips="$hasFilters ? ['Búsqueda: «'.$searchValue.'»'] : []">
+                <x-input-label for="autores-search" value="Nombre o código" />
+                <input type="text" id="autores-search" name="search" value="{{ $searchValue }}"
+                    placeholder="Buscar por nombre o código..."
+                    class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+            </x-panel-filtros>
 
             {{-- Tabla de autores --}}
             <x-panel :padded="false">

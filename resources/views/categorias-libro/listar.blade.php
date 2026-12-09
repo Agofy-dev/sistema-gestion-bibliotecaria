@@ -27,26 +27,18 @@
                 @endif
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('categorias-libro.listar') }}" method="GET" class="flex flex-col gap-3 sm:flex-row">
-                    <label for="categorias-libro-search" class="sr-only">Buscar categorías</label>
-                    <input id="categorias-libro-search" type="text" name="search" value="{{ $search ?? request('search') }}"
-                           placeholder="Buscar por nombre..."
-                           class="w-full flex-1 rounded-md border-line-strong bg-parchment text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                    <div class="flex gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Buscar
-                        </button>
-                        @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
-                            <a href="{{ route('categorias-libro.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Limpiar
-                            </a>
-                        @endif
-                    </div>
-                </form>
-            </x-panel>
+            <x-panel-filtros
+                titulo="Buscar categorías"
+                boton="Buscar"
+                :accion="route('categorias-libro.listar')"
+                :hay-filtros="($search ?? request('search')) !== '' && ($search ?? request('search')) !== null"
+                :limpiar="route('categorias-libro.listar')"
+                :chips="($search ?? request('search')) ? ['Búsqueda: «'.($search ?? request('search')).'»'] : []">
+                <x-input-label for="categorias-libro-search" value="Nombre" />
+                <input id="categorias-libro-search" type="text" name="search" value="{{ $search ?? request('search') }}"
+                       placeholder="Buscar por nombre..."
+                       class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">

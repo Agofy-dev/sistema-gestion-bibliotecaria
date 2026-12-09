@@ -3,6 +3,11 @@
         $busqueda = $filtros['search'] ?? '';
         $estadoFiltro = $filtros['estado'] ?? '';
         $hayFiltros = $busqueda !== '' || $estadoFiltro !== '';
+
+        $chipsFiltros = array_values(array_filter([
+            $busqueda !== '' ? 'Búsqueda: «'.$busqueda.'»' : null,
+            $estadoFiltro !== '' ? 'Estado: '.(\App\Models\Lectura::estados()[$estadoFiltro] ?? $estadoFiltro) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -32,41 +37,32 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('mis-lecturas.listar') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <label for="mis-lecturas-search" class="sr-only">Buscar por título o cota</label>
-                            <input id="mis-lecturas-search" type="text" name="search" value="{{ $busqueda }}"
-                                   placeholder="Buscar por título o cota..."
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="mis-lecturas-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="mis-lecturas-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas mis lecturas</option>
-                                @foreach (\App\Models\Lectura::estados() as $valorEstado => $etiquetaEstado)
-                                    <option value="{{ $valorEstado }}" @selected($estadoFiltro === $valorEstado)>{{ $etiquetaEstado }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar en mis lecturas"
+                boton="Filtrar"
+                :accion="route('mis-lecturas.listar')"
+                :hay-filtros="$hayFiltros"
+                :limpiar="route('mis-lecturas.listar')"
+                :chips="$chipsFiltros">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <x-input-label for="mis-lecturas-search" value="Título o cota" />
+                        <input id="mis-lecturas-search" type="text" name="search" value="{{ $busqueda }}"
+                               placeholder="Buscar por título o cota..."
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Filtrar
-                        </button>
-                        @if ($hayFiltros)
-                            <a href="{{ route('mis-lecturas.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="mis-lecturas-estado" value="Estado" />
+                        <select id="mis-lecturas-estado" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas mis lecturas</option>
+                            @foreach (\App\Models\Lectura::estados() as $valorEstado => $etiquetaEstado)
+                                <option value="{{ $valorEstado }}" @selected($estadoFiltro === $valorEstado)>{{ $etiquetaEstado }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                </div>
+            </x-panel-filtros>
 
             <div class="space-y-4">
                 @forelse ($lecturas as $lectura)

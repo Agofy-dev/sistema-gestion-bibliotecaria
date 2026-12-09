@@ -5,6 +5,13 @@
         $lector = $filtros['lector'] ?? '';
         $obra = $filtros['obra'] ?? '';
         $hayFiltros = $busqueda !== '' || $estado !== '' || $lector !== '' || $obra !== '';
+
+        $chipsFiltros = array_values(array_filter([
+            $busqueda !== '' ? 'Búsqueda: «'.$busqueda.'»' : null,
+            $lector !== '' ? 'Lector: «'.$lector.'»' : null,
+            $obra !== '' ? 'Obra: «'.$obra.'»' : null,
+            $estado !== '' ? 'Estado: '.(\App\Models\Lectura::estados()[$estado] ?? $estado) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-8 sm:py-10">
@@ -33,53 +40,44 @@
                 </x-slot>
             </x-encabezado-pagina>
 
-            <x-panel>
-                <form action="{{ route('lecturas.listar') }}" method="GET" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                            <label for="lecturas-search" class="sr-only">Buscar lecturas</label>
-                            <input id="lecturas-search" type="text" name="search" value="{{ $busqueda }}"
-                                   placeholder="Lector, obra o código de barras..."
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="lecturas-lector" class="sr-only">Filtrar por lector</label>
-                            <input id="lecturas-lector" type="text" name="lector" value="{{ $lector }}"
-                                   placeholder="Filtrar por lector (nombre o cédula)"
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="lecturas-obra" class="sr-only">Filtrar por obra</label>
-                            <input id="lecturas-obra" type="text" name="obra" value="{{ $obra }}"
-                                   placeholder="Filtrar por obra"
-                                   class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-coffee" />
-                        </div>
-                        <div>
-                            <label for="lecturas-estado" class="sr-only">Filtrar por estado</label>
-                            <select id="lecturas-estado" name="estado"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las lecturas</option>
-                                @foreach (\App\Models\Lectura::estados() as $valorEstado => $etiquetaEstado)
-                                    <option value="{{ $valorEstado }}" @selected($estado === $valorEstado)>{{ $etiquetaEstado }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar lecturas"
+                boton="Filtrar"
+                :accion="route('lecturas.listar')"
+                :hay-filtros="$hayFiltros"
+                :limpiar="route('lecturas.listar')"
+                :chips="$chipsFiltros">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <x-input-label for="lecturas-search" value="Búsqueda general" />
+                        <input id="lecturas-search" type="text" name="search" value="{{ $busqueda }}"
+                               placeholder="Lector, obra o código de barras..."
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
-                            Filtrar
-                        </button>
-                        @if ($hayFiltros)
-                            <a href="{{ route('lecturas.listar') }}"
-                               class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
-                                Limpiar
-                            </a>
-                        @endif
+                    <div>
+                        <x-input-label for="lecturas-lector" value="Lector" />
+                        <input id="lecturas-lector" type="text" name="lector" value="{{ $lector }}"
+                               placeholder="Filtrar por lector (nombre o cédula)"
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
                     </div>
-                </form>
-            </x-panel>
+                    <div>
+                        <x-input-label for="lecturas-obra" value="Obra" />
+                        <input id="lecturas-obra" type="text" name="obra" value="{{ $obra }}"
+                               placeholder="Filtrar por obra"
+                               class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                    </div>
+                    <div>
+                        <x-input-label for="lecturas-estado" value="Estado" />
+                        <select id="lecturas-estado" name="estado"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las lecturas</option>
+                            @foreach (\App\Models\Lectura::estados() as $valorEstado => $etiquetaEstado)
+                                <option value="{{ $valorEstado }}" @selected($estado === $valorEstado)>{{ $etiquetaEstado }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 @if ($lecturas->isEmpty())

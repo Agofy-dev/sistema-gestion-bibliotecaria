@@ -9,6 +9,13 @@
             || $selectedAutor
             || $categoriaSeleccionada
             || $coleccionSeleccionada;
+
+        $chipsFiltros = array_values(array_filter([
+            ($searchValue !== '' && $searchValue !== null) ? 'Búsqueda: «'.$searchValue.'»' : null,
+            $selectedAutor ? 'Autor: '.($autores->firstWhere('id', $selectedAutor)?->nombre ?? $selectedAutor) : null,
+            $categoriaSeleccionada ? 'Categoría: '.($categorias->firstWhere('id', $categoriaSeleccionada)?->nombre ?? $categoriaSeleccionada) : null,
+            $coleccionSeleccionada ? 'Colección: '.($colecciones->firstWhere('id', $coleccionSeleccionada)?->nombre ?? $coleccionSeleccionada) : null,
+        ]));
     @endphp
 
     <div class="min-h-screen bg-paper py-10">
@@ -39,66 +46,59 @@
                 @endif
             </x-encabezado-pagina>
 
-            <x-panel :padded="false" class="p-4">
-                <form action="{{ route('libros.listar') }}" method="GET" class="flex flex-col gap-3">
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                        <label for="libros-search" class="sr-only">Buscar libros</label>
-                        <input type="text" id="libros-search" name="search" value="{{ $searchValue }}"
-                            placeholder="Buscar por título o ISBN..."
-                            class="flex-1 rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
-                        <div class="flex gap-2">
-                            <button type="submit"
-                                class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                                Buscar
-                            </button>
-                            @if ($hasFilters)
-                                <a href="{{ route('libros.listar') }}"
-                                    class="inline-flex items-center rounded-md border border-line-strong bg-parchment px-4 py-2 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                                    Limpiar
-                                </a>
-                            @endif
-                        </div>
+            <x-panel-filtros
+                titulo="Buscar libros"
+                boton="Buscar"
+                :accion="route('libros.listar')"
+                :hay-filtros="$hasFilters"
+                :limpiar="route('libros.listar')"
+                :chips="$chipsFiltros">
+                <div>
+                    <x-input-label for="libros-search" value="Título o ISBN" />
+                    <input type="text" id="libros-search" name="search" value="{{ $searchValue }}"
+                        placeholder="Buscar por título o ISBN..."
+                        class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm placeholder:text-muted focus:border-coffee focus:ring-2 focus:ring-coffee" />
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                        <x-input-label for="libros-autor" value="Autor" />
+                        <select id="libros-autor" name="autor_id"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todos los autores</option>
+                            @foreach ($autores as $autor)
+                                <option value="{{ $autor->id }}" @selected($selectedAutor == $autor->id)>
+                                    {{ $autor->nombre }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div>
-                            <label for="libros-autor" class="sr-only">Filtrar por autor</label>
-                            <select id="libros-autor" name="autor_id"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todos los autores</option>
-                                @foreach ($autores as $autor)
-                                    <option value="{{ $autor->id }}" @selected($selectedAutor == $autor->id)>
-                                        {{ $autor->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="libros-categoria" class="sr-only">Filtrar por categoría</label>
-                            <select id="libros-categoria" name="categoria_libro_id"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las categorías</option>
-                                @foreach ($categorias as $categoria)
-                                    <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada == $categoria->id)>
-                                        {{ $categoria->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="libros-coleccion" class="sr-only">Filtrar por colección</label>
-                            <select id="libros-coleccion" name="coleccion_libro_id"
-                                class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
-                                <option value="">Todas las colecciones</option>
-                                @foreach ($colecciones as $coleccion)
-                                    <option value="{{ $coleccion->id }}" @selected($coleccionSeleccionada == $coleccion->id)>
-                                        {{ $coleccion->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                    <div>
+                        <x-input-label for="libros-categoria" value="Categoría" />
+                        <select id="libros-categoria" name="categoria_libro_id"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las categorías</option>
+                            @foreach ($categorias as $categoria)
+                                <option value="{{ $categoria->id }}" @selected($categoriaSeleccionada == $categoria->id)>
+                                    {{ $categoria->nombre }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
-                </form>
-            </x-panel>
+                    <div>
+                        <x-input-label for="libros-coleccion" value="Colección" />
+                        <select id="libros-coleccion" name="coleccion_libro_id"
+                            class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
+                            <option value="">Todas las colecciones</option>
+                            @foreach ($colecciones as $coleccion)
+                                <option value="{{ $coleccion->id }}" @selected($coleccionSeleccionada == $coleccion->id)>
+                                    {{ $coleccion->nombre }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </x-panel-filtros>
 
             <x-panel :padded="false">
                 <div class="overflow-x-auto">
