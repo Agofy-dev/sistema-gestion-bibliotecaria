@@ -16,14 +16,23 @@
                 $esSuperAdmin = $usuario->tieneRol('super_admin');
                 $esBibliotecario = $usuario->tieneRol('admin');
                 $esLector = $usuario->tieneRol('lector');
-                $nombreRol = $usuario->rol?->nombre ?? 'Sin rol asignado';
-                $nombreRolCorto = $esSuperAdmin ? 'Director' : ($esBibliotecario ? 'Bibliotecario' : ($esLector ? 'Lector' : $nombreRol));
+                $nombreRolCorto = $esSuperAdmin ? 'Director' : ($esBibliotecario ? 'Bibliotecario' : ($esLector ? 'Lector' : ($usuario->rol?->nombre ?? 'Sin rol asignado')));
 
                 $clasesInsigniaRol = $esSuperAdmin
                     ? 'border-warning-line bg-warning-soft text-warning'
                     : ($esBibliotecario
                         ? 'border-line-strong bg-surface-muted text-primary'
                         : 'border-line-strong bg-parchment text-coffee');
+
+                $urlEstado = $usuario->tienePermiso('consultar_estado_propio') ? route('mi-estado') : null;
+
+                $clasesEstadoSancion = [
+                    'success' => 'border-success-line bg-success-soft text-success',
+                    'warning' => 'border-warning-line bg-warning-soft text-warning',
+                    'danger' => 'border-danger-line bg-danger-soft text-danger',
+                ][$resumen->tonoSancion()];
+
+                $contadoresVisibles = $resumen->contadoresVisibles();
 
                 if ($esSuperAdmin) {
                     $mensajeBienvenida = 'Como Director, cuenta con acceso completo a la administración del sistema, la gestión de usuarios y la configuración de roles y permisos.';
@@ -185,14 +194,43 @@
                         </div>
                     </div>
 
-                    {{-- Ficha de la cuenta --}}
-                    <aside class="rounded-xl border border-line-strong bg-stone-soft p-5 sm:p-6">
+                    {{--
+                        Tarjeta «Su cuenta» (Frente 7B).
+
+                        Decisiones de diseño:
+                        - Cédula, correo y fecha de creación se retiraron de la
+                          tarjeta: ya viven en Perfil, que es donde se editan
+                          los datos personales. La tarjeta se reserva para lo
+                          accionable: identidad, estado disciplinario y procesos.
+                        - No es un único <a> porque contiene la subida de foto
+                          (input de archivo) y la campana (botón Alpine), y un
+                          enlace no debe anidar controles interactivos. El
+                          encabezado enlaza a Mi estado y el pie repite el
+                          destino con texto explícito.
+                        - Se muestran hasta 3 contadores; el resto de módulos y
+                          el detalle activo/pendiente/finalizado se consultan
+                          en la campana.
+                    --}}
+                    <aside data-testid="tarjeta-su-cuenta" class="rounded-xl border border-line-strong bg-stone-soft p-5 sm:p-6">
                         <div class="flex flex-col items-center border-b border-line-strong pb-5">
                             <x-formulario-foto-usuario :usuario="$usuario" tamano="h-20 w-20" />
                         </div>
 
-                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-                            <h2 class="font-serif text-lg font-bold text-ink">Su cuenta</h2>
+                        <div class="mt-5 flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h2 class="font-serif text-lg font-bold text-ink">
+                                    @if ($urlEstado)
+                                        <a href="{{ $urlEstado }}"
+                                           class="underline-offset-4 transition-colors duration-150 hover:text-coffee hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-stone-soft">
+                                            Su cuenta
+                                        </a>
+                                    @else
+                                        Su cuenta
+                                    @endif
+                                </h2>
+                                <p class="mt-0.5 truncate text-sm font-medium text-ink">{{ $usuario->nombre_completo }}</p>
+                            </div>
+
                             <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider {{ $clasesInsigniaRol }}">
                                 @if ($esSuperAdmin)
                                     <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -203,25 +241,96 @@
                             </span>
                         </div>
 
-                        <dl class="mt-5 divide-y divide-line-strong text-sm">
-                            <div class="flex items-start justify-between gap-4 py-3 first:pt-0">
-                                <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Rol</dt>
-                                <dd class="max-w-[65%] text-right font-medium text-ink">{{ $nombreRol }}</dd>
-                            </div>
-                            <div class="flex items-start justify-between gap-4 py-3">
-                                <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Cédula</dt>
-                                <dd class="max-w-[65%] text-right font-medium text-ink">{{ $usuario->cedula ?: 'No registrada' }}</dd>
-                            </div>
-                            <div class="flex items-start justify-between gap-4 py-3">
-                                <dt class="text-[11px] font-bold uppercase tracking-wider text-muted">Correo</dt>
-                                <dd class="max-w-[70%] break-all text-right font-medium text-ink">{{ $usuario->email }}</dd>
-                            </div>
-                        </dl>
+                        {{-- Estado disciplinario --}}
+                        <p class="mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold {{ $clasesEstadoSancion }}">
+                            <span class="h-2 w-2 rounded-full bg-current" aria-hidden="true"></span>
+                            {{ $resumen->etiquetaSancion() }}
+                        </p>
 
-                        @if ($usuario->created_at)
-                            <p class="mt-4 border-t border-line-strong pt-4 text-[11px] text-muted">
-                                Cuenta creada el {{ $usuario->created_at->format('d/m/Y') }}
-                            </p>
+                        {{-- Contadores cortos: el principal del rol y hasta dos más --}}
+                        @if (count($contadoresVisibles) > 0)
+                            <ul class="mt-4 space-y-2">
+                                @foreach ($contadoresVisibles as $modulo)
+                                    <li>
+                                        <a href="{{ $modulo->url }}"
+                                           class="group flex items-center justify-between gap-3 rounded-lg border border-line bg-parchment px-3 py-2 transition-colors duration-150 hover:border-line-strong hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-stone-soft">
+                                            <span class="inline-flex min-w-0 items-center gap-2">
+                                                <span class="text-base font-bold leading-none text-ink">{{ $modulo->enProceso() }}</span>
+                                                <span class="text-xs text-muted">{{ $modulo->textoProceso }}</span>
+                                            </span>
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-coffee transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        {{-- Campana: total de procesos abiertos y detalle por módulo --}}
+                        @if (count($resumen->modulos) > 0)
+                            <div x-data="{ abierto: false }" class="mt-4 border-t border-line-strong pt-4">
+                                <div class="flex items-center justify-between gap-3">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Procesos</p>
+
+                                    <button type="button"
+                                            @click="abierto = !abierto"
+                                            :aria-expanded="abierto"
+                                            aria-controls="detalle-procesos-cuenta"
+                                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong bg-parchment text-coffee transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-stone-soft">
+                                        <span class="sr-only">Ver procesos de la cuenta</span>
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                        </svg>
+                                        @if ($resumen->totalEnProceso() > 0)
+                                            <span class="absolute -right-1 -top-1 inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-parchment">
+                                                {{ $resumen->totalEnProceso() }}
+                                            </span>
+                                        @endif
+                                    </button>
+                                </div>
+
+                                <div id="detalle-procesos-cuenta"
+                                     x-show="abierto"
+                                     x-cloak
+                                     x-transition.opacity.duration.150ms
+                                     class="mt-3 rounded-lg border border-line-strong bg-parchment p-3">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Por módulo</p>
+
+                                    <ul class="mt-1 divide-y divide-line">
+                                        @forelse ($resumen->modulos as $modulo)
+                                            @if ($modulo->total() > 0 || $loop->first)
+                                                <li class="py-2">
+                                                    <a href="{{ $modulo->url }}"
+                                                       class="text-xs font-semibold text-coffee underline-offset-2 hover:text-ink hover:underline">
+                                                        {{ $modulo->etiqueta }}
+                                                    </a>
+                                                    <dl class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
+                                                        @foreach ($modulo->detalle() as $fila)
+                                                            <div class="inline-flex items-center gap-1">
+                                                                <dt>{{ $fila['etiqueta'] }}</dt>
+                                                                <dd class="font-bold text-ink">{{ $fila['valor'] }}</dd>
+                                                            </div>
+                                                        @endforeach
+                                                    </dl>
+                                                </li>
+                                            @endif
+                                        @empty
+                                            <li class="py-2 text-xs text-muted">Sin procesos registrados.</li>
+                                        @endforelse
+                                    </ul>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($urlEstado)
+                            <a href="{{ $urlEstado }}"
+                               class="group mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-parchment px-3 py-2 text-xs font-bold uppercase tracking-wider text-coffee transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-stone-soft">
+                                Ver mi estado
+                                <svg class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </a>
                         @endif
                     </aside>
                 </div>

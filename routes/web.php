@@ -12,6 +12,7 @@ use App\Http\Controllers\Circulacion\MiLecturaController;
 use App\Http\Controllers\Circulacion\SolicitudLecturaController;
 use App\Http\Controllers\Donaciones\DonacionController;
 use App\Http\Controllers\Donaciones\DonanteController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PermisoController;
 use App\Http\Controllers\Lectores\MiEstadoController;
@@ -29,9 +30,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/inicio', function () {
-    return view('inicio');
-})->middleware(['auth', 'verified'])->name('inicio');
+Route::get('/inicio', [InicioController::class, 'mostrar'])
+    ->middleware(['auth', 'verified'])
+    ->name('inicio');
 
 Route::middleware('auth')->group(function () {
     Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil.editar');

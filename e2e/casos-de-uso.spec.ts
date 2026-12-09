@@ -142,6 +142,18 @@ test('CU-02 · El Director inicia sesión y ve su panel', async () => {
   await iniciarSesion(paginaDirector, CORREO_DIRECTOR, CLAVE_DIRECTOR);
   await expect(paginaDirector.locator('#app-sidebar')).toContainText('Usuarios');
   await expect(paginaDirector.locator('#app-sidebar')).not.toContainText('Infraestructura');
+
+  await expect(paginaDirector.getByRole('link', { name: 'Consultar catálogo', exact: true })).toBeVisible();
+
+  const tarjetaCuenta = paginaDirector.getByTestId('tarjeta-su-cuenta');
+  await expect(tarjetaCuenta).toBeVisible();
+  await expect(tarjetaCuenta.getByRole('link', { name: 'Su cuenta' })).toHaveAttribute('href', /\/mi-estado$/);
+  await expect(tarjetaCuenta.getByRole('link', { name: 'Ver mi estado' })).toHaveAttribute('href', /\/mi-estado$/);
+  await expect(tarjetaCuenta).toContainText(/sin sanciones/i);
+
+  await tarjetaCuenta.getByRole('button', { name: /ver procesos/i }).click();
+  await expect(tarjetaCuenta.getByText('Por módulo')).toBeVisible();
+  await expect(tarjetaCuenta).toContainText('Solicitudes');
 });
 
 test('CU-25 · Inicio ofrece catálogo y solicitud, y la foto de perfil se sube', async () => {
@@ -529,6 +541,9 @@ test('CU-20/RN-10 · Solo el Director sanciona y la restricción surte efecto', 
   await expect(paginaDirector.locator('body')).toContainText(/vigente/i);
   await expect(paginaDirector.locator('body')).toContainText(CONDUCTA_REGLA);
   await expect(paginaDirector.locator('body')).toContainText('Lectura en sala');
+
+  await paginaLector.goto('/inicio');
+  await expect(paginaLector.getByTestId('tarjeta-su-cuenta')).toContainText('Suspendido por 30 días');
 
   await paginaLector.goto('/mi-estado');
   await expect(paginaLector.locator('body')).toContainText('Vigente');
