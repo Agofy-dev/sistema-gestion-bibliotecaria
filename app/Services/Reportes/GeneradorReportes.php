@@ -386,7 +386,7 @@ final class GeneradorReportes
 
         return [
             'titulo' => 'Reporte de sanciones',
-            'descripcion' => 'Sanciones aplicadas por el Director, con su medida y vigencia.',
+            'descripcion' => 'Sanciones aplicadas, con su medida y vigencia.',
             'filtros' => $this->resumenFiltros($filtros, Sancion::estados(), 'Lector'),
             'columnas' => [
                 ['key' => 'id', 'label' => 'ID', 'width' => 8],

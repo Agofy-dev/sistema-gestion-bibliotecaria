@@ -64,6 +64,7 @@ y en la documentación:
 | Lecturas | `ServicioLecturas::registrar/finalizar/pausar/reanudar/solicitarDevolucion`; `HorarioBiblioteca` |
 | Donaciones | `renglones_donacion`, `RenglonDonacion`, `DonacionController`, formulario multi-renglón |
 | Donantes | CRUD `donantes.*` con permiso `registrar_donaciones` |
+| Incidencias | Alta, consulta, **edición mientras está pendiente**, anulación sin sanción y sanción (`incidencias.editar/actualizar` solo si `estado = PENDIENTE`) |
 | Cuenta e interfaz | `ServicioResumenCuenta`, `ResumenCuenta`, `ResumenModulo`, tarjeta de cuenta, panel de filtros compartido, `PatronesValidacion` |
 
 Modelos de dominio afectados: `SolicitudLectura`, `Lectura` (pausa, reserva,
@@ -80,16 +81,21 @@ Verificación ejecutada en la fase F (2026-12-09):
 
 | Comprobación | Resultado |
 |---|---|
-| PHPUnit (SQLite) | **702 tests · 662 pasados · 40 omitidos (`@group pgsql`) · 0 fallos** |
+| PHPUnit (SQLite) | **705 tests · 665 pasados · 40 omitidos (`@group pgsql`) · 0 fallos** |
 | Playwright E2E | **30/30** (21 CU + CU-A01 + CU-22…CU-24) |
 | Guard de idioma | **0 hallazgos** (`php scripts/verificar-idioma.php`) |
-| PostgreSQL 17.12 (clementine) | **702/702 tests · 2879 aserciones · 0 fallos · 0 omitidos** |
+| PostgreSQL 17.12 (clementine) | **702/702** en la corrida completa de la fase F, más **38/38** de incidencias y sanciones (incluidas las 3 pruebas nuevas de edición) tras la revisión |
 
 > La corrida en PostgreSQL destapó y corrigió cuatro clases de problema que
 > SQLite ocultaba: la sesión de Postgres no compartía `America/Caracas` con la
 > aplicación (desfase de 4 h en `timestamptz`), una aserción con microsegundos
 > truncados, un `vence_en` puesto sobre una amonestación (viola su CHECK) y dos
 > pruebas de CHECK que dejaban la transacción abortada. Commit `dd07aef`.
+>
+> Tras la revisión del PR se corrigieron además los textos de bitácora que
+> atribuían al Director toda incidencia o sanción (hoy también las registra el
+> Bibliotecario) y se añadió la edición de incidencias **mientras están
+> pendientes**, con lo que el CRUD queda completo sin reescribir el historial.
 
 ---
 

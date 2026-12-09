@@ -218,6 +218,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('incidencias/{incidencia}', [IncidenciaController::class, 'mostrar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('incidencias.mostrar');
+    Route::get('incidencias/{incidencia}/editar', [IncidenciaController::class, 'editar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.editar');
+    Route::put('incidencias/{incidencia}', [IncidenciaController::class, 'actualizar'])
+        ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
+        ->name('incidencias.actualizar');
     Route::patch('incidencias/{incidencia}/descartar', [IncidenciaController::class, 'descartar'])
         ->middleware('verificar_permiso:gestionar_incidencias_sanciones')
         ->name('incidencias.descartar');

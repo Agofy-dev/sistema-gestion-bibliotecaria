@@ -181,6 +181,76 @@ class IncidenciaControllerTest extends TestCase
             ->assertSee('Detalle de la incidencia');
     }
 
+    public function test_una_incidencia_pendiente_puede_editarse_y_conserva_el_registro(): void
+    {
+        $bibliotecario = $this->userWithRole('bibliotecario');
+        $lector = $this->userWithRole('lector');
+        $incidencia = Incidencia::factory()->pendiente()->create([
+            'registrado_por_id' => $bibliotecario->id,
+            'descripcion' => 'Descripción original del hecho.',
+        ]);
+
+        $this->actingAs($bibliotecario)
+            ->get(route('incidencias.editar', $incidencia))
+            ->assertOk()
+            ->assertSee('Editar incidencia')
+            ->assertSee('Descripción original del hecho.');
+
+        $this->actingAs($bibliotecario)
+            ->put(route('incidencias.actualizar', $incidencia), [
+                'lector_id' => $lector->id,
+                'ocurrida_en' => now()->subDay()->format('Y-m-d\TH:i'),
+                'descripcion' => 'Descripción corregida del hecho.',
+                'observaciones' => 'Observación nueva.',
+            ])
+            ->assertRedirect(route('incidencias.mostrar', $incidencia))
+            ->assertSessionHas('success');
+
+        $fresh = $incidencia->fresh();
+
+        $this->assertSame($lector->id, $fresh->lector_id);
+        $this->assertSame('Descripción corregida del hecho.', $fresh->descripcion);
+        $this->assertSame('Observación nueva.', $fresh->observaciones);
+        $this->assertSame(Incidencia::ESTADO_PENDIENTE, $fresh->estado);
+    }
+
+    public function test_una_incidencia_sancionada_no_puede_editarse(): void
+    {
+        $bibliotecario = $this->userWithRole('bibliotecario');
+        $incidencia = Incidencia::factory()->sancionada()->create([
+            'registrado_por_id' => $bibliotecario->id,
+        ]);
+
+        $this->actingAs($bibliotecario)
+            ->get(route('incidencias.editar', $incidencia))
+            ->assertRedirect(route('incidencias.mostrar', $incidencia))
+            ->assertSessionHas('error');
+
+        $this->actingAs($bibliotecario)
+            ->put(route('incidencias.actualizar', $incidencia), [
+                'lector_id' => $incidencia->lector_id,
+                'ocurrida_en' => now()->subDay()->format('Y-m-d\TH:i'),
+                'descripcion' => 'Intento de reescritura del historial.',
+            ])
+            ->assertRedirect(route('incidencias.mostrar', $incidencia))
+            ->assertSessionHas('error');
+
+        $this->assertNotSame('Intento de reescritura del historial.', $incidencia->fresh()->descripcion);
+    }
+
+    public function test_una_incidencia_cerrada_sin_sancion_no_puede_editarse(): void
+    {
+        $bibliotecario = $this->userWithRole('bibliotecario');
+        $incidencia = Incidencia::factory()->create([
+            'registrado_por_id' => $bibliotecario->id,
+            'estado' => Incidencia::ESTADO_SIN_SANCION,
+        ]);
+
+        $this->actingAs($bibliotecario)
+            ->get(route('incidencias.editar', $incidencia))
+            ->assertRedirect(route('incidencias.mostrar', $incidencia));
+    }
+
     public function test_closing_without_sanction_marks_the_incident_and_creates_nothing(): void
     {
         $director = $this->userWithRole('director');

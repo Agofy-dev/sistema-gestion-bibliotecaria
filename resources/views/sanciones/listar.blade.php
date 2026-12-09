@@ -22,7 +22,7 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Sanciones"
-                description="Sanciones aplicadas por el Director. Cada registro conserva la regla que se usó al momento de sancionar.">
+                description="Sanciones aplicadas. Cada registro conserva la regla que se usó al momento de sancionar.">
                 <x-slot name="actions">
                     <a href="{{ route('incidencias.listar') }}"
                        class="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-parchment px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-coffee shadow-sm transition-colors duration-150 hover:border-coffee hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">

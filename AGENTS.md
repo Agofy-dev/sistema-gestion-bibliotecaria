@@ -111,7 +111,7 @@ Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Displ
 ### 6. Workflow & Testing
 - Before committing changes to views or controllers, use the `playwright-browser` skill to verify routes locally.
 - Report any HTTP 500, PHP syntax error, or JS console error immediately.
-- Before each commit: `php -l` on changed PHP, the relevant test filter, and at phase gates `php artisan test --compact` (baseline: 702 tests, 662 passed, 40 skipped, 0 failed) plus `npm run build`.
+- Before each commit: `php -l` on changed PHP, the relevant test filter, and at phase gates `php artisan test --compact` (baseline: 705 tests, 665 passed, 40 skipped, 0 failed) plus `npm run build`.
 - When available, run `php artisan idioma:verificar` (language guard) before closing a task. It must pass at F9.
 - Database checks: `php artisan migrate:fresh --seed` on PostgreSQL and SQLite; `php artisan route:list`; `php artisan view:cache`.
 - Never add new English domain identifiers while the refactor is open; use the glossary in `docs/refactor-espanol/`.
@@ -145,7 +145,7 @@ Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para prev
 **Documentación completa**: Ver `scripts/README.md` o invocar el skill `zenbu-workflow`.
 
 ## Known Technical Debt (do not add more)
-1. PostgreSQL 17.12 verified on 2026-12-01 in `clementine` (`ramo_sucre`/`ramo_sucre_test`) with the then-current **520 tests** and **26/26 E2E**; `pg_dump` 17.12 regenerated. Since frentes 3–7 the baseline is 702 tests (662 passed, 40 skipped on SQLite) and 30 E2E; the 40 `@group pgsql` tests still need re-verification on PostgreSQL in phase F.
+1. PostgreSQL 17.12 verified on 2026-12-01 in `clementine` (`ramo_sucre`/`ramo_sucre_test`) with the then-current **520 tests** and **26/26 E2E**; `pg_dump` 17.12 regenerated. Since frentes 3–7 the baseline is 705 tests (665 passed, 40 skipped on SQLite) and 30 E2E; the `@group pgsql` tests were re-verified in phase F (**702/702** on PostgreSQL, plus 38/38 for incidencias/sanciones after the PR review).
 2. `docs/rewrite/03`, `00` y los PNG históricos del ER/DB conservan referencias anteriores al refactor; el diagrama vigente en español vive en `docs/refactor-espanol/DIAGRAMA-BD-ES.md`.
 3. `Usuario::tieneRol()` conserva alias de compatibilidad (`super_admin`, `admin`) para datos/seeders antiguos; no eliminar sin revisar migraciones y tests.
 4. `.env` contiene credenciales PostgreSQL reales en algunos checkouts (gitignored; nunca exponerlas ni loggearlas).

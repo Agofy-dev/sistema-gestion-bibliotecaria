@@ -59,6 +59,74 @@ class IncidenciaController extends Controller
 
     public function crear(Request $request): View
     {
+        return view('incidencias.crear', $this->datosFormulario($request));
+    }
+
+    /**
+     * Formulario de corrección de una incidencia todavía pendiente.
+     *
+     * El historial no se reescribe: una vez sancionada o cerrada, la incidencia
+     * ya no puede editarse.
+     */
+    public function editar(Request $request, Incidencia $incidencia): View|RedirectResponse
+    {
+        if (! $incidencia->estaPendiente()) {
+            return redirect()
+                ->route('incidencias.mostrar', $incidencia)
+                ->with('error', 'Solo una incidencia pendiente puede editarse.');
+        }
+
+        return view('incidencias.editar', [
+            ...$this->datosFormulario($request, $incidencia),
+            'incidencia' => $incidencia,
+        ]);
+    }
+
+    /**
+     * Guarda la corrección de una incidencia pendiente.
+     */
+    public function actualizar(GuardarIncidenciaRequest $request, Incidencia $incidencia): RedirectResponse
+    {
+        if (! $incidencia->estaPendiente()) {
+            return redirect()
+                ->route('incidencias.mostrar', $incidencia)
+                ->with('error', 'Solo una incidencia pendiente puede editarse.');
+        }
+
+        $datos = $request->validated();
+
+        $incidencia->update([
+            'lector_id' => $datos['lector_id'],
+            'ocurrida_en' => $datos['ocurrida_en'],
+            'descripcion' => $datos['descripcion'],
+            'observaciones' => $datos['observaciones'] ?? null,
+            'lectura_id' => $datos['lectura_id'] ?? null,
+            'ejemplar_id' => $datos['ejemplar_id'] ?? null,
+        ]);
+
+        activity()
+            ->performedOn($incidencia)
+            ->causedBy($request->user())
+            ->withProperties([
+                'lector_id' => $incidencia->lector_id,
+                'ocurrida_en' => $incidencia->ocurrida_en?->toIso8601String(),
+                'lectura_id' => $incidencia->lectura_id,
+                'ejemplar_id' => $incidencia->ejemplar_id,
+            ])
+            ->log('Incidencia actualizada (RN-11).');
+
+        return redirect()
+            ->route('incidencias.mostrar', $incidencia)
+            ->with('success', 'Incidencia actualizada.');
+    }
+
+    /**
+     * Datos compartidos por el alta y la edición de incidencias.
+     *
+     * @return array<string, mixed>
+     */
+    private function datosFormulario(Request $request, ?Incidencia $incidencia = null): array
+    {
         $busquedaLector = trim((string) $request->query('busqueda_lector', ''));
         $busquedaLectura = trim((string) $request->query('busqueda_lectura', ''));
         $busquedaEjemplar = trim((string) $request->query('busqueda_ejemplar', ''));
@@ -113,14 +181,42 @@ class IncidenciaController extends Controller
             ->limit(50)
             ->get();
 
-        return view('incidencias.crear', compact(
+        // Los límites de 50 ocultan valores antiguos: en edición hay que poder
+        // conservar el lector, la lectura y el ejemplar ya vinculados.
+        if ($incidencia !== null) {
+            if (! $lectores->contains('id', $incidencia->lector_id)) {
+                $lectorActual = Usuario::query()->find($incidencia->lector_id);
+
+                if ($lectorActual !== null) {
+                    $lectores->push($lectorActual);
+                }
+            }
+
+            if ($incidencia->lectura_id !== null && ! $lecturas->contains('id', $incidencia->lectura_id)) {
+                $lecturaActual = Lectura::query()->with(['lector', 'ejemplar.libro'])->find($incidencia->lectura_id);
+
+                if ($lecturaActual !== null) {
+                    $lecturas->push($lecturaActual);
+                }
+            }
+
+            if ($incidencia->ejemplar_id !== null && ! $ejemplares->contains('id', $incidencia->ejemplar_id)) {
+                $ejemplarActual = Ejemplar::query()->with('libro')->find($incidencia->ejemplar_id);
+
+                if ($ejemplarActual !== null) {
+                    $ejemplares->push($ejemplarActual);
+                }
+            }
+        }
+
+        return compact(
             'lectores',
             'lecturas',
             'ejemplares',
             'busquedaLector',
             'busquedaLectura',
             'busquedaEjemplar',
-        ));
+        );
     }
 
     public function guardar(GuardarIncidenciaRequest $request): RedirectResponse
@@ -151,7 +247,7 @@ class IncidenciaController extends Controller
                     'lectura_id' => $incidencia->lectura_id,
                     'ejemplar_id' => $incidencia->ejemplar_id,
                 ])
-                ->log('Incidencia registrada por el Director (RN-11).');
+                ->log('Incidencia registrada (RN-11).');
 
             return $incidencia;
         });
@@ -202,7 +298,7 @@ class IncidenciaController extends Controller
         activity()
             ->performedOn($incidencia)
             ->causedBy(request()->user())
-            ->log('Incidencia cerrada sin sanción por el Director (RN-11).');
+            ->log('Incidencia cerrada sin sanción (RN-11).');
 
         return redirect()
             ->route('incidencias.mostrar', $incidencia)

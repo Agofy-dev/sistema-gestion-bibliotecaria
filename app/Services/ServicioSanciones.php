@@ -110,7 +110,7 @@ class ServicioSanciones
                     'vence_en' => $venceEn?->toIso8601String(),
                     'permisos_restringidos' => $reglaBloqueada->permisos()->pluck('codigo')->all(),
                 ])
-                ->log('Sanción aplicada por el Director (RF-20).');
+                ->log('Sanción aplicada (RF-20).');
 
             $this->rechazarSolicitudesRestringidas($sancion, $reglaBloqueada, $bloqueada);
 
@@ -206,7 +206,7 @@ class ServicioSanciones
                     'resultado' => $resultado,
                     'cerrada_en' => $cerradaEn->toIso8601String(),
                 ])
-                ->log('Sanción cerrada manualmente por el Director (RF-20).');
+                ->log('Sanción cerrada manualmente (RF-20).');
 
             return $bloqueada->refresh();
         });

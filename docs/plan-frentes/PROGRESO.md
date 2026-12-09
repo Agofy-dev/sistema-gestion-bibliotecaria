@@ -119,7 +119,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 
 ### Fase F · Cierre ✅
 - Documentación de cierre: `CIERRE-FRENTES-3-7.md`, `AGENTS.md`, `README.md`, `07-registro-de-progreso.md`.
-- Verificación final: SQLite **702 tests, 662 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma 0.
-- PostgreSQL 17.12 (clementine, `ramo_sucre_test`): **702/702 tests, 2879 aserciones, 0 fallos, 0 omitidos** (~17,6 min).
+- Verificación final: SQLite **705 tests, 665 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma 0.
+- PostgreSQL 17.12 (clementine, `ramo_sucre_test`): **702/702 tests, 2879 aserciones, 0 fallos, 0 omitidos** (~17,6 min); tras la revisión, **38/38** de incidencias y sanciones incluidas las 3 pruebas nuevas.
 - La corrida pgsql destapó cuatro problemas que SQLite ocultaba; corregidos en `dd07aef` (zona horaria de sesión, microsegundos, CHECK de `vence_en` y savepoints en las pruebas de CHECK).
+- Revisión del PR aplicada: bitácora sin atribución exclusiva al Director y edición de incidencias pendientes (`incidencias.editar`/`incidencias.actualizar`).
 - Rama lista para el PR a `develop`.
