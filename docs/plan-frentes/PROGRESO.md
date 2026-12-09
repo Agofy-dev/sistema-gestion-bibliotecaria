@@ -31,7 +31,8 @@
 | 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ✅ |
 | 7A | Frente 7A: welcome, inicio, avatar | ✅ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ✅ |
-| 7C | Frente 7C: filtros, validaciones y límite de intentos | ⏳ |
+| 7C1 | Frente 7C: validaciones por campo y límite de intentos | ✅ |
+| 7C2 | Frente 7C: rediseño de filtros en todos los módulos | ⏳ |
 | F | Cierre: suite completa, e2e, PostgreSQL, documentación | ⏳ |
 
 Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda anotada.
@@ -99,3 +100,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - `ServicioResumenCuenta` + VO `ResumenCuenta`/`ResumenModulo`; tarjeta con sanción y días de suspensión, contadores por rol y campana con el detalle activo/pendiente/finalizado; cédula/correo/fecha se retiraron (viven en Perfil).
 - Verificación: suite **694 tests, 654 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
 - Commit: `e67420f`.
+
+### Fase 7C1 · Frente 7 (validaciones y límite) ✅
+- `PatronesValidacion` compartido (nombre, cédula, teléfono) aplicado en registro, login, usuarios, perfil y HTML `pattern`; límite restaurado a 5 intentos por correo+IP con mensaje de espera.
+- Verificación: suite **702 tests, 662 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
+- Commit: `5394995`.
