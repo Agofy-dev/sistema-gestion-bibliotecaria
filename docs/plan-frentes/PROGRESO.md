@@ -21,7 +21,7 @@
 |---|---|---|
 | 0 | Entorno + línea base (543 tests, 26/26 e2e) | ✅ |
 | 1 | Justificación del alcance (Frente 1) | ⏳ |
-| 3A | Frente 3: brechas (permiso Bibliotecario, menú Donantes, `vence_en` en autorización) | ⏳ |
+| 3A | Frente 3: brechas (permiso Bibliotecario, menú Donantes, `vence_en` en autorización) | ✅ |
 | 4A | Frente 4: modelo/servicio/permisos de solicitudes | ⏳ |
 | 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ⏳ |
 | 5A | Frente 5: límite 3 con bloqueo y alerta | ⏳ |
@@ -42,3 +42,12 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - `composer install`, `npm install`, `.env` desde `.env.example` (SQLite), `key:generate`, `migrate:fresh --seed`, `npm run build`.
 - `php artisan test --compact`: **543 tests, 508 pasados, 35 omitidos (`@group pgsql`), 0 fallos**.
 - `pw test casos-de-uso.spec.ts`: **26/26 e2e** en SQLite (~33 s).
+
+### Fase 3A · Frente 3 ✅
+- RBAC: `bibliotecario` recibe `gestionar_incidencias_sanciones`; `administrar_reglas_sancion` sigue solo en `director`.
+- Menú: Donantes movido de Administración a Circulación (mismo gate `registrar_donaciones`).
+- `Usuario::restriccionesActivas()` y `v_restricciones_activas` respetan `vence_en` (migración nueva, solo pgsql).
+- Buscador en el registro de incidencias (lector, lectura, ejemplar; límite 50).
+- Verificación: suite **553 tests, 517 pasados, 36 omitidos, 0 fallos**; e2e **26/26** tras actualizar la matriz de actores.
+- Commits: `e153cf6`, `72f7307`.
+- Deuda: el test de la vista pgsql queda omitido en SQLite; verificar en clementine en la fase de cierre.
