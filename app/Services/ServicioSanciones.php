@@ -112,8 +112,46 @@ class ServicioSanciones
                 ])
                 ->log('Sanción aplicada por el Director (RF-20).');
 
+            $this->rechazarSolicitudesRestringidas($sancion, $reglaBloqueada, $bloqueada);
+
             return $sancion->load('permisos');
         });
+    }
+
+    /**
+     * Rechaza las solicitudes de lectura pendientes si la sanción retira
+     * `leer_en_sala` (Frente 4). Corre dentro de la transacción de `aplicar()`.
+     */
+    private function rechazarSolicitudesRestringidas(
+        Sancion $sancion,
+        ReglaSancion $regla,
+        Incidencia $incidencia
+    ): void {
+        $retiraLecturaEnSala = $regla->permisos()
+            ->where('codigo', 'leer_en_sala')
+            ->exists();
+
+        if (! $retiraLecturaEnSala) {
+            return;
+        }
+
+        $lector = $incidencia->lector()->first();
+
+        if ($lector === null) {
+            return;
+        }
+
+        /** @var ServicioSolicitudesLectura $servicioSolicitudes */
+        $servicioSolicitudes = app(ServicioSolicitudesLectura::class);
+
+        $servicioSolicitudes->rechazarPorSancion(
+            $lector,
+            sprintf(
+                'Sanción vigente: %s. La lectura en sala queda restringida.',
+                $sancion->conducta_instantanea
+            ),
+            true
+        );
     }
 
     /**

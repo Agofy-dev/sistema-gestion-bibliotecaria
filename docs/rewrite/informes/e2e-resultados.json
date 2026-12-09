@@ -6,12 +6,12 @@
       "test",
       "casos-de-uso.spec.ts"
     ],
-    "configFile": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/playwright.config.ts",
-    "rootDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
+    "configFile": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/playwright.config.ts",
+    "rootDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
-    "globalSetup": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/global-setup.ts",
+    "globalSetup": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/global-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -23,7 +23,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/test-results",
+        "outputDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -31,7 +31,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
+        "testDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -43,15 +43,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/test-results",
+        "outputDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
-        "snapshotDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e",
+        "testDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e",
+        "snapshotDir": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 120000,
@@ -117,7 +117,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -131,17 +131,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3025,
+                  "duration": 1329,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:21.909Z",
+                  "startTime": "2026-12-09T02:31:15.442Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -169,7 +169,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -183,17 +183,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 167,
+                  "duration": 65,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:25.766Z",
+                  "startTime": "2026-12-09T02:31:17.703Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -221,7 +221,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -235,17 +235,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1454,
+                  "duration": 189,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:25.951Z",
+                  "startTime": "2026-12-09T02:31:17.781Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -273,7 +273,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -287,17 +287,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1483,
+                  "duration": 1207,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:27.416Z",
+                  "startTime": "2026-12-09T02:31:17.983Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -325,7 +325,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -339,17 +339,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5011,
+                  "duration": 2528,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:28.910Z",
+                  "startTime": "2026-12-09T02:31:19.205Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -377,7 +377,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -391,17 +391,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1760,
+                  "duration": 785,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:33.933Z",
+                  "startTime": "2026-12-09T02:31:21.756Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -429,7 +429,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -443,17 +443,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 570,
+                  "duration": 143,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:35.705Z",
+                  "startTime": "2026-12-09T02:31:22.554Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -481,7 +481,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -495,17 +495,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7835,
+                  "duration": 2318,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:36.287Z",
+                  "startTime": "2026-12-09T02:31:22.710Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -533,7 +533,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -547,17 +547,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5952,
+                  "duration": 1134,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:44.135Z",
+                  "startTime": "2026-12-09T02:31:25.042Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -571,7 +571,7 @@
           ],
           "id": "9f517915edabb761ca4e-d0a4322e8c99b7f0ffae",
           "file": "casos-de-uso.spec.ts",
-          "line": 225,
+          "line": 230,
           "column": 1
         },
         {
@@ -585,7 +585,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -599,17 +599,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3370,
+                  "duration": 847,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:50.102Z",
+                  "startTime": "2026-12-09T02:31:26.189Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -623,7 +623,7 @@
           ],
           "id": "9f517915edabb761ca4e-3ed4583dd86838d7bf34",
           "file": "casos-de-uso.spec.ts",
-          "line": 249,
+          "line": 257,
           "column": 1
         },
         {
@@ -637,7 +637,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -651,17 +651,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9440,
+                  "duration": 1550,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:43:53.485Z",
+                  "startTime": "2026-12-09T02:31:27.054Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -675,7 +675,7 @@
           ],
           "id": "9f517915edabb761ca4e-2bee89dedc0e0b17759f",
           "file": "casos-de-uso.spec.ts",
-          "line": 264,
+          "line": 272,
           "column": 1
         },
         {
@@ -689,7 +689,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -703,17 +703,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5020,
+                  "duration": 1188,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:44:02.940Z",
+                  "startTime": "2026-12-09T02:31:28.618Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -727,7 +727,7 @@
           ],
           "id": "9f517915edabb761ca4e-27b43680a3690d677063",
           "file": "casos-de-uso.spec.ts",
-          "line": 305,
+          "line": 313,
           "column": 1
         },
         {
@@ -741,683 +741,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 3144,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:07.975Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-5a866d33c69b6e7e202d",
-          "file": "casos-de-uso.spec.ts",
-          "line": 318,
-          "column": 1
-        },
-        {
-          "title": "RN-02 · Un Lector no puede tener dos lecturas activas",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2148,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:11.141Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-12d3f58470d805724849",
-          "file": "casos-de-uso.spec.ts",
-          "line": 337,
-          "column": 1
-        },
-        {
-          "title": "CU-09/CU-10 · La devolución exige inspección y libera el ejemplar",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 5370,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:13.302Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-888ffe006acc4cf15eda",
-          "file": "casos-de-uso.spec.ts",
-          "line": 351,
-          "column": 1
-        },
-        {
-          "title": "CU-12/RN-06 · Solo el Director opera un ejemplar restringido",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 5506,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:18.685Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-54363113ea2153c7d5c8",
-          "file": "casos-de-uso.spec.ts",
-          "line": 379,
-          "column": 1
-        },
-        {
-          "title": "CU-21 · El Director crea una regla que restringe lectura en sala",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 949,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:24.212Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-feea7d12cebf59ebc374",
-          "file": "casos-de-uso.spec.ts",
-          "line": 413,
-          "column": 1
-        },
-        {
-          "title": "RN-11 · Una incidencia no genera sanción automática",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1044,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:25.178Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-76799736934db309e8df",
-          "file": "casos-de-uso.spec.ts",
-          "line": 425,
-          "column": 1
-        },
-        {
-          "title": "RN-11 · Una incidencia puede cerrarse SIN_SANCION sin crear sanción",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1625,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:26.241Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-d380c7716b1bf64a0093",
-          "file": "casos-de-uso.spec.ts",
-          "line": 436,
-          "column": 1
-        },
-        {
-          "title": "CU-20/RN-10 · Solo el Director sanciona y la restricción surte efecto",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 3253,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:27.881Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-5f05a0ba700ea153d47b",
-          "file": "casos-de-uso.spec.ts",
-          "line": 453,
-          "column": 1
-        },
-        {
-          "title": "CU-20 · El Director levanta la sanción y el Lector recupera el permiso",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 3882,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:31.157Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-6700b48ac0495952681f",
-          "file": "casos-de-uso.spec.ts",
-          "line": 474,
-          "column": 1
-        },
-        {
-          "title": "CU-07 · El Lector consulta su estado y el personal consulta la ficha",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1743,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:35.053Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-b19c8ea41707cb819431",
-          "file": "casos-de-uso.spec.ts",
-          "line": 490,
-          "column": 1
-        },
-        {
-          "title": "CU-18 · El Director descarga los 4 reportes en PDF y Excel",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 4758,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:36.809Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-cc9922d161dd9f006bf3",
-          "file": "casos-de-uso.spec.ts",
-          "line": 502,
-          "column": 1
-        },
-        {
-          "title": "CU-19 · El Director consulta y exporta el historial",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 933,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:41.595Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-5947d5cfa71a59ad51dc",
-          "file": "casos-de-uso.spec.ts",
-          "line": 521,
-          "column": 1
-        },
-        {
-          "title": "RN-12 · Matriz de actores: Lector y Bibliotecario no acceden a módulos del Director",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 6236,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-01T04:44:42.548Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9f517915edabb761ca4e-4d0bc6abbb5e11e17fc7",
-          "file": "casos-de-uso.spec.ts",
-          "line": 533,
-          "column": 1
-        },
-        {
-          "title": "RN-01 · No existe UI ni rutas de préstamo circulante",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -1436,12 +760,688 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T04:44:48.801Z",
+                  "startTime": "2026-12-09T02:31:29.818Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-83f61be7-0518514929f0b87f/e2e/casos-de-uso.spec.ts",
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-5a866d33c69b6e7e202d",
+          "file": "casos-de-uso.spec.ts",
+          "line": 326,
+          "column": 1
+        },
+        {
+          "title": "RN-02 · Un Lector no puede tener dos lecturas activas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 228,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:30.138Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-12d3f58470d805724849",
+          "file": "casos-de-uso.spec.ts",
+          "line": 345,
+          "column": 1
+        },
+        {
+          "title": "CU-09/CU-10 · La devolución exige inspección y libera el ejemplar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 520,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:30.381Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-888ffe006acc4cf15eda",
+          "file": "casos-de-uso.spec.ts",
+          "line": 359,
+          "column": 1
+        },
+        {
+          "title": "CU-12/RN-06 · Solo el Director opera un ejemplar restringido",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 885,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:30.917Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-54363113ea2153c7d5c8",
+          "file": "casos-de-uso.spec.ts",
+          "line": 387,
+          "column": 1
+        },
+        {
+          "title": "CU-21 · El Director crea una regla que restringe lectura en sala",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 380,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:31.818Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-feea7d12cebf59ebc374",
+          "file": "casos-de-uso.spec.ts",
+          "line": 421,
+          "column": 1
+        },
+        {
+          "title": "RN-11 · Una incidencia no genera sanción automática",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 257,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:32.212Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-76799736934db309e8df",
+          "file": "casos-de-uso.spec.ts",
+          "line": 433,
+          "column": 1
+        },
+        {
+          "title": "RN-11 · Una incidencia puede cerrarse SIN_SANCION sin crear sanción",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 337,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:32.484Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-d380c7716b1bf64a0093",
+          "file": "casos-de-uso.spec.ts",
+          "line": 444,
+          "column": 1
+        },
+        {
+          "title": "CU-20/RN-10 · Solo el Director sanciona y la restricción surte efecto",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 424,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:32.834Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-5f05a0ba700ea153d47b",
+          "file": "casos-de-uso.spec.ts",
+          "line": 461,
+          "column": 1
+        },
+        {
+          "title": "CU-20 · El Director levanta la sanción y el Lector recupera el permiso",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:33.272Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-6700b48ac0495952681f",
+          "file": "casos-de-uso.spec.ts",
+          "line": 482,
+          "column": 1
+        },
+        {
+          "title": "CU-07 · El Lector consulta su estado y el personal consulta la ficha",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 166,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:33.614Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-b19c8ea41707cb819431",
+          "file": "casos-de-uso.spec.ts",
+          "line": 498,
+          "column": 1
+        },
+        {
+          "title": "CU-18 · El Director descarga los 4 reportes en PDF y Excel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1894,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:33.796Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-cc9922d161dd9f006bf3",
+          "file": "casos-de-uso.spec.ts",
+          "line": 510,
+          "column": 1
+        },
+        {
+          "title": "CU-19 · El Director consulta y exporta el historial",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 193,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:35.706Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-5947d5cfa71a59ad51dc",
+          "file": "casos-de-uso.spec.ts",
+          "line": 529,
+          "column": 1
+        },
+        {
+          "title": "RN-12 · Matriz de actores: Lector y Bibliotecario no acceden a módulos del Director",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 900,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:35.915Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9f517915edabb761ca4e-4d0bc6abbb5e11e17fc7",
+          "file": "casos-de-uso.spec.ts",
+          "line": 541,
+          "column": 1
+        },
+        {
+          "title": "RN-01 · No existe UI ni rutas de préstamo circulante",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 196,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T02:31:36.834Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/alpha/.t3/worktrees/sistema-gestion-bibliotecaria/t3-0a332382-c98fc3662c5ce0b4/e2e/casos-de-uso.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -1455,7 +1455,7 @@
           ],
           "id": "9f517915edabb761ca4e-8b6d4dc6dbc10d2e800b",
           "file": "casos-de-uso.spec.ts",
-          "line": 552,
+          "line": 567,
           "column": 1
         }
       ]
@@ -1463,8 +1463,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-01T04:43:13.055Z",
-    "duration": 96329.647,
+    "startTime": "2026-12-09T02:31:13.505Z",
+    "duration": 23941.899,
     "expected": 26,
     "skipped": 0,
     "unexpected": 0,

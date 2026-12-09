@@ -84,6 +84,11 @@ class SchemaAlignmentTest extends TestCase
             'dias_duracion_instantanea', 'created_at', 'updated_at',
         ],
         'sancion_permiso' => ['sancion_id', 'permiso_id'],
+        'solicitudes_lectura' => [
+            'id', 'lector_id', 'libro_id', 'ejemplar_id', 'estado', 'motivo_rechazo',
+            'revisado_por_id', 'revisada_en', 'entregada_en', 'lectura_id',
+            'created_at', 'updated_at',
+        ],
     ];
 
     /**
@@ -150,13 +155,14 @@ class SchemaAlignmentTest extends TestCase
         return $columns;
     }
 
-    public function test_the_21_domain_tables_exist(): void
+    public function test_the_domain_tables_exist(): void
     {
         foreach (array_keys(self::TABLES) as $table) {
             $this->assertTrue(Schema::hasTable($table), "Falta la tabla {$table}.");
         }
 
-        $this->assertCount(21, self::TABLES);
+        // 21 tablas del glosario F1 + `solicitudes_lectura` (Frente 4).
+        $this->assertCount(22, self::TABLES);
     }
 
     public function test_legacy_tables_are_gone(): void
@@ -244,6 +250,7 @@ class SchemaAlignmentTest extends TestCase
             ['inspecciones', ['id', 'lectura_id']],
             ['inspecciones', ['corrige_inspeccion_id']],
             ['sanciones', ['incidencia_id']],
+            ['solicitudes_lectura', ['lectura_id']],
         ];
 
         foreach ($expected as [$table, $columns]) {
@@ -283,6 +290,11 @@ class SchemaAlignmentTest extends TestCase
             ['sanciones', 'incidencia_id', 'incidencias'],
             ['sanciones', 'regla_sancion_id', 'reglas_sancion'],
             ['sancion_permiso', 'sancion_id', 'sanciones'],
+            ['solicitudes_lectura', 'lector_id', 'usuarios'],
+            ['solicitudes_lectura', 'libro_id', 'libros'],
+            ['solicitudes_lectura', 'ejemplar_id', 'ejemplares'],
+            ['solicitudes_lectura', 'revisado_por_id', 'usuarios'],
+            ['solicitudes_lectura', 'lectura_id', 'lecturas'],
         ];
 
         foreach ($expected as [$table, $column, $parent]) {
