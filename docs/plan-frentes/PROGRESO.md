@@ -24,10 +24,9 @@
 | 3A | Frente 3: brechas (permiso Bibliotecario, menú Donantes, `vence_en` en autorización) | ✅ |
 | 4A | Frente 4: modelo/servicio/permisos de solicitudes | ✅ |
 | 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ✅ |
-| 5A | Frente 5: límite 3 con bloqueo y alerta | ⏳ |
-| 5B | Frente 5: horario de biblioteca + zona horaria `America/Caracas` | ⏳ |
-| 5C | Frente 5: pausa con motivo, reserva, Mis lecturas, devolución | ⏳ |
-| 5D | Frente 5: listados de préstamos/devoluciones con buscadores | ⏳ |
+| 5A | Frente 5: límite 3 con bloqueo, alerta y horario de biblioteca | ✅ |
+| 5B | Frente 5: pausa con motivo, reserva y devolución (dominio) | ⏳ |
+| 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ⏳ |
 | 6 | Frente 6: donaciones con renglones y cantidades | ⏳ |
 | 7A | Frente 7A: welcome, inicio, avatar | ⏳ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ⏳ |
@@ -63,3 +62,9 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - E2E CU-22 agregado (solicitar → aprobar → entregar → rechazo visible).
 - Verificación: suite **598 tests, 562 pasados, 36 omitidos, 0 fallos**; guard de idioma OK; e2e **27/27**.
 - Commit: `c6ada9d`.
+
+### Fase 5A · Frente 5 (límite y horario) ✅
+- Índice `lecturas_lector_activa` no único; límite de 3 con bloqueo del lector y mensaje del plan.
+- `App\Support\HorarioBiblioteca` (lun–vie 08:00–16:00, `America/Caracas`) validado en entrega y devolución; `config/biblioteca.php` permite desactivarlo en suites (phpunit y e2e).
+- Verificación: suite **616 tests, 580 pasados, 36 omitidos, 0 fallos**; e2e **27/27** con RN-02 reescrito al límite de 3.
+- Commit: `d5a613b`.
