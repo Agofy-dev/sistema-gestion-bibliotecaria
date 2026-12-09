@@ -104,11 +104,11 @@
 
                     <x-panel title="Decisión">
                         <p class="text-sm text-ink">{{ $sancion->decididoPor?->nombre_completo ?? '—' }}</p>
-                        <p class="mt-1 text-xs text-muted">Director responsable de la sanción</p>
+                        <p class="mt-1 text-xs text-muted">Responsable de la sanción</p>
                     </x-panel>
 
                     @if ($sancion->estaActiva())
-                        <x-panel title="Cerrar sanción" description="El cierre queda registrado con fecha y Director.">
+                        <x-panel title="Cerrar sanción" description="El cierre queda registrado con fecha y responsable.">
                             @if ($sancion->esSuspensionTemporal())
                                 <p class="mb-3 text-xs text-muted">
                                     Esta suspensión también vence automáticamente el

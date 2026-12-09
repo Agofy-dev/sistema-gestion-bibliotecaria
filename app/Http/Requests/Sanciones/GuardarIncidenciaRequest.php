@@ -12,12 +12,13 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Alta de incidencias (RF-20).
+ * Alta y edición de incidencias (RF-20).
  *
  * La lectura y el ejemplar son opcionales. Cuando ambos se informan deben
  * corresponder entre sí, y la lectura, si existe, debe pertenecer al lector
  * indicado: la incidencia es individual y el hecho se documenta sobre el uso
- * real del ejemplar.
+ * real del ejemplar. Las mismas reglas aplican a la corrección de una
+ * incidencia todavía pendiente.
  */
 class GuardarIncidenciaRequest extends FormRequest
 {

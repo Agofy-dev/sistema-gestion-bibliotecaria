@@ -24,7 +24,7 @@
             <x-encabezado-pagina
                 eyebrow="Circulación"
                 title="Incidencias"
-                description="Registro de hechos ocurridos en la biblioteca. Una incidencia no genera sanción automáticamente: el Director decide.">
+                description="Registro de hechos ocurridos en la biblioteca. Una incidencia no genera sanción automáticamente: el personal autorizado decide.">
                 <x-slot name="actions">
                     <a href="{{ route('incidencias.crear') }}"
                        class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">
@@ -67,7 +67,7 @@
                 @if ($incidencias->isEmpty())
                     <x-estado-vacio
                         title="No hay incidencias registradas"
-                        description="Registre la primera incidencia cuando el Director detecte un hecho relevante.">
+                        description="Registre la primera incidencia cuando el personal detecte un hecho relevante.">
                         <x-slot name="action">
                             <a href="{{ route('incidencias.crear') }}"
                                class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 active:bg-primary-active">

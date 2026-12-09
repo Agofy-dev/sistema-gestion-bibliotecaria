@@ -18,8 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * para conservar el historial.
  *
  * Una incidencia corresponde a un único Lector y no genera sanción por sí
- * misma: nace `PENDIENTE` y el Director decide entre `SANCIONADA` (con una
- * única sanción) o `SIN_SANCION` (antecedente conservado).
+ * misma: nace `PENDIENTE` y el personal autorizado decide entre `SANCIONADA`
+ * (con una única sanción) o `SIN_SANCION` (antecedente conservado).
  *
  * @property int $id
  * @property int $lector_id
@@ -106,7 +106,7 @@ class Incidencia extends Model
     }
 
     /**
-     * Incidencias aún sin decisión del Director.
+     * Incidencias aún sin decisión del personal autorizado.
      *
      * @param Builder<Incidencia> $query
      * @return Builder<Incidencia>

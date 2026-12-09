@@ -84,39 +84,58 @@ class IncidenciaController extends Controller
 
     /**
      * Guarda la corrección de una incidencia pendiente.
+     *
+     * La comprobación y la escritura comparten transacción con bloqueo de la
+     * fila: una sanción concurrente no puede colarse entre ambas.
      */
     public function actualizar(GuardarIncidenciaRequest $request, Incidencia $incidencia): RedirectResponse
     {
-        if (! $incidencia->estaPendiente()) {
+        $datos = $request->validated();
+        /** @var Usuario $actor */
+        $actor = $request->user();
+
+        $actualizada = DB::transaction(function () use ($incidencia, $datos, $actor): ?Incidencia {
+            /** @var Incidencia|null $bloqueada */
+            $bloqueada = Incidencia::query()
+                ->whereKey($incidencia->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($bloqueada === null || ! $bloqueada->estaPendiente()) {
+                return null;
+            }
+
+            $bloqueada->update([
+                'lector_id' => $datos['lector_id'],
+                'ocurrida_en' => $datos['ocurrida_en'],
+                'descripcion' => $datos['descripcion'],
+                'observaciones' => $datos['observaciones'] ?? null,
+                'lectura_id' => $datos['lectura_id'] ?? null,
+                'ejemplar_id' => $datos['ejemplar_id'] ?? null,
+            ]);
+
+            activity()
+                ->performedOn($bloqueada)
+                ->causedBy($actor)
+                ->withProperties([
+                    'lector_id' => $bloqueada->lector_id,
+                    'ocurrida_en' => $bloqueada->ocurrida_en?->toIso8601String(),
+                    'lectura_id' => $bloqueada->lectura_id,
+                    'ejemplar_id' => $bloqueada->ejemplar_id,
+                ])
+                ->log('Incidencia actualizada (RN-11).');
+
+            return $bloqueada;
+        });
+
+        if ($actualizada === null) {
             return redirect()
                 ->route('incidencias.mostrar', $incidencia)
                 ->with('error', 'Solo una incidencia pendiente puede editarse.');
         }
 
-        $datos = $request->validated();
-
-        $incidencia->update([
-            'lector_id' => $datos['lector_id'],
-            'ocurrida_en' => $datos['ocurrida_en'],
-            'descripcion' => $datos['descripcion'],
-            'observaciones' => $datos['observaciones'] ?? null,
-            'lectura_id' => $datos['lectura_id'] ?? null,
-            'ejemplar_id' => $datos['ejemplar_id'] ?? null,
-        ]);
-
-        activity()
-            ->performedOn($incidencia)
-            ->causedBy($request->user())
-            ->withProperties([
-                'lector_id' => $incidencia->lector_id,
-                'ocurrida_en' => $incidencia->ocurrida_en?->toIso8601String(),
-                'lectura_id' => $incidencia->lectura_id,
-                'ejemplar_id' => $incidencia->ejemplar_id,
-            ])
-            ->log('Incidencia actualizada (RN-11).');
-
         return redirect()
-            ->route('incidencias.mostrar', $incidencia)
+            ->route('incidencias.mostrar', $actualizada)
             ->with('success', 'Incidencia actualizada.');
     }
 
@@ -223,13 +242,13 @@ class IncidenciaController extends Controller
     {
         $datos = $request->validated();
 
-        /** @var Usuario $director */
-        $director = $request->user();
+        /** @var Usuario $actor */
+        $actor = $request->user();
 
-        $incidencia = DB::transaction(function () use ($datos, $director): Incidencia {
+        $incidencia = DB::transaction(function () use ($datos, $actor): Incidencia {
             $incidencia = Incidencia::create([
                 'lector_id' => $datos['lector_id'],
-                'registrado_por_id' => $director->id,
+                'registrado_por_id' => $actor->id,
                 'ocurrida_en' => $datos['ocurrida_en'],
                 'descripcion' => $datos['descripcion'],
                 'observaciones' => $datos['observaciones'] ?? null,
@@ -240,7 +259,7 @@ class IncidenciaController extends Controller
 
             activity()
                 ->performedOn($incidencia)
-                ->causedBy($director)
+                ->causedBy($actor)
                 ->withProperties([
                     'lector_id' => $incidencia->lector_id,
                     'ocurrida_en' => $incidencia->ocurrida_en?->toIso8601String(),
@@ -254,7 +273,7 @@ class IncidenciaController extends Controller
 
         return redirect()
             ->route('incidencias.mostrar', $incidencia)
-            ->with('success', 'Incidencia registrada. El Director puede sancionarla o cerrarla sin sanción.');
+            ->with('success', 'Incidencia registrada. El personal autorizado puede sancionarla o cerrarla sin sanción.');
     }
 
     public function mostrar(Incidencia $incidencia): View

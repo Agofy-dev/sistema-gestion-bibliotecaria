@@ -27,9 +27,9 @@ class ServicioSanciones
      *
      * @throws ExcepcionReglaNegocio si la incidencia no es sancionable o la regla está inactiva
      */
-    public function aplicar(Incidencia $incidencia, ReglaSancion $regla, Usuario $director): Sancion
+    public function aplicar(Incidencia $incidencia, ReglaSancion $regla, Usuario $actor): Sancion
     {
-        return DB::transaction(function () use ($incidencia, $regla, $director): Sancion {
+        return DB::transaction(function () use ($incidencia, $regla, $actor): Sancion {
             /** @var Incidencia|null $bloqueada */
             $bloqueada = Incidencia::query()
                 ->whereKey($incidencia->getKey())
@@ -79,7 +79,7 @@ class ServicioSanciones
             $sancion = Sancion::create([
                 'incidencia_id' => $bloqueada->id,
                 'regla_sancion_id' => $reglaBloqueada->id,
-                'decidido_por_id' => $director->id,
+                'decidido_por_id' => $actor->id,
                 'aplicada_en' => $aplicadaEn,
                 'estado' => Sancion::ESTADO_VIGENTE,
                 'vence_en' => $venceEn,
@@ -99,7 +99,7 @@ class ServicioSanciones
 
             activity()
                 ->performedOn($sancion)
-                ->causedBy($director)
+                ->causedBy($actor)
                 ->withProperties([
                     'incidencia_id' => $bloqueada->id,
                     'regla_sancion_id' => $reglaBloqueada->id,
@@ -159,7 +159,7 @@ class ServicioSanciones
      *
      * @throws ExcepcionReglaNegocio si la sanción no está vigente o el cierre no corresponde a la medida
      */
-    public function cerrar(Sancion $sancion, Usuario $director, string $resultado): Sancion
+    public function cerrar(Sancion $sancion, Usuario $actor, string $resultado): Sancion
     {
         if (! in_array($resultado, [Sancion::ESTADO_LEVANTADA, Sancion::ESTADO_CUMPLIDA], true)) {
             throw new ExcepcionReglaNegocio(
@@ -168,7 +168,7 @@ class ServicioSanciones
             );
         }
 
-        return DB::transaction(function () use ($sancion, $director, $resultado): Sancion {
+        return DB::transaction(function () use ($sancion, $actor, $resultado): Sancion {
             /** @var Sancion|null $bloqueada */
             $bloqueada = Sancion::query()
                 ->whereKey($sancion->getKey())
@@ -196,12 +196,12 @@ class ServicioSanciones
             $bloqueada->update([
                 'estado' => $resultado,
                 'cerrada_en' => $cerradaEn,
-                'cerrado_por_id' => $director->id,
+                'cerrado_por_id' => $actor->id,
             ]);
 
             activity()
                 ->performedOn($bloqueada)
-                ->causedBy($director)
+                ->causedBy($actor)
                 ->withProperties([
                     'resultado' => $resultado,
                     'cerrada_en' => $cerradaEn->toIso8601String(),
