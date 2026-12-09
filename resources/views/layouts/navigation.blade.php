@@ -62,9 +62,18 @@
                             aria-expanded="false"
                             :aria-expanded="open ? 'true' : 'false'"
                             aria-label="Menú de la cuenta de {{ Auth::user()->primer_nombre }}"
-                            class="inline-flex max-w-[9rem] sm:max-w-[16rem] items-center gap-1 rounded-md border border-transparent bg-parchment px-3 py-2 text-sm font-medium leading-4 text-ink transition duration-150 ease-in-out hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
+                            class="inline-flex max-w-[11rem] sm:max-w-[16rem] items-center gap-2 rounded-md border border-transparent bg-parchment px-2.5 py-1.5 text-sm font-medium leading-4 text-ink transition duration-150 ease-in-out hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
                         >
-                            <span class="truncate" title="{{ Auth::user()->primer_nombre }}">{{ Auth::user()->primer_nombre }}</span>
+                            <x-avatar-usuario :usuario="Auth::user()" tamano="h-8 w-8">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-xs font-bold text-parchment" aria-hidden="true">
+                                    {{ Auth::user()->iniciales() }}
+                                </span>
+                            </x-avatar-usuario>
+
+                            <span class="min-w-0 text-left">
+                                <span class="block truncate" title="{{ Auth::user()->primer_nombre }}">{{ Auth::user()->primer_nombre }}</span>
+                                <span class="block truncate text-[10px] font-semibold uppercase tracking-wider text-muted">{{ Auth::user()->rol?->nombre ?? 'Sin rol' }}</span>
+                            </span>
 
                             <svg class="h-4 w-4 shrink-0 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />

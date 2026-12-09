@@ -14,6 +14,18 @@
                 title="Catálogo"
                 description="Consulte las obras registradas en la biblioteca y la disponibilidad actual de sus ejemplares. La consulta no autoriza por sí sola el uso del ejemplar." />
 
+            @if ($solicitar)
+                <div role="status" class="flex items-start gap-3 rounded-lg border border-info-line bg-info-soft p-4 shadow-sm">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-info" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p class="text-sm text-ink">
+                        <span class="font-semibold">Solicitar lectura en sala:</span>
+                        seleccione una obra con <span class="font-semibold">«Ver ficha»</span> y elija un ejemplar disponible en buen estado para registrar su solicitud.
+                    </p>
+                </div>
+            @endif
+
             <x-panel :padded="false" class="p-4">
                 <form action="{{ route('catalogo.listar') }}" method="GET" class="space-y-3">
                     <div class="flex flex-col gap-3 sm:flex-row">

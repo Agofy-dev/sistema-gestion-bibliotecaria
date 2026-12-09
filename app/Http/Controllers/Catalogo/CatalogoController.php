@@ -63,6 +63,7 @@ final class CatalogoController extends Controller
             'categoriaId' => $this->enteroONulo($data['categoria_libro_id'] ?? null),
             'coleccionId' => $this->enteroONulo($data['coleccion_libro_id'] ?? null),
             'puedeVerDisponibilidad' => $puedeVerDisponibilidad,
+            'solicitar' => $request->boolean('solicitar'),
         ]);
     }
 

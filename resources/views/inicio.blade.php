@@ -36,13 +36,11 @@
                 }
 
                 $iconos = [
-                    'usuarios' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
                     'libro' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
                     'pluma' => 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z',
                     'circulacion' => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
                     'advertencia' => 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
                     'escudo' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
-                    'usuario' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
                 ];
 
                 $modulos = [];
@@ -87,26 +85,6 @@
                     ];
                 }
 
-                if ($usuario->tienePermiso('gestionar_usuarios')) {
-                    if ($usuario->tienePermiso('gestionar_usuarios')) {
-                        $descripcionUsuarios = $esSuperAdmin
-                            ? 'Administre cuentas, roles y datos de contacto del personal y los lectores.'
-                            : 'Consulte y actualice los datos de contacto de lectores y personal.';
-                        $accionUsuarios = 'Gestionar usuarios';
-                    } else {
-                        $descripcionUsuarios = 'Consulte el directorio de lectores y personal de la biblioteca.';
-                        $accionUsuarios = 'Ver directorio';
-                    }
-
-                    $modulos[] = [
-                        'url' => route('usuarios.listar'),
-                        'titulo' => 'Usuarios',
-                        'descripcion' => $descripcionUsuarios,
-                        'accion' => $accionUsuarios,
-                        'icono' => $iconos['usuarios'],
-                    ];
-                }
-
                 if ($usuario->tienePermiso('gestionar_roles_usuarios') || $usuario->tienePermiso('gestionar_permisos_roles')) {
                     $puedeLeerRoles = $usuario->tienePermiso('gestionar_roles_usuarios');
 
@@ -120,14 +98,6 @@
                         'icono' => $iconos['escudo'],
                     ];
                 }
-
-                $modulos[] = [
-                    'url' => route('perfil.editar'),
-                    'titulo' => 'Mi cuenta',
-                    'descripcion' => 'Actualice sus datos personales y su contraseña.',
-                    'accion' => 'Editar perfil',
-                    'icono' => $iconos['usuario'],
-                ];
 
                 $modulosSecundarios = [];
 
@@ -145,43 +115,6 @@
                     }
                 }
 
-                if ($esSuperAdmin && $usuario->tienePermiso('gestionar_usuarios')) {
-                    $accionPrincipal = [
-                        'url' => route('usuarios.listar'),
-                        'etiqueta' => 'Gestionar usuarios',
-                        'icono' => $iconos['usuarios'],
-                    ];
-                } elseif ($usuario->tienePermiso('gestionar_lecturas')) {
-                    $accionPrincipal = [
-                        'url' => route('lecturas.crear'),
-                        'etiqueta' => 'Registrar lectura',
-                        'icono' => $iconos['circulacion'],
-                    ];
-                } elseif ($usuario->tienePermiso('gestionar_libros')) {
-                    $accionPrincipal = [
-                        'url' => route('libros.listar'),
-                        'etiqueta' => 'Explorar catálogo',
-                        'icono' => $iconos['libro'],
-                    ];
-                } elseif ($usuario->tienePermiso('gestionar_libros')) {
-                    $accionPrincipal = [
-                        'url' => route('autores.listar'),
-                        'etiqueta' => 'Explorar autores',
-                        'icono' => $iconos['pluma'],
-                    ];
-                } elseif ($usuario->tienePermiso('gestionar_usuarios')) {
-                    $accionPrincipal = [
-                        'url' => route('usuarios.listar'),
-                        'etiqueta' => 'Consultar usuarios',
-                        'icono' => $iconos['usuarios'],
-                    ];
-                } else {
-                    $accionPrincipal = [
-                        'url' => route('perfil.editar'),
-                        'etiqueta' => 'Mi perfil',
-                        'icono' => $iconos['usuario'],
-                    ];
-                }
             @endphp
 
             {{-- Bienvenida institucional --}}
@@ -212,18 +145,23 @@
 
                         <div class="space-y-4">
                             <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                                <a href="{{ $accionPrincipal['url'] }}"
-                                   class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $accionPrincipal['icono'] }}" />
-                                    </svg>
-                                    {{ $accionPrincipal['etiqueta'] }}
-                                </a>
+                                @if ($usuario->tienePermiso('consultar_catalogo'))
+                                    <a href="{{ route('catalogo.listar') }}"
+                                       class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-xs font-bold uppercase tracking-widest text-parchment shadow-sm transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment active:bg-primary-active">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $iconos['libro'] }}" />
+                                        </svg>
+                                        Consultar catálogo
+                                    </a>
+                                @endif
 
-                                @if ($accionPrincipal['url'] !== route('perfil.editar'))
-                                    <a href="{{ route('perfil.editar') }}"
-                                       class="inline-flex items-center justify-center rounded-md border border-line-strong bg-parchment px-5 py-3 text-xs font-bold uppercase tracking-widest text-coffee transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                                        Mi perfil
+                                @if ($usuario->tienePermiso('leer_en_sala'))
+                                    <a href="{{ route('catalogo.listar', ['solicitar' => 1]) }}"
+                                       class="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-parchment px-5 py-3 text-xs font-bold uppercase tracking-widest text-coffee transition-colors duration-150 hover:border-coffee hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $iconos['circulacion'] }}" />
+                                        </svg>
+                                        Solicitar lectura en sala
                                     </a>
                                 @endif
                             </div>
@@ -249,7 +187,11 @@
 
                     {{-- Ficha de la cuenta --}}
                     <aside class="rounded-xl border border-line-strong bg-stone-soft p-5 sm:p-6">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-col items-center border-b border-line-strong pb-5">
+                            <x-formulario-foto-usuario :usuario="$usuario" tamano="h-20 w-20" />
+                        </div>
+
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
                             <h2 class="font-serif text-lg font-bold text-ink">Su cuenta</h2>
                             <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider {{ $clasesInsigniaRol }}">
                                 @if ($esSuperAdmin)

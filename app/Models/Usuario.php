@@ -64,6 +64,7 @@ class Usuario extends Authenticatable
         'password',
         'rol_id',
         'telefono',
+        'foto',
     ];
 
     /**
@@ -122,6 +123,28 @@ class Usuario extends Authenticatable
         return Attribute::make(
             get: fn () => trim(preg_replace('/\s+/', ' ', "{$this->primer_nombre} {$this->segundo_nombre} {$this->primer_apellido} {$this->segundo_apellido}"))
         );
+    }
+
+    /**
+     * URL pública de la foto de perfil, o null si el usuario no tiene.
+     *
+     * Se construye con `asset()` para respetar el host de la petición actual;
+     * el archivo se guarda en `storage/app/public/fotos`.
+     */
+    public function urlFoto(): ?string
+    {
+        return $this->foto ? asset('storage/'.$this->foto) : null;
+    }
+
+    /**
+     * Iniciales del usuario para el círculo cuando no hay foto.
+     */
+    public function iniciales(): string
+    {
+        $iniciales = mb_substr((string) $this->primer_nombre, 0, 1)
+            .mb_substr((string) $this->primer_apellido, 0, 1);
+
+        return $iniciales !== '' ? mb_strtoupper($iniciales) : 'A';
     }
 
     /**

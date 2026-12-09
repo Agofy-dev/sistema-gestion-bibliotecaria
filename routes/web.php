@@ -36,6 +36,8 @@ Route::get('/inicio', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil.editar');
     Route::patch('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::patch('/perfil/foto', [PerfilController::class, 'actualizarFoto'])->name('perfil.foto');
+    Route::delete('/perfil/foto', [PerfilController::class, 'eliminarFoto'])->name('perfil.foto.eliminar');
     Route::delete('/perfil', [PerfilController::class, 'eliminar'])->name('perfil.eliminar');
 });
 

@@ -354,48 +354,78 @@
         </a>
     </nav>
 
-    {{-- Pie: tarjeta de perfil --}}
+    {{-- Pie: tarjeta de cuenta con menú desplegable --}}
     <div class="p-4 border-t border-line">
         @php
-            $esSuperAdminPie = auth()->user()->tieneRol('super_admin');
-            $esBibliotecarioPie = ! $esSuperAdminPie && auth()->user()->tieneRol('admin');
+            $usuarioPie = auth()->user();
+            $esSuperAdminPie = $usuarioPie->tieneRol('super_admin');
+            $esBibliotecarioPie = ! $esSuperAdminPie && $usuarioPie->tieneRol('admin');
         @endphp
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-parchment border border-line">
-            @if($esSuperAdminPie)
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment shrink-0" title="SuperAdmin" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                    </svg>
-                </span>
-            @elseif($esBibliotecarioPie)
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-muted text-parchment shrink-0" title="Administrador" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
-                    </svg>
-                </span>
-            @elseif(auth()->user()->rol)
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-muted text-ink shrink-0" title="Lector" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                    </svg>
-                </span>
-            @else
-                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment font-serif font-bold shrink-0">
-                    {{ substr(auth()->user()->primer_nombre ?? 'A', 0, 1) }}
-                </span>
-            @endif
-            <span class="flex-1 min-w-0">
-                <span class="block text-sm font-bold text-ink truncate">{{ auth()->user()->primer_nombre }}</span>
-                <span class="block text-xs text-muted truncate">{{ auth()->user()->rol?->nombre ?? '—' }}</span>
-            </span>
-            <form method="POST" action="{{ route('logout') }}" class="shrink-0">
-                @csrf
-                <button type="submit" title="Cerrar Sesión" aria-label="Cerrar sesión" class="flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-ink hover:bg-surface-muted/60 transition {{ $anilloFoco }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+        <x-dropdown align="left" width="w-56" direction="up">
+            <x-slot name="trigger">
+                <button
+                    type="button"
+                    x-ref="trigger"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    :aria-expanded="open ? 'true' : 'false'"
+                    aria-label="Menú del usuario {{ $usuarioPie->primer_nombre }}"
+                    class="w-full flex items-center gap-3 p-3 rounded-xl bg-parchment border border-line transition hover:border-line-strong hover:bg-surface-muted {{ $anilloFoco }}"
+                >
+                    <x-avatar-usuario :usuario="$usuarioPie" tamano="h-9 w-9">
+                        @if($esSuperAdminPie)
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment shrink-0" title="SuperAdmin" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </span>
+                        @elseif($esBibliotecarioPie)
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-muted text-parchment shrink-0" title="Administrador" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                                </svg>
+                            </span>
+                        @elseif($usuarioPie->rol)
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-muted text-ink shrink-0" title="Lector" aria-hidden="true">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </span>
+                        @else
+                            <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-parchment font-serif font-bold shrink-0">
+                                {{ substr($usuarioPie->primer_nombre ?? 'A', 0, 1) }}
+                            </span>
+                        @endif
+                    </x-avatar-usuario>
+                    <span class="flex-1 min-w-0 text-left">
+                        <span class="block text-sm font-bold text-ink truncate">{{ $usuarioPie->primer_nombre }}</span>
+                        <span class="block text-xs text-muted truncate">{{ $usuarioPie->rol?->nombre ?? '—' }}</span>
+                    </span>
+                    <svg class="w-4 h-4 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
                     </svg>
                 </button>
-            </form>
-        </div>
+            </x-slot>
+
+            <x-slot name="content">
+                @if ($usuarioPie->tienePermiso('consultar_estado_propio'))
+                    <x-dropdown-link :href="route('mi-estado')">
+                        Mi estado
+                    </x-dropdown-link>
+                @endif
+
+                <x-dropdown-link :href="route('perfil.editar')">
+                    Perfil
+                </x-dropdown-link>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button type="submit" class="block w-full px-4 py-2 text-start text-sm leading-5 text-ink transition duration-150 ease-in-out hover:bg-surface-muted focus:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-inset">
+                        Cerrar sesión
+                    </button>
+                </form>
+            </x-slot>
+        </x-dropdown>
     </div>
 </aside>

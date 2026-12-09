@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ActualizarFotoPerfilRequest;
 use App\Http\Requests\ActualizarPerfilRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PerfilController extends Controller
@@ -37,6 +39,40 @@ class PerfilController extends Controller
         $request->user()->save();
 
         return Redirect::route('perfil.editar')->with('success', 'Información actualizada satisfactoriamente.');
+    }
+
+    /**
+     * Guarda la foto de perfil en el disco público.
+     */
+    public function actualizarFoto(ActualizarFotoPerfilRequest $request): RedirectResponse
+    {
+        $usuario = $request->user();
+        $anterior = $usuario->foto;
+
+        $usuario->foto = $request->file('foto')->store('fotos', 'public');
+        $usuario->save();
+
+        if ($anterior !== null) {
+            Storage::disk('public')->delete($anterior);
+        }
+
+        return Redirect::back()->with('success', 'Foto de perfil actualizada.');
+    }
+
+    /**
+     * Elimina la foto de perfil y conserva el círculo con las iniciales.
+     */
+    public function eliminarFoto(Request $request): RedirectResponse
+    {
+        $usuario = $request->user();
+
+        if ($usuario->foto !== null) {
+            Storage::disk('public')->delete($usuario->foto);
+            $usuario->foto = null;
+            $usuario->save();
+        }
+
+        return Redirect::back()->with('success', 'Foto de perfil eliminada.');
     }
 
     /**

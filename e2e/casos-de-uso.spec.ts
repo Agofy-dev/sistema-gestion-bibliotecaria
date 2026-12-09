@@ -28,6 +28,11 @@ const CONDUCTA_REGLA = `E2E Conducta ${MARCA}`;
 const NOMBRE_DONANTE = `E2E Donante ${MARCA}`;
 const DESCRIPCION_INCIDENCIA = `E2E Incidencia ${MARCA}`;
 const DESCRIPCION_DESCARTE = `E2E Incidencia sin sanción ${MARCA}`;
+// PNG transparente de 1×1 píxel para probar la subida de la foto de perfil.
+const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 let contextoDirector: BrowserContext;
 let contextoBibliotecario: BrowserContext;
@@ -60,6 +65,9 @@ async function cerrarSesion(pagina: Page): Promise<void> {
   if (!pagina.url().endsWith('/inicio')) {
     await pagina.goto('/inicio');
   }
+
+  // La tarjeta del pie del sidebar es ahora un desplegable: primero se abre.
+  await pagina.locator('button[aria-label^="Menú del usuario"]').click();
 
   await Promise.all([
     pagina.waitForURL((url) => url.pathname === '/' || url.pathname === '/login'),
@@ -134,6 +142,23 @@ test('CU-02 · El Director inicia sesión y ve su panel', async () => {
   await iniciarSesion(paginaDirector, CORREO_DIRECTOR, CLAVE_DIRECTOR);
   await expect(paginaDirector.locator('#app-sidebar')).toContainText('Usuarios');
   await expect(paginaDirector.locator('#app-sidebar')).not.toContainText('Infraestructura');
+});
+
+test('CU-25 · Inicio ofrece catálogo y solicitud, y la foto de perfil se sube', async () => {
+  await expect(paginaDirector.getByRole('link', { name: 'Consultar catálogo', exact: true })).toBeVisible();
+  await expect(paginaDirector.getByRole('link', { name: 'Solicitar lectura en sala', exact: true })).toBeVisible();
+
+  await paginaDirector.goto('/perfil');
+  await expect(paginaDirector.locator('input[name="foto"]')).toHaveCount(1);
+
+  await paginaDirector.locator('input[name="foto"]').setInputFiles({
+    name: 'foto-e2e.png',
+    mimeType: 'image/png',
+    buffer: PNG_1X1,
+  });
+
+  await expect(paginaDirector.getByText('Foto de perfil actualizada.')).toBeVisible();
+  await expect(paginaDirector.locator('img[alt^="Foto de"]').first()).toBeVisible();
 });
 
 test('CU-15 · El Director crea el Bibliotecario', async () => {

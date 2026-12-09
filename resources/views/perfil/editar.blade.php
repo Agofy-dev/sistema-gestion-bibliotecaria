@@ -17,6 +17,19 @@
 
             <x-panel>
                 <div class="max-w-xl">
+                    <h2 class="text-lg font-medium font-serif text-ink">Foto de perfil</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        Arrastre una imagen al círculo o pulse para seleccionarla. Se muestra en el menú lateral, en la barra superior y en su cuenta.
+                    </p>
+
+                    <div class="mt-5">
+                        <x-formulario-foto-usuario :usuario="$usuario" tamano="h-24 w-24" />
+                    </div>
+                </div>
+            </x-panel>
+
+            <x-panel>
+                <div class="max-w-xl">
                     @include('perfil.parciales.mostrar-informacion-perfil')
                 </div>
             </x-panel>
