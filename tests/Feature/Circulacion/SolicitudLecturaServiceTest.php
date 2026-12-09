@@ -383,6 +383,32 @@ class SolicitudLecturaServiceTest extends TestCase
         ]);
     }
 
+    public function test_delivery_respects_the_three_active_reading_limit(): void
+    {
+        $lector = $this->lector();
+        $bibliotecario = $this->bibliotecario();
+
+        foreach ([1, 2, 3] as $secuencia) {
+            Lectura::factory()->paraLector($lector)->create();
+        }
+
+        $ejemplar = Ejemplar::factory()->create();
+        $solicitud = SolicitudLectura::factory()
+            ->paraLector($lector)
+            ->paraEjemplar($ejemplar)
+            ->aprobada()
+            ->create();
+
+        $exception = $this->assertReglaNegocio(
+            'lector_id',
+            fn () => $this->service->entregar($solicitud, $bibliotecario)
+        );
+
+        $this->assertStringContainsString('máximo de 3 lecturas activas', $exception->getMessage());
+        $this->assertNull($solicitud->fresh()->lectura_id);
+        $this->assertSame(3, Lectura::count());
+    }
+
     public function test_only_an_approved_request_can_be_delivered(): void
     {
         $lector = $this->lector();

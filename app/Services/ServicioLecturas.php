@@ -8,6 +8,7 @@ use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Ejemplar;
 use App\Models\Lectura;
 use App\Models\Usuario;
+use App\Support\HorarioBiblioteca;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -16,9 +17,15 @@ use Illuminate\Support\Facades\DB;
  *
  * `registrar()` es el único punto que crea lecturas; `finalizar()` delega en
  * `ServicioInspecciones` porque no existe finalización sin inspección (RN-04).
+ *
+ * Frente 5: un lector puede mantener hasta `MAX_LECTURAS` lecturas activas y
+ * toda entrega o devolución debe ocurrir dentro del horario de la biblioteca.
  */
 class ServicioLecturas
 {
+    /** Límite de lecturas activas simultáneas por lector (Frente 5). */
+    public const MAX_LECTURAS = ServicioSolicitudesLectura::MAX_LECTURAS;
+
     /**
      * Registra una lectura en sala.
      *
@@ -26,6 +33,8 @@ class ServicioLecturas
      */
     public function registrar(Usuario $lector, Ejemplar $ejemplar, Usuario $registradoPor): Lectura
     {
+        $this->asegurarHorarioDeAtencion();
+
         try {
             return DB::transaction(function () use ($lector, $ejemplar, $registradoPor): Lectura {
                 /** @var Usuario|null $lectorBloqueado */
@@ -72,10 +81,13 @@ class ServicioLecturas
                     );
                 }
 
-                if ($this->tieneLecturaActivaDelLector($lectorBloqueado)) {
+                if ($this->contarLecturasActivas($lectorBloqueado) >= self::MAX_LECTURAS) {
                     throw new ExcepcionReglaNegocio(
                         'lector_id',
-                        'El lector ya tiene una lectura en sala activa. Debe finalizarla antes de registrar otra (RN-02).'
+                        sprintf(
+                            'Estimado lector, ha alcanzado el máximo de %d lecturas activas. Para solicitar otro libro, debe devolver al menos uno.',
+                            self::MAX_LECTURAS
+                        )
                     );
                 }
 
@@ -114,12 +126,12 @@ class ServicioLecturas
                 return $lectura;
             });
         } catch (QueryException $exception) {
-            // Carrera entre dos peticiones: los índices únicos parciales son la
-            // última defensa de RN-02.
+            // Carrera entre dos peticiones: el índice único parcial del
+            // ejemplar es la última defensa de RN-02.
             if ($this->esColisionDeLecturaActiva($exception)) {
                 throw new ExcepcionReglaNegocio(
                     'ejemplar_id',
-                    'Ya existe una lectura activa para este lector o ejemplar (RN-02).'
+                    'Ya existe una lectura activa para este ejemplar (RN-02).'
                 );
             }
 
@@ -147,12 +159,12 @@ class ServicioLecturas
         return $lectura->refresh();
     }
 
-    private function tieneLecturaActivaDelLector(Usuario $lector): bool
+    private function contarLecturasActivas(Usuario $lector): int
     {
         return Lectura::query()
             ->where('lector_id', $lector->id)
             ->whereNull('finalizada_en')
-            ->exists();
+            ->count();
     }
 
     private function tieneLecturaActivaDelEjemplar(Ejemplar $ejemplar): bool
@@ -173,9 +185,27 @@ class ServicioLecturas
             return false;
         }
 
-        return str_contains($message, 'lecturas_lector_activa')
-            || str_contains($message, 'lecturas_ejemplar_activo')
-            || str_contains($message, 'lecturas.lector_id')
+        return str_contains($message, 'lecturas_ejemplar_activo')
             || str_contains($message, 'lecturas.ejemplar_id');
+    }
+
+    /**
+     * Rechaza entregas y devoluciones fuera del horario cuando la validación
+     * está activa.
+     *
+     * @throws ExcepcionReglaNegocio si la biblioteca está cerrada
+     */
+    private function asegurarHorarioDeAtencion(): void
+    {
+        if (! (bool) config('biblioteca.validar_horario', true)) {
+            return;
+        }
+
+        $ahora = now();
+        $horario = app(HorarioBiblioteca::class);
+
+        if (! $horario->estaAbierto($ahora)) {
+            throw new ExcepcionReglaNegocio('horario', $horario->mensajeFueraDeHorario($ahora));
+        }
     }
 }

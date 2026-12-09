@@ -15,8 +15,10 @@ use Tests\TestCase;
 /**
  * F4-T1 · Contrato de esquema de `lecturas`.
  *
- * Los índices únicos parciales se prueban insertando directamente en la base
- * de datos: la regla RN-02 debe fallar en el motor, no solo en el servicio.
+ * El índice único parcial del ejemplar se prueba insertando directamente en la
+ * base de datos: la regla RN-02 debe fallar en el motor, no solo en el
+ * servicio. El índice del lector dejó de ser único en el Frente 5 porque el
+ * límite es de tres lecturas activas y se valida en el servicio.
  */
 class LecturaSchemaTest extends TestCase
 {
@@ -76,28 +78,36 @@ class LecturaSchemaTest extends TestCase
         }
     }
 
-    public function test_two_active_readings_of_the_same_reader_are_rejected_by_the_database(): void
+    public function test_the_reader_active_index_is_partial_but_not_unique(): void
+    {
+        $indice = collect(Schema::getIndexes('lecturas'))
+            ->firstWhere('name', 'lecturas_lector_activa');
+
+        $this->assertNotNull($indice, 'Falta el índice parcial lecturas_lector_activa.');
+        $this->assertFalse((bool) $indice['unique'], 'El índice del lector ya no debe ser único (límite de 3).');
+        $this->assertSame(['lector_id'], array_values($indice['columns']));
+    }
+
+    public function test_three_active_readings_of_the_same_reader_are_accepted(): void
     {
         $fixtures = $this->fixtures();
 
-        $this->insertReading([
-            'lector_id' => $fixtures['reader']->id,
-            'ejemplar_id' => $fixtures['ejemplar']->id,
-        ]);
+        for ($secuencia = 1; $secuencia <= 3; $secuencia++) {
+            DB::table('lecturas')->insert([
+                'lector_id' => $fixtures['reader']->id,
+                'ejemplar_id' => Ejemplar::factory()->create()->id,
+                'registrado_por_id' => $fixtures['registeredBy']->id,
+                'iniciada_en' => now(),
+                'finalizada_en' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
-        $otherCopy = Ejemplar::factory()->create();
-
-        $this->expectException(QueryException::class);
-
-        DB::table('lecturas')->insert([
-            'lector_id' => $fixtures['reader']->id,
-            'ejemplar_id' => $otherCopy->id,
-            'registrado_por_id' => $fixtures['registeredBy']->id,
-            'iniciada_en' => now(),
-            'finalizada_en' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $this->assertSame(
+            3,
+            DB::table('lecturas')->where('lector_id', $fixtures['reader']->id)->whereNull('finalizada_en')->count()
+        );
     }
 
     public function test_two_active_readings_of_the_same_copy_are_rejected_by_the_database(): void
@@ -167,11 +177,17 @@ class LecturaSchemaTest extends TestCase
         $this->assertSame(['id', 'ejemplar_id'], array_values($unique['columns']));
     }
 
-    public function test_the_partial_unique_indexes_exist(): void
+    public function test_the_partial_indexes_have_the_expected_uniqueness(): void
     {
-        $names = collect(Schema::getIndexes('lecturas'))->pluck('name')->all();
+        $indices = collect(Schema::getIndexes('lecturas'))->keyBy('name');
 
-        $this->assertContains('lecturas_lector_activa', $names);
-        $this->assertContains('lecturas_ejemplar_activo', $names);
+        $this->assertTrue(
+            (bool) $indices['lecturas_ejemplar_activo']['unique'],
+            'El índice del ejemplar debe seguir siendo único.'
+        );
+        $this->assertFalse(
+            (bool) $indices['lecturas_lector_activa']['unique'],
+            'El índice del lector debe permitir hasta tres lecturas activas.'
+        );
     }
 }

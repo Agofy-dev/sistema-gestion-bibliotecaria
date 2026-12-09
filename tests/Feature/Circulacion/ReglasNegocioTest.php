@@ -43,22 +43,24 @@ class ReglasNegocioTest extends TestCase
         ]);
     }
 
-    public function test_rn02_a_reader_cannot_hold_two_active_readings(): void
+    public function test_rn02_a_reader_can_hold_three_active_readings_but_not_a_fourth(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
 
-        $this->actingAs($librarian)->post('/lecturas', [
-            'lector_id' => $reader->id,
-            'ejemplar_id' => Ejemplar::factory()->create()->id,
-        ])->assertRedirect();
+        foreach ([1, 2, 3] as $sequence) {
+            $this->actingAs($librarian)->post('/lecturas', [
+                'lector_id' => $reader->id,
+                'ejemplar_id' => Ejemplar::factory()->create()->id,
+            ])->assertRedirect();
+        }
 
         $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => Ejemplar::factory()->create()->id,
         ])->assertSessionHasErrors('lector_id');
 
-        $this->assertSame(1, Lectura::activas()->count());
+        $this->assertSame(3, Lectura::activas()->count());
     }
 
     public function test_rn02_a_copy_cannot_be_in_two_active_readings(): void
@@ -79,29 +81,32 @@ class ReglasNegocioTest extends TestCase
         $this->assertSame(1, Lectura::activas()->count());
     }
 
-    public function test_rn02_the_database_also_rejects_a_second_active_reading(): void
+    public function test_rn02_the_database_allows_active_readings_of_the_same_reader_up_to_the_service_limit(): void
     {
         $reader = Usuario::factory()->create();
-        $first = Lectura::factory()
-            ->paraLector($reader)
-            ->paraEjemplar(Ejemplar::factory()->create())
-            ->create();
+        $registeredBy = Usuario::factory()->create();
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        foreach ([1, 2, 3] as $sequence) {
+            DB::table('lecturas')->insert([
+                'lector_id' => $reader->id,
+                'ejemplar_id' => Ejemplar::factory()->create()->id,
+                'registrado_por_id' => $registeredBy->id,
+                'iniciada_en' => now(),
+                'finalizada_en' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
-        DB::table('lecturas')->insert([
-            'lector_id' => $reader->id,
-            'ejemplar_id' => Ejemplar::factory()->create()->id,
-            'registrado_por_id' => $first->registrado_por_id,
-            'iniciada_en' => now(),
-            'finalizada_en' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // El límite de 3 es una regla del servicio con bloqueo del lector; el
+        // motor ya no impone una única lectura activa por lector.
+        $this->assertSame(3, Lectura::activas()->where('lector_id', $reader->id)->count());
     }
 
-    public function test_rn09_the_schedule_does_not_block_out_of_hours_operations(): void
+    public function test_rn09_the_schedule_does_not_block_when_validation_is_disabled(): void
     {
+        // phpunit.xml deja BIBLIOTECA_VALIDAR_HORARIO=false: la suite no
+        // depende de la hora real (los tests del horario lo activan).
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-30 03:15:00'));
 
         $librarian = $this->userWithRole('bibliotecario');

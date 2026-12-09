@@ -61,21 +61,39 @@ class ServicioLecturasTest extends TestCase
         $this->assertTrue($reading->estaActiva());
     }
 
-    public function test_a_reader_cannot_have_two_active_readings(): void
+    public function test_a_reader_can_hold_three_active_readings(): void
     {
         $reader = $this->userWithRole('lector');
         $librarian = $this->userWithRole('bibliotecario');
 
-        $this->service->registrar($reader, Ejemplar::factory()->create(), $librarian);
+        foreach ([1, 2, 3] as $sequence) {
+            $this->service->registrar($reader, Ejemplar::factory()->create(), $librarian);
+        }
+
+        $this->assertSame(3, Lectura::activas()->where('lector_id', $reader->id)->count());
+    }
+
+    public function test_a_fourth_active_reading_is_blocked_with_the_front_five_alert(): void
+    {
+        $reader = $this->userWithRole('lector');
+        $librarian = $this->userWithRole('bibliotecario');
+
+        foreach ([1, 2, 3] as $sequence) {
+            $this->service->registrar($reader, Ejemplar::factory()->create(), $librarian);
+        }
 
         try {
             $this->service->registrar($reader, Ejemplar::factory()->create(), $librarian);
-            $this->fail('Se esperaba una violación de RN-02.');
+            $this->fail('Se esperaba el bloqueo de la cuarta lectura activa.');
         } catch (ExcepcionReglaNegocio $exception) {
             $this->assertSame('lector_id', $exception->campo);
+            $this->assertSame(
+                'Estimado lector, ha alcanzado el máximo de 3 lecturas activas. Para solicitar otro libro, debe devolver al menos uno.',
+                $exception->getMessage()
+            );
         }
 
-        $this->assertSame(1, Lectura::count());
+        $this->assertSame(3, Lectura::count());
     }
 
     public function test_a_copy_cannot_have_two_active_readings(): void

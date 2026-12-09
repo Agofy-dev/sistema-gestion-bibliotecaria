@@ -80,22 +80,26 @@ class LecturaControllerTest extends TestCase
         $this->assertTrue($reading->estaActiva());
     }
 
-    public function test_a_second_active_reading_of_the_same_reader_returns_422(): void
+    public function test_a_fourth_active_reading_of_the_same_reader_returns_422(): void
     {
         $librarian = $this->userWithRole('bibliotecario');
         $reader = $this->userWithRole('lector');
 
-        $this->actingAs($librarian)->post('/lecturas', [
-            'lector_id' => $reader->id,
-            'ejemplar_id' => Ejemplar::factory()->create()->id,
-        ])->assertRedirect();
+        foreach ([1, 2, 3] as $sequence) {
+            $this->actingAs($librarian)->post('/lecturas', [
+                'lector_id' => $reader->id,
+                'ejemplar_id' => Ejemplar::factory()->create()->id,
+            ])->assertRedirect();
+        }
 
         $this->actingAs($librarian)->post('/lecturas', [
             'lector_id' => $reader->id,
             'ejemplar_id' => Ejemplar::factory()->create()->id,
-        ])->assertSessionHasErrors('lector_id');
+        ])->assertSessionHasErrors([
+            'lector_id' => 'Estimado lector, ha alcanzado el máximo de 3 lecturas activas. Para solicitar otro libro, debe devolver al menos uno.',
+        ]);
 
-        $this->assertSame(1, Lectura::count());
+        $this->assertSame(3, Lectura::count());
     }
 
     public function test_a_second_active_reading_of_the_same_copy_returns_422(): void

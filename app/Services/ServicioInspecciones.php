@@ -8,6 +8,7 @@ use App\Exceptions\ExcepcionReglaNegocio;
 use App\Models\Inspeccion;
 use App\Models\Lectura;
 use App\Models\Usuario;
+use App\Support\HorarioBiblioteca;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,6 +26,7 @@ class ServicioInspecciones
      */
     public function inspeccionar(Lectura $lectura, Usuario $inspector, string $resultado, ?string $observaciones): Inspeccion
     {
+        $this->asegurarHorarioDeAtencion();
         $this->asegurarResultadoValido($resultado);
         $this->asegurarDirectorParaRestringido($lectura, $inspector);
 
@@ -180,6 +182,25 @@ class ServicioInspecciones
 
         if ($ejemplar !== null && $ejemplar->es_restringido && ! $inspector->tieneRol('director')) {
             abort(403, 'Solo el Director puede inspeccionar ejemplares restringidos (RN-06).');
+        }
+    }
+
+    /**
+     * La devolución con inspección solo se registra dentro del horario.
+     *
+     * @throws ExcepcionReglaNegocio si la biblioteca está cerrada
+     */
+    private function asegurarHorarioDeAtencion(): void
+    {
+        if (! (bool) config('biblioteca.validar_horario', true)) {
+            return;
+        }
+
+        $ahora = now();
+        $horario = app(HorarioBiblioteca::class);
+
+        if (! $horario->estaAbierto($ahora)) {
+            throw new ExcepcionReglaNegocio('horario', $horario->mensajeFueraDeHorario($ahora));
         }
     }
 }

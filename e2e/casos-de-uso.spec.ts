@@ -343,18 +343,52 @@ test('CU-08/CU-A01 · El Bibliotecario registra una lectura y el ejemplar deja d
   await expect(opcion).toHaveCount(0);
 });
 
-test('RN-02 · Un Lector no puede tener dos lecturas activas', async () => {
-  await paginaBibliotecario.goto('/lecturas/crear');
-  const opcionLector = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'E2E Lector' });
-  await expect(opcionLector).toHaveCount(1);
+test('RN-02 · Un Lector puede tener 3 lecturas activas y la cuarta se bloquea', async () => {
+  const cotasLimite = [`E2E-LIM1-${MARCA}`, `E2E-LIM2-${MARCA}`];
 
+  // Dos ejemplares nuevos para completar las tres lecturas activas del Lector
+  // (la primera es la registrada en CU-08).
+  for (const cota of cotasLimite) {
+    await paginaBibliotecario.goto('/ejemplares/crear');
+    await seleccionarPorTexto(paginaBibliotecario, 'select[name="libro_id"]', TITULO_LIBRO);
+    await paginaBibliotecario.locator('input[name="cota"]').fill(cota);
+    await paginaBibliotecario.locator('select[name="estado_operativo"]').selectOption('ACTIVO');
+    await enviarYEsperar(paginaBibliotecario, 'Guardar ejemplar', /\/ejemplares$/);
+  }
+
+  const lecturasDelLimite: string[] = [lecturaId];
+
+  for (const cota of cotasLimite) {
+    await paginaBibliotecario.goto('/lecturas/crear');
+    await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+    await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', cota);
+    await enviarYEsperar(paginaBibliotecario, 'Registrar lectura', /\/lecturas\/\d+$/);
+    lecturasDelLimite.push(paginaBibliotecario.url().split('/').pop() as string);
+  }
+
+  // La cuarta lectura activa se rechaza con la alerta del Frente 5.
+  await paginaBibliotecario.goto('/lecturas/crear');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_DONADO);
   await Promise.all([
     paginaBibliotecario.waitForResponse((respuesta) => respuesta.url().endsWith('/lecturas') && respuesta.request().method() === 'POST'),
     paginaBibliotecario.getByRole('button', { name: 'Registrar lectura' }).click(),
   ]);
-  await expect(paginaBibliotecario.locator('body')).toContainText(/ya tiene una lectura/i);
+  await expect(paginaBibliotecario.locator('body')).toContainText(
+    'Estimado lector, ha alcanzado el máximo de 3 lecturas activas. Para solicitar otro libro, debe devolver al menos uno.'
+  );
+
+  // Limpieza: se finalizan las dos lecturas nuevas para dejar solo la de CU-08
+  // activa, que CU-09 cerrará a continuación.
+  for (const id of lecturasDelLimite.slice(1)) {
+    await paginaBibliotecario.goto(`/lecturas/${id}`);
+    await paginaBibliotecario.locator('select[name="resultado"]').selectOption('BUENAS_CONDICIONES');
+    await Promise.all([
+      paginaBibliotecario.waitForURL(new RegExp(`/lecturas/${id}$`)),
+      paginaBibliotecario.getByRole('button', { name: 'Finalizar con inspección' }).click(),
+    ]);
+    await expect(paginaBibliotecario.locator('body')).toContainText('Finalizada');
+  }
 });
 
 test('CU-09/CU-10 · La devolución exige inspección y libera el ejemplar', async () => {
