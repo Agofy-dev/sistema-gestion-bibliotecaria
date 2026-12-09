@@ -28,7 +28,7 @@
 | 5B | Frente 5: pausa con motivo, reserva y devolución (dominio) | ✅ |
 | 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ✅ |
 | 6A | Frente 6: renglones de donación y validaciones (dominio) | ✅ |
-| 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ⏳ |
+| 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ✅ |
 | 7A | Frente 7A: welcome, inicio, avatar | ⏳ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ⏳ |
 | 7C | Frente 7C: filtros, validaciones y límite de intentos | ⏳ |
@@ -84,3 +84,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - Tabla `renglones_donacion` (23 tablas de dominio) con backfill; validación de cantidades 1–1000, dinero decimal, moneda y donante; el payload antiguo sigue funcionando.
 - Verificación: suite **677 tests, 637 pasados, 40 omitidos, 0 fallos**; e2e **28/28**; guard de idioma OK.
 - Commit: `e31048a`.
+
+### Fase 6B · Frente 6 (interfaz) ✅
+- Formulario multi-renglón con «Agregar» (Alpine), campos por tipo, errores por fila y resumen de renglones en listado, ficha y reporte; CU-24 e2e.
+- Verificación: suite **682 tests, 642 pasados, 40 omitidos, 0 fallos**; e2e **29/29**; guard de idioma OK.
+- Commit: `021bedf`.
