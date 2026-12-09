@@ -26,8 +26,9 @@
 | 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ✅ |
 | 5A | Frente 5: límite 3 con bloqueo, alerta y horario de biblioteca | ✅ |
 | 5B | Frente 5: pausa con motivo, reserva y devolución (dominio) | ✅ |
-| 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ⏳ |
-| 6 | Frente 6: donaciones con renglones y cantidades | ⏳ |
+| 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ✅ |
+| 6A | Frente 6: renglones de donación y validaciones (dominio) | ⏳ |
+| 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ⏳ |
 | 7A | Frente 7A: welcome, inicio, avatar | ⏳ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ⏳ |
 | 7C | Frente 7C: filtros, validaciones y límite de intentos | ⏳ |
@@ -73,3 +74,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - Columnas `pausada_en`, `motivo_pausa`, `reserva_vence_en`, `devolucion_solicitada_en`; estados derivados en `Lectura`; `pausar`/`reanudar`/`solicitarDevolucion`; reserva hasta las 16:00 del siguiente día hábil (`HorarioBiblioteca::proximaReserva`); la inspección limpia la pausa.
 - Verificación: suite **637 tests, 601 pasados, 36 omitidos, 0 fallos**; e2e **27/27**; guard de idioma OK.
 - Commit: `001fa5a`.
+
+### Fase 5C · Frente 5 (interfaz) ✅
+- «Mis lecturas» con pausa/reanudación/devolución, reserva y vencimiento; filtros y estado en el listado del personal; CU-23 e2e.
+- Verificación: suite **649 tests, 613 pasados, 36 omitidos, 0 fallos**; e2e **28/28**; guard de idioma OK.
+- Commit: `2a9b9a5`.
