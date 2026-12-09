@@ -137,4 +137,83 @@ class RegistrationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_registration_rejects_names_with_numbers(): void
+    {
+        $this->seed(RolSeeder::class);
+
+        $this->post('/register', $this->datosRegistro(['primer_nombre' => 'Juan2']))
+            ->assertSessionHasErrors('primer_nombre');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_invalid_cedula(): void
+    {
+        $this->seed(RolSeeder::class);
+
+        $this->post('/register', $this->datosRegistro(['cedula' => 'ABC-123']))
+            ->assertSessionHasErrors('cedula');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_invalid_phone(): void
+    {
+        $this->seed(RolSeeder::class);
+
+        $this->post('/register', $this->datosRegistro(['telefono' => '12345']))
+            ->assertSessionHasErrors('telefono');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_invalid_email(): void
+    {
+        $this->seed(RolSeeder::class);
+
+        $this->post('/register', $this->datosRegistro(['email' => 'sin-arroba']))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_accepts_accented_names_and_cedula_without_prefix(): void
+    {
+        $this->seed(RolSeeder::class);
+
+        $this->post('/register', $this->datosRegistro([
+            'primer_nombre' => 'María José',
+            'segundo_nombre' => 'Núñez',
+            'primer_apellido' => "O'Brien",
+            'segundo_apellido' => 'Pérez-Gómez',
+            'cedula' => '12345678',
+            'telefono' => '0414 1234567',
+            'email' => 'acentos@example.com',
+        ]))->assertRedirect(route('inicio', absolute: false));
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('usuarios', [
+            'email' => 'acentos@example.com',
+            'cedula' => '12345678',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    private function datosRegistro(array $cambios = []): array
+    {
+        return array_merge([
+            'primer_nombre' => 'Prueba',
+            'segundo_nombre' => 'Usuario',
+            'primer_apellido' => 'Example',
+            'segundo_apellido' => 'Name',
+            'cedula' => 'V-55555555',
+            'telefono' => null,
+            'email' => 'nuevo.registro@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ], $cambios);
+    }
 }

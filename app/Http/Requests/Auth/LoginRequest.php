@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /**
+     * Cantidad máxima de intentos fallidos antes de bloquear el acceso.
+     */
+    private const MAX_INTENTOS = 5;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -27,7 +34,7 @@ class LoginRequest extends FormRequest
     {
         if ($this->has('email')) {
             $this->merge([
-                'email' => strtolower(trim($this->email)),
+                'email' => strtolower(trim((string) $this->email)),
             ]);
         }
     }
@@ -40,7 +47,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string'],
         ];
     }
@@ -48,15 +55,18 @@ class LoginRequest extends FormRequest
     /**
      * Intenta autenticar las credenciales.
      *
-     * Throttling deshabilitado en desarrollo (Fase 2): sin
-     * ensureIsNotRateLimited() ni RateLimiter::hit/clear para
-     * eliminar el error 429. La lógica de Auth::attempt() intacta.
+     * Antes de comprobarlas verifica el límite de intentos por correo e IP;
+     * cada fallo suma al contador y un acceso exitoso lo reinicia.
      *
      * @throws ValidationException
      */
     public function authenticate(): void
     {
+        $this->ensureIsNotRateLimited();
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            RateLimiter::hit($this->throttleKey());
+
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
@@ -66,19 +76,37 @@ class LoginRequest extends FormRequest
 
         if ($user !== null && $user->estado !== 'ACTIVA') {
             Auth::logout();
+            RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => 'Esta cuenta está deshabilitada.',
             ]);
         }
+
+        RateLimiter::clear($this->throttleKey());
     }
 
     /**
-     * Sin efecto: conservado como no-op por compatibilidad.
+     * Bloquea el intento cuando se superaron los intentos permitidos.
+     *
+     * @throws ValidationException
      */
     public function ensureIsNotRateLimited(): void
     {
-        return;
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_INTENTOS)) {
+            return;
+        }
+
+        event(new Lockout($this));
+
+        $segundos = RateLimiter::availableIn($this->throttleKey());
+
+        throw ValidationException::withMessages([
+            'email' => trans('auth.throttle', [
+                'seconds' => $segundos,
+                'minutes' => (int) ceil($segundos / 60),
+            ]),
+        ]);
     }
 
     /**

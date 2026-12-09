@@ -23,6 +23,7 @@
                 required
                 autocomplete="username"
                 inputmode="email"
+                maxlength="255"
                 aria-describedby="email-error"
                 aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
             />

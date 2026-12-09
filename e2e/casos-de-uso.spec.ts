@@ -112,7 +112,7 @@ test.afterAll(async () => {
 
 test('CU-01 · Un visitante se registra y recibe el rol Lector', async () => {
   await paginaLector.goto('/register');
-  await paginaLector.locator('input[name="primer_nombre"]').fill('E2E');
+  await paginaLector.locator('input[name="primer_nombre"]').fill('Elena');
   await paginaLector.locator('input[name="segundo_nombre"]').fill('Lector');
   await paginaLector.locator('input[name="primer_apellido"]').fill('Prueba');
   await paginaLector.locator('input[name="segundo_apellido"]').fill('Integral');
@@ -175,7 +175,7 @@ test('CU-25 · Inicio ofrece catálogo y solicitud, y la foto de perfil se sube'
 
 test('CU-15 · El Director crea el Bibliotecario', async () => {
   await paginaDirector.goto('/usuarios/crear');
-  await paginaDirector.locator('input[name="primer_nombre"]').fill('E2E');
+  await paginaDirector.locator('input[name="primer_nombre"]').fill('Eva');
   await paginaDirector.locator('input[name="segundo_nombre"]').fill('Bibliotecario');
   await paginaDirector.locator('input[name="primer_apellido"]').fill('Prueba');
   await paginaDirector.locator('input[name="segundo_apellido"]').fill('Integral');
@@ -191,7 +191,7 @@ test('CU-15 · El Director crea el Bibliotecario', async () => {
 
   // CU-15 también cubre edición y baja lógica de una cuenta.
   await paginaDirector.goto('/usuarios/crear');
-  await paginaDirector.locator('input[name="primer_nombre"]').fill('E2E');
+  await paginaDirector.locator('input[name="primer_nombre"]').fill('Elio');
   await paginaDirector.locator('input[name="segundo_nombre"]').fill('Temporal');
   await paginaDirector.locator('input[name="primer_apellido"]').fill('Prueba');
   await paginaDirector.locator('input[name="segundo_apellido"]').fill('Baja');
@@ -365,10 +365,10 @@ test('CU-04/CU-05 · El Lector consulta catálogo y disponibilidad', async () =>
 
 test('CU-08/CU-A01 · El Bibliotecario registra una lectura y el ejemplar deja de estar disponible', async () => {
   await paginaBibliotecario.goto('/lecturas/crear');
-  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'Elena Lector');
   lectorId = (await paginaBibliotecario
     .locator('select[name="lector_id"] option')
-    .filter({ hasText: 'E2E Lector' })
+    .filter({ hasText: 'Elena Lector' })
     .first()
     .getAttribute('value')) ?? '';
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR);
@@ -399,7 +399,7 @@ test('RN-02 · Un Lector puede tener 3 lecturas activas y la cuarta se bloquea',
 
   for (const cota of cotasLimite) {
     await paginaBibliotecario.goto('/lecturas/crear');
-    await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+    await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'Elena Lector');
     await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', cota);
     await enviarYEsperar(paginaBibliotecario, 'Registrar lectura', /\/lecturas\/\d+$/);
     lecturasDelLimite.push(paginaBibliotecario.url().split('/').pop() as string);
@@ -407,7 +407,7 @@ test('RN-02 · Un Lector puede tener 3 lecturas activas y la cuarta se bloquea',
 
   // La cuarta lectura activa se rechaza con la alerta del Frente 5.
   await paginaBibliotecario.goto('/lecturas/crear');
-  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'Elena Lector');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_DONADO);
   await Promise.all([
     paginaBibliotecario.waitForResponse((respuesta) => respuesta.url().endsWith('/lecturas') && respuesta.request().method() === 'POST'),
@@ -468,7 +468,7 @@ test('CU-12/RN-06 · Solo el Director opera un ejemplar restringido', async () =
   await expect(paginaDirector.locator('table')).toContainText(CODIGO_EJEMPLAR_RESTRINGIDO);
 
   await paginaBibliotecario.goto('/lecturas/crear');
-  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="lector_id"]', 'Elena Lector');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_RESTRINGIDO);
   const [forbidden] = await Promise.all([
     paginaBibliotecario.waitForResponse((respuesta) => respuesta.url().endsWith('/lecturas') && respuesta.request().method() === 'POST'),
@@ -478,7 +478,7 @@ test('CU-12/RN-06 · Solo el Director opera un ejemplar restringido', async () =
   await expect(paginaBibliotecario.locator('body')).toContainText(/solo el director/i);
 
   await paginaDirector.goto('/lecturas/crear');
-  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'Elena Lector');
   await seleccionarPorTexto(paginaDirector, 'select[name="ejemplar_id"]', CODIGO_EJEMPLAR_RESTRINGIDO);
   await enviarYEsperar(paginaDirector, 'Registrar lectura', /\/lecturas\/\d+$/);
   const lecturaRestringidaId = paginaDirector.url().split('/').pop() as string;
@@ -506,7 +506,7 @@ test('CU-21 · El Director crea una regla que restringe lectura en sala', async 
 
 test('RN-11 · Una incidencia no genera sanción automática', async () => {
   await paginaDirector.goto('/incidencias/crear');
-  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'Elena Lector');
   await paginaDirector.locator('textarea[name="descripcion"]').fill(DESCRIPCION_INCIDENCIA);
   await enviarYEsperar(paginaDirector, 'Registrar incidencia', /\/incidencias\/\d+$/);
 
@@ -517,7 +517,7 @@ test('RN-11 · Una incidencia no genera sanción automática', async () => {
 
 test('RN-11 · Una incidencia puede cerrarse SIN_SANCION sin crear sanción', async () => {
   await paginaDirector.goto('/incidencias/crear');
-  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'E2E Lector');
+  await seleccionarPorTexto(paginaDirector, 'select[name="lector_id"]', 'Elena Lector');
   await paginaDirector.locator('textarea[name="descripcion"]').fill(DESCRIPCION_DESCARTE);
   await enviarYEsperar(paginaDirector, 'Registrar incidencia', /\/incidencias\/\d+$/);
 
@@ -551,7 +551,7 @@ test('CU-20/RN-10 · Solo el Director sanciona y la restricción surte efecto', 
   await expect(paginaLector.locator('body')).toContainText('lectura en sala');
 
   await paginaBibliotecario.goto('/lecturas/crear');
-  const lectorBloqueado = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'E2E Lector' });
+  const lectorBloqueado = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'Elena Lector' });
   await expect(lectorBloqueado).toHaveAttribute('disabled', '');
   await expect(lectorBloqueado).toContainText('RESTRINGIDO');
 });
@@ -568,7 +568,7 @@ test('CU-20 · El Director levanta la sanción y el Lector recupera el permiso',
   await expect(paginaLector.locator('body')).toContainText('Sin sanciones vigentes');
 
   await paginaBibliotecario.goto('/lecturas/crear');
-  const opcionLector = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'E2E Lector' });
+  const opcionLector = paginaBibliotecario.locator('select[name="lector_id"] option').filter({ hasText: 'Elena Lector' });
   await expect(opcionLector).not.toHaveAttribute('disabled', '');
 });
 
@@ -579,7 +579,7 @@ test('CU-07 · El Lector consulta su estado y el personal consulta la ficha', as
   await expect(paginaLector.locator('body')).toContainText(TITULO_LIBRO);
 
   await paginaDirector.goto(`/lectores/${lectorId}/estado`);
-  await expect(paginaDirector.locator('body')).toContainText('E2E Lector');
+  await expect(paginaDirector.locator('body')).toContainText('Elena Lector');
   await expect(paginaDirector.locator('body')).toContainText('Cuenta ACTIVA');
   await expect(paginaDirector.locator('body')).toContainText(TITULO_LIBRO);
 });
