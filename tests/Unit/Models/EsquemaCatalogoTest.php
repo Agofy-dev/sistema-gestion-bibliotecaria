@@ -20,7 +20,7 @@ class EsquemaCatalogoTest extends TestCase
     public function test_tablas_de_referencia_coinciden_con_columnas_objetivo(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['id', 'nombre', 'created_at', 'updated_at', 'deleted_at'],
+            ['id', 'nombre', 'apellido', 'fecha_nacimiento', 'nacionalidad', 'created_at', 'updated_at', 'deleted_at'],
             DB::getSchemaBuilder()->getColumnListing('autores')
         );
 
@@ -30,7 +30,7 @@ class EsquemaCatalogoTest extends TestCase
         );
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'nombre', 'descripcion', 'created_at', 'updated_at', 'deleted_at'],
+            ['id', 'nombre', 'descripcion', 'tipo', 'editorial', 'anio', 'created_at', 'updated_at', 'deleted_at'],
             DB::getSchemaBuilder()->getColumnListing('colecciones_libro')
         );
     }

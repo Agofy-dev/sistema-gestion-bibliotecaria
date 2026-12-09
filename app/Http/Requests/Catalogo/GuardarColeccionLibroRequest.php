@@ -23,6 +23,9 @@ class GuardarColeccionLibroRequest extends FormRequest
         return [
             'nombre' => ['required', 'string', 'max:120', Rule::unique('colecciones_libro', 'nombre')->withoutTrashed()],
             'descripcion' => ['nullable', 'string', 'max:255'],
+            'tipo' => ['nullable', 'string', 'max:60'],
+            'editorial' => ['nullable', 'string', 'max:150'],
+            'anio' => ['nullable', 'integer', 'min:1', 'max:2100'],
         ];
     }
 
@@ -36,6 +39,11 @@ class GuardarColeccionLibroRequest extends FormRequest
             'nombre.max' => 'El nombre no puede exceder los :max caracteres.',
             'nombre.unique' => 'Ya existe una colección registrada con este nombre.',
             'descripcion.max' => 'La descripción no puede exceder los :max caracteres.',
+            'tipo.max' => 'El tipo de colección no puede exceder los :max caracteres.',
+            'editorial.max' => 'La editorial no puede exceder los :max caracteres.',
+            'anio.integer' => 'El año debe ser un número entero.',
+            'anio.min' => 'El año debe ser mayor o igual a :min.',
+            'anio.max' => 'El año debe ser menor o igual a :max.',
         ];
     }
 }

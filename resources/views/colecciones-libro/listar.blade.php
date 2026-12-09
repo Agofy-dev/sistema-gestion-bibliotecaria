@@ -55,6 +55,9 @@
                             <tr>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Nombre</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Tipo</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Editorial</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-3">Año</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Descripción</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3">Obras</th>
                                 <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">Acciones</th>
@@ -68,6 +71,15 @@
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">
                                         {{ $coleccion->nombre }}
+                                    </td>
+                                    <td class="px-4 py-3 text-coffee">
+                                        {{ $coleccion->tipo ?? '—' }}
+                                    </td>
+                                    <td class="px-4 py-3 text-coffee">
+                                        {{ $coleccion->editorial ?? '—' }}
+                                    </td>
+                                    <td class="px-4 py-3 text-coffee">
+                                        {{ $coleccion->anio ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-coffee">
                                         {{ $coleccion->descripcion ?? '—' }}
@@ -92,7 +104,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="p-0">
+                                    <td colspan="8" class="p-0">
                                         @if(($search ?? request('search')) !== '' && ($search ?? request('search')) !== null)
                                             <x-estado-vacio
                                                 title="Sin colecciones para esta búsqueda"

@@ -18,7 +18,20 @@ class ColeccionLibro extends Model
     protected $fillable = [
         'nombre',
         'descripcion',
+        'tipo',
+        'editorial',
+        'anio',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'anio' => 'integer',
+        ];
+    }
 
     public function libros(): BelongsToMany
     {

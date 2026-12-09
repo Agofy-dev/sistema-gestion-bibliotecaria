@@ -18,7 +18,10 @@ class AutorFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => fake()->unique()->name(),
+            'nombre' => fake()->unique()->firstName(),
+            'apellido' => fake()->lastName(),
+            'fecha_nacimiento' => fake()->optional()->date(),
+            'nacionalidad' => fake()->optional()->country(),
         ];
     }
 }

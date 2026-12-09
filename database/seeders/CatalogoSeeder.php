@@ -21,9 +21,30 @@ class CatalogoSeeder extends Seeder
 {
     public function run(): void
     {
-        $garciaMarquez = Autor::firstOrCreate(['nombre' => 'Gabriel García Márquez']);
-        $deLaParra = Autor::firstOrCreate(['nombre' => 'Teresa de la Parra']);
-        $ramosSucre = Autor::firstOrCreate(['nombre' => 'José Antonio Ramos Sucre']);
+        $garciaMarquez = Autor::firstOrCreate(
+            ['nombre' => 'Gabriel'],
+            [
+                'apellido' => 'García Márquez',
+                'fecha_nacimiento' => '1927-03-06',
+                'nacionalidad' => 'Colombiana',
+            ]
+        );
+        $deLaParra = Autor::firstOrCreate(
+            ['nombre' => 'Teresa'],
+            [
+                'apellido' => 'de la Parra',
+                'fecha_nacimiento' => '1889-10-05',
+                'nacionalidad' => 'Venezolana',
+            ]
+        );
+        $ramosSucre = Autor::firstOrCreate(
+            ['nombre' => 'José Antonio'],
+            [
+                'apellido' => 'Ramos Sucre',
+                'fecha_nacimiento' => '1889-04-09',
+                'nacionalidad' => 'Venezolana',
+            ]
+        );
 
         $novela = CategoriaLibro::firstOrCreate(
             ['nombre' => 'Novela'],
@@ -36,7 +57,12 @@ class CatalogoSeeder extends Seeder
 
         $fondo = ColeccionLibro::firstOrCreate(
             ['nombre' => 'Fondo Ramos Sucre'],
-            ['descripcion' => 'Obras del autor y su biblioteca personal.']
+            [
+                'descripcion' => 'Obras del autor y su biblioteca personal.',
+                'tipo' => 'Fondo',
+                'editorial' => 'Casa Ramos Sucre',
+                'anio' => 1889,
+            ]
         );
 
         $cienAnios = Libro::firstOrCreate(

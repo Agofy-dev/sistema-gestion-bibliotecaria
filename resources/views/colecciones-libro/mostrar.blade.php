@@ -30,6 +30,18 @@
                         <dd class="text-sm text-ink sm:col-span-2">{{ $coleccion->descripcion ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Tipo</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $coleccion->tipo ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Editorial</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $coleccion->editorial ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Año</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $coleccion->anio ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-2">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrada</dt>
                         <dd class="text-sm text-muted sm:col-span-2">{{ $coleccion->created_at?->format('d/m/Y H:i') ?? '—' }}</dd>
                     </div>

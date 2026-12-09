@@ -22,6 +22,33 @@
                                 <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                             </div>
                         </div>
+
+                        <div>
+                            <label for="apellido" class="block text-xs font-bold uppercase tracking-wider text-primary">Apellido</label>
+                            <x-text-input id="apellido" name="apellido" type="text" value="{{ old('apellido', $autor->apellido) }}" class="mt-1 block w-full"
+                                aria-describedby="apellido-error" aria-invalid="{{ $errors->has('apellido') ? 'true' : 'false' }}" />
+                            <div id="apellido-error">
+                                <x-input-error :messages="$errors->get('apellido')" class="mt-2" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="fecha_nacimiento" class="block text-xs font-bold uppercase tracking-wider text-primary">Fecha de nacimiento</label>
+                            <x-text-input id="fecha_nacimiento" name="fecha_nacimiento" type="date" value="{{ old('fecha_nacimiento', $autor->fecha_nacimiento?->format('Y-m-d')) }}" class="mt-1 block w-full"
+                                aria-describedby="fecha_nacimiento-error" aria-invalid="{{ $errors->has('fecha_nacimiento') ? 'true' : 'false' }}" />
+                            <div id="fecha_nacimiento-error">
+                                <x-input-error :messages="$errors->get('fecha_nacimiento')" class="mt-2" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="nacionalidad" class="block text-xs font-bold uppercase tracking-wider text-primary">Nacionalidad</label>
+                            <x-text-input id="nacionalidad" name="nacionalidad" type="text" value="{{ old('nacionalidad', $autor->nacionalidad) }}" class="mt-1 block w-full"
+                                aria-describedby="nacionalidad-error" aria-invalid="{{ $errors->has('nacionalidad') ? 'true' : 'false' }}" />
+                            <div id="nacionalidad-error">
+                                <x-input-error :messages="$errors->get('nacionalidad')" class="mt-2" />
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Botones --}}

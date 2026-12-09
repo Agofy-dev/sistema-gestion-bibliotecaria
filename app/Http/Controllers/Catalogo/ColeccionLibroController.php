@@ -9,23 +9,20 @@ use App\Http\Requests\Catalogo\ActualizarColeccionLibroRequest;
 use App\Http\Requests\Catalogo\GuardarColeccionLibroRequest;
 use App\Http\Requests\Catalogo\ListarColeccionesLibroRequest;
 use App\Models\ColeccionLibro;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\ServicioColecciones;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ColeccionLibroController extends Controller
 {
+    public function __construct(private readonly ServicioColecciones $servicio) {}
+
     // Lectura: listar() -> Lista paginada de colecciones con búsqueda opcional (?search=...)
     public function listar(ListarColeccionesLibroRequest $request): View
     {
         $search = trim((string) $request->validated('search') ?? '');
 
-        $colecciones = $this->consultaFiltrada($search)
-            ->withCount('libros')
-            ->orderBy('id', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+        $colecciones = $this->servicio->listar($search);
 
         return view('colecciones-libro.listar', compact('colecciones', 'search'));
     }
@@ -39,9 +36,7 @@ class ColeccionLibroController extends Controller
     // Creación: guardar($datos) -> Guardar nueva colección
     public function guardar(GuardarColeccionLibroRequest $request): RedirectResponse
     {
-        ColeccionLibro::create($request->validated());
-
-        Cache::forget('catalogo.colecciones');
+        $this->servicio->crear($request->validated());
 
         return redirect()->route('colecciones-libro.listar')->with('success', 'Colección creada exitosamente.');
     }
@@ -65,9 +60,7 @@ class ColeccionLibroController extends Controller
     // Actualización: actualizar($id, $datos) -> Actualizar colección
     public function actualizar(ActualizarColeccionLibroRequest $request, ColeccionLibro $coleccion): RedirectResponse
     {
-        $coleccion->update($request->validated());
-
-        Cache::forget('catalogo.colecciones');
+        $this->servicio->actualizar($coleccion, $request->validated());
 
         return redirect()->route('colecciones-libro.listar')->with('success', 'Colección actualizada correctamente.');
     }
@@ -75,34 +68,8 @@ class ColeccionLibroController extends Controller
     // Eliminación: eliminar($id) -> Eliminar colección (soft delete)
     public function eliminar(ColeccionLibro $coleccion): RedirectResponse
     {
-        $coleccion->delete();
-
-        Cache::forget('catalogo.colecciones');
+        $this->servicio->eliminar($coleccion);
 
         return redirect()->route('colecciones-libro.listar')->with('success', 'Colección eliminada correctamente.');
-    }
-
-    /**
-     * Construye la consulta base con filtro de búsqueda opcional.
-     *
-     * Usa LOWER() + LIKE escapando comodines para un comportamiento
-     * insensible a mayúsculas idéntico en PostgreSQL y SQLite
-     * (LIKE es sensible a mayúsculas en PostgreSQL).
-     *
-     * @return Builder<ColeccionLibro>
-     */
-    protected function consultaFiltrada(string $search): Builder
-    {
-        $query = ColeccionLibro::query();
-
-        if ($search === '') {
-            return $query;
-        }
-
-        $pattern = '%'.mb_strtolower(addcslashes($search, '%_\\'), 'UTF-8').'%';
-
-        return $query->where(function (Builder $inner) use ($pattern): void {
-            $inner->whereRaw("LOWER(nombre) LIKE ? ESCAPE '\\'", [$pattern]);
-        });
     }
 }

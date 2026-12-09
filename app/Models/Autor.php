@@ -17,7 +17,20 @@ class Autor extends Model
 
     protected $fillable = [
         'nombre',
+        'apellido',
+        'fecha_nacimiento',
+        'nacionalidad',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'fecha_nacimiento' => 'date',
+        ];
+    }
 
     public function libros(): BelongsToMany
     {

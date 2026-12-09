@@ -20,13 +20,25 @@
 
             {{-- Ficha del autor --}}
             <x-panel
-                :title="$autor->nombre"
+                :title="trim($autor->nombre.' '.($autor->apellido ?? ''))"
                 :description="'Autor #'.$autor->id"
                 :padded="false">
                 <dl class="divide-y divide-line">
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nombre</dt>
                         <dd class="text-sm font-semibold text-primary-active sm:col-span-2">{{ $autor->nombre }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Apellido</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $autor->apellido ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Fecha de nacimiento</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $autor->fecha_nacimiento?->format('d/m/Y') ?? '—' }}</dd>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
+                        <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Nacionalidad</dt>
+                        <dd class="text-sm text-ink sm:col-span-2">{{ $autor->nacionalidad ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                         <dt class="text-xs font-bold uppercase tracking-wider text-coffee">Registrado</dt>
