@@ -9,16 +9,23 @@
 
 @php
     $urlFoto = $usuario?->urlFoto();
+    $iniciales = $usuario?->iniciales() ?? 'A';
 @endphp
 
 @if ($urlFoto)
-    <img src="{{ $urlFoto }}"
-         alt="Foto de {{ $usuario->nombre_completo }}"
-         width="96"
-         height="96"
-         loading="lazy"
-         decoding="async"
-         {{ $attributes->merge(['class' => $tamano.' rounded-full border border-line-strong object-cover object-center shrink-0']) }}>
+    <span {{ $attributes->merge(['class' => 'relative inline-flex '.$tamano.' shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-strong bg-primary']) }}>
+        <span class="absolute inset-0 flex items-center justify-center font-serif text-sm font-bold text-parchment" aria-hidden="true">
+            {{ $iniciales }}
+        </span>
+        <img src="{{ $urlFoto }}"
+             alt="Foto de {{ $usuario->nombre_completo }}"
+             width="96"
+             height="96"
+             loading="lazy"
+             decoding="async"
+             onerror="this.style.display='none'"
+             class="relative h-full w-full rounded-full object-cover object-center">
+    </span>
 @else
     {{ $slot }}
 @endif
