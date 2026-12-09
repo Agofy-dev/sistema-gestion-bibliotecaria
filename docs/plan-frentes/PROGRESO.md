@@ -30,7 +30,7 @@
 | 6A | Frente 6: renglones de donación y validaciones (dominio) | ✅ |
 | 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ✅ |
 | 7A | Frente 7A: welcome, inicio, avatar | ✅ |
-| 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ⏳ |
+| 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ✅ |
 | 7C | Frente 7C: filtros, validaciones y límite de intentos | ⏳ |
 | F | Cierre: suite completa, e2e, PostgreSQL, documentación | ⏳ |
 
@@ -94,3 +94,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - Welcome sin «Ir a la biblioteca»/«Crear cuenta»; inicio con «Consultar catálogo» + «Solicitar lectura en sala»; foto de usuario persistida (columna `foto`, drag-and-drop, JPG/PNG/WebP ≤ 2 MB) visible en todos los círculos; menú del pie del sidebar con Mi estado/Perfil/Cerrar sesión.
 - Verificación: suite **687 tests, 647 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
 - Commit: `b72940b`.
+
+### Fase 7B · Frente 7 (tarjeta de cuenta) ✅
+- `ServicioResumenCuenta` + VO `ResumenCuenta`/`ResumenModulo`; tarjeta con sanción y días de suspensión, contadores por rol y campana con el detalle activo/pendiente/finalizado; cédula/correo/fecha se retiraron (viven en Perfil).
+- Verificación: suite **694 tests, 654 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
+- Commit: `e67420f`.
