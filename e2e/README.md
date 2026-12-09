@@ -1,7 +1,7 @@
 # E2E de casos de uso
 
-Suite Playwright que recorre los 21 CU + CU-A01 desde la UI real, con los tres
-roles y las reglas de negocio críticas.
+Suite Playwright que recorre los 21 CU + CU-A01 + CU-22…CU-24 desde la UI real,
+con los tres roles y las reglas de negocio críticas.
 
 ## Requisitos
 
@@ -37,7 +37,7 @@ El Bibliotecario se crea por la UI (CU-15) y el Lector por el registro público
 
 ## Resultado esperado
 
-- **28 tests**.
+- **29 tests**.
 - SQLite: ~20 s.
 - PostgreSQL 17.12: ~1,7 min.
 - Evidencia en `docs/rewrite/informes/e2e-casos-de-uso.md`.

@@ -122,14 +122,30 @@
                                         <x-etiqueta-estado :variant="$donacion->esMonetaria() ? 'info' : 'neutral'">
                                             {{ $donacion->etiquetaTipo() }}
                                         </x-etiqueta-estado>
+                                        @if ($donacion->renglones->isNotEmpty())
+                                            @php
+                                                $resumenTipos = collect($donacion->resumenTiposRenglones())
+                                                    ->map(fn (array $fila): string => $fila['cantidad'] > 1
+                                                        ? $fila['etiqueta'].' ×'.$fila['cantidad']
+                                                        : $fila['etiqueta'])
+                                                    ->implode(', ');
+                                            @endphp
+                                            <p class="mt-1 text-xs text-muted">
+                                                {{ $donacion->renglones->count() }}
+                                                {{ $donacion->renglones->count() === 1 ? 'renglón' : 'renglones' }}:
+                                                {{ $resumenTipos }}
+                                            </p>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-muted">
-                                        @if ($donacion->esMonetaria())
-                                            {{ number_format((float) $donacion->monto, 2, ',', '.') }}
-                                            {{ $donacion->etiquetaMoneda() }}
-                                        @else
+                                        @forelse ($donacion->importesMonetarios() as $moneda => $total)
+                                            <span class="block">
+                                                {{ number_format($total, 2, ',', '.') }}
+                                                {{ \App\Models\Donacion::monedas()[$moneda] ?? $moneda }}
+                                            </span>
+                                        @empty
                                             —
-                                        @endif
+                                        @endforelse
                                     </td>
                                     <td class="px-4 py-3">
                                         <x-etiqueta-estado :variant="$statusVariants[$donacion->estado] ?? 'neutral'" dot>

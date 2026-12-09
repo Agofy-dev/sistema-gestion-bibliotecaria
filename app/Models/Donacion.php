@@ -205,6 +205,62 @@ class Donacion extends Model
     }
 
     /**
+     * Tipos presentes en los renglones, con su etiqueta y cuántos hay.
+     *
+     * Las donaciones anteriores al Frente 6 no tienen renglones: en ese caso
+     * el resumen queda vacío y las vistas conservan el encabezado.
+     *
+     * @return array<string, array{etiqueta: string, cantidad: int}>
+     */
+    public function resumenTiposRenglones(): array
+    {
+        $resumen = [];
+
+        foreach ($this->renglones as $renglon) {
+            $tipo = $renglon->tipo;
+
+            if (! isset($resumen[$tipo])) {
+                $resumen[$tipo] = [
+                    'etiqueta' => $renglon->etiquetaTipo(),
+                    'cantidad' => 0,
+                ];
+            }
+
+            $resumen[$tipo]['cantidad']++;
+        }
+
+        return $resumen;
+    }
+
+    /**
+     * Total monetario de los renglones agrupado por moneda.
+     *
+     * Si la donación no tiene renglones se conserva el importe del encabezado
+     * (payload antiguo). Una donación mixta puede tener importes en varias
+     * monedas y se muestran por separado, sin sumarlos entre sí.
+     *
+     * @return array<string, float>
+     */
+    public function importesMonetarios(): array
+    {
+        $importes = [];
+
+        foreach ($this->renglones as $renglon) {
+            if (! $renglon->esMonetaria() || $renglon->monto === null || $renglon->moneda === null) {
+                continue;
+            }
+
+            $importes[$renglon->moneda] = ($importes[$renglon->moneda] ?? 0.0) + (float) $renglon->monto;
+        }
+
+        if ($importes === [] && $this->renglones->isEmpty() && $this->esMonetaria() && $this->monto !== null && $this->moneda !== null) {
+            $importes[$this->moneda] = (float) $this->monto;
+        }
+
+        return $importes;
+    }
+
+    /**
      * @param Builder<Donacion> $query
      * @return Builder<Donacion>
      */

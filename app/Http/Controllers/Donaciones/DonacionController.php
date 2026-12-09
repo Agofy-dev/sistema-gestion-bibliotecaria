@@ -27,7 +27,7 @@ class DonacionController extends Controller
         $tipoDonacion = (string) ($request->validated('tipo_donacion') ?? '');
 
         $donaciones = Donacion::query()
-            ->with(['donante', 'registradoPor', 'decididoPor'])
+            ->with(['donante', 'registradoPor', 'decididoPor', 'renglones'])
             ->buscar($search)
             ->porEstado($estado)
             ->porTipo($tipoDonacion)

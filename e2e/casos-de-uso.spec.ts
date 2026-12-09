@@ -280,9 +280,11 @@ test('CU-14 · Donación: Bibliotecario registra, Director decide y se vincula e
 
   await paginaBibliotecario.goto('/donaciones/crear');
   await seleccionarPorTexto(paginaBibliotecario, 'select[name="donante_id"]', NOMBRE_DONANTE);
-  await paginaBibliotecario.locator('select[name="tipo_donacion"]').selectOption('BIBLIOGRAFICA');
   await paginaBibliotecario.locator('input[name="recibida_en"]').fill(new Date().toISOString().slice(0, 10));
-  await paginaBibliotecario.locator('textarea[name="descripcion"]').fill(`Lote E2E ${MARCA}`);
+  await paginaBibliotecario.locator('select[name="renglones[0][tipo]"]').selectOption('BIBLIOGRAFICA');
+  await paginaBibliotecario.locator('input[name="renglones[0][descripcion]"]').fill(`Lote E2E ${MARCA}`);
+  await paginaBibliotecario.locator('input[name="renglones[0][autor]"]').fill('Autora E2E');
+  await paginaBibliotecario.locator('input[name="renglones[0][cantidad]"]').fill('3');
   await enviarYEsperar(paginaBibliotecario, 'Registrar donación', /\/donaciones\/\d+$/);
 
   donacionId = paginaBibliotecario.url().split('/').pop() as string;
@@ -739,4 +741,60 @@ test('CU-23 · Mis lecturas: pausa con reserva, reanudación y devolución confi
   await expect(paginaLector.locator('body')).not.toContainText('Pausar lectura');
   await expect(paginaLector.locator('body')).not.toContainText('Reanudar lectura');
   await expect(paginaLector.locator('body')).not.toContainText('Devolver libro');
+});
+
+test('CU-24 · Donación con varios renglones: Bibliotecario registra (bibliográfica, artículos y monetaria), Director acepta', async () => {
+  const tituloBibliografico = `E2E Fondo Bibliográfico ${MARCA}`;
+  const nombreArticulos = `E2E Artículos ${MARCA}`;
+  const conceptoMonetario = `E2E Aporte monetario ${MARCA}`;
+
+  await paginaBibliotecario.goto('/donaciones/crear');
+  await seleccionarPorTexto(paginaBibliotecario, 'select[name="donante_id"]', NOMBRE_DONANTE);
+  await paginaBibliotecario.locator('input[name="recibida_en"]').fill(new Date().toISOString().slice(0, 10));
+
+  // Renglón 1: bibliográfico.
+  await paginaBibliotecario.locator('select[name="renglones[0][tipo]"]').selectOption('BIBLIOGRAFICA');
+  await paginaBibliotecario.locator('input[name="renglones[0][descripcion]"]').fill(tituloBibliografico);
+  await paginaBibliotecario.locator('input[name="renglones[0][autor]"]').fill('José Antonio Ramos Sucre');
+  await paginaBibliotecario.locator('input[name="renglones[0][cantidad]"]').fill('1');
+
+  // Renglón 2: artículos.
+  await paginaBibliotecario.getByRole('button', { name: 'Agregar renglón' }).click();
+  await paginaBibliotecario.locator('select[name="renglones[1][tipo]"]').selectOption('ARTICULOS');
+  await paginaBibliotecario.locator('input[name="renglones[1][descripcion]"]').fill(nombreArticulos);
+  await paginaBibliotecario.locator('input[name="renglones[1][cantidad]"]').fill('1000');
+
+  // Renglón 3: monetario con dos decimales.
+  await paginaBibliotecario.getByRole('button', { name: 'Agregar renglón' }).click();
+  await paginaBibliotecario.locator('select[name="renglones[2][tipo]"]').selectOption('MONETARIA');
+  await paginaBibliotecario.locator('input[name="renglones[2][descripcion]"]').fill(conceptoMonetario);
+  await paginaBibliotecario.locator('input[name="renglones[2][monto]"]').fill('1250.50');
+  await paginaBibliotecario.locator('select[name="renglones[2][moneda]"]').selectOption('DOLARES');
+
+  await enviarYEsperar(paginaBibliotecario, 'Registrar donación', /\/donaciones\/\d+$/);
+
+  const donacionMultipleId = paginaBibliotecario.url().split('/').pop() as string;
+  await expect(paginaBibliotecario.locator('body')).toContainText(tituloBibliografico);
+  await expect(paginaBibliotecario.locator('body')).toContainText('José Antonio Ramos Sucre');
+  await expect(paginaBibliotecario.locator('body')).toContainText(nombreArticulos);
+  await expect(paginaBibliotecario.locator('tr', { hasText: nombreArticulos })).toContainText('1000');
+  await expect(paginaBibliotecario.locator('body')).toContainText(conceptoMonetario);
+  await expect(paginaBibliotecario.locator('body')).toContainText('1.250,50');
+  await expect(paginaBibliotecario.locator('body')).toContainText('Dólares');
+  await expect(paginaBibliotecario.locator('body')).toContainText(/recibida/i);
+
+  // El Director acepta la donación completa; queda decidida y sin pendientes.
+  await paginaDirector.goto(`/donaciones/${donacionMultipleId}`);
+  await expect(paginaDirector.locator('body')).toContainText('Registrar decisión');
+  await paginaDirector.locator('select[name="decision"]').selectOption('ACEPTADA');
+  await Promise.all([
+    paginaDirector.waitForURL(new RegExp(`/donaciones/${donacionMultipleId}$`)),
+    paginaDirector.getByRole('button', { name: 'Registrar decisión' }).click(),
+  ]);
+  await expect(paginaDirector.locator('body')).toContainText(/aceptada/i);
+  await expect(paginaDirector.locator('body')).not.toContainText('Registrar decisión');
+
+  // Estado limpio: el Bibliotecario vuelve al listado general de donaciones.
+  await paginaBibliotecario.goto('/donaciones');
+  await expect(paginaBibliotecario.locator('body')).toContainText(`#${donacionMultipleId}`);
 });
