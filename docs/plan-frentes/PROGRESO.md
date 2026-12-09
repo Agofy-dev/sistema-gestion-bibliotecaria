@@ -27,7 +27,7 @@
 | 5A | Frente 5: límite 3 con bloqueo, alerta y horario de biblioteca | ✅ |
 | 5B | Frente 5: pausa con motivo, reserva y devolución (dominio) | ✅ |
 | 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ✅ |
-| 6A | Frente 6: renglones de donación y validaciones (dominio) | ⏳ |
+| 6A | Frente 6: renglones de donación y validaciones (dominio) | ✅ |
 | 6B | Frente 6: formulario dinámico con «Agregar», vistas y e2e | ⏳ |
 | 7A | Frente 7A: welcome, inicio, avatar | ⏳ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ⏳ |
@@ -79,3 +79,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - «Mis lecturas» con pausa/reanudación/devolución, reserva y vencimiento; filtros y estado en el listado del personal; CU-23 e2e.
 - Verificación: suite **649 tests, 613 pasados, 36 omitidos, 0 fallos**; e2e **28/28**; guard de idioma OK.
 - Commit: `2a9b9a5`.
+
+### Fase 6A · Frente 6 (dominio) ✅
+- Tabla `renglones_donacion` (23 tablas de dominio) con backfill; validación de cantidades 1–1000, dinero decimal, moneda y donante; el payload antiguo sigue funcionando.
+- Verificación: suite **677 tests, 637 pasados, 40 omitidos, 0 fallos**; e2e **28/28**; guard de idioma OK.
+- Commit: `e31048a`.
