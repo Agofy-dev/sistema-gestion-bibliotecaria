@@ -23,7 +23,7 @@
 | 1 | Justificación del alcance (Frente 1) | ⏳ |
 | 3A | Frente 3: brechas (permiso Bibliotecario, menú Donantes, `vence_en` en autorización) | ✅ |
 | 4A | Frente 4: modelo/servicio/permisos de solicitudes | ✅ |
-| 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ⏳ |
+| 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ✅ |
 | 5A | Frente 5: límite 3 con bloqueo y alerta | ⏳ |
 | 5B | Frente 5: horario de biblioteca + zona horaria `America/Caracas` | ⏳ |
 | 5C | Frente 5: pausa con motivo, reserva, Mis lecturas, devolución | ⏳ |
@@ -57,3 +57,9 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - Hook en `ServicioSanciones::aplicar`: una sanción que retira `leer_en_sala` rechaza las solicitudes pendientes.
 - Verificación: suite **582 tests, 546 pasados, 36 omitidos, 0 fallos**; guard de idioma OK; e2e **26/26**.
 - Commit: `513d218`.
+
+### Fase 4B · Frente 4 (interfaz) ✅
+- 8 rutas `solicitudes.*`; botón "Solicitar" por ejemplar disponible en el catálogo; listado/ficha del Bibliotecario con aprobar, rechazar (motivo) y entregar; "Mis solicitudes" del lector con motivo del rechazo.
+- E2E CU-22 agregado (solicitar → aprobar → entregar → rechazo visible).
+- Verificación: suite **598 tests, 562 pasados, 36 omitidos, 0 fallos**; guard de idioma OK; e2e **27/27**.
+- Commit: `c6ada9d`.
