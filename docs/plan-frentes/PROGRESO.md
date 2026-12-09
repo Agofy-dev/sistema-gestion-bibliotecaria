@@ -25,7 +25,7 @@
 | 4A | Frente 4: modelo/servicio/permisos de solicitudes | ✅ |
 | 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ✅ |
 | 5A | Frente 5: límite 3 con bloqueo, alerta y horario de biblioteca | ✅ |
-| 5B | Frente 5: pausa con motivo, reserva y devolución (dominio) | ⏳ |
+| 5B | Frente 5: pausa con motivo, reserva y devolución (dominio) | ✅ |
 | 5C | Frente 5: Mis lecturas, listados y buscadores (UI + e2e) | ⏳ |
 | 6 | Frente 6: donaciones con renglones y cantidades | ⏳ |
 | 7A | Frente 7A: welcome, inicio, avatar | ⏳ |
@@ -68,3 +68,8 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - `App\Support\HorarioBiblioteca` (lun–vie 08:00–16:00, `America/Caracas`) validado en entrega y devolución; `config/biblioteca.php` permite desactivarlo en suites (phpunit y e2e).
 - Verificación: suite **616 tests, 580 pasados, 36 omitidos, 0 fallos**; e2e **27/27** con RN-02 reescrito al límite de 3.
 - Commit: `d5a613b`.
+
+### Fase 5B · Frente 5 (dominio de devoluciones) ✅
+- Columnas `pausada_en`, `motivo_pausa`, `reserva_vence_en`, `devolucion_solicitada_en`; estados derivados en `Lectura`; `pausar`/`reanudar`/`solicitarDevolucion`; reserva hasta las 16:00 del siguiente día hábil (`HorarioBiblioteca::proximaReserva`); la inspección limpia la pausa.
+- Verificación: suite **637 tests, 601 pasados, 36 omitidos, 0 fallos**; e2e **27/27**; guard de idioma OK.
+- Commit: `001fa5a`.
