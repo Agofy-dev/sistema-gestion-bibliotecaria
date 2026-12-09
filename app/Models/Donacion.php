@@ -173,14 +173,35 @@ class Donacion extends Model
     /**
      * Donaciones que pueden originar ejemplares (RF-12).
      *
+     * Una donación mixta puede tener el encabezado con otro tipo, por lo que
+     * también se consideran los renglones bibliográficos. Las donaciones
+     * previas sin renglones conservan la regla del encabezado.
+     *
      * @param Builder<Donacion> $query
      * @return Builder<Donacion>
      */
     public function scopeAceptadasBibliograficas(Builder $query): Builder
     {
         return $query
-            ->where('tipo_donacion', self::TIPO_BIBLIOGRAFICA)
-            ->where('estado', self::ESTADO_ACEPTADA);
+            ->where('estado', self::ESTADO_ACEPTADA)
+            ->where(function (Builder $inner): void {
+                $inner->whereHas('renglones', function (Builder $renglon): void {
+                    $renglon->where('tipo', self::TIPO_BIBLIOGRAFICA);
+                })->orWhere(function (Builder $legacy): void {
+                    $legacy->where('tipo_donacion', self::TIPO_BIBLIOGRAFICA)
+                        ->whereDoesntHave('renglones');
+                });
+            });
+    }
+
+    /**
+     * ¿La donación incluye al menos un renglón bibliográfico?
+     */
+    public function tieneRenglonBibliografico(): bool
+    {
+        return $this->renglones->contains(
+            static fn (RenglonDonacion $renglon): bool => $renglon->esBibliografica()
+        );
     }
 
     /**
@@ -197,7 +218,7 @@ class Donacion extends Model
     }
 
     /**
-     * Busca por nombre del donante o descripción de la donación.
+     * Busca por nombre del donante, descripción de la donación o de sus renglones.
      *
      * @param Builder<Donacion> $query
      * @return Builder<Donacion>
@@ -214,6 +235,9 @@ class Donacion extends Model
             $inner->whereRaw("LOWER(descripcion) LIKE ? ESCAPE '\\'", [$patron])
                 ->orWhereHas('donante', function (Builder $donanteQuery) use ($patron): void {
                     $donanteQuery->whereRaw("LOWER(nombre) LIKE ? ESCAPE '\\'", [$patron]);
+                })
+                ->orWhereHas('renglones', function (Builder $renglonQuery) use ($patron): void {
+                    $renglonQuery->whereRaw("LOWER(descripcion) LIKE ? ESCAPE '\\'", [$patron]);
                 });
         });
     }
@@ -236,5 +260,13 @@ class Donacion extends Model
     public function ejemplares(): HasMany
     {
         return $this->hasMany(Ejemplar::class, 'donacion_id');
+    }
+
+    /**
+     * @return HasMany<RenglonDonacion, Donacion>
+     */
+    public function renglones(): HasMany
+    {
+        return $this->hasMany(RenglonDonacion::class, 'donacion_id');
     }
 }

@@ -69,7 +69,7 @@ class DonacionController extends Controller
 
     public function mostrar(Donacion $donacion): View
     {
-        $donacion->load(['donante', 'registradoPor', 'decididoPor', 'ejemplares.libro']);
+        $donacion->load(['donante', 'registradoPor', 'decididoPor', 'renglones', 'ejemplares.libro']);
 
         return view('donaciones.mostrar', [
             'donacion' => $donacion,

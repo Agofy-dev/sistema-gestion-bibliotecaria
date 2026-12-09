@@ -59,6 +59,10 @@ class SchemaAlignmentTest extends TestCase
             'estado', 'decidido_por_id', 'decidida_en', 'observaciones_decision',
             'created_at', 'updated_at',
         ],
+        'renglones_donacion' => [
+            'id', 'donacion_id', 'tipo', 'descripcion', 'autor', 'cantidad',
+            'monto', 'moneda', 'created_at', 'updated_at',
+        ],
         'lecturas' => [
             'id', 'lector_id', 'ejemplar_id', 'registrado_por_id',
             'iniciada_en', 'finalizada_en', 'created_at', 'updated_at',
@@ -165,8 +169,9 @@ class SchemaAlignmentTest extends TestCase
             $this->assertTrue(Schema::hasTable($table), "Falta la tabla {$table}.");
         }
 
-        // 21 tablas del glosario F1 + `solicitudes_lectura` (Frente 4).
-        $this->assertCount(22, self::TABLES);
+        // 21 tablas del glosario F1 + `solicitudes_lectura` (Frente 4) +
+        // `renglones_donacion` (Frente 6).
+        $this->assertCount(23, self::TABLES);
     }
 
     public function test_legacy_tables_are_gone(): void
@@ -287,6 +292,7 @@ class SchemaAlignmentTest extends TestCase
             ['ejemplares', 'donacion_id', 'donaciones'],
             ['donaciones', 'donante_id', 'donantes'],
             ['donaciones', 'registrado_por_id', 'usuarios'],
+            ['renglones_donacion', 'donacion_id', 'donaciones'],
             ['lecturas', 'lector_id', 'usuarios'],
             ['lecturas', 'ejemplar_id', 'ejemplares'],
             ['inspecciones', 'lectura_id', 'lecturas'],
@@ -322,6 +328,7 @@ class SchemaAlignmentTest extends TestCase
             ['usuarios', 'rol_id', 'restrict'],
             ['donaciones', 'donante_id', 'restrict'],
             ['ejemplares', 'donacion_id', 'set null'],
+            ['renglones_donacion', 'donacion_id', 'cascade'],
             ['lecturas', 'ejemplar_id', 'restrict'],
             ['inspecciones', 'lectura_id', 'restrict'],
             ['sanciones', 'incidencia_id', 'restrict'],
