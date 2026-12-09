@@ -79,4 +79,14 @@
             @endif
         </div>
     </form>
+
+    @if (Route::has('register'))
+        <p class="mt-6 text-center text-sm text-muted">
+            ¿Aún no tienes cuenta?
+            <a href="{{ route('register') }}"
+               class="font-semibold text-coffee underline-offset-2 transition hover:text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2">
+                Crear cuenta
+            </a>
+        </p>
+    @endif
 </x-guest-layout>

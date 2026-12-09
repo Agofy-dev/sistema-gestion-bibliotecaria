@@ -111,7 +111,11 @@ test.afterAll(async () => {
 });
 
 test('CU-01 · Un visitante se registra y recibe el rol Lector', async () => {
-  await paginaLector.goto('/register');
+  await paginaLector.goto('/');
+  await expect(paginaLector.getByRole('link', { name: 'Regístrate' })).toBeVisible();
+  await paginaLector.getByRole('link', { name: 'Crear cuenta', exact: true }).click();
+  await expect(paginaLector).toHaveURL(/\/register$/);
+
   await paginaLector.locator('input[name="primer_nombre"]').fill('Elena');
   await paginaLector.locator('input[name="segundo_nombre"]').fill('Lector');
   await paginaLector.locator('input[name="primer_apellido"]').fill('Prueba');

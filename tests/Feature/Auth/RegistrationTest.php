@@ -17,6 +17,27 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_la_pagina_de_inicio_ofrece_enlaces_de_registro(): void
+    {
+        $response = $this->get('/');
+
+        $response
+            ->assertOk()
+            ->assertSee('Regístrate')
+            ->assertSee('Crear cuenta')
+            ->assertSee(route('register'), false);
+    }
+
+    public function test_la_pantalla_de_login_ofrece_enlace_de_registro(): void
+    {
+        $response = $this->get('/login');
+
+        $response
+            ->assertOk()
+            ->assertSee('Crear cuenta')
+            ->assertSee(route('register'), false);
+    }
+
     public function test_new_users_can_register(): void
     {
         $this->seed(RolSeeder::class);
