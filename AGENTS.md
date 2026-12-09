@@ -28,20 +28,22 @@ The code domain follows [ADR-0004](docs/rewrite/adr/0004-idioma-espanol.md):
 
 ## Current System State
 
-**Implemented (rewrite F0–F7, tag `rewrite-v1`; refactor español F0–F8 aplicado):**
+**Implemented (rewrite F0–F7, tag `rewrite-v1`; refactor español F0–F8; frentes 3–7 applied):**
 - Public landing page (`welcome.blade.php`) with institutional history and branding.
 - Full Breeze auth: registration (compound name, ID number, email), login/logout, password reset & email verification, password confirmation.
-- Profile management (edit info, change password, delete account).
+- Profile management (edit info, change password, delete account) plus a persisted user photo (`usuarios.foto`, drag-and-drop, JPG/PNG/WebP ≤ 2 MB).
 - Users, roles and permissions CRUD: 3 fixed roles (`director`, `bibliotecario`, `lector`) and 19 permission codes. Authorization is by permission, not by role name.
 - Bibliographic catalog: authors, books, categories, collections and copies. Availability and physical condition are derived from the last valid inspection.
-- Donors and donations: `RECIBIDA → ACEPTADA/RECHAZADA` flow decided by the Director.
-- Reading room: readings, mandatory inspection on finalization, incidents, sanction rules and sanctions.
+- Reading-room requests (`solicitudes_lectura`): `EN_REVISION → APROBADA/RECHAZADA → ENTREGADA`, approval/rejection with reason, delivery creates the reading, and a sanction that revokes `leer_en_sala` rejects pending requests. Timezone `America/Caracas`.
+- Reading room: readings, mandatory inspection on finalization, incidents, sanction rules, sanctions that honour `vence_en`, and a searchable incident registry.
+- Reading limits: **3 active readings** per reader (requests in review/approved consume quota), library hours Mon–Fri 08:00–16:00, pause with reason, reservation until 16:00 of the next business day, pending-return flow and «Mis lecturas».
+- Donors and donations: `RECIBIDA → ACEPTADA/RECHAZADA` flow decided by the Director, with `renglones_donacion` (quantities 1–1000; money > 0 with up to 2 decimals).
 - Reports (PDF/Excel), consultable history and reader status (`/mi-estado` isolated by user).
-- Institutional design system: semantic Tailwind tokens, shared Blade components, accessible shell, Spanish pagination and optimized WebP assets.
+- Institutional design system: semantic Tailwind tokens, shared Blade components, shared filter panel, account card with per-role process summary, per-field validation (HTML `pattern` + server), 5-attempt login limit, accessible shell, Spanish pagination and optimized WebP assets.
 
 **Legacy removed:** `loans`, `reservations`, `transactions`, `transaction_details`, `fines`, `locations`, `book_cases`, and their code.
 
-**Roadmap / residual:** refactor español F0–F8 cerrado; F9 cierra auditoría, guard, documentación, E2E y tag `es-v1`. Queda la verificación PostgreSQL 17.12. Plan: [`docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md`](docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md).
+**Roadmap / residual:** refactor español F0–F8 closed; F9 closes audit, guard, documentation, E2E and tag `es-v1`. Frentes 3–7 of `~/plan.md` delivered; phase F (full suite + PostgreSQL 17.12 verification) remains open. Plans: [`docs/plan-frentes/PROGRESO.md`](docs/plan-frentes/PROGRESO.md) and [`docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md`](docs/refactor-espanol/PLAN-REFACTOR-ESPANOL.md).
 
 ## Language Policy (ADR-0004)
 
@@ -109,7 +111,7 @@ Fonts (via Bunny Fonts): **Figtree** (400–700, body text) and **Playfair Displ
 ### 6. Workflow & Testing
 - Before committing changes to views or controllers, use the `playwright-browser` skill to verify routes locally.
 - Report any HTTP 500, PHP syntax error, or JS console error immediately.
-- Before each commit: `php -l` on changed PHP, the relevant test filter, and at phase gates `php artisan test --compact` (baseline: 520 tests, 485 passed, 35 skipped, 0 failed) plus `npm run build`.
+- Before each commit: `php -l` on changed PHP, the relevant test filter, and at phase gates `php artisan test --compact` (baseline: 702 tests, 662 passed, 40 skipped, 0 failed) plus `npm run build`.
 - When available, run `php artisan idioma:verificar` (language guard) before closing a task. It must pass at F9.
 - Database checks: `php artisan migrate:fresh --seed` on PostgreSQL and SQLite; `php artisan route:list`; `php artisan view:cache`.
 - Never add new English domain identifiers while the refactor is open; use the glossary in `docs/refactor-espanol/`.
@@ -143,10 +145,10 @@ Simula el flujo de trabajo de Zenbu (IDE para agentes) usando Carbonyl para prev
 **Documentación completa**: Ver `scripts/README.md` o invocar el skill `zenbu-workflow`.
 
 ## Known Technical Debt (do not add more)
-1. PostgreSQL 17.12 verificado el 2026-12-01 en `clementine` (`ramo_sucre`/`ramo_sucre_test`): 30 tablas + 3 vistas españolas, **520/520 tests**, **26/26 E2E** y `pg_dump` 17.12 regenerado. La suite SQLite local sigue omitiendo los 35 tests `@group pgsql`; usar PostgreSQL para esos.
+1. PostgreSQL 17.12 verified on 2026-12-01 in `clementine` (`ramo_sucre`/`ramo_sucre_test`) with the then-current **520 tests** and **26/26 E2E**; `pg_dump` 17.12 regenerated. Since frentes 3–7 the baseline is 702 tests (662 passed, 40 skipped on SQLite) and 30 E2E; the 40 `@group pgsql` tests still need re-verification on PostgreSQL in phase F.
 2. `docs/rewrite/03`, `00` y los PNG históricos del ER/DB conservan referencias anteriores al refactor; el diagrama vigente en español vive en `docs/refactor-espanol/DIAGRAMA-BD-ES.md`.
 3. `Usuario::tieneRol()` conserva alias de compatibilidad (`super_admin`, `admin`) para datos/seeders antiguos; no eliminar sin revisar migraciones y tests.
 4. `.env` contiene credenciales PostgreSQL reales en algunos checkouts (gitignored; nunca exponerlas ni loggearlas).
 5. `package-lock.json` mezcla el plugin Vite de Tailwind v4 sin usar con Tailwind v3.
 6. `public/build/` no se commitea; ejecutar `npm install && npm run build` antes de tests que rendericen Blade.
-7. La suite E2E vive en `e2e/` y requiere `pw test`; se actualizó a rutas/campos en español en F9.
+7. La suite E2E vive en `e2e/` y requiere `pw test`; se actualizó a rutas/campos en español en F9 y hoy son 30 pruebas (21 CU + CU-A01 + CU-22…CU-24).

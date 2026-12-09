@@ -20,7 +20,7 @@
 | # | Fase | Estado |
 |---|---|---|
 | 0 | Entorno + línea base (543 tests, 26/26 e2e) | ✅ |
-| 1 | Justificación del alcance (Frente 1) | ⏳ |
+| 1 | Justificación del alcance (Frente 1) | ✅ |
 | 3A | Frente 3: brechas (permiso Bibliotecario, menú Donantes, `vence_en` en autorización) | ✅ |
 | 4A | Frente 4: modelo/servicio/permisos de solicitudes | ✅ |
 | 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ✅ |
@@ -32,8 +32,8 @@
 | 7A | Frente 7A: welcome, inicio, avatar | ✅ |
 | 7B | Frente 7B: tarjeta de cuenta accionable y procesos por rol | ✅ |
 | 7C1 | Frente 7C: validaciones por campo y límite de intentos | ✅ |
-| 7C2 | Frente 7C: rediseño de filtros en todos los módulos | ⏳ |
-| F | Cierre: suite completa, e2e, PostgreSQL, documentación | ⏳ |
+| 7C2 | Frente 7C: rediseño de filtros en todos los módulos | ✅ |
+| F | Cierre: suite completa, e2e, PostgreSQL, documentación | 🔄 |
 
 Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda anotada.
 
@@ -105,3 +105,18 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - `PatronesValidacion` compartido (nombre, cédula, teléfono) aplicado en registro, login, usuarios, perfil y HTML `pattern`; límite restaurado a 5 intentos por correo+IP con mensaje de espera.
 - Verificación: suite **702 tests, 662 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
 - Commit: `5394995`.
+
+### Fase 7C2 · Frente 7 (panel de filtros) ✅
+- Panel de filtros compartido y unificado en todos los módulos sin cambiar su funcionamiento (buscador, estados, tipos, fechas y botones de limpiar/aplicar).
+- Verificación: línea base de cierre **702 tests, 662 pasados, 40 omitidos, 0 fallos**; e2e **30/30**; guard de idioma OK.
+- Commit: `66d54df`.
+
+### Fase 1 · Justificación del alcance ✅
+- `docs/plan-frentes/JUSTIFICACION-ALCANCE.md`: el sistema es un sistema de gestión y control de préstamo de lectura en sala; ciclo catálogo → solicitud → entrega → pausa/reserva → devolución con inspección → sanción → reportes; exclusiones justificadas (préstamo circulante, multas, devolución diaria, correo, API/SPA).
+- Casos de uso: `docs/rewrite/02-brecha-clases-casos-de-uso-rbac.md` §2.2 documenta CU-22…CU-24 y la relación **«extend»** entre «Registrar donante» y CU-14 (la donación exige donante existente; el alta es condicional, no un `«include»`).
+- Sin cambios de código ni de normativa congelada. Guard de idioma: 0 hallazgos (los documentos no entran en su alcance).
+- Commit: pendiente de la pasada de documentación.
+
+### Fase F · Cierre 🔄
+- Documentación de cierre redactada: `CIERRE-FRENTES-3-7.md`, `AGENTS.md`, `README.md`, `07-registro-de-progreso.md`.
+- Pendiente: ejecutar la suite completa y el e2e, correr los **40 tests `@group pgsql`** en PostgreSQL 17.12 y registrar los conteos reales antes de cerrar la rama.

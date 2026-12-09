@@ -10,14 +10,14 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-11-30 |
-| Fase en curso | F7 mergeada en `develop` (rewrite completo) |
-| Rama activa | `develop` |
-| Última tarea cerrada | F7-T6 (F7 completa y mergeada) |
-| Tareas cerradas | 56 / 56 |
-| Tag de referencia | `legacy-lending` → `b2eb273`; cierre `rewrite-v1` |
-| Suite de tests | 520/520 PostgreSQL (2077 aserciones) · 520 SQLite (485 pasan, 35 omitidos, 0 risky) |
-| Próxima tarea habilitada | Ninguna: rewrite cerrado y en `develop` |
+| Fecha | 2026-12-09 |
+| Fase en curso | Frentes 3–7 de `~/plan.md` cerrados; fase F (suite completa + PostgreSQL) abierta |
+| Rama activa | `feature/frentes-3-7` |
+| Última tarea cerrada | 7C2 (panel de filtros compartido) |
+| Tareas cerradas | 56 / 56 del rewrite + frentes 3–7 |
+| Tag de referencia | `legacy-lending` → `b2eb273`; cierre `rewrite-v1`; refactor `es-v1` |
+| Suite de tests | 702 SQLite (662 pasan, 40 omitidos `@group pgsql`, 0 fallos) · 30/30 E2E |
+| Próxima tarea habilitada | Fase F: re-verificar PostgreSQL 17.12 y cerrar documentación |
 
 Actualizar esta tabla **solo** al cerrar una tarea o fase.
 
@@ -96,6 +96,7 @@ Actualizar esta tabla **solo** al cerrar una tarea o fase.
 | 2026-11-30 | F7 | Mergeada en `develop` | dueño | `c8ed0f1` | `--no-ff` de `rewrite/f7-cierre` (31 commits, incluye E2E, terminología y toolkit de video); verificado en `develop`: 520 tests SQLite (485 pasan, 35 skip), 108 rutas, E2E 26/26, tag `rewrite-v1` |
 | 2026-11-30 | F6 | Fase cerrada / G6 | agente | `fase-6-cierre.md` | G6 APROBADO CON OBSERVACIONES: reportes, historial, mi estado y catálogo operativos; deuda: validación 302 vs 422 y datos de demo temporales |
 | 2026-11-30 | F6 | Mergeada en `develop` | dueño | `de7d104` | `--no-ff` de `rewrite/f6-reportes` (21 commits); verificado en `develop`: 528 tests (519 pasan, 9 skip, 1 risky), 122 rutas, suite SQLite y PostgreSQL 17.12 verde |
+| 2026-12-09 | Frentes 3–7 | Completados | agente | `66d54df` | Plan `~/plan.md` en `feature/frentes-3-7`: brechas del Frente 3, solicitudes CU-22, límite 3/horario/pausa/reserva CU-23, renglones de donación CU-24, welcome/avatar/tarjeta de cuenta/validaciones/filtros. Suite 702 (662 pasan, 40 omitidos `@group pgsql`), E2E 30/30. Detalle en `docs/plan-frentes/PROGRESO.md` |
 
 ### Cómo agregar una fila
 
