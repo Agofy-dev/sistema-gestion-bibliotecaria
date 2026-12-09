@@ -37,7 +37,7 @@ El Bibliotecario se crea por la UI (CU-15) y el Lector por el registro público
 
 ## Resultado esperado
 
-- **27 tests**.
+- **28 tests**.
 - SQLite: ~20 s.
 - PostgreSQL 17.12: ~1,7 min.
 - Evidencia en `docs/rewrite/informes/e2e-casos-de-uso.md`.

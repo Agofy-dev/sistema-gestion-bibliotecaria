@@ -59,8 +59,9 @@
                             <select id="lecturas-estado" name="estado"
                                 class="w-full rounded-md border-line-strong bg-input text-sm text-ink shadow-sm focus:border-coffee focus:ring-2 focus:ring-coffee">
                                 <option value="">Todas las lecturas</option>
-                                <option value="activa" @selected($estado === 'activa')>Activas</option>
-                                <option value="finalizada" @selected($estado === 'finalizada')>Finalizadas</option>
+                                @foreach (\App\Models\Lectura::estados() as $valorEstado => $etiquetaEstado)
+                                    <option value="{{ $valorEstado }}" @selected($estado === $valorEstado)>{{ $etiquetaEstado }}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -131,16 +132,30 @@
                                             {{ $lectura->finalizada_en?->format('d/m/Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-6 py-4">
-                                            @if ($lectura->estaActiva())
-                                                <x-etiqueta-estado variant="info" dot>Activa</x-etiqueta-estado>
-                                            @else
-                                                <div class="space-y-1">
-                                                    <x-etiqueta-estado variant="success" dot>Finalizada</x-etiqueta-estado>
-                                                    @if ($inspeccion)
-                                                        <x-etiqueta-estado :variant="$inspeccion->resultado === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : 'success'">
-                                                            {{ $inspeccion->etiquetaResultado() }}
-                                                        </x-etiqueta-estado>
-                                                    @endif
+                                            @php
+                                                $estadoLectura = $lectura->estado();
+                                                $varianteEstado = match ($estadoLectura) {
+                                                    \App\Models\Lectura::ESTADO_PAUSADA => 'warning',
+                                                    \App\Models\Lectura::ESTADO_DEVOLUCION_PENDIENTE => 'danger',
+                                                    \App\Models\Lectura::ESTADO_FINALIZADA => 'success',
+                                                    default => 'info',
+                                                };
+                                                $reservaVencida = $lectura->estaPausada() && $lectura->reservaVencida();
+                                            @endphp
+                                            <x-etiqueta-estado :variant="$varianteEstado" dot>{{ $lectura->etiquetaEstado() }}</x-etiqueta-estado>
+
+                                            @if ($lectura->estaPausada() && $lectura->reserva_vence_en)
+                                                <p class="mt-1 text-xs {{ $reservaVencida ? 'font-bold text-danger' : 'text-muted' }}">
+                                                    Reserva {{ $reservaVencida ? 'vencida el' : 'hasta el' }}
+                                                    {{ $lectura->reserva_vence_en->format('d/m/Y H:i') }}
+                                                </p>
+                                            @endif
+
+                                            @if ($estadoLectura === \App\Models\Lectura::ESTADO_FINALIZADA && $inspeccion)
+                                                <div class="mt-1">
+                                                    <x-etiqueta-estado :variant="$inspeccion->resultado === \App\Models\Inspeccion::RESULTADO_CON_DANOS ? 'danger' : 'success'">
+                                                        {{ $inspeccion->etiquetaResultado() }}
+                                                    </x-etiqueta-estado>
                                                 </div>
                                             @endif
                                         </td>

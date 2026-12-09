@@ -8,6 +8,7 @@ use App\Http\Controllers\Catalogo\EjemplarController;
 use App\Http\Controllers\Catalogo\LibroController;
 use App\Http\Controllers\Circulacion\InspeccionController;
 use App\Http\Controllers\Circulacion\LecturaController;
+use App\Http\Controllers\Circulacion\MiLecturaController;
 use App\Http\Controllers\Circulacion\SolicitudLecturaController;
 use App\Http\Controllers\Donaciones\DonacionController;
 use App\Http\Controllers\Donaciones\DonanteController;
@@ -161,6 +162,20 @@ Route::middleware(['auth'])->group(function () {
     Route::get('mis-solicitudes/{solicitud}', [SolicitudLecturaController::class, 'mia'])
         ->middleware('verificar_permiso:leer_en_sala')
         ->name('solicitudes.mia');
+
+    // Mis lecturas (Frente 5C, CU-23): el Lector dueño pausa, reanuda o pide la devolución.
+    Route::get('mis-lecturas', [MiLecturaController::class, 'listar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.listar');
+    Route::patch('mis-lecturas/{lectura}/pausar', [MiLecturaController::class, 'pausar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.pausar');
+    Route::patch('mis-lecturas/{lectura}/reanudar', [MiLecturaController::class, 'reanudar'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.reanudar');
+    Route::patch('mis-lecturas/{lectura}/devolver', [MiLecturaController::class, 'devolver'])
+        ->middleware('verificar_permiso:consultar_estado_propio')
+        ->name('mis-lecturas.devolver');
 
     // Estado del lector (CU-07): cada Lector ve solo su propio estado.
     Route::get('mi-estado', [MiEstadoController::class, 'mostrar'])

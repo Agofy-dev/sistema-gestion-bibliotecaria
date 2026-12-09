@@ -683,3 +683,60 @@ test('CU-22 · Solicitud de lectura en sala: Lector solicita, Bibliotecario apru
   await expect(paginaLector.locator('body')).toContainText('Motivo del rechazo');
   await expect(paginaLector.locator('body')).toContainText(motivoRechazo);
 });
+
+test('CU-23 · Mis lecturas: pausa con reserva, reanudación y devolución confirmada por el Bibliotecario', async () => {
+  // La lectura entregada en CU-22 aparece en Mis lecturas del Lector.
+  await paginaLector.goto('/mis-lecturas');
+  await expect(paginaLector.locator('body')).toContainText(CODIGO_EJEMPLAR_DONADO);
+  await expect(paginaLector.locator('body')).toContainText('Activa');
+  await expect(paginaLector.locator('body')).not.toContainText(CORREO_LECTOR);
+
+  // Pausa con «Continuaré mañana»: el ejemplar queda reservado.
+  await paginaLector.getByRole('button', { name: 'Pausar lectura' }).click();
+  const dialogoPausa = paginaLector.getByRole('dialog');
+  await expect(dialogoPausa).toBeVisible();
+  await dialogoPausa.locator('input[name="motivo_pausa"][value="CONTINUARE_MANANA"]').check();
+  await Promise.all([
+    paginaLector.waitForURL(/\/mis-lecturas$/),
+    dialogoPausa.getByRole('button', { name: 'Confirmar pausa' }).click(),
+  ]);
+  await expect(paginaLector.locator('body')).toContainText('Lectura pausada');
+  await expect(paginaLector.locator('body')).toContainText('Reserva hasta el');
+
+  // Reanuda antes del vencimiento de la reserva.
+  await Promise.all([
+    paginaLector.waitForURL(/\/mis-lecturas$/),
+    paginaLector.getByRole('button', { name: 'Reanudar lectura' }).click(),
+  ]);
+  await expect(paginaLector.locator('body')).toContainText('Lectura reanudada');
+  await expect(paginaLector.locator('body')).toContainText('Activa');
+
+  // Devuelve el libro: queda pendiente de la inspección del Bibliotecario.
+  await paginaLector.getByRole('button', { name: 'Devolver libro' }).click();
+  const dialogoDevolver = paginaLector.getByRole('dialog');
+  await expect(dialogoDevolver).toBeVisible();
+  await Promise.all([
+    paginaLector.waitForURL(/\/mis-lecturas$/),
+    dialogoDevolver.getByRole('button', { name: 'Confirmar devolución' }).click(),
+  ]);
+  await expect(paginaLector.locator('body')).toContainText('Devolución pendiente');
+  await expect(paginaLector.locator('body')).toContainText(/inspección física obligatoria/i);
+
+  // El Bibliotecario abre la lectura y la finaliza con inspección.
+  await paginaBibliotecario.goto('/lecturas');
+  await abrirFila(paginaBibliotecario, CODIGO_EJEMPLAR_DONADO);
+  await expect(paginaBibliotecario.locator('body')).toContainText('Devolución pendiente');
+  await paginaBibliotecario.locator('select[name="resultado"]').selectOption('BUENAS_CONDICIONES');
+  await Promise.all([
+    paginaBibliotecario.waitForURL(/\/lecturas\/\d+$/),
+    paginaBibliotecario.getByRole('button', { name: 'Finalizar con inspección' }).click(),
+  ]);
+  await expect(paginaBibliotecario.locator('body')).toContainText('Finalizada');
+
+  // El Lector ve la lectura finalizada y no queda ninguna lectura activa.
+  await paginaLector.goto('/mis-lecturas');
+  await expect(paginaLector.locator('body')).toContainText('Finalizada');
+  await expect(paginaLector.locator('body')).not.toContainText('Pausar lectura');
+  await expect(paginaLector.locator('body')).not.toContainText('Reanudar lectura');
+  await expect(paginaLector.locator('body')).not.toContainText('Devolver libro');
+});

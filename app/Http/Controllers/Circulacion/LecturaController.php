@@ -33,8 +33,10 @@ class LecturaController extends Controller
 
         $lecturas = Lectura::query()
             ->with(['lector', 'ejemplar.libro', 'registradoPor'])
-            ->when(($filtros['estado'] ?? null) === 'activa', fn (Builder $query) => $query->activas())
-            ->when(($filtros['estado'] ?? null) === 'finalizada', fn (Builder $query) => $query->finalizadas())
+            ->when(
+                filled($filtros['estado'] ?? null),
+                fn (Builder $query) => $query->conEstado((string) $filtros['estado'])
+            )
             ->when(
                 filled($filtros['search'] ?? null),
                 function (Builder $query) use ($filtros): void {

@@ -185,6 +185,32 @@ class Lectura extends Model
     }
 
     /**
+     * Filtra por el estado derivado (Frente 5C).
+     *
+     * `ACTIVA` exige que no haya pausa ni devolución solicitada; así el listado
+     * distingue la lectura en curso de las pausadas y pendientes, que también
+     * cuentan para el límite porque siguen sin `finalizada_en`.
+     *
+     * @param Builder<Lectura> $query
+     * @return Builder<Lectura>
+     */
+    public function scopeConEstado(Builder $query, string $estado): Builder
+    {
+        return match ($estado) {
+            self::ESTADO_ACTIVA => $query->whereNull('finalizada_en')
+                ->whereNull('pausada_en')
+                ->whereNull('devolucion_solicitada_en'),
+            self::ESTADO_PAUSADA => $query->whereNull('finalizada_en')
+                ->whereNotNull('pausada_en')
+                ->whereNull('devolucion_solicitada_en'),
+            self::ESTADO_DEVOLUCION_PENDIENTE => $query->whereNull('finalizada_en')
+                ->whereNotNull('devolucion_solicitada_en'),
+            self::ESTADO_FINALIZADA => $query->whereNotNull('finalizada_en'),
+            default => $query,
+        };
+    }
+
+    /**
      * Lecturas pausadas cuya reserva ya venció a la hora indicada.
      *
      * @param Builder<Lectura> $query
@@ -200,6 +226,14 @@ class Lectura extends Model
     public function estaActiva(): bool
     {
         return $this->finalizada_en === null;
+    }
+
+    /**
+     * La lectura ya fue cerrada por la inspección física.
+     */
+    public function estaFinalizada(): bool
+    {
+        return $this->estado() === self::ESTADO_FINALIZADA;
     }
 
     /**
@@ -259,6 +293,14 @@ class Lectura extends Model
         $estado = $this->estado();
 
         return self::ESTADOS[$estado] ?? $estado;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function estados(): array
+    {
+        return self::ESTADOS;
     }
 
     /**
