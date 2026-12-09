@@ -22,7 +22,7 @@
 | 0 | Entorno + línea base (543 tests, 26/26 e2e) | ✅ |
 | 1 | Justificación del alcance (Frente 1) | ⏳ |
 | 3A | Frente 3: brechas (permiso Bibliotecario, menú Donantes, `vence_en` en autorización) | ✅ |
-| 4A | Frente 4: modelo/servicio/permisos de solicitudes | ⏳ |
+| 4A | Frente 4: modelo/servicio/permisos de solicitudes | ✅ |
 | 4B | Frente 4: UI catálogo, listados, notificaciones, entrega | ⏳ |
 | 5A | Frente 5: límite 3 con bloqueo y alerta | ⏳ |
 | 5B | Frente 5: horario de biblioteca + zona horaria `America/Caracas` | ⏳ |
@@ -51,3 +51,9 @@ Leyenda: ⏳ pendiente · 🔄 en curso · ✅ verificado · ⚠️ con deuda an
 - Verificación: suite **553 tests, 517 pasados, 36 omitidos, 0 fallos**; e2e **26/26** tras actualizar la matriz de actores.
 - Commits: `e153cf6`, `72f7307`.
 - Deuda: el test de la vista pgsql queda omitido en SQLite; verificar en clementine en la fase de cierre.
+
+### Fase 4A · Frente 4 (dominio) ✅
+- Zona horaria `America/Caracas`; tabla `solicitudes_lectura` (22 tablas de dominio), modelo, factory y `ServicioSolicitudesLectura` (solicitar, aprobar, rechazar, entregar, rechazarPorSancion) con cupo de 3.
+- Hook en `ServicioSanciones::aplicar`: una sanción que retira `leer_en_sala` rechaza las solicitudes pendientes.
+- Verificación: suite **582 tests, 546 pasados, 36 omitidos, 0 fallos**; guard de idioma OK; e2e **26/26**.
+- Commit: `513d218`.
